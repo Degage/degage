@@ -1,6 +1,6 @@
 import type { RideStatus } from '@/domain/ride.model';
 
-import { brusselsDateTime, brusselsWeekdayShort, formatBrusselsDay, formatBrusselsTime } from '@/app/car-sharing/brussels-time';
+import { degappDateTime, degappWeekdayShort, formatDegappDay, formatDegappTime } from '@/app/car-sharing/degapp-time';
 
 export type WeekDay = {
   key: string;
@@ -23,22 +23,22 @@ const addCivilDays = (isoDate: string, days: number): string => {
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 };
 
-const brusselsWeekdayIndex = (day: string): number => {
-  const noon = brusselsDateTime(`${day} 12:00`);
+const degappWeekdayIndex = (day: string): number => {
+  const noon = degappDateTime(`${day} 12:00`);
   if (!noon) return 0;
-  const weekday = brusselsWeekdayShort(noon);
+  const weekday = degappWeekdayShort(noon);
   return WEEKDAY_INDEX[weekday] ?? 0;
 };
 
 export const weekContaining = (from: string): WeekDay[] => {
   const day = from.slice(0, 10);
-  const monday = addCivilDays(day, -brusselsWeekdayIndex(day));
+  const monday = addCivilDays(day, -degappWeekdayIndex(day));
   return Array.from({ length: 7 }, (_, index) => {
     const key = addCivilDays(monday, index);
-    const start = brusselsDateTime(`${key} 00:00`);
-    const end = brusselsDateTime(`${addCivilDays(key, 1)} 00:00`);
+    const start = degappDateTime(`${key} 00:00`);
+    const end = degappDateTime(`${addCivilDays(key, 1)} 00:00`);
     if (!start || !end) return null;
-    return { key, start, end, label: formatBrusselsDay(start) };
+    return { key, start, end, label: formatDegappDay(start) };
   }).flatMap((column) => (column ? [column] : []));
 };
 
@@ -55,8 +55,8 @@ export type TrackBlock = {
 };
 
 const trackBounds = (day: WeekDay): { start: Date; end: Date } | null => {
-  const start = brusselsDateTime(`${day.key} ${TRACK_START}`);
-  const end = brusselsDateTime(`${day.key} ${TRACK_END}`);
+  const start = degappDateTime(`${day.key} ${TRACK_START}`);
+  const end = degappDateTime(`${day.key} ${TRACK_END}`);
   if (!start || !end || end <= start) return null;
   return { start, end };
 };
@@ -75,7 +75,7 @@ export const blockOnTrack = (start: Date, end: Date, day: WeekDay): TrackBlock |
   return {
     left: percent(left),
     width: percent(width),
-    label: `${formatBrusselsTime(visibleStart)}–${formatBrusselsTime(visibleEnd)}`,
+    label: `${formatDegappTime(visibleStart)}–${formatDegappTime(visibleEnd)}`,
   };
 };
 
@@ -85,8 +85,8 @@ export const rideBlock = (ride: WeekRide, day: WeekDay): TrackBlock | null => {
 };
 
 export const periodBlock = (period: { from: string; until: string }, day: WeekDay): TrackBlock | null => {
-  const from = brusselsDateTime(period.from);
-  const until = brusselsDateTime(period.until);
+  const from = degappDateTime(period.from);
+  const until = degappDateTime(period.until);
   if (!from || !until) return null;
   return blockOnTrack(from, until, day);
 };

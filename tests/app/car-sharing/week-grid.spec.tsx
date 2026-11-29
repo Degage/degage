@@ -6,7 +6,7 @@ vi.mock('next-intl', () => ({
 }));
 
 import { CarSharingWeekGrid } from '@/app/car-sharing/week-grid';
-import { brusselsDateTime } from '@/app/car-sharing/brussels-time';
+import { degappDateTime } from '@/app/car-sharing/degapp-time';
 
 const car = {
   id: '550e8400-e29b-41d4-a716-446655440010',
@@ -31,14 +31,14 @@ describe('CarSharingWeekGrid', () => {
           {
             sharedCarId: car.id,
             status: 'confirmed',
-            startsAt: brusselsDateTime('2026-12-02 10:00')!,
-            endsAt: brusselsDateTime('2026-12-02 12:00')!,
+            startsAt: degappDateTime('2026-12-02 10:00')!,
+            endsAt: degappDateTime('2026-12-02 12:00')!,
           },
           {
             sharedCarId: car.id,
             status: 'declined',
-            startsAt: brusselsDateTime('2026-12-02 13:00')!,
-            endsAt: brusselsDateTime('2026-12-02 14:00')!,
+            startsAt: degappDateTime('2026-12-02 13:00')!,
+            endsAt: degappDateTime('2026-12-02 14:00')!,
           },
         ]}
       />,

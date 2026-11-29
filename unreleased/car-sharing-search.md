@@ -9,4 +9,4 @@
 
 - The search is one `GET /calendar/list` with Degapp’s default feature flags. Distance and the tile details stay on the response and are not stored.
 - The week view is one `GET /calendarevents/car?id=&separator=` for each of the ten nearest cars. It starts as soon as the list is on screen. If that body is not reservation intervals, the grid stays out.
-- Degapp datetime strings are parsed in the play connector. The week grid converts Brussels civil time with `@date-fns/tz`.
+- Degapp datetime strings are parsed in the play connector. The week grid converts Degapp civil time with `@date-fns/tz`.
