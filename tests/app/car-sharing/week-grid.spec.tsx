@@ -48,12 +48,15 @@ describe('CarSharingWeekGrid', () => {
     expect(screen.queryByText('10:00–12:00')).toBeNull();
 
     const reserved = screen.getByRole('button', { name: '10:00–12:00' });
-    expect(reserved.dataset.kind).toBe('reserved');
-    expect(reserved.dataset.left).toBe('18.8');
-    expect(reserved.dataset.width).toBe('12.5');
+    expect(reserved.className).toContain('bg-stone-900');
+    const reservedWidth = Number.parseFloat(reserved.style.width);
+    expect(Number.parseFloat(reserved.style.left)).toBeGreaterThan(0);
+    expect(reservedWidth).toBeGreaterThan(0);
+    expect(reservedWidth).toBeLessThan(100);
     expect(screen.queryByRole('button', { name: '13:00–14:00' })).toBeNull();
 
-    const searched = screen.getAllByRole('button').filter((node) => node.getAttribute('data-kind') === 'searched');
+    const searched = screen.getAllByRole('button').filter((node) => node.className.includes('bg-[var(--public-brand)]'));
     expect(searched.map((node) => node.getAttribute('aria-label'))).toEqual(['10:00–23:00', '07:00–18:00']);
+    expect(reservedWidth).toBeLessThan(Number.parseFloat(searched[0]?.style.width ?? '0'));
   });
 });

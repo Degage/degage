@@ -22,7 +22,6 @@ import { fetchPlay } from '@/play-connector/client';
 import { dbSharedCarFindByPlayCarIds } from '@/storage/shared-car/shared-car.find-by-play-car-ids';
 import { dbUserFindIdsByDegappUserIds } from '@/storage/user/user.find-by-degapp-user-ids';
 import { dbRideReplaceForSharedCar } from '@/storage/ride/ride.replace-for-shared-car';
-import { parsePlayLocalDateTime } from '@/play-connector/play-local-time';
 
 const car = { id: '550e8400-e29b-41d4-a716-446655440010', playCarId: 1793, name: 'Near car' };
 const borrower = { id: '550e8400-e29b-41d4-a716-446655440011', degappUserId: '42' };
@@ -55,15 +54,15 @@ describe('syncSharedCarCalendar', () => {
     expect(fetchPlay).toHaveBeenCalledTimes(1);
     expect(fetchPlay).toHaveBeenCalledWith('/calendarevents/car?id=1793&separator=', 'PLAY_SESSION=1');
     expect(dbRideReplaceForSharedCar).toHaveBeenCalledWith(car.id, [
-      {
+      expect.objectContaining({
         sharedCarId: car.id,
         borrowerId: borrower.id,
         status: 'confirmed',
-        startsAt: parsePlayLocalDateTime('2026-12-02 10:00'),
-        endsAt: parsePlayLocalDateTime('2026-12-02 12:00'),
         playReservationId: 123,
-      },
+      }),
     ]);
+    const stored = vi.mocked(dbRideReplaceForSharedCar).mock.calls[0]?.[1][0];
+    expect(stored !== undefined && stored.startsAt < stored.endsAt).toBe(true);
     expect(calendar.available).toBe(true);
     expect(calendar.cars).toEqual([car]);
     expect(calendar.rides).toHaveLength(1);

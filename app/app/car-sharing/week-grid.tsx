@@ -26,16 +26,13 @@ function Track({ children }: { children: ReactNode }) {
   );
 }
 
-function Block({ block, className, kind }: { block: TrackBlock; className: string; kind: 'reserved' | 'searched' }) {
+function Block({ block, className }: { block: TrackBlock; className: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
           aria-label={block.label}
-          data-kind={kind}
-          data-left={block.left}
-          data-width={block.width}
           className={`absolute inset-y-0 hover:opacity-80 ${className}`}
           style={{ left: `${block.left}%`, width: `${block.width}%` }}
         />
@@ -89,9 +86,9 @@ export function CarSharingWeekGrid({ cars, rides, period }: CarSharingWeekGridPr
                   return (
                     <td key={day.key} className="px-1.5 py-2">
                       <Track>
-                        {searched ? <Block block={searched} kind="searched" className="z-10 bg-[var(--public-brand)]" /> : null}
+                        {searched ? <Block block={searched} className="z-10 bg-[var(--public-brand)]" /> : null}
                         {reserved.map((block) => (
-                          <Block key={`${block.label}-${block.left}`} block={block} kind="reserved" className="z-20 bg-stone-900" />
+                          <Block key={`${block.label}-${block.left}`} block={block} className="z-20 bg-stone-900" />
                         ))}
                       </Track>
                     </td>

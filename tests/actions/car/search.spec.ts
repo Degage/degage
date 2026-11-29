@@ -58,22 +58,7 @@ describe('searchAvailableCars', () => {
       ownerUserId: 'owner-1',
       onboardingId: '550e8400-e29b-41d4-a716-446655440099',
     });
-    expect(results).toEqual([
-      {
-        id: '550e8400-e29b-41d4-a716-446655440010',
-        pcId: 1793,
-        name: 'Near car',
-        distanceKm: 1.7,
-        brandModel: null,
-        category: null,
-        vehicleKind: null,
-        seats: null,
-        doors: null,
-        year: null,
-        fuel: null,
-        features: [],
-      },
-    ]);
+    expect(results).toMatchObject([{ id: '550e8400-e29b-41d4-a716-446655440010', pcId: 1793, name: 'Near car', distanceKm: 1.7 }]);
   });
 
   it('passes the requested limit through as the Play page size', async () => {

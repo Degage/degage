@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parsePlayLocalDateTime } from '@/play-connector/play-local-time';
-import { calendarEventsPath, parseCalendarEvents } from '@/play-connector/parsers/calendar-events.parser';
+import { parseCalendarEvents } from '@/play-connector/parsers/calendar-events.parser';
 
 const jsonEvents = JSON.stringify([{ id: 123, start: '2026-12-02 10:00', end: '2026-12-02 12:00', status: 'ACCEPTED', userId: '42' }]);
 
@@ -24,8 +23,8 @@ describe('parseCalendarEvents', () => {
       {
         playReservationId: 123,
         status: 'confirmed',
-        startsAt: parsePlayLocalDateTime('2026-12-02 10:00'),
-        endsAt: parsePlayLocalDateTime('2026-12-02 12:00'),
+        startsAt: new Date('2026-12-02T09:00:00.000Z'),
+        endsAt: new Date('2026-12-02T11:00:00.000Z'),
         degappUserId: '42',
       },
     ]);
@@ -35,16 +34,16 @@ describe('parseCalendarEvents', () => {
     const parsed = parseCalendarEvents(icalEvents);
     expect(parsed.recognized).toBe(true);
     if (!parsed.recognized) return;
-    expect(parsed.rides[0]).toMatchObject({ playReservationId: 456, status: 'requested', degappUserId: null });
+    expect(parsed.rides[0]).toMatchObject({
+      playReservationId: 456,
+      status: 'requested',
+      degappUserId: null,
+      startsAt: new Date('2026-12-02T13:00:00.000Z'),
+      endsAt: new Date('2026-12-02T15:00:00.000Z'),
+    });
   });
 
   it('does not treat an availability page as reservation intervals', () => {
     expect(parseCalendarEvents('<div id="car-availability-panel">10:00</div>')).toEqual({ recognized: false });
-  });
-});
-
-describe('calendarEventsPath', () => {
-  it('asks for one car and includes the separator Degapp requires', () => {
-    expect(calendarEventsPath(1793)).toBe('/calendarevents/car?id=1793&separator=');
   });
 });

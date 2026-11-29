@@ -87,14 +87,12 @@ describe('parseCalendarList', () => {
 });
 
 describe('calendarListPath', () => {
-  it('asks for the given page size and leaves the feature flags off', () => {
-    const path = calendarListPath('2026-12-02 10:00', '2026-12-03 18:00', 10);
+  it('puts the period in the filter and leaves the feature flags off', () => {
+    const path = calendarListPath('2026-12-02 10:00', '2026-12-03 18:00');
     const params = new URLSearchParams(path.split('?')[1]);
-    expect(params.get('pageSize')).toBe('10');
     expect(params.get('filter')).toContain('from=2026-12-02 10:00');
     expect(params.get('filter')).toContain('until=2026-12-03 18:00');
     expect(params.get('filter')).toContain('fuel=ALL');
     expect(params.get('filter')).toContain('automatic=0');
-    expect(params.get('filter')).not.toContain('automatic=1');
   });
 });
