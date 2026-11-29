@@ -61,14 +61,42 @@ describe('POST /api/car-sharing/search', () => {
   it('returns the cars in Degapp order', async () => {
     vi.mocked(auth.api.getSession).mockResolvedValueOnce({ user: mockUser, session: {} } as never);
     vi.mocked(searchAvailableSharedCars).mockResolvedValueOnce([
-      { id: '550e8400-e29b-41d4-a716-446655440010', playCarId: 1793, name: 'Near car', distanceKm: 1.7 },
+      {
+        id: '550e8400-e29b-41d4-a716-446655440010',
+        playCarId: 1793,
+        name: 'Near car',
+        distanceKm: 1.7,
+        brandModel: null,
+        category: null,
+        vehicleKind: null,
+        seats: null,
+        doors: null,
+        year: null,
+        fuel: null,
+        features: [],
+      },
     ]);
 
     const response = await POST(request({ from: '2026-12-02T10:00', until: '2026-12-03T18:00' }) as never, {} as never);
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
-      cars: [{ id: '550e8400-e29b-41d4-a716-446655440010', playCarId: 1793, name: 'Near car', distanceKm: 1.7 }],
+      cars: [
+        {
+          id: '550e8400-e29b-41d4-a716-446655440010',
+          playCarId: 1793,
+          name: 'Near car',
+          distanceKm: 1.7,
+          brandModel: null,
+          category: null,
+          vehicleKind: null,
+          seats: null,
+          doors: null,
+          year: null,
+          fuel: null,
+          features: [],
+        },
+      ],
     });
   });
 });
