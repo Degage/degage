@@ -28,7 +28,6 @@ All unauthenticated marketing and self-service surfaces share one shell:
 | Layout utilities | `app/app/components/public/public-layout.ts`        | Container widths, section spacing                         |
 | Header           | `app/app/components/public/public-header.tsx`       | Fixed, logo image, language switcher, sign-in / user menu |
 | Shell            | `app/app/components/public/public-shell.tsx`        | Wraps header + main; use on FAQ, simulation, etc.         |
-| Login dialog     | `app/app/components/public/public-login-dialog.tsx` | Guest sign-in entry points                                |
 
 **Used on:** landing (`/app`), FAQ (`/app/faq/*`), public simulation (`/app/simulation`).
 

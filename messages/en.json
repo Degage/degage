@@ -179,7 +179,7 @@
     "emailOtp": "Sign in with a code",
     "emailOtpLink": "Sign in with a code",
     "onboardingNoticeTitle": "You are signing in to owner onboarding",
-    "onboardingNoticeBody": "This app is for enrolling your car with Dégage—not for booking shared cars or your member account. Use <degapp>Degapp</degapp> for that instead.",
+    "onboardingNoticeBody": "Already a Dégage member? Sign in with your <degapp>Degapp</degapp> email and password. Booking shared cars still happens on Degapp.",
     "oauthConsent": {
       "title": "Authorize application",
       "description": "An application is requesting access to your account.",
@@ -2838,20 +2838,6 @@
   },
   "landing": {
     "brand": "Dégage!",
-    "header": {
-      "loginDialog": {
-        "title": "Sign in",
-        "degapp": {
-          "title": "Degapp",
-          "badge": "Most people",
-          "description": "Book shared cars, manage reservations, and use your member account as a borrower or owner."
-        },
-        "onboarding": {
-          "title": "New owner onboarding",
-          "description": "Continue enrolling your car with Dégage. Follow your application and upload documents."
-        }
-      }
-    },
     "hero": {
       "badge": "Community supported mobility",
       "title": "Share your car, share the costs",

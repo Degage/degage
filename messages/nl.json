@@ -179,7 +179,7 @@
     "emailOtp": "Inloggen met een code",
     "emailOtpLink": "Inloggen met een code",
     "onboardingNoticeTitle": "Je logt in op het instapportaal voor eigenaars",
-    "onboardingNoticeBody": "Op deze pagina kan je een nieuwe auto toevoegen aan de Dégage-vloot. Om een wagen te reserveren of je ledenaccount te beheren, ga je naar <degapp>Degapp</degapp>.",
+    "onboardingNoticeBody": "Al lid van Dégage? Log in met het e-mailadres en wachtwoord van je <degapp>Degapp</degapp>-account. Een wagen reserveren doe je nog altijd op Degapp.",
     "oauthConsent": {
       "title": "Applicatie autoriseren",
       "description": "Een applicatie vraagt toegang tot je account.",
@@ -2838,20 +2838,6 @@
   },
   "landing": {
     "brand": "Dégage!",
-    "header": {
-      "loginDialog": {
-        "title": "Inloggen",
-        "degapp": {
-          "title": "Degapp",
-          "badge": "Meest gekozen",
-          "description": "Reserveer gedeelde wagens, beheer je reservaties en gebruik je ledenaccount als ontlener of eigenaar."
-        },
-        "onboarding": {
-          "title": "Instap nieuwe eigenaar",
-          "description": "Ga verder met de inschrijving van je wagen bij Dégage. "
-        }
-      }
-    },
     "hero": {
       "badge": "Community supported mobility",
       "title": "Deel je auto, deel de kosten",

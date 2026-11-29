@@ -179,7 +179,7 @@
     "emailOtp": "Se connecter avec un code",
     "emailOtpLink": "Se connecter avec un code",
     "onboardingNoticeTitle": "Vous vous connectez à l'onboarding propriétaire",
-    "onboardingNoticeBody": "Cette application sert à inscrire votre voiture chez Dégage—pas pour réserver des voitures partagées ni gérer votre compte membre. Utilisez <degapp>Degapp</degapp> pour cela.",
+    "onboardingNoticeBody": "Déjà membre de Dégage ? Connectez-vous avec l’e-mail et le mot de passe de votre compte <degapp>Degapp</degapp>. La réservation de voitures partagées se fait toujours sur Degapp.",
     "oauthConsent": {
       "title": "Autoriser l'application",
       "description": "Une application demande l'accès à votre compte.",
@@ -2838,20 +2838,6 @@
   },
   "landing": {
     "brand": "Dégage!",
-    "header": {
-      "loginDialog": {
-        "title": "Connexion",
-        "degapp": {
-          "title": "Degapp",
-          "badge": "Le plus courant",
-          "description": "Réservez des voitures partagées, gérez vos réservations et utilisez votre compte membre en tant qu'emprunteur ou propriétaire."
-        },
-        "onboarding": {
-          "title": "Inscription nouveau propriétaire",
-          "description": "Poursuivez l'inscription de votre voiture chez Dégage. Suivez votre demande et téléchargez vos documents."
-        }
-      }
-    },
     "hero": {
       "badge": "Mobilité soutenue par la communauté",
       "title": "Partagez votre voiture, partagez les coûts",
