@@ -21,19 +21,28 @@ const collapseText = (value: string): string => value.replace(/\s+/g, ' ').trim(
 const FUELS = new Set(['benzine', 'diesel', 'elektrisch', 'hybride', 'cng', 'lpg', 'waterstof']);
 const VEHICLE_KINDS = new Set(['personenwagen', 'bestelwagen', 'busje', 'monovolume']);
 
-const emptyCarDetails = {
-  brandModel: null,
+type CarLabelDetails = {
+  category: string | null;
+  vehicleKind: string | null;
+  seats: number | null;
+  doors: number | null;
+  year: number | null;
+  fuel: string | null;
+  features: string[];
+};
+
+const emptyCarDetails: CarLabelDetails = {
   category: null,
   vehicleKind: null,
   seats: null,
   doors: null,
   year: null,
   fuel: null,
-  features: [] as string[],
+  features: [],
 };
 
-const detailsFromLabels = (labels: string[]) => {
-  const details = { ...emptyCarDetails, features: [] as string[] };
+const detailsFromLabels = (labels: string[]): CarLabelDetails => {
+  const details: CarLabelDetails = { ...emptyCarDetails, features: [] };
   for (const label of labels) {
     if (/^\d{4}$/.test(label)) {
       details.year = Number(label);

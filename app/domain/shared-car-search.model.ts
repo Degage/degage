@@ -13,7 +13,7 @@ export const sharedCarSearchPeriodSchema = z
   .strict()
   .refine((period) => period.until > period.from, { path: ['until'] });
 
-export type SharedCarSearchPeriod = z.infer<typeof sharedCarSearchPeriodSchema>;
+export type SharedCarSearchPeriod = z.input<typeof sharedCarSearchPeriodSchema>;
 
 export const sharedCarSearchResultSchema = z
   .object({
