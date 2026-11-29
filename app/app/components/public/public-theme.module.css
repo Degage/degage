@@ -150,3 +150,58 @@
   background-color: var(--public-lang-hover-bg);
   color: var(--public-lang-hover-fg);
 }
+.shinyCard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  padding: 3px;
+  background-color: #fff;
+}
+
+/* The gradient is larger than the card and spins behind it, so only the padding ring is visible. */
+.shinyCard::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: 250%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(
+    from 0deg,
+    #1b5e20 0deg,
+    #388e3c 24deg,
+    #b9f6ca 42deg,
+    #fff 54deg,
+    #e8fff1 68deg,
+    #69f0ae 86deg,
+    #2e7d32 124deg,
+    #c8e6c9 158deg,
+    #fff 176deg,
+    #43a047 210deg,
+    #1b5e20 248deg,
+    #d9f5dc 286deg,
+    #fff 304deg,
+    #4caf50 334deg,
+    #1b5e20 360deg
+  );
+  animation: shiny-card-spin 2.8s linear infinite;
+}
+
+.shinyCard > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shinyCard::before {
+    animation: none;
+  }
+}
+
+@keyframes shiny-card-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
