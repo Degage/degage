@@ -8,16 +8,28 @@ export type PlayLoginResult = {
   expiresAt: Date | null;
 };
 
+const LOGIN_TIMEOUT_MS = 8000;
+
 export const loginToPlay = async (email: string, password: string): Promise<PlayLoginResult> => {
   const baseUrl = getPlayConnectorBaseUrl();
   const formBody = new URLSearchParams({ email, password }).toString();
 
-  const response = await fetch(`${baseUrl}/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: formBody,
-    redirect: 'manual',
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${baseUrl}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: formBody,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(LOGIN_TIMEOUT_MS),
+    });
+  } catch (error) {
+    logger.error('[play-connector] login request failed', {
+      code: 'fetch_failed',
+      reason: error instanceof Error ? error.name : 'unknown',
+    });
+    throw new PlayConnectorError('fetch_failed', 'Play login request failed');
+  }
 
   const setCookieHeaders = response.headers.getSetCookie?.() ?? [];
   const parsedCookies = parseSetCookieHeaders(setCookieHeaders);

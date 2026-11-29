@@ -36,4 +36,21 @@ describe('loginToPlay', () => {
 
     await expect(loginToPlay('user@example.com', 'wrong')).rejects.toMatchObject({ code: 'login_failed' });
   });
+
+  it('throws a fetch_failed error when Play cannot be reached', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('timed out', 'TimeoutError')));
+
+    await expect(loginToPlay('user@example.com', 'password')).rejects.toMatchObject({ code: 'fetch_failed' });
+  });
+
+  it('passes a timeout signal to the login request', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 302,
+      headers: { getSetCookie: () => ['PLAY_SESSION=abc; Path=/; Max-Age=3600'] },
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await loginToPlay('user@example.com', 'password');
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
 });
