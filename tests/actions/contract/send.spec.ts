@@ -59,6 +59,7 @@ describe('sendContract', () => {
       image: null,
       locale: 'en',
       role: null,
+      degappUserId: null,
       banned: false,
       banReason: null,
       banExpires: null,
