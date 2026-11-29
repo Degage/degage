@@ -43,8 +43,10 @@ import { setSessionCookie } from 'better-auth/cookies';
 
 import { resolvePlaySignInFallback } from '@/actions/play-connector/resolve-sign-in-fallback';
 import { storePlayConnectorCredentials } from '@/actions/play-connector/store-credentials';
-import { playConnectorAuth } from '@/auth-plugins/play-connector.plugin';
+import { validatePlayCredentials } from '@/actions/play-connector/validate-credentials';
+import { PLAY_EMAIL_ALREADY_LINKED, playConnectorAuth } from '@/auth-plugins/play-connector.plugin';
 import { trackUserLoggedIn } from '@/auth-plugins/session-created';
+import { dbPlayConnectorReadByEmail } from '@/storage/play-connector/play-connector.read-by-email';
 import { dbPlayConnectorReadByUserId } from '@/storage/play-connector/play-connector.read';
 import { dbUserReadIdByEmail } from '@/storage/user/user.read';
 import { playConnectorRecord } from '../builders/play-connector.builder';
@@ -52,7 +54,9 @@ import { playConnectorRecord } from '../builders/play-connector.builder';
 type Handler = (ctx: unknown) => Promise<unknown>;
 
 const plugin = playConnectorAuth();
+const signUpHook = plugin.hooks.before[0];
 const signInHook = plugin.hooks.after[0];
+const signUp = signUpHook.handler as unknown as Handler;
 const signIn = signInHook.handler as unknown as Handler;
 
 const login = { cookieHeader: 'PLAY_SESSION=abc', expiresAt: null };
@@ -101,10 +105,11 @@ describe('playConnectorAuth plugin', () => {
     vi.clearAllMocks();
   });
 
-  it('matches only the email sign-in route', () => {
+  it('matches only the email sign-in and sign-up routes', () => {
+    expect(signUpHook.matcher({ path: '/sign-up/email' } as never)).toBe(true);
+    expect(signUpHook.matcher({ path: '/sign-in/email' } as never)).toBe(false);
     expect(signInHook.matcher({ path: '/sign-in/email' } as never)).toBe(true);
     expect(signInHook.matcher({ path: '/sign-in/social' } as never)).toBe(false);
-    expect(signInHook.matcher({ path: '/sign-up/email' } as never)).toBe(false);
   });
 
   describe('sign-in fallback', () => {
@@ -207,6 +212,65 @@ describe('playConnectorAuth plugin', () => {
       expect(ctx.context.internalAdapter.linkAccount).not.toHaveBeenCalled();
       expect(storePlayConnectorCredentials).toHaveBeenCalledWith('user-1', expect.anything(), login);
       expect(ctx.context.internalAdapter.createSession).toHaveBeenCalledWith('user-1', false);
+    });
+  });
+
+  describe('sign-up', () => {
+    const body = { email: 'member@example.com', password: 'secret123', name: 'Jan' };
+
+    it('blocks sign-up with an email already linked as a Play account', async () => {
+      vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(playConnectorRecord({}));
+      const ctx = createContext('/sign-up/email', body);
+
+      await expect(signUp(ctx)).rejects.toMatchObject({ body: { code: PLAY_EMAIL_ALREADY_LINKED } });
+      expect(validatePlayCredentials).not.toHaveBeenCalled();
+    });
+
+    it('continues the normal sign-up when Play rejects the credentials', async () => {
+      vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(null);
+      vi.mocked(validatePlayCredentials).mockResolvedValueOnce(null);
+      const ctx = createContext('/sign-up/email', body);
+
+      await expect(signUp(ctx)).resolves.toBeUndefined();
+      expect(ctx.context.internalAdapter.createUser).not.toHaveBeenCalled();
+    });
+
+    it('leaves short passwords to the normal sign-up validation', async () => {
+      const ctx = createContext('/sign-up/email', { ...body, password: 'short' });
+
+      await expect(signUp(ctx)).resolves.toBeUndefined();
+      expect(dbPlayConnectorReadByEmail).not.toHaveBeenCalled();
+    });
+
+    it('creates a verified, linked and signed-in user when Play accepts the credentials', async () => {
+      vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(null);
+      vi.mocked(validatePlayCredentials).mockResolvedValueOnce(login);
+      vi.mocked(dbUserReadIdByEmail).mockResolvedValueOnce(null);
+      const ctx = createContext('/sign-up/email', body);
+      ctx.context.internalAdapter.findUserById.mockResolvedValue(dbUser({ id: 'new-user', name: 'Jan' }));
+
+      const result = await signUp(ctx);
+
+      expect(ctx.context.internalAdapter.createUser).toHaveBeenCalledWith(
+        { email: 'member@example.com', name: 'Jan', emailVerified: true },
+        { method: 'email-password' },
+      );
+      expect(storePlayConnectorCredentials).toHaveBeenCalledWith('new-user', { email: 'member@example.com', password: 'secret123' }, login);
+      expect(result).toMatchObject({ token: 'session-token', user: { id: 'new-user' } });
+      expect(trackUserLoggedIn).toHaveBeenCalledWith('/sign-up/email', 'new-user', 'play_signup');
+    });
+
+    it('signs in and links an existing user with that email', async () => {
+      vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(null);
+      vi.mocked(validatePlayCredentials).mockResolvedValueOnce(login);
+      vi.mocked(dbUserReadIdByEmail).mockResolvedValueOnce('user-1');
+      const ctx = createContext('/sign-up/email', body);
+
+      const result = await signUp(ctx);
+
+      expect(ctx.context.internalAdapter.createUser).not.toHaveBeenCalled();
+      expect(storePlayConnectorCredentials).toHaveBeenCalledWith('user-1', expect.anything(), login);
+      expect(result).toMatchObject({ token: 'session-token', user: { id: 'user-1' } });
     });
   });
 });

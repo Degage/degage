@@ -6,10 +6,14 @@ import { logger } from '@/lib/logger';
 import { type Credentials, credentialsSchema } from '@/domain/credentials.model';
 import { type PlaySignInFallback, resolvePlaySignInFallback } from '@/actions/play-connector/resolve-sign-in-fallback';
 import { storePlayConnectorCredentials } from '@/actions/play-connector/store-credentials';
+import { validatePlayCredentials } from '@/actions/play-connector/validate-credentials';
 import type { PlayLoginResult } from '@/play-connector/login';
+import { dbPlayConnectorReadByEmail } from '@/storage/play-connector/play-connector.read-by-email';
 import { dbPlayConnectorReadByUserId } from '@/storage/play-connector/play-connector.read';
 import { dbUserReadIdByEmail } from '@/storage/user/user.read';
 import { type AuthEndpointContext, type LoginSource, setLocaleCookie, trackUserLoggedIn } from './session-created';
+
+export const PLAY_EMAIL_ALREADY_LINKED = 'PLAY_EMAIL_ALREADY_LINKED';
 
 const SIGN_IN_FALLBACK_ERROR_CODES = new Set(['INVALID_EMAIL_OR_PASSWORD', 'EMAIL_NOT_VERIFIED']);
 
@@ -19,6 +23,11 @@ const readCredentials = (body: unknown): Credentials | null => {
 };
 
 const readRememberMe = (body: unknown): boolean => (body as { rememberMe?: unknown } | undefined)?.rememberMe !== false;
+
+const readName = (body: unknown): string => {
+  const name = (body as { name?: unknown } | undefined)?.name;
+  return typeof name === 'string' ? name.trim() : '';
+};
 
 const markEmailVerified = async (ctx: AuthEndpointContext, userId: string): Promise<void> => {
   const user = await ctx.context.internalAdapter.findUserById(userId);
@@ -110,6 +119,34 @@ export const playConnectorAuth = () =>
   ({
     id: 'play-connector-auth',
     hooks: {
+      before: [
+        {
+          matcher: (ctx) => ctx.path === '/sign-up/email',
+          handler: createAuthMiddleware(async (ctx) => {
+            const credentials = readCredentials(ctx.body);
+            if (!credentials) return;
+            if (credentials.password.length < ctx.context.password.config.minPasswordLength) return;
+
+            if (await dbPlayConnectorReadByEmail(credentials.email)) {
+              throw APIError.from('BAD_REQUEST', {
+                code: PLAY_EMAIL_ALREADY_LINKED,
+                message: 'This email is already linked to an account',
+              });
+            }
+
+            const login = await validatePlayCredentials(credentials.email, credentials.password);
+            if (!login) return;
+
+            const existingUserId = await dbUserReadIdByEmail(credentials.email);
+            const userId = existingUserId
+              ? await linkExistingUser(ctx, existingUserId, credentials, login)
+              : await createVerifiedUser(ctx, readName(ctx.body) || credentials.email.split('@')[0], credentials, login);
+
+            const result = await startSession(ctx, userId, readRememberMe(ctx.body), 'play_signup');
+            return ctx.json(result);
+          }),
+        },
+      ],
       after: [
         {
           matcher: (ctx) => ctx.path === '/sign-in/email',

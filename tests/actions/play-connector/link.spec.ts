@@ -9,9 +9,14 @@ vi.mock('@/storage/play-connector/play-connector.upsert', () => ({
   dbPlayConnectorUpsert: vi.fn(),
 }));
 
+vi.mock('@/storage/play-connector/play-connector.read-by-email', () => ({
+  dbPlayConnectorReadByEmail: vi.fn().mockResolvedValue(null),
+}));
+
 import { linkPlayConnector } from '@/actions/play-connector/link';
 import { loginToPlay } from '@/play-connector/login';
 import { PlayConnectorError } from '@/play-connector/errors';
+import { dbPlayConnectorReadByEmail } from '@/storage/play-connector/play-connector.read-by-email';
 import { dbPlayConnectorUpsert } from '@/storage/play-connector/play-connector.upsert';
 import { playConnectorRecord } from '../../builders/play-connector.builder';
 
@@ -66,6 +71,20 @@ describe('linkPlayConnector', () => {
       }),
     ).rejects.toMatchObject({ code: 'link_failed' });
 
+    expect(dbPlayConnectorUpsert).not.toHaveBeenCalled();
+  });
+
+  it('refuses a Play email that another user already linked', async () => {
+    vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(playConnectorRecord({ userId: 'user-2' }));
+
+    await expect(
+      linkPlayConnector('user-1', {
+        email: 'user@example.com',
+        password: 'secret',
+      }),
+    ).rejects.toMatchObject({ code: 'play_email_already_linked' });
+
+    expect(loginToPlay).not.toHaveBeenCalled();
     expect(dbPlayConnectorUpsert).not.toHaveBeenCalled();
   });
 });

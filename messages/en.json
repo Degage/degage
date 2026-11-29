@@ -189,7 +189,8 @@
       "accept": "Allow",
       "deny": "Deny",
       "error": "Authorization failed. Please try again."
-    }
+    },
+    "playEmailAlreadyLinked": "This email is already in use. Sign in instead."
   },
   "admin": {
     "menu": "Admin",

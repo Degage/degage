@@ -14,6 +14,10 @@ vi.mock('@/actions/play-connector/store-credentials', () => ({
   storePlayConnectorCredentials: vi.fn(),
 }));
 
+vi.mock('@/actions/play-connector/validate-credentials', () => ({
+  validatePlayCredentials: vi.fn(),
+}));
+
 vi.mock('@/storage/play-connector/play-connector.read-by-email', () => ({
   dbPlayConnectorReadByEmail: vi.fn().mockResolvedValue(null),
 }));
@@ -30,6 +34,7 @@ import { betterAuth } from 'better-auth';
 import { memoryAdapter } from 'better-auth/adapters/memory';
 
 import { resolvePlaySignInFallback } from '@/actions/play-connector/resolve-sign-in-fallback';
+import { validatePlayCredentials } from '@/actions/play-connector/validate-credentials';
 import { playConnectorAuth } from '@/auth-plugins/play-connector.plugin';
 
 const BASE_URL = 'http://localhost:3000';
@@ -83,5 +88,32 @@ describe('playConnectorAuth with a real better-auth instance', () => {
 
     expect(response.status).toBe(401);
     expect(response.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('signs up a Play member without a verification email', async () => {
+    const { auth, sendVerificationEmail } = createAuth();
+    vi.mocked(validatePlayCredentials).mockResolvedValueOnce(login);
+
+    const response = await auth.handler(post('/sign-up/email', { email: 'member@example.com', password: 'secret123', name: 'Jan' }));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('set-cookie')).toContain('better-auth.session_token');
+    expect(await response.json()).toMatchObject({ token: expect.any(String) });
+    expect(sendVerificationEmail).not.toHaveBeenCalled();
+
+    const signIn = await auth.handler(post('/sign-in/email', { email: 'member@example.com', password: 'secret123' }));
+    expect(signIn.status).toBe(200);
+    expect(resolvePlaySignInFallback).not.toHaveBeenCalled();
+  });
+
+  it('runs the normal sign-up with a verification email when Play rejects the credentials', async () => {
+    const { auth, sendVerificationEmail } = createAuth();
+    vi.mocked(validatePlayCredentials).mockResolvedValueOnce(null);
+
+    const response = await auth.handler(post('/sign-up/email', { email: 'member@example.com', password: 'secret123', name: 'Jan' }));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ token: null });
+    expect(sendVerificationEmail).toHaveBeenCalled();
   });
 });

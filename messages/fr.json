@@ -189,7 +189,8 @@
       "accept": "Autoriser",
       "deny": "Refuser",
       "error": "L'autorisation a échoué. Veuillez réessayer."
-    }
+    },
+    "playEmailAlreadyLinked": "Cette adresse e-mail est déjà utilisée. Connectez-vous plutôt."
   },
   "admin": {
     "menu": "Admin",

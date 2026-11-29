@@ -189,7 +189,8 @@
       "accept": "Toestaan",
       "deny": "Weigeren",
       "error": "Autorisatie mislukt. Probeer opnieuw."
-    }
+    },
+    "playEmailAlreadyLinked": "Dit e-mailadres is al in gebruik. Log in plaats daarvan in."
   },
   "admin": {
     "menu": "Admin",
