@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const push = vi.hoisted(() => vi.fn());
@@ -21,6 +21,8 @@ vi.mock('@/app/lib/auth', () => ({
     useSession: () => ({ data: { user: { email: 'user@example.com' } } }),
   },
 }));
+
+import { toast } from 'sonner';
 
 import { PlayConnectorCard } from '@/app/components/account/play-connector-card';
 
@@ -82,9 +84,26 @@ describe('PlayConnectorCard', () => {
     expect(screen.queryByLabelText('password')).toBeNull();
   });
 
-  it('ignores a return path that is not the car-sharing page', async () => {
+  it('ignores a return path that is not allowlisted', async () => {
     await connect('https://evil.example');
 
     expect(push).not.toHaveBeenCalled();
+  });
+
+  it('explains when the Degapp account is linked to another user', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        if (init?.method === 'PUT') {
+          return { ok: false, json: async () => ({ code: 'play_email_already_linked' }) };
+        }
+        return { ok: true, json: async () => ({ status: 'missing', email: null, sessionExpiresAt: null }) };
+      }),
+    );
+    render(<PlayConnectorCard />);
+    fireEvent.change(await screen.findByLabelText('password'), { target: { value: 'secret' } });
+    fireEvent.click(screen.getByRole('button', { name: 'connect' }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('emailAlreadyLinked'));
   });
 });

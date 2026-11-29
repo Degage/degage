@@ -31,6 +31,18 @@ const messages = {
         loadError: 'The Degapp connection could not be loaded.',
       },
     },
+    playNudge: {
+      title: 'Link your Degapp account',
+      description: 'Connect Degapp.',
+      cta: 'Link Degapp',
+    },
+    degappLegacy: {
+      title: 'Deel je auto does a few things for now',
+      description: 'Here you can:',
+      canDo: { simulation: 'simulate', onboarding: 'enroll', help: 'help' },
+      elsewhere: 'Everything else happens on Degapp.',
+      cta: 'Go to Degapp',
+    },
   },
 };
 
@@ -55,6 +67,7 @@ describe('DashboardPage car sharing card', () => {
   });
 
   it('hides the car-sharing card while the flag is off or still loading', () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse('success')));
     availability.current = 'disabled';
     renderDashboard();
     expect(screen.queryByRole('heading', { name: 'Car sharing' })).toBeNull();
@@ -73,14 +86,14 @@ describe('DashboardPage car sharing card', () => {
     expect((await screen.findByRole('link', { name: 'Open car sharing' })).getAttribute('href')).toBe('/app/car-sharing');
   });
 
-  it('sends a missing Degapp connection to the existing settings tab', async () => {
+  it('sends a missing Degapp connection to the connect page', async () => {
     availability.current = 'enabled';
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse('missing')));
     renderDashboard();
 
     await waitFor(() => {
       expect(screen.getByRole('link', { name: 'Connect Degapp' }).getAttribute('href')).toBe(
-        '/app/account/settings?tab=play-connector&redirectTo=%2Fapp%2Fcar-sharing',
+        '/app/degapp-connect?redirectTo=%2Fapp%2Fcar-sharing',
       );
     });
   });
@@ -93,5 +106,62 @@ describe('DashboardPage car sharing card', () => {
     expect(await screen.findByText('The Degapp connection could not be loaded.')).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Open car sharing' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Connect Degapp' })).toBeNull();
+  });
+});
+
+describe('DashboardPage Degapp nudge', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the nudge when no Degapp account is linked', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse('missing')));
+    renderDashboard();
+
+    expect(await screen.findByRole('heading', { name: 'Link your Degapp account' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Link Degapp' }).getAttribute('href')).toBe('/app/degapp-connect?redirectTo=%2Fapp%2Fdashboard');
+  });
+
+  it.each(['success', 'failing'])('hides the nudge when the status is %s', async (status) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(status)));
+    renderDashboard();
+
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(screen.queryByRole('heading', { name: 'Link your Degapp account' })).toBeNull();
+  });
+
+  it('hides the nudge when the status cannot be loaded', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    renderDashboard();
+
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(screen.queryByRole('heading', { name: 'Link your Degapp account' })).toBeNull();
+  });
+});
+
+describe('DashboardPage Degapp legacy block', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it.each(['success', 'failing'])('links out to Degapp when the status is %s', async (status) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(status)));
+    renderDashboard();
+
+    expect(await screen.findByRole('heading', { name: 'Deel je auto does a few things for now' })).toBeTruthy();
+    const link = screen.getByRole('link', { name: 'Go to Degapp' });
+    expect(link.getAttribute('href')).toBe('https://degapp.be/');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(screen.queryByRole('heading', { name: 'Link your Degapp account' })).toBeNull();
+  });
+
+  it('is hidden when no Degapp account is linked', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse('missing')));
+    renderDashboard();
+
+    await screen.findByRole('heading', { name: 'Link your Degapp account' });
+    expect(screen.queryByRole('heading', { name: 'Deel je auto does a few things for now' })).toBeNull();
   });
 });

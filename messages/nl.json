@@ -2998,6 +2998,22 @@
         "registrations": "Inschrijvingen",
         "host": "Gastvrouw / gastheer"
       }
+    },
+    "playNudge": {
+      "title": "Koppel je Degapp-account",
+      "description": "Koppel je Degapp-account zodat deze app je ledengegevens kan gebruiken en je met één wachtwoord kan inloggen.",
+      "cta": "Degapp koppelen →"
+    },
+    "degappLegacy": {
+      "title": "Deel je auto doet voorlopig een paar dingen",
+      "description": "Je Degapp-account is gekoppeld. Hier kan je:",
+      "canDo": {
+        "simulation": "met een simulatie nagaan of je wagen kan instappen",
+        "onboarding": "je wagen inschrijven bij Dégage en je aanvraag opvolgen",
+        "help": "antwoorden vinden in het helpcentrum"
+      },
+      "elsewhere": "Wagens reserveren, je reservaties en je ledenaccount beheren doe je nog altijd op Degapp.",
+      "cta": "Naar Degapp"
     }
   },
   "chat": {
@@ -3052,7 +3068,8 @@
     "loadFailed": "Status van Degapp koppeling laden mislukt.",
     "failingTitle": "Verbinding mislukt",
     "failingDescription": "Recente aanmeldpogingen zijn mislukt. Wacht even en koppel opnieuw met je Degapp-gegevens.",
-    "sessionValidUntil": "Sessie in cache tot {date}"
+    "sessionValidUntil": "Sessie in cache tot {date}",
+    "emailAlreadyLinked": "Dit Degapp-account is al gekoppeld aan een ander account."
   },
   "carOnboardingPublic": {
     "eyebrow": "Instap wagen",
@@ -3386,6 +3403,35 @@
     "table": {
       "property": "Eigenschap",
       "description": "Beschrijving"
+    }
+  },
+  "degappConnect": {
+    "degappLabel": "Degapp",
+    "thisAppLabel": "Deel je auto",
+    "title": "Koppel Degapp aan deze app",
+    "intro": "Degapp is het Dégage-ledenplatform dat je al gebruikt. Door het te koppelen werkt deze app met je bestaande ledenaccount.",
+    "benefits": {
+      "signIn": "Log hier in met je Degapp-e-mailadres en -wachtwoord.",
+      "data": "Je ledengegevens en infosessies worden automatisch opgehaald.",
+      "secure": "Je Degapp-wachtwoord wordt versleuteld bewaard en enkel gebruikt voor acties die je zelf start."
+    },
+    "formTitle": "Je Degapp-login",
+    "formDescription": "Vul het e-mailadres en wachtwoord in waarmee je inlogt op Degapp.",
+    "failingDescription": "Je Degapp-koppeling werkt niet meer. Vul je huidige Degapp-wachtwoord in om opnieuw te koppelen.",
+    "connectedAs": "Gekoppeld aan Degapp als {email}",
+    "continue": "Verder →",
+    "noAccount": "Ik heb geen Degapp-account",
+    "loadError": "De Degapp-koppeling kon niet geladen worden. Probeer later opnieuw.",
+    "noAccountPage": {
+      "title": "Je hebt eerst een Degapp-account nodig",
+      "intro": "Voorlopig start een Dégage-lidmaatschap op Degapp. Maak daar je account aan en kom dan terug om het te koppelen.",
+      "steps": {
+        "signUp": "Registreer je op degapp.be.",
+        "wait": "Rond je registratie op Degapp af.",
+        "comeBack": "Kom hier terug en koppel je Degapp-account."
+      },
+      "signUpCta": "Registreren op degapp.be",
+      "back": "Ik heb een Degapp-account"
     }
   }
 }
