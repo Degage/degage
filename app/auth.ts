@@ -7,6 +7,8 @@ import { isMcpEnabled, mcpAudience, oauthProviderScopes } from '@/mcp/config';
 import { assertUserCanReceiveOAuthToken } from '@/mcp/auth-context';
 import { captureImmediate } from '@/integrations/posthog';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
+import { playConnectorAuth } from '@/auth-plugins/play-connector.plugin';
+import { setLocaleCookie, trackUserLoggedIn } from '@/auth-plugins/session-created';
 import { getPrismaClient } from './storage/utils';
 import { dbUserGetLocale } from './storage/user/user.read';
 import { TemplatesEnum } from './domain/email-template.model';
@@ -18,6 +20,15 @@ function isAdminDomain(email: string | null | undefined): boolean {
   if (!email) return false;
   const domain = email.split('@')[1]?.toLowerCase();
   return !!domain && (process.env.ADMIN_EMAIL_DOMAINS?.split(',') ?? []).includes(domain);
+}
+
+async function promoteVerifiedAdminDomainUser(user: { id: string; email: string; emailVerified: boolean; role?: string | null }) {
+  if (!user.emailVerified || user.role === 'admin') return;
+  if (!isAdminDomain(user.email)) return;
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { role: 'admin' },
+  });
 }
 
 export const auth = betterAuth({
@@ -69,6 +80,7 @@ export const auth = betterAuth({
   },
   plugins: [
     admin(),
+    playConnectorAuth(),
     ...(isMcpEnabled()
       ? [
           jwt(),
@@ -96,16 +108,12 @@ export const auth = betterAuth({
       create: {
         after: async (user) => {
           await captureImmediate(AnalyticsEvent.USER_SIGNED_UP, undefined, user.id);
+          await promoteVerifiedAdminDomainUser(user);
         },
       },
       update: {
         after: async (user) => {
-          if (!user.emailVerified || user.role === 'admin') return;
-          if (!isAdminDomain(user.email)) return;
-          await prisma.user.update({
-            where: { id: user.id },
-            data: { role: 'admin' },
-          });
+          await promoteVerifiedAdminDomainUser(user);
         },
       },
     },
@@ -124,21 +132,12 @@ export const auth = betterAuth({
       const userId = newSession?.user?.id;
 
       if (userId && (ctx.path.startsWith('/sign-in') || ctx.path.startsWith('/callback'))) {
-        await captureImmediate(AnalyticsEvent.USER_LOGGED_IN, { path: ctx.path }, userId);
+        await trackUserLoggedIn(ctx.path, userId);
       }
 
       // Set locale cookie after successful sign-in, sign-up, or OAuth callback
-      if (ctx.path.startsWith('/sign-in') || ctx.path.startsWith('/sign-up') || ctx.path.startsWith('/callback')) {
-        if (userId) {
-          const locale = await dbUserGetLocale(userId);
-          if (locale) {
-            ctx.setCookie('locale', locale, {
-              path: '/',
-              maxAge: 60 * 60 * 24 * 365,
-              sameSite: 'lax',
-            });
-          }
-        }
+      if (userId && (ctx.path.startsWith('/sign-in') || ctx.path.startsWith('/sign-up') || ctx.path.startsWith('/callback'))) {
+        await setLocaleCookie(ctx, userId);
       }
     }),
   },
