@@ -3,11 +3,11 @@ import { type RideStatus } from '@/domain/ride.model';
 import { parsePlayLocalDateTime } from '@/play-connector/play-local-time';
 
 export type ParsedCarRide = {
-  playReservationId: number;
+  reservationPcId: number;
   status: RideStatus;
   startsAt: Date;
   endsAt: Date;
-  degappUserId: string | null;
+  userPcId: string | null;
 };
 
 export type CalendarEventsParse = { recognized: true; rides: ParsedCarRide[] } | { recognized: false };
@@ -39,13 +39,13 @@ const reservationIdFrom = (value: unknown): number | null => {
 };
 
 const rideFromFields = (fields: { id: unknown; start: unknown; end: unknown; status: unknown; userId: unknown }): ParsedCarRide | null => {
-  const playReservationId = reservationIdFrom(fields.id);
+  const reservationPcId = reservationIdFrom(fields.id);
   const status = statusFromToken(fields.status);
   const startsAt = typeof fields.start === 'string' ? parsePlayLocalDateTime(fields.start) : null;
   const endsAt = typeof fields.end === 'string' ? parsePlayLocalDateTime(fields.end) : null;
-  if (!playReservationId || !status || !startsAt || !endsAt || endsAt <= startsAt) return null;
-  const degappUserId = fields.userId == null || fields.userId === '' ? null : String(fields.userId);
-  return { playReservationId, status, startsAt, endsAt, degappUserId };
+  if (!reservationPcId || !status || !startsAt || !endsAt || endsAt <= startsAt) return null;
+  const userPcId = fields.userId == null || fields.userId === '' ? null : String(fields.userId);
+  return { reservationPcId, status, startsAt, endsAt, userPcId };
 };
 
 const parseJsonEvents = (body: string): CalendarEventsParse | null => {
@@ -111,4 +111,4 @@ export const parseCalendarEvents = (body: string): CalendarEventsParse => {
   return { recognized: false };
 };
 
-export const calendarEventsPath = (playCarId: number): string => `/calendarevents/car?id=${playCarId}&separator=`;
+export const calendarEventsPath = (pcId: number): string => `/calendarevents/car?id=${pcId}&separator=`;

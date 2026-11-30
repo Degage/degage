@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
-import { syncSharedCarCalendar } from '@/actions/shared-car/calendar';
-import { sharedCarCalendarRequestSchema } from '@/domain/shared-car-calendar.model';
+import { syncCarCalendar } from '@/actions/car/calendar';
+import { carCalendarRequestSchema } from '@/domain/car-calendar.model';
 import { PlayConnectorActionError } from '@/domain/play-connector.errors';
 import { PlayConnectorError } from '@/play-connector/errors';
 import { responseFromCaughtError, safeParseRequestJson } from '@/api/utils';
@@ -10,13 +10,13 @@ import { withAuth } from '@/api/with-context';
 export const POST = withAuth(async (request, _context, session) => {
   const parsed = await safeParseRequestJson(request);
   if (parsed.errorResponse) return parsed.errorResponse;
-  const body = sharedCarCalendarRequestSchema.safeParse(parsed.data);
+  const body = carCalendarRequestSchema.safeParse(parsed.data);
   if (!body.success) {
     return Response.json({ code: 'validation_error', errors: body.error.issues }, { status: statusCodes.BAD_REQUEST });
   }
 
   try {
-    const calendar = await syncSharedCarCalendar(session.user.id, body.data);
+    const calendar = await syncCarCalendar(session.user.id, body.data);
     return Response.json(calendar);
   } catch (error) {
     const mapped = responseFromCaughtError(error);

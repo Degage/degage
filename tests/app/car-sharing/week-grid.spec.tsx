@@ -10,7 +10,7 @@ import { degappDateTime } from '@/app/car-sharing/degapp-time';
 
 const car = {
   id: '550e8400-e29b-41d4-a716-446655440010',
-  playCarId: 1793,
+  pcId: 1793,
   name: 'Near car',
   distanceKm: 1.7,
   brandModel: null,
@@ -37,13 +37,13 @@ describe('CarSharingWeekGrid', () => {
         period={period}
         rides={[
           {
-            sharedCarId: car.id,
+            carId: car.id,
             status: 'confirmed',
             startsAt: degappDateTime('2026-12-02 10:00')!,
             endsAt: degappDateTime('2026-12-02 12:00')!,
           },
           {
-            sharedCarId: car.id,
+            carId: car.id,
             status: 'declined',
             startsAt: degappDateTime('2026-12-02 13:00')!,
             endsAt: degappDateTime('2026-12-02 14:00')!,

@@ -5,10 +5,10 @@ import { useTranslations } from 'next-intl';
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/app/components/ui/tooltip';
 import { type TrackBlock, type WeekRide, periodBlock, rideBlock, weekContaining } from '@/app/car-sharing/week';
-import type { SharedCarSearchResult } from '@/domain/shared-car-search.model';
+import type { CarSearchResult } from '@/domain/car-search.model';
 
 type CarSharingWeekGridProps = {
-  cars: SharedCarSearchResult[];
+  cars: CarSearchResult[];
   rides: WeekRide[];
   period: { from: string; until: string };
 };
@@ -77,7 +77,7 @@ export function CarSharingWeekGrid({ cars, rides, period }: CarSharingWeekGridPr
                 <th className="w-36 px-3 py-2 font-medium whitespace-nowrap text-stone-900">{car.name}</th>
                 {days.map((day) => {
                   const reserved = rides
-                    .filter((ride) => ride.sharedCarId === car.id)
+                    .filter((ride) => ride.carId === car.id)
                     .flatMap((ride) => {
                       const block = rideBlock(ride, day);
                       return block ? [block] : [];

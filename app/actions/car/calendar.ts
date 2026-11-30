@@ -1,58 +1,58 @@
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
-import { type SharedCarCalendarRequest, type SharedCarCalendarRide, sharedCarCalendarRequestSchema } from '@/domain/shared-car-calendar.model';
+import { type CarCalendarRequest, type CarCalendarRide, carCalendarRequestSchema } from '@/domain/car-calendar.model';
 import { fetchPlay } from '@/play-connector/client';
 import { type ParsedCarRide, calendarEventsPath, parseCalendarEvents } from '@/play-connector/parsers/calendar-events.parser';
-import { dbRideReplaceForSharedCar } from '@/storage/ride/ride.replace-for-shared-car';
-import { type SharedCarIdentity, dbSharedCarFindByPlayCarIds } from '@/storage/shared-car/shared-car.find-by-play-car-ids';
-import { dbUserFindIdsByDegappUserIds } from '@/storage/user/user.find-by-degapp-user-ids';
+import { dbRideReplaceForCar } from '@/storage/ride/ride.replace-for-car';
+import { type CarIdentity, dbCarFindByPcIds } from '@/storage/car/car.find-by-pc-ids';
+import { dbUserFindIdsByPcIds } from '@/storage/user/user.find-by-pc-ids';
 
-export type SharedCarCalendar = {
+export type CarCalendar = {
   available: boolean;
-  cars: SharedCarIdentity[];
-  rides: SharedCarCalendarRide[];
+  cars: CarIdentity[];
+  rides: CarCalendarRide[];
 };
 
-const unavailable = (): SharedCarCalendar => ({ available: false, cars: [], rides: [] });
+const unavailable = (): CarCalendar => ({ available: false, cars: [], rides: [] });
 
-export const syncSharedCarCalendar = async (userId: string, request: SharedCarCalendarRequest): Promise<SharedCarCalendar> => {
-  const playCarIds = [...new Set(sharedCarCalendarRequestSchema.parse(request).playCarIds)];
-  const known = await dbSharedCarFindByPlayCarIds(playCarIds);
-  const byPlayCarId = new Map(known.map((car) => [car.playCarId, car]));
-  const cars = playCarIds.flatMap((playCarId) => {
-    const car = byPlayCarId.get(playCarId);
+export const syncCarCalendar = async (userId: string, request: CarCalendarRequest): Promise<CarCalendar> => {
+  const pcIds = [...new Set(carCalendarRequestSchema.parse(request).pcIds)];
+  const known = await dbCarFindByPcIds(pcIds);
+  const byPcId = new Map(known.map((car) => [car.pcId, car]));
+  const cars = pcIds.flatMap((pcId) => {
+    const car = byPcId.get(pcId);
     return car ? [car] : [];
   });
   if (cars.length === 0) return unavailable();
 
   const { cookieHeader } = await getPlaySessionCookie(userId);
-  const parsed: { car: SharedCarIdentity; rides: ParsedCarRide[] }[] = [];
+  const parsed: { car: CarIdentity; rides: ParsedCarRide[] }[] = [];
   for (const car of cars) {
-    const { html } = await fetchPlay(calendarEventsPath(car.playCarId), cookieHeader);
+    const { html } = await fetchPlay(calendarEventsPath(car.pcId), cookieHeader);
     const events = parseCalendarEvents(html);
     if (!events.recognized) return unavailable();
     parsed.push({ car, rides: events.rides });
   }
 
-  const degappUserIds = [...new Set(parsed.flatMap((item) => item.rides.flatMap((ride) => (ride.degappUserId ? [ride.degappUserId] : []))))];
-  const borrowers = await dbUserFindIdsByDegappUserIds(degappUserIds);
-  const borrowerByDegappUserId = new Map(borrowers.map((borrower) => [borrower.degappUserId, borrower.id]));
+  const userPcIds = [...new Set(parsed.flatMap((item) => item.rides.flatMap((ride) => (ride.userPcId ? [ride.userPcId] : []))))];
+  const borrowers = await dbUserFindIdsByPcIds(userPcIds);
+  const borrowerByPcId = new Map(borrowers.map((borrower) => [borrower.pcId, borrower.id]));
 
-  const rides: SharedCarCalendarRide[] = [];
+  const rides: CarCalendarRide[] = [];
   for (const item of parsed) {
-    const saved = await dbRideReplaceForSharedCar(
+    const saved = await dbRideReplaceForCar(
       item.car.id,
       item.rides.map((ride) => ({
-        sharedCarId: item.car.id,
-        borrowerId: ride.degappUserId ? (borrowerByDegappUserId.get(ride.degappUserId) ?? null) : null,
+        carId: item.car.id,
+        borrowerId: ride.userPcId ? (borrowerByPcId.get(ride.userPcId) ?? null) : null,
         status: ride.status,
         startsAt: ride.startsAt,
         endsAt: ride.endsAt,
-        playReservationId: ride.playReservationId,
+        reservationPcId: ride.reservationPcId,
       })),
     );
     rides.push(
       ...saved.flatMap((ride) =>
-        ride.id ? [{ id: ride.id, sharedCarId: ride.sharedCarId, status: ride.status, startsAt: ride.startsAt, endsAt: ride.endsAt }] : [],
+        ride.id ? [{ id: ride.id, carId: ride.carId, status: ride.status, startsAt: ride.startsAt, endsAt: ride.endsAt }] : [],
       ),
     );
   }

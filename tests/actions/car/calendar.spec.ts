@@ -6,33 +6,33 @@ vi.mock('@/actions/play-connector/get-session-cookie', () => ({
 vi.mock('@/play-connector/client', () => ({
   fetchPlay: vi.fn(),
 }));
-vi.mock('@/storage/shared-car/shared-car.find-by-play-car-ids', () => ({
-  dbSharedCarFindByPlayCarIds: vi.fn(),
+vi.mock('@/storage/car/car.find-by-pc-ids', () => ({
+  dbCarFindByPcIds: vi.fn(),
 }));
-vi.mock('@/storage/user/user.find-by-degapp-user-ids', () => ({
-  dbUserFindIdsByDegappUserIds: vi.fn(),
+vi.mock('@/storage/user/user.find-by-pc-ids', () => ({
+  dbUserFindIdsByPcIds: vi.fn(),
 }));
-vi.mock('@/storage/ride/ride.replace-for-shared-car', () => ({
-  dbRideReplaceForSharedCar: vi.fn(),
+vi.mock('@/storage/ride/ride.replace-for-car', () => ({
+  dbRideReplaceForCar: vi.fn(),
 }));
 
-import { syncSharedCarCalendar } from '@/actions/shared-car/calendar';
+import { syncCarCalendar } from '@/actions/car/calendar';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 import { fetchPlay } from '@/play-connector/client';
-import { dbSharedCarFindByPlayCarIds } from '@/storage/shared-car/shared-car.find-by-play-car-ids';
-import { dbUserFindIdsByDegappUserIds } from '@/storage/user/user.find-by-degapp-user-ids';
-import { dbRideReplaceForSharedCar } from '@/storage/ride/ride.replace-for-shared-car';
+import { dbCarFindByPcIds } from '@/storage/car/car.find-by-pc-ids';
+import { dbUserFindIdsByPcIds } from '@/storage/user/user.find-by-pc-ids';
+import { dbRideReplaceForCar } from '@/storage/ride/ride.replace-for-car';
 
-const car = { id: '550e8400-e29b-41d4-a716-446655440010', playCarId: 1793, name: 'Near car' };
-const borrower = { id: '550e8400-e29b-41d4-a716-446655440011', degappUserId: '42' };
+const car = { id: '550e8400-e29b-41d4-a716-446655440010', pcId: 1793, name: 'Near car' };
+const borrower = { id: '550e8400-e29b-41d4-a716-446655440011', pcId: '42' };
 
-describe('syncSharedCarCalendar', () => {
+describe('syncCarCalendar', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(getPlaySessionCookie).mockResolvedValue({ cookieHeader: 'PLAY_SESSION=1' });
-    vi.mocked(dbSharedCarFindByPlayCarIds).mockResolvedValue([car]);
-    vi.mocked(dbUserFindIdsByDegappUserIds).mockResolvedValue([borrower]);
-    vi.mocked(dbRideReplaceForSharedCar).mockImplementation(async (_sharedCarId, rides) =>
+    vi.mocked(dbCarFindByPcIds).mockResolvedValue([car]);
+    vi.mocked(dbUserFindIdsByPcIds).mockResolvedValue([borrower]);
+    vi.mocked(dbRideReplaceForCar).mockImplementation(async (_carId, rides) =>
       rides.map((ride, index) => ({
         ...ride,
         id: `550e8400-e29b-41d4-a716-44665544001${index}`,
@@ -49,19 +49,19 @@ describe('syncSharedCarCalendar', () => {
       status: 200,
     });
 
-    const calendar = await syncSharedCarCalendar('user-1', { playCarIds: [1793] });
+    const calendar = await syncCarCalendar('user-1', { pcIds: [1793] });
 
     expect(fetchPlay).toHaveBeenCalledTimes(1);
     expect(fetchPlay).toHaveBeenCalledWith('/calendarevents/car?id=1793&separator=', 'PLAY_SESSION=1');
-    expect(dbRideReplaceForSharedCar).toHaveBeenCalledWith(car.id, [
+    expect(dbRideReplaceForCar).toHaveBeenCalledWith(car.id, [
       expect.objectContaining({
-        sharedCarId: car.id,
+        carId: car.id,
         borrowerId: borrower.id,
         status: 'confirmed',
-        playReservationId: 123,
+        reservationPcId: 123,
       }),
     ]);
-    const stored = vi.mocked(dbRideReplaceForSharedCar).mock.calls[0]?.[1][0];
+    const stored = vi.mocked(dbRideReplaceForCar).mock.calls[0]?.[1][0];
     expect(stored !== undefined && stored.startsAt < stored.endsAt).toBe(true);
     expect(calendar.available).toBe(true);
     expect(calendar.cars).toEqual([car]);
@@ -69,16 +69,13 @@ describe('syncSharedCarCalendar', () => {
   });
 
   it('stops after one unrecognized body and does not store rides', async () => {
-    vi.mocked(dbSharedCarFindByPlayCarIds).mockResolvedValue([
-      car,
-      { id: '550e8400-e29b-41d4-a716-446655440012', playCarId: 1401, name: 'Far car' },
-    ]);
+    vi.mocked(dbCarFindByPcIds).mockResolvedValue([car, { id: '550e8400-e29b-41d4-a716-446655440012', pcId: 1401, name: 'Far car' }]);
     vi.mocked(fetchPlay).mockResolvedValue({ html: '<div>not intervals</div>', status: 200 });
 
-    const calendar = await syncSharedCarCalendar('user-1', { playCarIds: [1793, 1401] });
+    const calendar = await syncCarCalendar('user-1', { pcIds: [1793, 1401] });
 
     expect(fetchPlay).toHaveBeenCalledTimes(1);
-    expect(dbRideReplaceForSharedCar).not.toHaveBeenCalled();
+    expect(dbRideReplaceForCar).not.toHaveBeenCalled();
     expect(calendar).toEqual({ available: false, cars: [], rides: [] });
   });
 });

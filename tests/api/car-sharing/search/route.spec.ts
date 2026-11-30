@@ -8,8 +8,8 @@ vi.mock('@/auth', () => ({
   },
 }));
 
-vi.mock('@/actions/shared-car/search', () => ({
-  searchAvailableSharedCars: vi.fn(),
+vi.mock('@/actions/car/search', () => ({
+  searchAvailableCars: vi.fn(),
 }));
 
 vi.mock('next/headers', () => ({
@@ -19,7 +19,7 @@ vi.mock('next/headers', () => ({
 
 import { POST } from '@/api/car-sharing/search/route';
 import { auth } from '@/auth';
-import { searchAvailableSharedCars } from '@/actions/shared-car/search';
+import { searchAvailableCars } from '@/actions/car/search';
 
 const mockUser = {
   id: 'user-id',
@@ -55,15 +55,15 @@ describe('POST /api/car-sharing/search', () => {
     const response = await POST(request({ from: '2026-12-03T18:00', until: '2026-12-02T10:00' }) as never, {} as never);
 
     expect(response.status).toBe(400);
-    expect(searchAvailableSharedCars).not.toHaveBeenCalled();
+    expect(searchAvailableCars).not.toHaveBeenCalled();
   });
 
   it('returns the cars in Degapp order', async () => {
     vi.mocked(auth.api.getSession).mockResolvedValueOnce({ user: mockUser, session: {} } as never);
-    vi.mocked(searchAvailableSharedCars).mockResolvedValueOnce([
+    vi.mocked(searchAvailableCars).mockResolvedValueOnce([
       {
         id: '550e8400-e29b-41d4-a716-446655440010',
-        playCarId: 1793,
+        pcId: 1793,
         name: 'Near car',
         distanceKm: 1.7,
         brandModel: null,
@@ -84,7 +84,7 @@ describe('POST /api/car-sharing/search', () => {
       cars: [
         {
           id: '550e8400-e29b-41d4-a716-446655440010',
-          playCarId: 1793,
+          pcId: 1793,
           name: 'Near car',
           distanceKm: 1.7,
           brandModel: null,

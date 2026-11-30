@@ -1,6 +1,6 @@
 import { logger } from '@/lib/logger';
-import { searchAvailableSharedCars } from '@/actions/shared-car/search';
-import { sharedCarSearchPeriodSchema } from '@/domain/shared-car-search.model';
+import { searchAvailableCars } from '@/actions/car/search';
+import { carSearchPeriodSchema } from '@/domain/car-search.model';
 import { PlayConnectorActionError } from '@/domain/play-connector.errors';
 import { PlayConnectorError } from '@/play-connector/errors';
 import { responseFromCaughtError, safeParseRequestJson } from '@/api/utils';
@@ -10,13 +10,13 @@ import { withAuth } from '@/api/with-context';
 export const POST = withAuth(async (request, _context, session) => {
   const parsed = await safeParseRequestJson(request);
   if (parsed.errorResponse) return parsed.errorResponse;
-  const period = sharedCarSearchPeriodSchema.safeParse(parsed.data);
+  const period = carSearchPeriodSchema.safeParse(parsed.data);
   if (!period.success) {
     return Response.json({ code: 'validation_error', errors: period.error.issues }, { status: statusCodes.BAD_REQUEST });
   }
 
   try {
-    const cars = await searchAvailableSharedCars(session.user.id, period.data);
+    const cars = await searchAvailableCars(session.user.id, period.data);
     return Response.json({ cars });
   } catch (error) {
     const mapped = responseFromCaughtError(error);

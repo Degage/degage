@@ -21,11 +21,11 @@ describe('parseCalendarEvents', () => {
     if (!parsed.recognized) return;
     expect(parsed.rides).toEqual([
       {
-        playReservationId: 123,
+        reservationPcId: 123,
         status: 'confirmed',
         startsAt: new Date('2026-12-02T09:00:00.000Z'),
         endsAt: new Date('2026-12-02T11:00:00.000Z'),
-        degappUserId: '42',
+        userPcId: '42',
       },
     ]);
   });
@@ -35,9 +35,9 @@ describe('parseCalendarEvents', () => {
     expect(parsed.recognized).toBe(true);
     if (!parsed.recognized) return;
     expect(parsed.rides[0]).toMatchObject({
-      playReservationId: 456,
+      reservationPcId: 456,
       status: 'requested',
-      degappUserId: null,
+      userPcId: null,
       startsAt: new Date('2026-12-02T13:00:00.000Z'),
       endsAt: new Date('2026-12-02T15:00:00.000Z'),
     });

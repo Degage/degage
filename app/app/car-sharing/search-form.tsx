@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 
 import { CarSharingWeekGrid } from '@/app/car-sharing/week-grid';
 import type { WeekRide } from '@/app/car-sharing/week';
-import { SHARED_CAR_WEEK_LIMIT } from '@/domain/shared-car-calendar.model';
-import type { SharedCarSearchResult } from '@/domain/shared-car-search.model';
+import { CAR_WEEK_LIMIT } from '@/domain/car-calendar.model';
+import type { CarSearchResult } from '@/domain/car-search.model';
 import type { RideStatus } from '@/domain/ride.model';
 
 const pad = (value: number): string => String(value).padStart(2, '0');
@@ -34,20 +34,20 @@ const buttonClassName = [
 
 type CalendarResponse = {
   available?: boolean;
-  rides?: Array<{ sharedCarId: string; status: RideStatus; startsAt: string; endsAt: string }>;
+  rides?: Array<{ carId: string; status: RideStatus; startsAt: string; endsAt: string }>;
 };
 
 export function CarSharingSearchForm() {
   const t = useTranslations('carSharingPage');
   const [period, setPeriod] = useState(defaultPeriod);
-  const [cars, setCars] = useState<SharedCarSearchResult[] | null>(null);
+  const [cars, setCars] = useState<CarSearchResult[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [failed, setFailed] = useState(false);
   const [week, setWeek] = useState<'hidden' | 'loading' | 'ready' | 'unavailable'>('hidden');
   const [weekRides, setWeekRides] = useState<WeekRide[]>([]);
   const requestId = useRef(0);
 
-  const loadWeek = async (nearest: SharedCarSearchResult[], id: number) => {
+  const loadWeek = async (nearest: CarSearchResult[], id: number) => {
     if (nearest.length === 0) {
       setWeek('hidden');
       return;
@@ -57,7 +57,7 @@ export function CarSharingSearchForm() {
       const response = await fetch('/api/car-sharing/calendar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ playCarIds: nearest.map((car) => car.playCarId) }),
+        body: JSON.stringify({ pcIds: nearest.map((car) => car.pcId) }),
       });
       if (id !== requestId.current) return;
       if (!response.ok) throw new Error('calendar failed');
@@ -69,7 +69,7 @@ export function CarSharingSearchForm() {
       }
       setWeekRides(
         (data.rides ?? []).map((ride) => ({
-          sharedCarId: ride.sharedCarId,
+          carId: ride.carId,
           status: ride.status,
           startsAt: new Date(ride.startsAt),
           endsAt: new Date(ride.endsAt),
@@ -98,10 +98,10 @@ export function CarSharingSearchForm() {
       });
       if (id !== requestId.current) return;
       if (!response.ok) throw new Error('search failed');
-      const data = (await response.json()) as { cars?: SharedCarSearchResult[] };
+      const data = (await response.json()) as { cars?: CarSearchResult[] };
       const found = data.cars ?? [];
       setCars(found);
-      void loadWeek(found.slice(0, SHARED_CAR_WEEK_LIMIT), id);
+      void loadWeek(found.slice(0, CAR_WEEK_LIMIT), id);
     } catch {
       if (id !== requestId.current) return;
       setCars(null);
@@ -112,7 +112,7 @@ export function CarSharingSearchForm() {
     }
   };
 
-  const weekCars = (cars ?? []).slice(0, SHARED_CAR_WEEK_LIMIT);
+  const weekCars = (cars ?? []).slice(0, CAR_WEEK_LIMIT);
 
   return (
     <div className="mt-8">
