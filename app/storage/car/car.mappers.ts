@@ -1,10 +1,10 @@
-import { SharedCar } from '@/domain/shared-car.model';
+import { Car } from '@/domain/car.model';
 import { Prisma } from '@/storage/client/client';
 
-export const dbSharedCarToDomain = (car: Prisma.SharedCarGetPayload<object>): SharedCar => {
+export const dbCarToDomain = (car: Prisma.CarGetPayload<object>): Car => {
   return {
     id: car.id,
-    playCarId: car.playCarId,
+    pcId: car.pcId,
     name: car.name,
     ownerUserId: car.ownerUserId,
     onboardingId: car.onboardingId,

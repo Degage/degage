@@ -1,38 +1,38 @@
 import {
-  type SharedCarSearchPeriod,
-  type SharedCarSearchResult,
-  sharedCarSearchPeriodSchema,
-  sharedCarSearchResultSchema,
-  toDegappPeriod,
-} from '@/domain/shared-car-search.model';
+  type CarSearchPeriod,
+  type CarSearchResult,
+  carSearchPeriodSchema,
+  carSearchResultSchema,
+  toPlayPeriod,
+} from '@/domain/car-search.model';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 import { fetchPlay } from '@/play-connector/client';
 import { calendarListPath, parseCalendarList } from '@/play-connector/parsers/calendar-list.parser';
 import { dbCarOnboardingFindByCarPcIds } from '@/storage/car-onboarding/car-onboarding.find-by-car-pc-ids';
-import { dbSharedCarUpsertByPlayCarId } from '@/storage/shared-car/shared-car.upsert';
+import { dbCarUpsertByPcId } from '@/storage/car/car.upsert';
 
-export const searchAvailableSharedCars = async (userId: string, period: SharedCarSearchPeriod): Promise<SharedCarSearchResult[]> => {
-  const validated = sharedCarSearchPeriodSchema.parse(period);
+export const searchAvailableCars = async (userId: string, period: CarSearchPeriod): Promise<CarSearchResult[]> => {
+  const validated = carSearchPeriodSchema.parse(period);
   const { cookieHeader } = await getPlaySessionCookie(userId);
-  const path = calendarListPath(toDegappPeriod(validated.from), toDegappPeriod(validated.until), validated.limit);
+  const path = calendarListPath(toPlayPeriod(validated.from), toPlayPeriod(validated.until), validated.limit);
   const { html } = await fetchPlay(path, cookieHeader);
   const available = parseCalendarList(html).slice(0, validated.limit);
-  const links = await dbCarOnboardingFindByCarPcIds(available.map((car) => car.playCarId));
-  const linkByPlayCarId = new Map(links.map((link) => [link.carPcId, link]));
+  const links = await dbCarOnboardingFindByCarPcIds(available.map((car) => car.pcId));
+  const linkByPcId = new Map(links.map((link) => [link.carPcId, link]));
 
-  const results: SharedCarSearchResult[] = [];
+  const results: CarSearchResult[] = [];
   for (const car of available) {
-    const link = linkByPlayCarId.get(car.playCarId);
-    const saved = await dbSharedCarUpsertByPlayCarId({
-      playCarId: car.playCarId,
+    const link = linkByPcId.get(car.pcId);
+    const saved = await dbCarUpsertByPcId({
+      pcId: car.pcId,
       name: car.name,
       ownerUserId: link?.ownerId ?? null,
       onboardingId: link?.id ?? null,
     });
     results.push(
-      sharedCarSearchResultSchema.parse({
+      carSearchResultSchema.parse({
         id: saved.id,
-        playCarId: saved.playCarId,
+        pcId: saved.pcId,
         name: saved.name,
         distanceKm: car.distanceKm,
         brandModel: car.brandModel,

@@ -47,12 +47,12 @@ describe('userSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('defaults a missing Degapp user id to null', () => {
-    const { degappUserId: _ignored, ...withoutDegappUserId } = user();
-    const result = userSchema.safeParse(withoutDegappUserId);
+  it('defaults a missing Play user id to null', () => {
+    const { pcId: _ignored, ...withoutPcId } = user();
+    const result = userSchema.safeParse(withoutPcId);
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.degappUserId).toBeNull();
+      expect(result.data.pcId).toBeNull();
     }
   });
 

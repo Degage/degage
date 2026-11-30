@@ -4,12 +4,12 @@ CREATE TYPE "RideStatus" AS ENUM ('requested', 'confirmed', 'declined');
 -- CreateTable
 CREATE TABLE "ride" (
     "id" TEXT NOT NULL,
-    "sharedCarId" TEXT NOT NULL,
+    "carId" TEXT NOT NULL,
     "borrowerId" TEXT,
     "status" "RideStatus" NOT NULL,
     "startsAt" TIMESTAMP(3) NOT NULL,
     "endsAt" TIMESTAMP(3) NOT NULL,
-    "playReservationId" INTEGER,
+    "reservationPcId" INTEGER,
     "lastSyncedAt" TIMESTAMP(3) NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -18,10 +18,10 @@ CREATE TABLE "ride" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "ride_playReservationId_key" ON "ride"("playReservationId");
+CREATE UNIQUE INDEX "ride_reservationPcId_key" ON "ride"("reservationPcId");
 
 -- AddForeignKey
-ALTER TABLE "ride" ADD CONSTRAINT "ride_sharedCarId_fkey" FOREIGN KEY ("sharedCarId") REFERENCES "shared_car"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "ride" ADD CONSTRAINT "ride_carId_fkey" FOREIGN KEY ("carId") REFERENCES "car"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "ride" ADD CONSTRAINT "ride_borrowerId_fkey" FOREIGN KEY ("borrowerId") REFERENCES "user"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

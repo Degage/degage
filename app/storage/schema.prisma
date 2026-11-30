@@ -203,7 +203,7 @@ model CarOnboarding {
   shareStartDate      DateTime?
   carName             String?
   carPcId             Int?
-  sharedCar           SharedCar?
+  car                 Car?
   gsheetRowNumber     Int?
   preparationConfirmedAt DateTime?
   lastPreparationNudgeEmail DateTime?
@@ -516,7 +516,7 @@ model User {
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @default(now()) @updatedAt
   role          String?
-  degappUserId  String?            @unique
+  pcId          String?            @unique
   banned        Boolean?           @default(false)
   banReason     String?
   banExpires    DateTime?
@@ -530,7 +530,7 @@ model User {
   oauthconsents      OauthConsent[]
   playConnector      PlayConnector?
   carOnboardings     CarOnboarding[]
-  sharedCars         SharedCar[]
+  cars               Car[]
   ridesAsBorrower    Ride[]             @relation("RideBorrower")
   contracts          Contract[]
   contractTypesAsDefaultSignee ContractType[] @relation("ContractTypeDefaultSignee")
@@ -540,9 +540,9 @@ model User {
   @@map("user")
 }
 
-model SharedCar {
+model Car {
   id           String         @id @default(uuid())
-  playCarId    Int            @unique
+  pcId         Int            @unique
   name         String
   ownerUserId  String?
   owner        User?          @relation(fields: [ownerUserId], references: [id], onDelete: Restrict)
@@ -552,7 +552,7 @@ model SharedCar {
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
-  @@map("shared_car")
+  @@map("car")
 }
 
 enum RideStatus {
@@ -563,14 +563,14 @@ enum RideStatus {
 
 model Ride {
   id                String     @id @default(uuid())
-  sharedCarId       String
-  sharedCar         SharedCar  @relation(fields: [sharedCarId], references: [id], onDelete: Restrict)
+  carId             String
+  car               Car        @relation(fields: [carId], references: [id], onDelete: Restrict)
   borrowerId        String?
   borrower          User?      @relation("RideBorrower", fields: [borrowerId], references: [id], onDelete: Restrict)
   status            RideStatus
   startsAt          DateTime
   endsAt            DateTime
-  playReservationId Int?       @unique
+  reservationPcId   Int?       @unique
   lastSyncedAt      DateTime
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt

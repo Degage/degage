@@ -19,7 +19,7 @@ describe('parseCalendarList', () => {
   it('keeps Degapp order and reads the distance', () => {
     expect(parseCalendarList(calendarListHtml)).toEqual([
       {
-        playCarId: 1793,
+        pcId: 1793,
         name: 'Near car',
         distanceKm: 1.7,
         brandModel: null,
@@ -32,7 +32,7 @@ describe('parseCalendarList', () => {
         features: [],
       },
       {
-        playCarId: 1401,
+        pcId: 1401,
         name: 'Far car',
         distanceKm: 12.4,
         brandModel: null,

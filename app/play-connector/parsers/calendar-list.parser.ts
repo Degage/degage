@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
 
 export type PlayAvailableCar = {
-  playCarId: number;
+  pcId: number;
   name: string;
   distanceKm: number;
   brandModel: string | null;
@@ -92,9 +92,9 @@ export const parseCalendarList = (html: string): PlayAvailableCar[] => {
     const distanceMatch = distanceText?.match(DISTANCE_PATTERN);
     if (!idMatch || !name || !distanceMatch) return;
 
-    const playCarId = Number(idMatch[1]);
+    const pcId = Number(idMatch[1]);
     const distanceKm = Number(distanceMatch[1].replace(',', '.'));
-    if (!Number.isInteger(playCarId) || playCarId <= 0 || Number.isNaN(distanceKm)) return;
+    if (!Number.isInteger(pcId) || pcId <= 0 || Number.isNaN(distanceKm)) return;
 
     const reserveText = collapseText($(row).find('a[href*="/reservation/create"]').first().parent().text());
     const brandModel = reserveText.replace(/^(Reserveer|Réserver|Reserve)\s+/i, '') || null;
@@ -104,7 +104,7 @@ export const parseCalendarList = (html: string): PlayAvailableCar[] => {
       .get()
       .filter(Boolean);
 
-    cars.push({ playCarId, name, distanceKm, ...detailsFromLabels(labels), brandModel });
+    cars.push({ pcId, name, distanceKm, ...detailsFromLabels(labels), brandModel });
   });
 
   return cars;
