@@ -68,7 +68,6 @@ describe('startCarOnboardingContract', () => {
       image: null,
       locale: 'en',
       role: null,
-      pcId: null,
       banned: false,
       banReason: null,
       banExpires: null,

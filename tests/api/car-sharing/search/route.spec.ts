@@ -62,7 +62,6 @@ describe('POST /api/car-sharing/search', () => {
     vi.mocked(auth.api.getSession).mockResolvedValueOnce({ user: mockUser, session: {} } as never);
     vi.mocked(searchAvailableCars).mockResolvedValueOnce([
       {
-        id: '550e8400-e29b-41d4-a716-446655440010',
         pcId: 1793,
         name: 'Near car',
         distanceKm: 1.7,
@@ -83,7 +82,6 @@ describe('POST /api/car-sharing/search', () => {
     expect(await response.json()).toEqual({
       cars: [
         {
-          id: '550e8400-e29b-41d4-a716-446655440010',
           pcId: 1793,
           name: 'Near car',
           distanceKm: 1.7,

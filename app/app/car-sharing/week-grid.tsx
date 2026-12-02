@@ -73,11 +73,11 @@ export function CarSharingWeekGrid({ cars, rides, period }: CarSharingWeekGridPr
           </thead>
           <tbody>
             {cars.map((car) => (
-              <tr key={car.id} className="border-b border-stone-100 last:border-b-0">
+              <tr key={car.pcId} className="border-b border-stone-100 last:border-b-0">
                 <th className="w-36 px-3 py-2 font-medium whitespace-nowrap text-stone-900">{car.name}</th>
                 {days.map((day) => {
                   const reserved = rides
-                    .filter((ride) => ride.carId === car.id)
+                    .filter((ride) => ride.carPcId === car.pcId)
                     .flatMap((ride) => {
                       const block = rideBlock(ride, day);
                       return block ? [block] : [];

@@ -34,7 +34,7 @@ const buttonClassName = [
 
 type CalendarResponse = {
   available?: boolean;
-  rides?: Array<{ carId: string; status: RideStatus; startsAt: string; endsAt: string }>;
+  rides?: Array<{ carPcId: number; status: RideStatus; startsAt: string; endsAt: string }>;
 };
 
 export function CarSharingSearchForm() {
@@ -69,7 +69,7 @@ export function CarSharingSearchForm() {
       }
       setWeekRides(
         (data.rides ?? []).map((ride) => ({
-          carId: ride.carId,
+          carPcId: ride.carPcId,
           status: ride.status,
           startsAt: new Date(ride.startsAt),
           endsAt: new Date(ride.endsAt),
@@ -157,7 +157,7 @@ export function CarSharingSearchForm() {
                 car.doors ? t('doors', { count: car.doors }) : null,
               ].filter((fact) => fact != null);
               return (
-                <li key={car.id} className="rounded-2xl border border-stone-200 bg-white p-4">
+                <li key={car.pcId} className="rounded-2xl border border-stone-200 bg-white p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold text-stone-900">

@@ -14,8 +14,7 @@ export type CarCalendarRequest = z.infer<typeof carCalendarRequestSchema>;
 
 export const carCalendarRideSchema = z
   .object({
-    id: z.uuid(),
-    carId: z.uuid(),
+    carPcId: z.number().int().positive(),
     status: rideStatusSchema,
     startsAt: z.coerce.date(),
     endsAt: z.coerce.date(),

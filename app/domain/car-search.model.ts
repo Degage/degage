@@ -17,7 +17,6 @@ export type CarSearchPeriod = z.input<typeof carSearchPeriodSchema>;
 
 export const carSearchResultSchema = z
   .object({
-    id: z.uuid(),
     pcId: z.number().int().positive(),
     name: z.string().min(1),
     distanceKm: z.number().nonnegative(),

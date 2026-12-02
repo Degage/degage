@@ -10,7 +10,7 @@ export type WeekDay = {
 };
 
 export type WeekRide = {
-  carId: string;
+  carPcId: number;
   status: RideStatus;
   startsAt: Date;
   endsAt: Date;
