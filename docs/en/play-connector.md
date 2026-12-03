@@ -136,7 +136,7 @@ match on an inactive catalog row includes `isActive: false`.
 | `PUT`    | `/api/car-onboardings/{id}/play-connector` | Link credentials during car onboarding; on success fetches Play profile and pre-fills empty `street`, `town` (by zip + city), and `phone` on the onboarding |
 
 A Play email can be linked to only one app account. `PUT /api/play-connector` returns `409` with code `play_email_already_linked` when another
-user already linked it. Play emails are stored in lowercase.
+user already linked it, or when another user already signs in with that email. Play emails are stored in lowercase.
 
 ## Sign-in and sign-up with Play credentials
 

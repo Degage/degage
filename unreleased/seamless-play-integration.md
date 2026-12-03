@@ -10,6 +10,7 @@
 - Removed: the sign-in choice between Degapp and owner onboarding; the sign-in button now opens the sign-in page directly.
 - Added: a dedicated page explains how this app and Degapp connect, with a page for people who do not have a Degapp account yet.
 - Changed: a Degapp account can be linked to only one account in this app.
+- Fixed: you cannot link a Degapp email that another account already uses to sign in.
 
 ### Technical
 
