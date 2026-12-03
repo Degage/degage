@@ -540,7 +540,7 @@ model PlayConnector {
   id                     String    @id @default(uuid())
   userId                 String    @unique
   user                   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  email                  String
+  email                  String    @unique
   encryptedPassword      String
   encryptedSessionCookie String?
   sessionExpiresAt       DateTime?
@@ -550,7 +550,6 @@ model PlayConnector {
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
-  @@index([email])
   @@map("play_connector")
 }
 

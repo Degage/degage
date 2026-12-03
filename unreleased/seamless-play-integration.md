@@ -17,4 +17,4 @@
 
 - Added the `playConnectorAuth` better-auth plugin: a Play fallback after `/sign-in/email` and a Play-aware hook before `/sign-up/email`.
 - Play logins now time out after 8 seconds.
-- Play connector emails are stored in lowercase and indexed. Existing rows with mixed-case emails still match, because lookups ignore case.
+- Play connector emails are stored in lowercase and the column is unique. Lookups match that exact value, so the unique index is used.

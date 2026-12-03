@@ -13,21 +13,18 @@ describe('dbPlayConnectorReadByEmail', () => {
     vi.clearAllMocks();
   });
 
-  it('looks up the connector by email, ignoring case', async () => {
+  it('looks up the connector by the lowercased email', async () => {
     const row = playConnectorRecord({ email: 'member@example.com' });
-    const findFirst = vi.fn().mockResolvedValueOnce(row);
-    vi.mocked(getPrismaClient).mockReturnValue({ playConnector: { findFirst } } as never);
+    const findUnique = vi.fn().mockResolvedValueOnce(row);
+    vi.mocked(getPrismaClient).mockReturnValue({ playConnector: { findUnique } } as never);
 
     await expect(dbPlayConnectorReadByEmail(' Member@Example.com ')).resolves.toBe(row);
-    expect(findFirst).toHaveBeenCalledWith({
-      where: { email: { equals: 'Member@Example.com', mode: 'insensitive' } },
-      orderBy: { updatedAt: 'desc' },
-    });
+    expect(findUnique).toHaveBeenCalledWith({ where: { email: 'member@example.com' } });
   });
 
   it('returns null when no connector uses the email', async () => {
-    const findFirst = vi.fn().mockResolvedValueOnce(null);
-    vi.mocked(getPrismaClient).mockReturnValue({ playConnector: { findFirst } } as never);
+    const findUnique = vi.fn().mockResolvedValueOnce(null);
+    vi.mocked(getPrismaClient).mockReturnValue({ playConnector: { findUnique } } as never);
 
     await expect(dbPlayConnectorReadByEmail('nobody@example.com')).resolves.toBeNull();
   });
