@@ -1,3 +1,5 @@
+import { degappConnectHref } from '@/app/degapp-connect/paths';
+
 export const CAR_SHARING_PATH = '/app/car-sharing';
 export const CAR_SHARING_HOME_PATH = '/app';
 
@@ -12,7 +14,7 @@ export const carSharingAccess = (signedIn: boolean, flag: CarSharingFlag): CarSh
   return 'page';
 };
 
-export const carSharingConnectHref = `/app/account/settings?tab=play-connector&redirectTo=${encodeURIComponent(CAR_SHARING_PATH)}`;
+export const carSharingConnectHref = degappConnectHref(CAR_SHARING_PATH);
 
 export const CAR_SHARING_DASHBOARD_PATH = '/app/dashboard';
 

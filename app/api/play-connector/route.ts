@@ -5,7 +5,7 @@ import { logger } from '@/lib/logger';
 import { disconnectPlayConnector } from '@/actions/play-connector/disconnect';
 import { linkPlayConnector } from '@/actions/play-connector/link';
 import { readPlayConnectorStatus } from '@/actions/play-connector/read-status';
-import { PlayConnectorActionError } from '@/domain/play-connector.errors';
+import { PlayConnectorActionError, playConnectorActionErrorCodes } from '@/domain/play-connector.errors';
 import { playConnectorLinkInputSchema } from '@/domain/play-connector.model';
 import { safeParseRequestJson } from '@/api/utils';
 import { statusCodes } from '@/api/status-codes';
@@ -31,6 +31,9 @@ export const PUT = withAuth(async (request: NextRequest, _context, session) => {
   } catch (error) {
     if (error instanceof ZodError) {
       return Response.json({ code: 'validation_error', errors: error.issues }, { status: statusCodes.BAD_REQUEST });
+    }
+    if (error instanceof PlayConnectorActionError && error.code === playConnectorActionErrorCodes.playEmailAlreadyLinked) {
+      return Response.json({ code: error.code, errors: [{ message: error.message }] }, { status: statusCodes.CONFLICT });
     }
     if (error instanceof PlayConnectorActionError) {
       logger.error('[play-connector] link request failed', { code: error.code, message: error.message });

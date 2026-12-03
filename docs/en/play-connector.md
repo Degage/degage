@@ -135,7 +135,34 @@ match on an inactive catalog row includes `isActive: false`.
 | `PUT`    | `/api/play-infosessions/unenroll`          | Unenroll from the current Play infosession (legacy platform only; does not update car onboarding)                                                           |
 | `PUT`    | `/api/car-onboardings/{id}/play-connector` | Link credentials during car onboarding; on success fetches Play profile and pre-fills empty `street`, `town` (by zip + city), and `phone` on the onboarding |
 
+A Play email can be linked to only one app account. `email` is unique and stored in lowercase, and lookups use that exact value.
+`PUT /api/play-connector` returns `409` with code `play_email_already_linked` when another user already linked it, or when another user already
+signs in with that email.
+
+## Sign-in and sign-up with Play credentials
+
+The better-auth plugin in `app/auth-plugins/play-connector.plugin.ts` uses Play as a fallback credential check. See
+[Authentication](authentication.md#play-degapp-credentials) for the flow. `resolvePlaySignInFallback` decides what happens:
+
+| Result     | When                                                                  | Effect                                                   |
+| ---------- | --------------------------------------------------------------------- | -------------------------------------------------------- |
+| `existing` | A connector with this Play email exists                               | Sign in as its owner; store the new password and cookie  |
+| `link`     | A user with this email exists without a connector                     | Link the connector, mark the email verified, sign in     |
+| `verify`   | A user with this email exists, linked to a different Play email       | Keep the existing link, mark the email verified, sign in |
+| `create`   | No connector and no user                                              | Create a verified user (name from Play `/profile`)       |
+| `null`     | Play rejected the credentials, or Play could not be reached (timeout) | The original sign-in error is returned                   |
+
+`loginToPlay` times out after 8 seconds. A timeout counts as a failed Play login.
+
 ## UI
 
-Account settings → **Play connector** tab (`/app/account/settings`) is where users connect and disconnect. Car onboarding → **Play connector**
-step uses the onboarding-specific connect endpoint above and does not offer disconnect (use account settings).
+- `/app/degapp-connect` — dedicated page that explains the link and shows the link form. Accepts `?redirectTo=` (allowlisted:
+  `/app/car-sharing`, `/app/dashboard`).
+- `/app/degapp-connect/no-account` — explains that members must sign up on degapp.be first.
+- Dashboard — shows a card in the card row, the same size as the other cards, that links to `/app/degapp-connect` when the user has no connector
+  (`missing`). That card matches the other cards and uses a shiny gradient border. When a connector exists (`success` or `failing`), a card of
+  the same size lists what Deel je auto can do and links out to Degapp.
+- Account settings → **Play connector** tab (`/app/account/settings`) shows the status and offers disconnect.
+- Car onboarding → **Play connector** step uses the onboarding-specific connect endpoint above and does not offer disconnect.
+
+The link form is shared as `PlayConnectorLinkForm` (`app/app/components/account/play-connector-link-form.tsx`).

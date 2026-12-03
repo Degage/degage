@@ -3,6 +3,7 @@ export const playConnectorActionErrorCodes = {
   credentialsInvalid: 'credentials_invalid',
   loginFailed: 'login_failed',
   linkFailed: 'link_failed',
+  playEmailAlreadyLinked: 'play_email_already_linked',
   unauthorized: 'unauthorized',
 } as const;
 

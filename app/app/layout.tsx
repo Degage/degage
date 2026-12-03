@@ -16,7 +16,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const isLandingPage = pathname === '/app';
   const isAuthArea = pathname?.startsWith('/app/auth');
   const isAccountArea = pathname?.startsWith('/app/account');
-  const isDashboardArea = pathname?.startsWith('/app/dashboard');
+  const isDashboardArea = pathname?.startsWith('/app/dashboard') || pathname?.startsWith('/app/degapp-connect');
 
   return (
     <Providers>

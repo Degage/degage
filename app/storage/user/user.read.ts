@@ -32,6 +32,15 @@ export const dbUserCountActiveAdmins = async (): Promise<number> => {
   });
 };
 
+export async function dbUserReadIdByEmail(email: string): Promise<string | null> {
+  const prisma = getPrismaClient();
+  const user = await prisma.user.findUnique({
+    where: { email: email.trim().toLowerCase() },
+    select: { id: true },
+  });
+  return user?.id ?? null;
+}
+
 export type DbUserEmailAndLocale = {
   email: string;
   locale: string | null;

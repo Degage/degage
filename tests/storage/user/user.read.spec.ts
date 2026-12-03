@@ -11,8 +11,29 @@ vi.mock('@/storage/user/user.mappers', () => ({
 import { Role } from '@/domain/role.model';
 import { getPrismaClient } from '@/storage/utils';
 import { dbUserToDomain } from '@/storage/user/user.mappers';
-import { dbUserCountActiveAdmins, dbUserRead, dbUserReadEmailAndLocale } from '@/storage/user/user.read';
+import { dbUserCountActiveAdmins, dbUserRead, dbUserReadEmailAndLocale, dbUserReadIdByEmail } from '@/storage/user/user.read';
 import { user } from '../../builders/user.builder';
+
+describe('dbUserReadIdByEmail', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('returns the id for the lowercased email', async () => {
+    const findUnique = vi.fn().mockResolvedValueOnce({ id: 'user-1' });
+    vi.mocked(getPrismaClient).mockReturnValue({ user: { findUnique } } as never);
+
+    await expect(dbUserReadIdByEmail(' Owner@Example.com ')).resolves.toBe('user-1');
+    expect(findUnique).toHaveBeenCalledWith({ where: { email: 'owner@example.com' }, select: { id: true } });
+  });
+
+  it('returns null when no user has the email', async () => {
+    const findUnique = vi.fn().mockResolvedValueOnce(null);
+    vi.mocked(getPrismaClient).mockReturnValue({ user: { findUnique } } as never);
+
+    await expect(dbUserReadIdByEmail('nobody@example.com')).resolves.toBeNull();
+  });
+});
 
 describe('dbUserReadEmailAndLocale', () => {
   afterEach(() => {

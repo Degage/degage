@@ -1,19 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Loader2, TriangleAlertIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
+import { PlayConnectorLinkForm } from '@/app/components/account/play-connector-link-form';
 import { InlineCopy } from '@/app/components/inline-copy';
 import { Button } from '@/app/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/app/components/ui/card';
-import { Input } from '@/app/components/ui/input';
-import { Label } from '@/app/components/ui/label';
-import { apiDelete, apiPut } from '@/app/lib/api-client';
-import { authClient } from '@/app/lib/auth';
-import { playConnectorReturnPath } from '@/app/lib/play-connector-return-path';
+import { apiDelete } from '@/app/lib/api-client';
 import type { PlayConnectorStatus } from '@/domain/play-connector.model';
 
 export function PlayConnectorCard({
@@ -28,12 +24,8 @@ export function PlayConnectorCard({
   returnPath?: string | null;
 }) {
   const t = useTranslations('playConnector');
-  const router = useRouter();
-  const { data: session } = authClient.useSession();
   const [status, setStatus] = useState<PlayConnectorStatus | null>(null);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState<'load' | 'connect' | 'disconnect' | null>('load');
+  const [loading, setLoading] = useState<'load' | 'disconnect' | null>('load');
 
   const loadStatus = useCallback(async () => {
     setLoading((current) => current ?? 'load');
@@ -44,9 +36,6 @@ export function PlayConnectorCard({
       }
       const data = (await response.json()) as PlayConnectorStatus;
       setStatus(data);
-      if (data.email) {
-        setEmail(data.email);
-      }
     } catch {
       toast.error(t('loadFailed'));
     } finally {
@@ -55,37 +44,12 @@ export function PlayConnectorCard({
   }, [t]);
 
   useEffect(() => {
-    if (session?.user?.email && !email) {
-      setEmail(session.user.email);
-    }
-  }, [session?.user?.email, email]);
-
-  useEffect(() => {
     void loadStatus();
   }, [loadStatus]);
 
-  const handleConnect = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setLoading('connect');
-    try {
-      const response = await apiPut(connectPath, { email, password });
-      const data = (await response.json()) as PlayConnectorStatus & { code?: string };
-      if (!response.ok) {
-        throw new Error(data.code ?? 'connect failed');
-      }
-      setStatus(data);
-      setPassword('');
-      onStatusChange?.(data);
-      toast.success(t('connectSuccess'));
-      const safeReturn = playConnectorReturnPath(returnPath);
-      if (safeReturn) {
-        router.push(safeReturn);
-      }
-    } catch {
-      toast.error(t('connectFailed'));
-    } finally {
-      setLoading(null);
-    }
+  const handleLinked = (data: PlayConnectorStatus) => {
+    setStatus(data);
+    onStatusChange?.(data);
   };
 
   const handleDisconnect = async () => {
@@ -97,10 +61,6 @@ export function PlayConnectorCard({
         throw new Error('disconnect failed');
       }
       setStatus(data);
-      setPassword('');
-      if (session?.user?.email) {
-        setEmail(session.user.email);
-      }
       onStatusChange?.(data);
       toast.success(t('disconnectSuccess'));
     } catch {
@@ -185,34 +145,7 @@ export function PlayConnectorCard({
         ) : null}
 
         {showForm ? (
-          <form onSubmit={(event) => void handleConnect(event)} autoComplete="off" className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="play-connector-email">{t('email')}</Label>
-              <Input
-                id="play-connector-email"
-                type="email"
-                autoComplete="off"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder={t('emailPlaceholder')}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="play-connector-password">{t('password')}</Label>
-              <Input
-                id="play-connector-password"
-                type="password"
-                autoComplete="off"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-              />
-            </div>
-            <Button type="submit" size="sm" disabled={loading === 'connect'} className="rounded-full">
-              {loading === 'connect' ? <Loader2 className="size-4 animate-spin" /> : t('connect')}
-            </Button>
-          </form>
+          <PlayConnectorLinkForm connectPath={connectPath} initialEmail={status?.email} returnPath={returnPath} onLinked={handleLinked} />
         ) : null}
       </CardContent>
     </Card>

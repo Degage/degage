@@ -179,7 +179,7 @@
     "emailOtp": "Se connecter avec un code",
     "emailOtpLink": "Se connecter avec un code",
     "onboardingNoticeTitle": "Vous vous connectez à l'onboarding propriétaire",
-    "onboardingNoticeBody": "Cette application sert à inscrire votre voiture chez Dégage—pas pour réserver des voitures partagées ni gérer votre compte membre. Utilisez <degapp>Degapp</degapp> pour cela.",
+    "onboardingNoticeBody": "Déjà membre de Dégage ? Connectez-vous avec l’e-mail et le mot de passe de votre compte <degapp>Degapp</degapp>. La réservation de voitures partagées se fait toujours sur Degapp.",
     "oauthConsent": {
       "title": "Autoriser l'application",
       "description": "Une application demande l'accès à votre compte.",
@@ -189,7 +189,8 @@
       "accept": "Autoriser",
       "deny": "Refuser",
       "error": "L'autorisation a échoué. Veuillez réessayer."
-    }
+    },
+    "playEmailAlreadyLinked": "Cette adresse e-mail est déjà utilisée. Connectez-vous plutôt."
   },
   "admin": {
     "menu": "Admin",
@@ -2837,20 +2838,6 @@
   },
   "landing": {
     "brand": "Dégage!",
-    "header": {
-      "loginDialog": {
-        "title": "Connexion",
-        "degapp": {
-          "title": "Degapp",
-          "badge": "Le plus courant",
-          "description": "Réservez des voitures partagées, gérez vos réservations et utilisez votre compte membre en tant qu'emprunteur ou propriétaire."
-        },
-        "onboarding": {
-          "title": "Inscription nouveau propriétaire",
-          "description": "Poursuivez l'inscription de votre voiture chez Dégage. Suivez votre demande et téléchargez vos documents."
-        }
-      }
-    },
     "hero": {
       "badge": "Mobilité soutenue par la communauté",
       "title": "Partagez votre voiture, partagez les coûts",
@@ -2997,6 +2984,22 @@
         "registrations": "Inscriptions",
         "host": "Hôte"
       }
+    },
+    "playNudge": {
+      "title": "Liez votre compte Degapp",
+      "description": "Connectez votre compte Degapp pour que cette application utilise vos données de membre et vous connecte avec un seul mot de passe.",
+      "cta": "Lier Degapp →"
+    },
+    "degappLegacy": {
+      "title": "Deel je auto fait quelques choses pour l’instant",
+      "description": "Votre compte Degapp est lié. Ici, vous pouvez :",
+      "canDo": {
+        "simulation": "vérifier avec une simulation si votre voiture peut rejoindre Dégage",
+        "onboarding": "inscrire votre voiture chez Dégage et suivre votre demande",
+        "help": "trouver des réponses dans le centre d’aide"
+      },
+      "elsewhere": "La réservation de voitures partagées, la gestion de vos réservations et de votre compte membre se font toujours sur Degapp.",
+      "cta": "Aller sur Degapp"
     }
   },
   "chat": {
@@ -3051,7 +3054,8 @@
     "loadFailed": "Impossible de charger le statut de la connexion Degapp.",
     "failingTitle": "Échec de connexion",
     "failingDescription": "Les dernières tentatives de connexion ont échoué. Attendez un moment, puis reconnectez avec vos identifiants Degapp.",
-    "sessionValidUntil": "Session en cache jusqu'au {date}"
+    "sessionValidUntil": "Session en cache jusqu'au {date}",
+    "emailAlreadyLinked": "Ce compte Degapp est déjà lié à un autre compte."
   },
   "carOnboardingPublic": {
     "eyebrow": "Intégration véhicule",
@@ -3385,6 +3389,35 @@
     "table": {
       "property": "Propriété",
       "description": "Description"
+    }
+  },
+  "degappConnect": {
+    "degappLabel": "Degapp",
+    "thisAppLabel": "Deel je auto",
+    "title": "Liez Degapp à cette application",
+    "intro": "Degapp est la plateforme membre de Dégage que vous utilisez déjà. En la liant, cette application fonctionne avec votre compte membre existant.",
+    "benefits": {
+      "signIn": "Connectez-vous ici avec l’e-mail et le mot de passe de Degapp.",
+      "data": "Vos données de membre et séances d’information sont récupérées automatiquement.",
+      "secure": "Votre mot de passe Degapp est stocké chiffré et n’est utilisé que pour les actions que vous lancez."
+    },
+    "formTitle": "Votre connexion Degapp",
+    "formDescription": "Saisissez l’e-mail et le mot de passe que vous utilisez sur Degapp.",
+    "failingDescription": "Votre connexion Degapp ne fonctionne plus. Saisissez votre mot de passe Degapp actuel pour la lier à nouveau.",
+    "connectedAs": "Lié à Degapp en tant que {email}",
+    "continue": "Continuer →",
+    "noAccount": "Je n’ai pas de compte Degapp",
+    "loadError": "La connexion Degapp n’a pas pu être chargée. Réessayez plus tard.",
+    "noAccountPage": {
+      "title": "Il vous faut d’abord un compte Degapp",
+      "intro": "Pour l’instant, l’adhésion à Dégage commence sur Degapp. Créez-y votre compte, puis revenez pour le lier.",
+      "steps": {
+        "signUp": "Inscrivez-vous sur degapp.be.",
+        "wait": "Terminez votre inscription sur Degapp.",
+        "comeBack": "Revenez ici et liez votre compte Degapp."
+      },
+      "signUpCta": "S’inscrire sur degapp.be",
+      "back": "J’ai un compte Degapp"
     }
   }
 }

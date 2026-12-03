@@ -49,17 +49,10 @@ test.describe('landing page links', () => {
     }
   });
 
-  test('sign-in dialog links target Degapp and onboarding sign-in', async ({ page, appServer }) => {
+  test('header sign-in links straight to the sign-in page', async ({ page, appServer }) => {
     await gotoLandingAsGuest(page, appServer.baseURL);
 
-    await page.getByRole('button', { name: 'Sign In' }).click();
-    await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
-
-    const degapp = page.getByRole('link', { name: /Degapp/i });
-    await expect(degapp).toHaveAttribute('href', 'https://degapp.be/');
-    await expect(degapp).toHaveAttribute('target', '_blank');
-
-    const onboarding = page.getByRole('link', { name: 'New owner onboarding' });
-    await expect(onboarding).toHaveAttribute('href', /\/app\/auth\/sign-in/);
+    await page.getByRole('link', { name: 'Sign In' }).click();
+    await expect(page).toHaveURL(/\/app\/auth\/sign-in/);
   });
 });

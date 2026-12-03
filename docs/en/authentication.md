@@ -50,9 +50,31 @@ Resend reserves some variable names (e.g. `EMAIL`, `FIRST_NAME`); do not use tho
   automatically (`autoSignInAfterVerification`).
 - **Password reset**: Triggered from the forgot-password flow; the user receives a localized templated email with a link to set a new password.
 
+## Play (Degapp) credentials
+
+Degapp members can use their Degapp email and password here. The `playConnectorAuth` plugin (`app/auth-plugins/play-connector.plugin.ts`) adds
+two hooks:
+
+- **Sign-in fallback** (after `/sign-in/email`): when the local check fails with `INVALID_EMAIL_OR_PASSWORD` or `EMAIL_NOT_VERIFIED`, the
+  credentials are checked against Play. If they are valid, the user is signed in. Depending on what exists, the plugin signs in the user that
+  owns the linked Play account, links Play to the user with that email, or creates a new user. New users are verified immediately, get the same
+  password as their local password, and receive no email. See [Play connector](play-connector.md#sign-in-and-sign-up-with-play-credentials).
+- **Sign-up** (before `/sign-up/email`): sign-up is blocked with `PLAY_EMAIL_ALREADY_LINKED` when the email is already linked as a Play account.
+  When the credentials are valid on Play, the account is created verified, linked to Play and signed in, and no verification email is sent.
+  Otherwise the normal sign-up with email verification runs.
+
+Notes:
+
+- Every failed email/password sign-in also calls Play. Rely on better-auth rate limiting for `/sign-in/*` and `/sign-up/*`.
+- After a Play password change, the fallback updates the stored Play password. A verified account keeps its local password, so the old local
+  password keeps working. An account that was never verified gets its local password replaced with the Play password, so a password set during
+  an unconfirmed sign-up cannot be used afterwards.
+- Users created by the fallback with a Play password shorter than 8 characters must pick a longer one when they change it.
+
 ## Plugins
 
 - **Admin** — Role-based access control and user management ([docs](https://www.better-auth.com/docs/plugins/admin))
+- **Play connector auth** — Play credentials fallback for sign-in and sign-up (see above)
 - **OAuth 2.1 Provider** + **JWT** — Enabled when `MCP_ENABLED=true`; issues tokens for MCP clients
   ([docs](https://www.better-auth.com/docs/plugins/oauth-provider), see [MCP endpoints](mcp.md))
 
@@ -79,7 +101,8 @@ Post-login navigation uses the `redirectTo` query param (see `buildSignInUrlWith
 
 ### Account (`/app/account/...`)
 
-- `/app/account/settings` — Display name, password, connected providers, language
+- `/app/account/settings` — Display name, password, connected providers, language, Degapp connection
+- `/app/degapp-connect` — Link a Degapp account (`/app/degapp-connect/no-account` for people without one)
 
 ## Usage
 

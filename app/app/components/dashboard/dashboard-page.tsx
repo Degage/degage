@@ -1,16 +1,25 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarDays, Car, CircleHelp, Shield } from 'lucide-react';
+import { CalendarDays, Car, CircleHelp, ExternalLink, Link2, Shield } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 
-import { CAR_SHARING_PATH, type CarSharingConnection, carSharingConnectHref, carSharingConnectionFromStatus } from '@/app/car-sharing/access';
+import {
+  CAR_SHARING_DASHBOARD_PATH,
+  CAR_SHARING_PATH,
+  type CarSharingConnection,
+  carSharingConnectHref,
+  carSharingConnectionFromStatus,
+} from '@/app/car-sharing/access';
+import { DEGAPP_URL, degappConnectHref } from '@/app/degapp-connect/paths';
 import { InlineCopy } from '@/app/components/inline-copy';
+import styles from '@/app/components/public/public-theme.module.css';
 import { PublicPage } from '@/app/components/public/public-shell';
 import { Button } from '@/app/components/ui/button';
 import { useIsAdmin } from '@/app/lib/role';
 import { useCarSharingEnabled } from '@/app/lib/use-car-sharing-enabled';
+import { usePlayConnectorStatus } from '@/app/lib/use-play-connector-status';
 
 type DashboardPageProps = {
   name: string;
@@ -23,26 +32,69 @@ const iconWellClassName =
 
 const iconClassName = 'size-5 shrink-0';
 
-function CarSharingDashboardCard() {
-  const t = useTranslations('dashboard');
-  const [connection, setConnection] = useState<CarSharingConnection | null>(null);
+const dashboardCardButtonClassName = 'mt-6 h-11 w-fit rounded-lg bg-[var(--public-brand)] px-6 text-white hover:bg-[var(--public-brand-hover)]';
 
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        const response = await fetch('/api/play-connector');
-        if (!response.ok) throw new Error('load failed');
-        const data = (await response.json()) as { status?: string };
-        if (!cancelled) setConnection(carSharingConnectionFromStatus(data.status));
-      } catch {
-        if (!cancelled) setConnection('load-error');
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+function DegappDashboardCard({ children }: { children: ReactNode }) {
+  return (
+    <section className={`${styles.shinyCard} h-full`}>
+      <article className="flex h-full flex-col rounded-[9px] bg-white p-6">{children}</article>
+    </section>
+  );
+}
+
+function PlayConnectNudge() {
+  const t = useTranslations('dashboard.playNudge');
+
+  return (
+    <DegappDashboardCard>
+      <span className={iconWellClassName} aria-hidden>
+        <Link2 className={iconClassName} />
+      </span>
+      <h2 className="mt-4 text-lg font-bold text-stone-900">{t('title')}</h2>
+      <p className="mt-2 flex-1 text-[15px] leading-relaxed text-stone-600">
+        <InlineCopy>{t('description')}</InlineCopy>
+      </p>
+      <Button className={dashboardCardButtonClassName} asChild>
+        <Link href={degappConnectHref(CAR_SHARING_DASHBOARD_PATH)}>{t('cta')}</Link>
+      </Button>
+    </DegappDashboardCard>
+  );
+}
+
+function DegappLegacyBlock() {
+  const t = useTranslations('dashboard.degappLegacy');
+
+  return (
+    <article className={cardClassName}>
+      <span className={iconWellClassName} aria-hidden>
+        <Link2 className={iconClassName} />
+      </span>
+      <h2 className="mt-4 text-lg font-bold text-stone-900">{t('title')}</h2>
+      <div className="mt-2 flex-1 text-[15px] leading-relaxed text-stone-600">
+        <p>
+          <InlineCopy>{t('description')}</InlineCopy>
+        </p>
+        <ul className="mt-3 space-y-1">
+          <li>• {t('canDo.simulation')}</li>
+          <li>• {t('canDo.onboarding')}</li>
+          <li>• {t('canDo.help')}</li>
+        </ul>
+        <p className="mt-3">
+          <InlineCopy>{t('elsewhere')}</InlineCopy>
+        </p>
+      </div>
+      <Button className={dashboardCardButtonClassName} asChild>
+        <a href={DEGAPP_URL} target="_blank" rel="noopener noreferrer">
+          {t('cta')}
+          <ExternalLink className="size-4" aria-hidden />
+        </a>
+      </Button>
+    </article>
+  );
+}
+
+function CarSharingDashboardCard({ connection }: { connection: CarSharingConnection | null }) {
+  const t = useTranslations('dashboard');
 
   const href = (() => {
     if (connection === 'success') return CAR_SHARING_PATH;
@@ -75,6 +127,9 @@ export function DashboardPage({ name }: DashboardPageProps) {
   const t = useTranslations('dashboard');
   const { isAdmin } = useIsAdmin();
   const carSharing = useCarSharingEnabled();
+  const playConnector = usePlayConnectorStatus();
+  const connection: CarSharingConnection | null =
+    playConnector.state === 'loading' ? null : carSharingConnectionFromStatus(playConnector.status?.status);
 
   return (
     <PublicPage>
@@ -84,6 +139,8 @@ export function DashboardPage({ name }: DashboardPageProps) {
       </p>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {connection === 'missing' ? <PlayConnectNudge /> : null}
+        {connection === 'success' || connection === 'failing' ? <DegappLegacyBlock /> : null}
         <article className={cardClassName}>
           <span className={iconWellClassName} aria-hidden>
             <Car className={iconClassName} />
@@ -110,7 +167,7 @@ export function DashboardPage({ name }: DashboardPageProps) {
           </Button>
         </article>
 
-        {carSharing === 'enabled' ? <CarSharingDashboardCard /> : null}
+        {carSharing === 'enabled' ? <CarSharingDashboardCard connection={connection} /> : null}
 
         {isAdmin ? (
           <article className={cardClassName}>

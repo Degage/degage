@@ -11,12 +11,13 @@ export type PlayConnectorUpsertData = {
 
 export const dbPlayConnectorUpsert = async (data: PlayConnectorUpsertData): Promise<DbPlayConnector> => {
   const prisma = getPrismaClient();
+  const email = data.email.trim().toLowerCase();
 
   return prisma.playConnector.upsert({
     where: { userId: data.userId },
     create: {
       userId: data.userId,
-      email: data.email,
+      email,
       encryptedPassword: data.encryptedPassword,
       encryptedSessionCookie: data.encryptedSessionCookie,
       sessionExpiresAt: data.sessionExpiresAt,
@@ -25,7 +26,7 @@ export const dbPlayConnectorUpsert = async (data: PlayConnectorUpsertData): Prom
       loginBlockedUntil: null,
     },
     update: {
-      email: data.email,
+      email,
       encryptedPassword: data.encryptedPassword,
       encryptedSessionCookie: data.encryptedSessionCookie,
       sessionExpiresAt: data.sessionExpiresAt,

@@ -179,7 +179,7 @@
     "emailOtp": "Sign in with a code",
     "emailOtpLink": "Sign in with a code",
     "onboardingNoticeTitle": "You are signing in to owner onboarding",
-    "onboardingNoticeBody": "This app is for enrolling your car with Dégage—not for booking shared cars or your member account. Use <degapp>Degapp</degapp> for that instead.",
+    "onboardingNoticeBody": "Already a Dégage member? Sign in with your <degapp>Degapp</degapp> email and password. Booking shared cars still happens on Degapp.",
     "oauthConsent": {
       "title": "Authorize application",
       "description": "An application is requesting access to your account.",
@@ -189,7 +189,8 @@
       "accept": "Allow",
       "deny": "Deny",
       "error": "Authorization failed. Please try again."
-    }
+    },
+    "playEmailAlreadyLinked": "This email is already in use. Sign in instead."
   },
   "admin": {
     "menu": "Admin",
@@ -2837,20 +2838,6 @@
   },
   "landing": {
     "brand": "Dégage!",
-    "header": {
-      "loginDialog": {
-        "title": "Sign in",
-        "degapp": {
-          "title": "Degapp",
-          "badge": "Most people",
-          "description": "Book shared cars, manage reservations, and use your member account as a borrower or owner."
-        },
-        "onboarding": {
-          "title": "New owner onboarding",
-          "description": "Continue enrolling your car with Dégage. Follow your application and upload documents."
-        }
-      }
-    },
     "hero": {
       "badge": "Community supported mobility",
       "title": "Share your car, share the costs",
@@ -2997,6 +2984,22 @@
         "registrations": "Registrations",
         "host": "Host"
       }
+    },
+    "playNudge": {
+      "title": "Link your Degapp account",
+      "description": "Connect your Degapp account so this app can use your member details and sign you in with one password.",
+      "cta": "Link Degapp →"
+    },
+    "degappLegacy": {
+      "title": "Deel je auto does a few things for now",
+      "description": "Your Degapp account is linked. Here you can:",
+      "canDo": {
+        "simulation": "check whether your car can join with a simulation",
+        "onboarding": "enroll your car with Dégage and follow up your application",
+        "help": "find answers in the help center"
+      },
+      "elsewhere": "Booking shared cars, managing reservations and your member account still happen on Degapp.",
+      "cta": "Go to Degapp"
     }
   },
   "chat": {
@@ -3051,7 +3054,8 @@
     "loadFailed": "Could not load Degapp connection status.",
     "failingTitle": "Connection failing",
     "failingDescription": "Recent login attempts failed. Wait a moment, then reconnect with your Degapp credentials.",
-    "sessionValidUntil": "Session cached until {date}"
+    "sessionValidUntil": "Session cached until {date}",
+    "emailAlreadyLinked": "This Degapp account is already linked to another account."
   },
   "carOnboardingPublic": {
     "eyebrow": "Car onboarding",
@@ -3385,6 +3389,35 @@
     "table": {
       "property": "Property",
       "description": "Description"
+    }
+  },
+  "degappConnect": {
+    "degappLabel": "Degapp",
+    "thisAppLabel": "Deel je auto",
+    "title": "Link Degapp to this app",
+    "intro": "Degapp is the Dégage member platform you already use. Linking it lets this app work with your existing member account.",
+    "benefits": {
+      "signIn": "Sign in here with your Degapp email and password.",
+      "data": "Your member details and infosessions are picked up automatically.",
+      "secure": "Your Degapp password is stored encrypted and only used for actions you start."
+    },
+    "formTitle": "Your Degapp login",
+    "formDescription": "Enter the email and password you use on Degapp.",
+    "failingDescription": "Your Degapp connection stopped working. Enter your current Degapp password to link it again.",
+    "connectedAs": "Linked to Degapp as {email}",
+    "continue": "Continue →",
+    "noAccount": "I don't have a Degapp account",
+    "loadError": "The Degapp connection could not be loaded. Try again later.",
+    "noAccountPage": {
+      "title": "You need a Degapp account first",
+      "intro": "For now, Dégage memberships start on Degapp. Create your account there, then come back to link it.",
+      "steps": {
+        "signUp": "Sign up on degapp.be.",
+        "wait": "Complete your Degapp registration.",
+        "comeBack": "Come back here and link your Degapp account."
+      },
+      "signUpCta": "Sign up on degapp.be",
+      "back": "I have a Degapp account"
     }
   }
 }
