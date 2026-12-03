@@ -78,6 +78,7 @@ const createContext = (path: string, body: Record<string, unknown>, returned?: u
     updateUser: vi.fn(),
     createUser: vi.fn().mockResolvedValue(dbUser({ id: 'new-user' })),
     linkAccount: vi.fn(),
+    updatePassword: vi.fn(),
     createSession: vi.fn().mockResolvedValue({ token: 'session-token' }),
   };
   return {
@@ -154,6 +155,7 @@ describe('playConnectorAuth plugin', () => {
       expect(response.status).toBe(200);
       expect(await response.json()).toMatchObject({ redirect: false, token: 'session-token', user: { id: 'user-1' } });
       expect(storePlayConnectorCredentials).toHaveBeenCalledWith('user-1', { email: 'member@example.com', password: 'secret' }, login);
+      expect(ctx.context.internalAdapter.updatePassword).not.toHaveBeenCalled();
       expect(setSessionCookie).toHaveBeenCalled();
       expect(trackUserLoggedIn).toHaveBeenCalledWith('/sign-in/email', 'user-1', 'play_fallback');
     });
@@ -166,6 +168,7 @@ describe('playConnectorAuth plugin', () => {
       await signIn(ctx);
 
       expect(storePlayConnectorCredentials).toHaveBeenCalledWith('user-1', expect.anything(), login);
+      expect(ctx.context.internalAdapter.updatePassword).toHaveBeenCalledWith('user-1', 'hashed');
       expect(ctx.context.internalAdapter.updateUser).toHaveBeenCalledWith('user-1', { emailVerified: true });
     });
 

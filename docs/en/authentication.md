@@ -66,8 +66,9 @@ two hooks:
 Notes:
 
 - Every failed email/password sign-in also calls Play. Rely on better-auth rate limiting for `/sign-in/*` and `/sign-up/*`.
-- After a Play password change, the fallback updates the stored Play password. The local password is left unchanged, so the old local password
-  keeps working.
+- After a Play password change, the fallback updates the stored Play password. A verified account keeps its local password, so the old local
+  password keeps working. An account that was never verified gets its local password replaced with the Play password, so a password set during
+  an unconfirmed sign-up cannot be used afterwards.
 - Users created by the fallback with a Play password shorter than 8 characters must pick a longer one when they change it.
 
 ## Plugins

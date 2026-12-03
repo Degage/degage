@@ -29,11 +29,14 @@ const readName = (body: unknown): string => {
   return typeof name === 'string' ? name.trim() : '';
 };
 
-const markEmailVerified = async (ctx: AuthEndpointContext, userId: string): Promise<void> => {
+// An unverified account was never proven to own this email, so its password must not survive Degapp verification.
+const claimUnverifiedAccount = async (ctx: AuthEndpointContext, userId: string, password: string): Promise<void> => {
   const user = await ctx.context.internalAdapter.findUserById(userId);
-  if (user && !user.emailVerified) {
-    await ctx.context.internalAdapter.updateUser(userId, { emailVerified: true });
-  }
+  if (!user || user.emailVerified) return;
+
+  const hash = await ctx.context.password.hash(password);
+  await ctx.context.internalAdapter.updatePassword(userId, hash);
+  await ctx.context.internalAdapter.updateUser(userId, { emailVerified: true });
 };
 
 const linkExistingUser = async (
@@ -45,7 +48,7 @@ const linkExistingUser = async (
   if (!(await dbPlayConnectorReadByUserId(userId))) {
     await storePlayConnectorCredentials(userId, credentials, login);
   }
-  await markEmailVerified(ctx, userId);
+  await claimUnverifiedAccount(ctx, userId, credentials.password);
   return userId;
 };
 
@@ -80,7 +83,7 @@ const applySignInFallback = async (ctx: AuthEndpointContext, fallback: PlaySignI
   switch (fallback.kind) {
     case 'existing':
       await storePlayConnectorCredentials(fallback.userId, credentials, fallback.login);
-      await markEmailVerified(ctx, fallback.userId);
+      await claimUnverifiedAccount(ctx, fallback.userId, credentials.password);
       return fallback.userId;
     case 'link':
     case 'verify':
