@@ -29,7 +29,7 @@ const okJson = (body: unknown) => ({
 });
 
 const mockFetchRoutes = (routes: Record<string, unknown>) =>
-  vi.fn(async (input: RequestInfo | URL) => {
+  vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<unknown>>(async (input) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
     if (url in routes) return okJson(routes[url]);
     return okJson({});
