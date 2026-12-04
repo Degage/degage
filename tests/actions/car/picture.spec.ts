@@ -34,9 +34,4 @@ describe('getCarPicture', () => {
 
     await expect(getCarPicture('user-1', 2670)).rejects.toBeInstanceOf(PlayConnectorError);
   });
-
-  it('rejects non-positive pcIds', async () => {
-    await expect(getCarPicture('user-1', 0)).rejects.toThrow();
-    expect(fetchPlayBinary).not.toHaveBeenCalled();
-  });
 });

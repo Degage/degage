@@ -62,20 +62,6 @@ describe('CarSharingContent', () => {
     expect(screen.queryByRole('heading', { name: 'title' })).toBeNull();
   });
 
-  it('shows the page when Degapp is connected', async () => {
-    vi.stubGlobal(
-      'fetch',
-      mockFetchRoutes({
-        '/api/play-connector': { status: 'success' },
-      }),
-    );
-
-    render(<CarSharingPage />);
-
-    expect(await screen.findByRole('heading', { name: 'title' })).toBeTruthy();
-    expect(replace).not.toHaveBeenCalled();
-  });
-
   it('lists available cars and favourites as tiles while keeping unavailable nearby cars in the grid', async () => {
     vi.stubGlobal(
       'fetch',

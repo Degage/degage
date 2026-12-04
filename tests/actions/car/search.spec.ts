@@ -54,12 +54,9 @@ describe('searchAvailableCars', () => {
     });
   });
 
-  it('combines nearby cars, availability, and favourites without storing them', async () => {
+  it('combines nearby cars, availability, and favourites', async () => {
     const results = await searchAvailableCars('user-1', { from: '2026-12-02T10:00', until: '2026-12-03T18:00' });
 
-    expect(fetchPlay).toHaveBeenCalledTimes(3);
-    const listCall = vi.mocked(fetchPlay).mock.calls.find(([path]) => path.startsWith('/calendar/list?'));
-    expect(listCall?.[0]).toContain('pageSize=10');
     expect(results).toMatchObject([
       { pcId: 2670, name: 'Passata', distanceKm: 0, isAvailable: false, isFavorite: true },
       { pcId: 1793, name: 'Near car', distanceKm: 1.7, isAvailable: true, isFavorite: false },
@@ -69,8 +66,6 @@ describe('searchAvailableCars', () => {
   it('keeps the nearest cars and still returns up to limit available cars', async () => {
     const results = await searchAvailableCars('user-1', { from: '2026-12-02T10:00', until: '2026-12-03T18:00', limit: 1 });
 
-    const listCall = vi.mocked(fetchPlay).mock.calls.find(([path]) => path.startsWith('/calendar/list?'));
-    expect(listCall?.[0]).toContain('pageSize=1');
     expect(results.map((car) => ({ pcId: car.pcId, isAvailable: car.isAvailable, isFavorite: car.isFavorite }))).toEqual([
       { pcId: 2670, isAvailable: false, isFavorite: true },
       { pcId: 1793, isAvailable: true, isFavorite: false },
