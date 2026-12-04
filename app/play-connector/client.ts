@@ -7,6 +7,12 @@ export type PlayFetchResult = {
   status: number;
 };
 
+export type PlayBinaryResult = {
+  body: ArrayBuffer;
+  contentType: string;
+  status: number;
+};
+
 export type PlayPostJsonResult = {
   text: string;
   status: number;
@@ -31,6 +37,23 @@ export const fetchPlay = async (path: string, cookieHeader: string): Promise<Pla
   }
 
   return { html, status: response.status };
+};
+
+export const fetchPlayBinary = async (path: string, cookieHeader: string): Promise<PlayBinaryResult> => {
+  const response = await fetch(resolvePlayUrl(path), {
+    method: 'GET',
+    headers: { Cookie: cookieHeader },
+    redirect: 'manual',
+  });
+
+  if (!response.ok) {
+    logger.error('[play-connector] binary fetch failed', { code: 'fetch_failed', path, status: response.status });
+    throw new PlayConnectorError('fetch_failed', `Play fetch failed with status ${response.status}`);
+  }
+
+  const contentType = response.headers.get('content-type') ?? 'application/octet-stream';
+  const body = await response.arrayBuffer();
+  return { body, contentType, status: response.status };
 };
 
 export const postPlayJson = async (path: string, cookieHeader: string, body: unknown): Promise<PlayPostJsonResult> => {

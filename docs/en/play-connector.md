@@ -59,8 +59,12 @@ Mock endpoints:
   - `parsers/profile-page.parser.ts` — name (first/last), Dégage ID, Verblijfsadres (street/house number/zip/city), GSM from `/profile` HTML
   - `parsers/cars-page.parser.ts` — car names from `/cars/page` `/cars/view` links (exact match for availability)
   - `parsers/reserve-fleet.parser.ts` — car id, name, brand-and-model text, and fuel from a saved `/calendar/cars` page
-  - `parsers/calendar-list.parser.ts` — one `GET /calendar/list` for a chosen period. `pageSize` defaults to 10. The tiles use car id, name,
-    distance, brand and model, year, fuel, seats, doors, and feature labels. Street addresses and thumbnails stay unused.
+  - `parsers/calendar-cars.parser.ts` — one `GET /calendar/cars` listing all nearby reservable cars (favourites first, then by distance,
+    including cars unavailable in the searched period). Skips bicycles and leaves street addresses out.
+  - `parsers/calendar-list.parser.ts` — one `GET /calendar/list` for a chosen period to determine which listed cars are available for that
+    window (`pageSize` defaults to 10).
+  - `parsers/car-prefs.parser.ts` — checked favourite car IDs from `GET /carprefs`.
+  - `car-picture.ts` — car thumbnail path (`/api/cars/thumbnails/{pcId}`), proxied via `GET /api/car-sharing/cars/[pcId]/picture`.
   - `parsers/calendar-events.parser.ts` — reservation intervals from one `GET /calendarevents/car?id=&separator=` for each of the ten nearest
     listed cars. Degapp answers 400 when `separator` is missing. An unrecognized body leaves the week grid out. Listed cars and rides are not
     written to Postgres.
