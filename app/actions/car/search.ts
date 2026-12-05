@@ -27,17 +27,17 @@ export const searchAvailableCars = async (userId: string, period: CarSearchPerio
       .slice(0, validated.limit)
       .map((car) => car.pcId),
   );
-  const favoritePcIds = new Set(parseCarPrefs(prefsResponse.html));
+  const favouritePcIds = new Set(parseCarPrefs(prefsResponse.html));
   const allCars = parseCalendarCars(carsResponse.html);
   const nearestPcIds = new Set(allCars.slice(0, validated.limit).map((car) => car.pcId));
 
   return allCars
-    .filter((car) => nearestPcIds.has(car.pcId) || availablePcIds.has(car.pcId) || favoritePcIds.has(car.pcId))
+    .filter((car) => nearestPcIds.has(car.pcId) || availablePcIds.has(car.pcId) || favouritePcIds.has(car.pcId))
     .map((car) =>
       carSearchResultSchema.parse({
         ...car,
         isAvailable: availablePcIds.has(car.pcId),
-        isFavorite: favoritePcIds.has(car.pcId),
+        isFavourite: favouritePcIds.has(car.pcId),
       }),
     );
 };

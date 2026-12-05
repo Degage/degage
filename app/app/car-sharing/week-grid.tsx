@@ -77,10 +77,10 @@ export function CarSharingWeekGrid({ cars, rides, period }: CarSharingWeekGridPr
               <tr key={car.pcId} className="border-b border-stone-100 last:border-b-0">
                 <th className="w-36 px-3 py-2 font-medium whitespace-nowrap text-stone-900">
                   <span className="inline-flex items-center gap-1.5">
-                    {car.isFavorite ? (
+                    {car.isFavourite ? (
                       <Heart
                         className="h-3.5 w-3.5 shrink-0 fill-[var(--public-brand)] text-[var(--public-brand)]"
-                        aria-label={t('favorite')}
+                        aria-label={t('favourite')}
                       />
                     ) : null}
                     <span>{car.name}</span>

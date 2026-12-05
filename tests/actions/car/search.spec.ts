@@ -58,17 +58,17 @@ describe('searchAvailableCars', () => {
     const results = await searchAvailableCars('user-1', { from: '2026-12-02T10:00', until: '2026-12-03T18:00' });
 
     expect(results).toMatchObject([
-      { pcId: 2670, name: 'Passata', distanceKm: 0, isAvailable: false, isFavorite: true },
-      { pcId: 1793, name: 'Near car', distanceKm: 1.7, isAvailable: true, isFavorite: false },
+      { pcId: 2670, name: 'Passata', distanceKm: 0, isAvailable: false, isFavourite: true },
+      { pcId: 1793, name: 'Near car', distanceKm: 1.7, isAvailable: true, isFavourite: false },
     ]);
   });
 
   it('keeps the nearest cars and still returns up to limit available cars', async () => {
     const results = await searchAvailableCars('user-1', { from: '2026-12-02T10:00', until: '2026-12-03T18:00', limit: 1 });
 
-    expect(results.map((car) => ({ pcId: car.pcId, isAvailable: car.isAvailable, isFavorite: car.isFavorite }))).toEqual([
-      { pcId: 2670, isAvailable: false, isFavorite: true },
-      { pcId: 1793, isAvailable: true, isFavorite: false },
+    expect(results.map((car) => ({ pcId: car.pcId, isAvailable: car.isAvailable, isFavourite: car.isFavourite }))).toEqual([
+      { pcId: 2670, isAvailable: false, isFavourite: true },
+      { pcId: 1793, isAvailable: true, isFavourite: false },
     ]);
   });
 });

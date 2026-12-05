@@ -75,7 +75,7 @@ describe('CarSharingContent', () => {
               name: 'Near car',
               distanceKm: 1.7,
               isAvailable: false,
-              isFavorite: true,
+              isFavourite: true,
               brandModel: 'Renault Captur',
               year: 2019,
               fuel: 'Benzine',
@@ -87,7 +87,7 @@ describe('CarSharingContent', () => {
               name: 'Busy car',
               distanceKm: 1.9,
               isAvailable: false,
-              isFavorite: false,
+              isFavourite: false,
               brandModel: 'Opel Zafira',
               features: [],
             },
@@ -108,7 +108,7 @@ describe('CarSharingContent', () => {
     expect(screen.queryByText('gps')).toBeNull();
     expect(screen.getByText('1.7 km')).toBeTruthy();
     expect(screen.getByText('unavailable')).toBeTruthy();
-    expect(screen.getAllByLabelText('favorite')).toHaveLength(2);
+    expect(screen.getAllByLabelText('favourite')).toHaveLength(2);
     expect(screen.getByAltText('Near car').getAttribute('src')).toBe('/api/car-sharing/cars/1793/picture');
   });
 

@@ -13,7 +13,7 @@ const car = {
   name: 'Near car',
   distanceKm: 1.7,
   isAvailable: true,
-  isFavorite: false,
+  isFavourite: false,
   brandModel: null,
   category: null,
   vehicleKind: null,

@@ -117,7 +117,7 @@ export function CarSharingSearchForm() {
 
   const isLoading = searching || (cars !== null && week === 'loading');
   const weekCars = (cars ?? []).slice(0, CAR_WEEK_LIMIT);
-  const tileCars = (cars ?? []).filter((car) => (car.isAvailable ?? true) || car.isFavorite);
+  const tileCars = (cars ?? []).filter((car) => (car.isAvailable ?? true) || car.isFavourite);
 
   return (
     <div className="mt-8">
@@ -187,10 +187,10 @@ export function CarSharingSearchForm() {
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="flex items-center gap-1.5 font-semibold text-stone-900">
-                              {car.isFavorite ? (
+                              {car.isFavourite ? (
                                 <Heart
                                   className="h-4 w-4 shrink-0 fill-[var(--public-brand)] text-[var(--public-brand)]"
-                                  aria-label={t('favorite')}
+                                  aria-label={t('favourite')}
                                 />
                               ) : null}
                               <span className="truncate">{car.name}</span>

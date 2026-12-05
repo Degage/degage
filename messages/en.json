@@ -2844,7 +2844,7 @@
     "empty": "No nearby cars were found.",
     "error": "The search did not go through. Try again.",
     "distance": "{distance} km",
-    "favorite": "Favourite",
+    "favourite": "Favourite",
     "available": "Available",
     "unavailable": "Unavailable",
     "weekLoading": "Loading the week…",
