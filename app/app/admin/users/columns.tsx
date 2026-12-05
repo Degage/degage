@@ -75,15 +75,19 @@ export const createColumns = (options: ColumnOptions): ColumnDef<User>[] => {
       enableHiding: true,
     },
     {
-      accessorKey: 'role',
+      accessorKey: 'roles',
       header: ({ column }) => <DataTableColumnHeader column={column} title={t('columns.role')} onSort={options.onSort} />,
       cell: ({ row }) => {
-        const role = row.getValue('role') as string | null;
-        if (!role) return <span className="text-muted-foreground">—</span>;
+        const roles = row.original.roles;
+        if (roles.length === 0) return <span className="text-muted-foreground">—</span>;
         return (
-          <Badge variant={role === 'admin' ? 'default' : 'outline'} className="font-normal">
-            {role === 'admin' ? t('roleAdmin') : t('roleUser')}
-          </Badge>
+          <div className="flex flex-wrap gap-1">
+            {roles.map((role) => (
+              <Badge key={role.id} variant="outline" className="font-normal">
+                {role.name ?? role.code}
+              </Badge>
+            ))}
+          </div>
         );
       },
       enableHiding: true,

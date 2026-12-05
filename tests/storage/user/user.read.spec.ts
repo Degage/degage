@@ -6,12 +6,12 @@ vi.mock('@/storage/utils', () => ({
 
 vi.mock('@/storage/user/user.mappers', () => ({
   dbUserToDomain: vi.fn(),
+  userWithRolesInclude: { userRoles: { include: { role: true } } },
 }));
 
-import { Role } from '@/domain/role.model';
 import { getPrismaClient } from '@/storage/utils';
-import { dbUserToDomain } from '@/storage/user/user.mappers';
-import { dbUserCountActiveAdmins, dbUserRead, dbUserReadEmailAndLocale, dbUserReadIdByEmail } from '@/storage/user/user.read';
+import { dbUserToDomain, userWithRolesInclude } from '@/storage/user/user.mappers';
+import { dbUserRead, dbUserReadEmailAndLocale, dbUserReadIdByEmail } from '@/storage/user/user.read';
 import { user } from '../../builders/user.builder';
 
 describe('dbUserReadIdByEmail', () => {
@@ -78,26 +78,7 @@ describe('dbUserRead', () => {
     vi.mocked(dbUserToDomain).mockReturnValueOnce(domainUser);
 
     await expect(dbUserRead('user-1')).resolves.toEqual(domainUser);
-    expect(findUniqueOrThrow).toHaveBeenCalledWith({ where: { id: 'user-1' } });
+    expect(findUniqueOrThrow).toHaveBeenCalledWith({ where: { id: 'user-1' }, include: userWithRolesInclude });
     expect(dbUserToDomain).toHaveBeenCalledWith(dbUser);
-  });
-});
-
-describe('dbUserCountActiveAdmins', () => {
-  afterEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('counts non-banned admins', async () => {
-    const count = vi.fn().mockResolvedValueOnce(2);
-    vi.mocked(getPrismaClient).mockReturnValue({ user: { count } } as never);
-
-    await expect(dbUserCountActiveAdmins()).resolves.toBe(2);
-    expect(count).toHaveBeenCalledWith({
-      where: {
-        role: Role.ADMIN,
-        OR: [{ banned: false }, { banned: null }],
-      },
-    });
   });
 });

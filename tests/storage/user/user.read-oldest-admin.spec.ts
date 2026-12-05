@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+vi.unmock('@/storage/user/access');
+
 vi.mock('@/storage/utils', () => ({
   getPrismaClient: vi.fn(),
 }));
 
-import { Role } from '@/domain/role.model';
+import { ADMINISTRATOR_ROLE_CODE } from '@/domain/role.model';
 import { getPrismaClient } from '@/storage/utils';
 import { dbUserReadOldestAdmin } from '@/storage/user/user.read-oldest-admin';
 
@@ -20,7 +22,7 @@ describe('dbUserReadOldestAdmin', () => {
     await expect(dbUserReadOldestAdmin()).resolves.toEqual({ id: 'admin-oldest' });
     expect(findFirst).toHaveBeenCalledWith({
       where: {
-        role: Role.ADMIN,
+        userRoles: { some: { role: { code: ADMINISTRATOR_ROLE_CODE } } },
         OR: [{ banned: false }, { banned: null }],
       },
       orderBy: { createdAt: 'asc' },

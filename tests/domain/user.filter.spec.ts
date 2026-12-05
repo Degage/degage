@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { UserSortColumns, UserStatus, userFilterSchema } from '@/domain/user.filter';
-import { Role } from '@/domain/role.model';
 import { DefaultTake, MaxTake, SortOrder } from '@/domain/utils';
+
+const roleA = '550e8400-e29b-41d4-a716-446655440001';
+const roleB = '550e8400-e29b-41d4-a716-446655440002';
 
 describe('userFilterSchema', () => {
   describe('query field', () => {
@@ -63,21 +65,21 @@ describe('userFilterSchema', () => {
 
   describe('roles field', () => {
     it('accepts array of valid roles', () => {
-      const result = userFilterSchema.safeParse({ roles: [Role.ADMIN, Role.USER] });
+      const result = userFilterSchema.safeParse({ roles: [roleA, roleB] });
       expect(result.success).toBe(true);
-      expect(result.data?.roles).toEqual([Role.ADMIN, Role.USER]);
+      expect(result.data?.roles).toEqual([roleA, roleB]);
     });
 
     it('accepts comma-separated string of roles', () => {
-      const result = userFilterSchema.safeParse({ roles: 'admin,user' });
+      const result = userFilterSchema.safeParse({ roles: `${roleA},${roleB}` });
       expect(result.success).toBe(true);
-      expect(result.data?.roles).toEqual([Role.ADMIN, Role.USER]);
+      expect(result.data?.roles).toEqual([roleA, roleB]);
     });
 
     it('accepts single role as string', () => {
-      const result = userFilterSchema.safeParse({ roles: 'admin' });
+      const result = userFilterSchema.safeParse({ roles: roleA });
       expect(result.success).toBe(true);
-      expect(result.data?.roles).toEqual([Role.ADMIN]);
+      expect(result.data?.roles).toEqual([roleA]);
     });
 
     it('defaults roles to empty array when not provided', () => {
@@ -211,7 +213,7 @@ describe('userFilterSchema', () => {
       const filter = {
         query: 'john',
         statuses: [UserStatus.ACTIVE],
-        roles: [Role.ADMIN, Role.USER],
+        roles: [roleA, roleB],
         skip: 10,
         take: 25,
         sortBy: UserSortColumns.NAME,
