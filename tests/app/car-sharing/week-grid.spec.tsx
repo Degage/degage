@@ -12,6 +12,8 @@ const car = {
   pcId: 1793,
   name: 'Near car',
   distanceKm: 1.7,
+  isAvailable: true,
+  isFavourite: false,
   brandModel: null,
   category: null,
   vehicleKind: null,
@@ -53,6 +55,11 @@ describe('CarSharingWeekGrid', () => {
 
     expect(screen.getByText('Near car')).toBeTruthy();
     expect(screen.queryByText('10:00–12:00')).toBeNull();
+
+    // Dec 1 (day before) through Dec 4 (day after) for period Dec 2–Dec 3.
+    const headerRow = screen.getAllByRole('row')[0];
+    const dayHeaders = Array.from(headerRow?.querySelectorAll('th') ?? []).slice(1);
+    expect(dayHeaders.map((th) => th.textContent)).toEqual(['Tue 1 Dec', 'Wed 2 Dec', 'Thu 3 Dec', 'Fri 4 Dec']);
 
     const reserved = screen.getByRole('button', { name: '10:00–12:00' });
     expect(reserved.className).toContain('bg-stone-900');

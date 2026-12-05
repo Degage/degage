@@ -18,10 +18,10 @@ const DISTANCE_PATTERN = /^([\d.,]+)\s*km$/i;
 
 const collapseText = (value: string): string => value.replace(/\s+/g, ' ').trim();
 
-const FUELS = new Set(['benzine', 'diesel', 'elektrisch', 'hybride', 'cng', 'lpg', 'waterstof']);
+const FUELS = new Set(['benzine', 'diesel', 'elektrisch', 'hybride', 'plugin hybride', 'cng', 'lpg', 'waterstof']);
 const VEHICLE_KINDS = new Set(['personenwagen', 'bestelwagen', 'busje', 'monovolume']);
 
-type CarLabelDetails = {
+export type CarLabelDetails = {
   category: string | null;
   vehicleKind: string | null;
   seats: number | null;
@@ -41,7 +41,7 @@ const emptyCarDetails: CarLabelDetails = {
   features: [],
 };
 
-const detailsFromLabels = (labels: string[]): CarLabelDetails => {
+export const detailsFromLabels = (labels: string[]): CarLabelDetails => {
   const details: CarLabelDetails = { ...emptyCarDetails, features: [] };
   for (const label of labels) {
     if (/^\d{4}$/.test(label)) {

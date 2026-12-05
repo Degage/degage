@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useRef, useState } from 'react';
+import { Heart, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { CarSharingWeekGrid } from '@/app/car-sharing/week-grid';
@@ -88,8 +89,10 @@ export function CarSharingSearchForm() {
     const id = ++requestId.current;
     setSearching(true);
     setFailed(false);
+    setCars(null);
     setWeek('hidden');
     setWeekRides([]);
+
     try {
       const response = await fetch('/api/car-sharing/search', {
         method: 'POST',
@@ -112,7 +115,9 @@ export function CarSharingSearchForm() {
     }
   };
 
+  const isLoading = searching || (cars !== null && week === 'loading');
   const weekCars = (cars ?? []).slice(0, CAR_WEEK_LIMIT);
+  const tileCars = (cars ?? []).filter((car) => (car.isAvailable ?? true) || car.isFavourite);
 
   return (
     <div className="mt-8">
@@ -137,58 +142,87 @@ export function CarSharingSearchForm() {
             required
           />
         </label>
-        <button className={buttonClassName} type="submit" disabled={searching}>
-          {searching ? t('searching') : t('search')}
+        <button className={buttonClassName} type="submit" disabled={isLoading}>
+          {isLoading ? t('searching') : t('search')}
         </button>
       </form>
 
       {failed ? <p className="mt-4 text-sm text-red-700">{t('error')}</p> : null}
 
-      {cars ? (
-        cars.length === 0 ? (
-          <p className="mt-6 text-sm text-stone-600">{t('empty')}</p>
-        ) : (
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-            {cars.map((car) => {
-              const facts = [
-                car.year,
-                car.fuel,
-                car.seats ? t('seats', { count: car.seats }) : null,
-                car.doors ? t('doors', { count: car.doors }) : null,
-              ].filter((fact) => fact != null);
-              return (
-                <li key={car.pcId} className="rounded-2xl border border-stone-200 bg-white p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-stone-900">
-                        {car.name}
-                        {car.category ? <span className="ml-2 text-xs font-medium text-stone-400">{car.category}</span> : null}
-                      </p>
-                      {car.brandModel ? <p className="text-sm text-stone-500">{car.brandModel}</p> : null}
-                    </div>
-                    <p className="text-sm font-medium text-stone-700">{t('distance', { distance: car.distanceKm })}</p>
-                  </div>
-                  {car.vehicleKind ? <p className="mt-3 text-sm text-stone-600">{car.vehicleKind}</p> : null}
-                  {facts.length > 0 ? <p className="mt-1 text-sm text-stone-600">{facts.join(' · ')}</p> : null}
-                  {(car.features ?? []).length > 0 ? (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {(car.features ?? []).map((feature) => (
-                        <span key={feature} className="rounded-full bg-stone-100 px-2 py-1 text-xs text-stone-600">
-                          {feature}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )
+      {isLoading ? (
+        <div className="mt-10 flex items-center justify-center gap-2.5 text-sm text-stone-500" role="status" aria-live="polite">
+          <Loader2 className="h-5 w-5 animate-spin text-[var(--public-brand)]" />
+          <span>{t('searching')}</span>
+        </div>
       ) : null}
 
-      {week === 'loading' ? <p className="mt-4 text-sm text-stone-500">{t('weekLoading')}</p> : null}
-      {week === 'unavailable' ? <p className="mt-4 text-sm text-stone-600">{t('weekUnavailable')}</p> : null}
-      {week === 'ready' && weekCars.length > 0 ? <CarSharingWeekGrid cars={weekCars} rides={weekRides} period={period} /> : null}
+      {!isLoading && cars ? (
+        <div className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
+          {tileCars.length === 0 ? (
+            <p className="mt-6 text-sm text-stone-600">{t('empty')}</p>
+          ) : (
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+              {tileCars.map((car) => {
+                const facts = [
+                  car.year,
+                  car.fuel,
+                  car.seats ? t('seats', { count: car.seats }) : null,
+                  car.doors ? t('doors', { count: car.doors }) : null,
+                ].filter((fact) => fact != null);
+                const isAvailable = car.isAvailable ?? true;
+                return (
+                  <li
+                    key={car.pcId}
+                    className={`rounded-2xl border p-4 ${isAvailable ? 'border-stone-200 bg-white' : 'border-stone-200/80 bg-stone-50/70'}`}
+                  >
+                    <div className="flex items-start gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`/api/car-sharing/cars/${car.pcId}/picture`}
+                        alt={car.name}
+                        className="h-[72px] w-24 shrink-0 rounded-xl bg-stone-100 object-cover"
+                        loading="lazy"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="flex items-center gap-1.5 font-semibold text-stone-900">
+                              {car.isFavourite ? (
+                                <Heart
+                                  className="h-4 w-4 shrink-0 fill-[var(--public-brand)] text-[var(--public-brand)]"
+                                  aria-label={t('favourite')}
+                                />
+                              ) : null}
+                              <span className="truncate">{car.name}</span>
+                              {car.category ? <span className="text-xs font-medium text-stone-400">{car.category}</span> : null}
+                            </p>
+                            {car.brandModel ? <p className="truncate text-sm text-stone-500">{car.brandModel}</p> : null}
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <p className="text-sm font-medium text-stone-700">{t('distance', { distance: car.distanceKm })}</p>
+                            <span
+                              className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
+                                isAvailable ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {isAvailable ? t('available') : t('unavailable')}
+                            </span>
+                          </div>
+                        </div>
+                        {car.vehicleKind ? <p className="mt-2 text-sm text-stone-600">{car.vehicleKind}</p> : null}
+                        {facts.length > 0 ? <p className="mt-0.5 text-sm text-stone-600">{facts.join(' · ')}</p> : null}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {week === 'unavailable' ? <p className="mt-4 text-sm text-stone-600">{t('weekUnavailable')}</p> : null}
+          {week === 'ready' && weekCars.length > 0 ? <CarSharingWeekGrid cars={weekCars} rides={weekRides} period={period} /> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

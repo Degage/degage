@@ -9,6 +9,7 @@ import { dbPlayConnectorUpdateSession } from '@/storage/play-connector/play-conn
 
 const RETRY_DELAY_MS = 2000;
 const MAX_LOGIN_ATTEMPTS = 2;
+const DEFAULT_SESSION_TTL_MS = 15 * 60 * 1000;
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -38,11 +39,12 @@ export const getPlaySessionCookie = async (userId: string): Promise<PlaySessionC
     try {
       const login = await loginToPlay(row.email, password);
       const encryptedSessionCookie = encryptPlayConnectorSecret(login.cookieHeader);
+      const sessionExpiresAt = login.expiresAt ?? new Date(Date.now() + DEFAULT_SESSION_TTL_MS);
 
       await dbPlayConnectorUpdateSession({
         userId,
         encryptedSessionCookie,
-        sessionExpiresAt: login.expiresAt,
+        sessionExpiresAt,
       });
 
       return { cookieHeader: login.cookieHeader };

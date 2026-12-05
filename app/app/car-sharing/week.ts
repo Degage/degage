@@ -1,6 +1,6 @@
 import type { RideStatus } from '@/domain/ride.model';
 
-import { degappDateTime, degappWeekdayShort, formatDegappDay, formatDegappTime } from '@/app/car-sharing/degapp-time';
+import { degappDateTime, formatDegappDay, formatDegappTime } from '@/app/car-sharing/degapp-time';
 
 export type WeekDay = {
   key: string;
@@ -16,25 +16,24 @@ export type WeekRide = {
   endsAt: Date;
 };
 
-const WEEKDAY_INDEX: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
-
 const addCivilDays = (isoDate: string, days: number): string => {
   const [year, month, day] = isoDate.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 };
 
-const degappWeekdayIndex = (day: string): number => {
-  const noon = degappDateTime(`${day} 12:00`);
-  if (!noon) return 0;
-  const weekday = degappWeekdayShort(noon);
-  return WEEKDAY_INDEX[weekday] ?? 0;
+const civilDaysBetween = (startIsoDate: string, endIsoDate: string): number => {
+  const [sy, sm, sd] = startIsoDate.split('-').map(Number);
+  const [ey, em, ed] = endIsoDate.split('-').map(Number);
+  const diffMs = Date.UTC(ey, em - 1, ed) - Date.UTC(sy, sm - 1, sd);
+  return Math.max(0, Math.round(diffMs / 86_400_000));
 };
 
-export const weekContaining = (from: string): WeekDay[] => {
-  const day = from.slice(0, 10);
-  const monday = addCivilDays(day, -degappWeekdayIndex(day));
-  return Array.from({ length: 7 }, (_, index) => {
-    const key = addCivilDays(monday, index);
+export const daysAroundPeriod = (period: { from: string; until: string }): WeekDay[] => {
+  const firstDay = addCivilDays(period.from.slice(0, 10), -1);
+  const lastDay = addCivilDays(period.until.slice(0, 10), 1);
+  const count = civilDaysBetween(firstDay, lastDay) + 1;
+  return Array.from({ length: count }, (_, index) => {
+    const key = addCivilDays(firstDay, index);
     const start = degappDateTime(`${key} 00:00`);
     const end = degappDateTime(`${addCivilDays(key, 1)} 00:00`);
     if (!start || !end) return null;

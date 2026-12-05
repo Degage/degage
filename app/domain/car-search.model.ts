@@ -15,11 +15,15 @@ export const carSearchPeriodSchema = z
 
 export type CarSearchPeriod = z.input<typeof carSearchPeriodSchema>;
 
+export const carPcIdSchema = z.coerce.number().int().positive();
+
 export const carSearchResultSchema = z
   .object({
     pcId: z.number().int().positive(),
     name: z.string().min(1),
     distanceKm: z.number().nonnegative(),
+    isAvailable: z.boolean().default(true),
+    isFavourite: z.boolean().default(false),
     brandModel: z.string().min(1).nullable().default(null),
     category: z.string().min(1).nullable().default(null),
     vehicleKind: z.string().min(1).nullable().default(null),

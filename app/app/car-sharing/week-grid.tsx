@@ -1,10 +1,11 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { Heart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/app/components/ui/tooltip';
-import { type TrackBlock, type WeekRide, periodBlock, rideBlock, weekContaining } from '@/app/car-sharing/week';
+import { type TrackBlock, type WeekRide, daysAroundPeriod, periodBlock, rideBlock } from '@/app/car-sharing/week';
 import type { CarSearchResult } from '@/domain/car-search.model';
 
 type CarSharingWeekGridProps = {
@@ -44,7 +45,7 @@ function Block({ block, className }: { block: TrackBlock; className: string }) {
 
 export function CarSharingWeekGrid({ cars, rides, period }: CarSharingWeekGridProps) {
   const t = useTranslations('carSharingPage');
-  const days = weekContaining(period.from);
+  const days = daysAroundPeriod(period);
 
   return (
     <div className="mt-6 overflow-x-auto rounded-2xl border border-stone-200 bg-white">
@@ -60,12 +61,12 @@ export function CarSharingWeekGrid({ cars, rides, period }: CarSharingWeekGridPr
         <span className="text-stone-400">7:00–23:00</span>
       </div>
       <TooltipProvider>
-        <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
+        <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-stone-200 text-stone-500">
               <th className="w-36 px-3 py-2 font-medium" />
               {days.map((day) => (
-                <th key={day.key} className="px-1.5 py-2 font-medium">
+                <th key={day.key} className="min-w-[6.5rem] px-1.5 py-2 font-medium">
                   {day.label}
                 </th>
               ))}
@@ -74,7 +75,17 @@ export function CarSharingWeekGrid({ cars, rides, period }: CarSharingWeekGridPr
           <tbody>
             {cars.map((car) => (
               <tr key={car.pcId} className="border-b border-stone-100 last:border-b-0">
-                <th className="w-36 px-3 py-2 font-medium whitespace-nowrap text-stone-900">{car.name}</th>
+                <th className="w-36 px-3 py-2 font-medium whitespace-nowrap text-stone-900">
+                  <span className="inline-flex items-center gap-1.5">
+                    {car.isFavourite ? (
+                      <Heart
+                        className="h-3.5 w-3.5 shrink-0 fill-[var(--public-brand)] text-[var(--public-brand)]"
+                        aria-label={t('favourite')}
+                      />
+                    ) : null}
+                    <span>{car.name}</span>
+                  </span>
+                </th>
                 {days.map((day) => {
                   const reserved = rides
                     .filter((ride) => ride.carPcId === car.pcId)

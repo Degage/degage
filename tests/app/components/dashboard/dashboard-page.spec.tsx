@@ -86,9 +86,18 @@ describe('DashboardPage car sharing card', () => {
     expect((await screen.findByRole('link', { name: 'Open car sharing' })).getAttribute('href')).toBe('/app/car-sharing');
   });
 
-  it('sends a missing Degapp connection to the connect page', async () => {
+  it('hides the car-sharing card when no Degapp account is linked', async () => {
     availability.current = 'enabled';
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse('missing')));
+    renderDashboard();
+
+    await screen.findByRole('heading', { name: 'Link your Degapp account' });
+    expect(screen.queryByRole('heading', { name: 'Car sharing' })).toBeNull();
+  });
+
+  it('sends a failing Degapp connection to the connect page', async () => {
+    availability.current = 'enabled';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse('failing')));
     renderDashboard();
 
     await waitFor(() => {

@@ -167,7 +167,9 @@ export function DashboardPage({ name }: DashboardPageProps) {
           </Button>
         </article>
 
-        {carSharing === 'enabled' ? <CarSharingDashboardCard connection={connection} /> : null}
+        {carSharing === 'enabled' && connection !== null && connection !== 'missing' ? (
+          <CarSharingDashboardCard connection={connection} />
+        ) : null}
 
         {isAdmin ? (
           <article className={cardClassName}>

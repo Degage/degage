@@ -1,11 +1,9 @@
-import { logger } from '@/lib/logger';
 import { searchAvailableCars } from '@/actions/car/search';
-import { carSearchPeriodSchema } from '@/domain/car-search.model';
-import { PlayConnectorActionError } from '@/domain/play-connector.errors';
-import { PlayConnectorError } from '@/play-connector/errors';
-import { responseFromCaughtError, safeParseRequestJson } from '@/api/utils';
+import { carSharingErrorResponse } from '@/api/car-sharing/errors';
 import { statusCodes } from '@/api/status-codes';
+import { safeParseRequestJson } from '@/api/utils';
 import { withAuth } from '@/api/with-context';
+import { carSearchPeriodSchema } from '@/domain/car-search.model';
 
 export const POST = withAuth(async (request, _context, session) => {
   const parsed = await safeParseRequestJson(request);
@@ -19,22 +17,6 @@ export const POST = withAuth(async (request, _context, session) => {
     const cars = await searchAvailableCars(session.user.id, period.data);
     return Response.json({ cars });
   } catch (error) {
-    const mapped = responseFromCaughtError(error);
-    if (mapped) return mapped;
-    if (error instanceof PlayConnectorActionError) {
-      logger.error('[car-sharing] search failed', { code: error.code, message: error.message });
-      const status =
-        error.code === 'not_configured' || error.code === 'credentials_invalid' ? statusCodes.BAD_REQUEST : statusCodes.INTERNAL_SERVER_ERROR;
-      return Response.json({ code: error.code, errors: [{ message: error.message }] }, { status });
-    }
-    if (error instanceof PlayConnectorError) {
-      logger.error('[car-sharing] search failed', { code: error.code, message: error.message });
-      return Response.json({ code: error.code, errors: [{ message: error.message }] }, { status: statusCodes.INTERNAL_SERVER_ERROR });
-    }
-    logger.exception(error, { route: 'POST /api/car-sharing/search' });
-    return Response.json(
-      { code: 'internal_error', errors: [{ message: 'An unexpected error occurred' }] },
-      { status: statusCodes.INTERNAL_SERVER_ERROR },
-    );
+    return carSharingErrorResponse(error, 'search', 'POST /api/car-sharing/search');
   }
 });
