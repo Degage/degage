@@ -17,7 +17,7 @@ vi.mock('@/actions/car-onboarding/notify-notification-emails', async (importOrig
 });
 
 import { CarOnboardingCarValueStatus } from '@/domain/car-onboarding.model';
-import { Role } from '@/domain/role.model';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
 import { CarOnboardingInvalidCarValueStatusError } from '@/actions/car-onboarding/car-onboarding-invalid-car-value-status.error';
 import { notifyCarOnboardingCarValueCounter } from '@/actions/car-onboarding/notify-notification-emails';
@@ -28,7 +28,7 @@ import { carOnboarding } from '../../builders/car-onboarding.builder';
 
 const onboardingId = '550e8400-e29b-41d4-a716-446655440000';
 const owner = { id: 'user-1', role: 'user', banned: false };
-const admin = { id: 'admin-1', role: Role.ADMIN, banned: false };
+const admin = { id: 'admin-1', role: BetterAuthRole.ADMIN, banned: false };
 
 describe('updateCarOnboardingCarValue', () => {
   afterEach(() => {

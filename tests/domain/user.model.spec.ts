@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { Role } from '@/domain/role.model';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 import { userSchema } from '@/domain/user.model';
 import { user } from '../builders/user.builder';
 
 describe('userSchema', () => {
   it('accepts a complete user', () => {
-    const result = userSchema.safeParse(user({ role: Role.USER }));
+    const result = userSchema.safeParse(user({ role: BetterAuthRole.USER }));
     expect(result.success).toBe(true);
   });
 
