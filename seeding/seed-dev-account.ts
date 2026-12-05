@@ -2,6 +2,7 @@ import { pathToFileURL } from 'node:url';
 
 import { auth } from '@/auth';
 import { getPrismaClient } from '@/storage/utils';
+import { seedAccessRoles } from './seed-access-roles';
 
 const DEV_PASSWORD = 'password';
 
@@ -18,6 +19,7 @@ export async function seedDevAccount(): Promise<SeedDevAccountResult> {
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
       console.log(`Dev account already exists: ${email}`);
+      await seedAccessRoles(prisma);
       return 'exists';
     }
 
@@ -39,6 +41,7 @@ export async function seedDevAccount(): Promise<SeedDevAccountResult> {
     });
 
     console.log(`Dev account created: ${email} (password: ${DEV_PASSWORD})`);
+    await seedAccessRoles(prisma);
     return 'created';
   } finally {
     await prisma.$disconnect();
