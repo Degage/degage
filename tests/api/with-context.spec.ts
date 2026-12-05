@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import type { AuthedRouteHandler, PublicRouteHandler } from '@/api/with-context';
+import type { AuthedRouteHandler, PermissionRouteHandler, PublicRouteHandler } from '@/api/with-context';
 
 vi.mock('@/auth', () => ({
   auth: { api: { getSession: vi.fn() } },
@@ -23,7 +23,8 @@ vi.mock('@/integrations/posthog', () => ({
   flushPostHogEvents: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { withAdmin, withAuth, withPublic } from '@/api/with-context';
+import { withAuth, withPermission, withPublic } from '@/api/with-context';
+import { Permission } from '@/domain/permission.model';
 import { auth } from '@/auth';
 import { cookies } from 'next/headers';
 import { getRequestContentLocale, getRequestLocale, getRequestUserId } from '@/context/request-context';
@@ -135,12 +136,12 @@ describe('API auth wrappers', () => {
     });
   });
 
-  describe('withAdmin', () => {
+  describe('withPermission', () => {
     it('returns 401 when unauthenticated', async () => {
       vi.mocked(auth.api.getSession).mockResolvedValueOnce(null);
       const handler = authedHandler();
 
-      const response = await withAdmin(handler)(makeRequest(), undefined);
+      const response = await withPermission(Permission.ADMIN, handler)(makeRequest(), undefined);
       const json = await response.json();
 
       expect(response.status).toBe(401);
@@ -148,11 +149,11 @@ describe('API auth wrappers', () => {
       expect(handler).not.toHaveBeenCalled();
     });
 
-    it('returns 403 when authenticated but not admin', async () => {
+    it('returns 403 when authenticated but not staff', async () => {
       vi.mocked(auth.api.getSession).mockResolvedValueOnce({ user: mockUser } as any);
       const handler = authedHandler();
 
-      const response = await withAdmin(handler)(makeRequest(), undefined);
+      const response = await withPermission(Permission.ADMIN, handler)(makeRequest(), undefined);
       const json = await response.json();
 
       expect(response.status).toBe(403);
@@ -160,15 +161,25 @@ describe('API auth wrappers', () => {
       expect(handler).not.toHaveBeenCalled();
     });
 
-    it('invokes the handler for an admin user', async () => {
-      vi.mocked(auth.api.getSession).mockResolvedValueOnce({ user: mockAdmin } as any);
+    it('returns 403 when the staff account is banned', async () => {
+      vi.mocked(auth.api.getSession).mockResolvedValueOnce({ user: { ...mockAdmin, banned: true } } as any);
       const handler = authedHandler();
 
-      const response = await withAdmin(handler)(makeRequest(), undefined);
+      const response = await withPermission(Permission.ADMIN, handler)(makeRequest(), undefined);
+
+      expect(response.status).toBe(403);
+      expect(handler).not.toHaveBeenCalled();
+    });
+
+    it('invokes the handler for a user who has the permission', async () => {
+      vi.mocked(auth.api.getSession).mockResolvedValueOnce({ user: mockAdmin } as any);
+      const handler = vi.fn<PermissionRouteHandler>(async () => Response.json({ ok: true }));
+
+      const response = await withPermission(Permission.ADMIN, handler)(makeRequest(), undefined);
 
       expect(response.status).toBe(200);
       expect(handler).toHaveBeenCalledTimes(1);
-      expect(handler.mock.calls[0][2]?.user.role).toBe('admin');
+      expect(handler.mock.calls[0][3]?.permissions).toContain(Permission.ADMIN);
     });
   });
 
