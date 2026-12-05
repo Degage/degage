@@ -1,3 +1,5 @@
+import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import { Permission } from '@/domain/permission.model';
 import {
   CarOnboarding,
   type CarOnboardingCreateInput,
@@ -8,8 +10,7 @@ import {
   carOnboardingSchema,
   hasInsuranceContractFromIsPurchased,
 } from '@/domain/car-onboarding.model';
-import type { UserWithRole } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { readSimulation } from '@/actions/simulation/read';
 import { dbCarOnboardingCreate } from '@/storage/car-onboarding/car-onboarding.create';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
@@ -22,8 +23,8 @@ export const createCarOnboarding = async (input: CarOnboardingCreateInput, calle
   const draft =
     validatedInput.simulation != null
       ? carOnboardingFromSimulation(await readSimulation(validatedInput.simulation.id), { ownerId: caller.id })
-      : (() => {
-          if (!isAdmin(caller)) {
+      : await (async () => {
+          if (!(await callerHasPermission(caller, Permission.ADMIN))) {
             throw new CarOnboardingForbiddenError();
           }
           return carOnboardingSchema.parse({ id: null, createdAt: null, updatedAt: null });

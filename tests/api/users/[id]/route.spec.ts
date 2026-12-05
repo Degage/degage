@@ -26,7 +26,7 @@ import { auth } from '@/auth';
 import { readUser } from '@/actions/user/read';
 import { updateUser } from '@/actions/user/update';
 import { AppError } from '@/actions/app.error';
-import { Role } from '@/domain/role.model';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 import { user } from '../../../builders/user.builder';
 
 const validId = '550e8400-e29b-41d4-a716-446655440000';
@@ -80,7 +80,7 @@ describe('API Route - GET /api/users/[id]', () => {
 
     it('returns 200 when an admin requests by id', async () => {
       vi.mocked(auth.api.getSession).mockResolvedValueOnce({ user: mockAdminUser } as never);
-      const mockUser = user({ id: validId, role: Role.USER });
+      const mockUser = user({ id: validId, role: BetterAuthRole.USER });
       vi.mocked(readUser).mockResolvedValueOnce(mockUser);
 
       const response = await GET({} as never, { params: Promise.resolve({ id: validId }) });
@@ -124,7 +124,7 @@ describe('API Route - PUT /api/users/[id]', () => {
     banned: false,
   };
 
-  const updateBody = user({ id: validId, role: Role.ADMIN, name: 'Promoted' });
+  const updateBody = user({ id: validId, role: BetterAuthRole.ADMIN, name: 'Promoted' });
 
   it('returns 401 when no session exists', async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null);

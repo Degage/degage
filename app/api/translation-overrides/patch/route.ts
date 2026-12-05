@@ -1,7 +1,8 @@
+import { Permission } from '@/domain/permission.model';
 import { generateTranslationOverridePatch } from '@/actions/translation-override/generate-patch';
-import { withAdmin } from '@/api/with-context';
+import { withPermission } from '@/api/with-context';
 
-export const GET = withAdmin(async () => {
+export const GET = withPermission(Permission.ADMIN, async () => {
   const patch = await generateTranslationOverridePatch();
   return new Response(patch, {
     headers: {

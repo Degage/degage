@@ -1,6 +1,7 @@
+import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import { Permission } from '@/domain/permission.model';
 import { DocumentType, assertRegistrationCertificateUpload } from '@/domain/document.model';
-import type { UserWithRole } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { analyzePinkForm } from '@/actions/document/analyze-pink-form';
 import { createDocumentWithUpload } from '@/actions/document/create-with-upload';
 import { DocumentNotRecognizedError } from '@/actions/document/document-not-recognized.error';
@@ -23,9 +24,9 @@ export type PinkFormUploadFile = {
 
 export const uploadCarOnboardingPinkForm = async (id: string, file: PinkFormUploadFile, user: UserWithRole): Promise<void> => {
   const existing = await readCarOnboarding(id);
-  assertCarOnboardingPartialUpdateAllowed(existing, user);
+  await assertCarOnboardingPartialUpdateAllowed(existing, user);
   assertCarOnboardingNotLocked(existing);
-  assertCarOnboardingNotConfirmedForOwner(existing, user);
+  await assertCarOnboardingNotConfirmedForOwner(existing, user);
   assertRegistrationCertificateUpload(file.contentType, file.sizeBytes);
 
   const analysis = await analyzePinkForm({ body: file.body, contentType: file.contentType });
@@ -43,7 +44,7 @@ export const uploadCarOnboardingPinkForm = async (id: string, file: PinkFormUplo
       sizeBytes: file.sizeBytes,
       body: file.body,
     });
-    if (!isAdmin(user)) {
+    if (!(await callerHasPermission(user, Permission.ADMIN))) {
       await notifyCarOnboardingPinkFormUploaded(existing);
     }
     return;
@@ -62,7 +63,7 @@ export const uploadCarOnboardingPinkForm = async (id: string, file: PinkFormUplo
     pinkForm: { id: created.id! },
   });
 
-  if (!isAdmin(user)) {
+  if (!(await callerHasPermission(user, Permission.ADMIN))) {
     await notifyCarOnboardingPinkFormUploaded(saved);
   }
 };

@@ -7,7 +7,9 @@ import { flushPostHogOtelLogs } from '@/lib/posthog-otel-logs';
 import { flushPostHogOtelTraces } from '@/lib/posthog-otel-traces';
 import { type UILocale, defaultUILocale, getContentLocale, uiLocales } from '@/i18n/locales';
 import { forbiddenResponse, unauthorizedResponse } from '@/api/utils';
-import { isAdmin } from '@/domain/role.utils';
+import { Permission, type UserAccess } from '@/domain/permission.model';
+import { hasAnyPermission } from '@/domain/permission.utils';
+import { dbUserReadAccess } from '@/storage/user/access';
 
 type RouteContext = { params: Promise<Record<string, string>> } | undefined;
 
@@ -71,15 +73,24 @@ export const withAuth = (handler: AuthedRouteHandler): NextRouteHandler => {
     });
 };
 
-/**
- * Wrap a route handler that requires an admin user.
- * Returns 401 if no session, 403 if the user is not an admin.
- */
-export const withAdmin = (handler: AuthedRouteHandler): NextRouteHandler => {
+export type PermissionRouteHandler = (request: NextRequest, context: RouteContext, session: Session, access: UserAccess) => Promise<Response>;
+
+const withPermissions = (permissions: readonly Permission[], handler: PermissionRouteHandler): NextRouteHandler => {
   return (request, context) =>
-    runWithContext(request, context, (session) => {
-      if (!session?.user) return Promise.resolve(unauthorizedResponse());
-      if (!isAdmin(session.user)) return Promise.resolve(forbiddenResponse());
-      return handler(request, context, session);
+    runWithContext(request, context, async (session) => {
+      if (!session?.user) return unauthorizedResponse();
+      const access = await dbUserReadAccess(session.user.id);
+      if (!access || !hasAnyPermission(access, permissions)) return forbiddenResponse();
+      return handler(request, context, session, access);
     });
+};
+
+/** Returns 401 when signed out and 403 when the user lacks the permission. */
+export const withPermission = (permission: Permission, handler: PermissionRouteHandler): NextRouteHandler => {
+  return withPermissions([permission], handler);
+};
+
+/** Returns 401 when signed out and 403 when the user has none of the permissions. */
+export const withAnyPermission = (permissions: readonly Permission[], handler: PermissionRouteHandler): NextRouteHandler => {
+  return withPermissions(permissions, handler);
 };

@@ -134,68 +134,32 @@ export default function ProtectedPage() {
 }
 ```
 
-## Roles
+## Staff access
 
-### Frontend: Check User Role
+Staff permissions live in the database, not on Better Auth's `user.role` string.
 
-```typescript
-import { useRole, useIsAdmin } from '@/app/lib/role';
-import { Role } from '@/domain/role.model';
+- **Permission** — the catalog currently has one code, `admin`, in `app/domain/permission.model.ts`. It is seeded. The admin UI does not create
+  new codes.
+- **Role** — a named set of permissions. People can hold several roles. The effective permissions are the union. A banned person has none.
+- **Administrator** — the built-in role (`code` `administrator`) that holds `admin`. It cannot be deleted, and it cannot lose that permission.
+  Seed assigns it to every non-banned user whose Better Auth role is `admin`.
 
-export default function Dashboard() {
-  const { isAdmin, hasRole, isPending } = useRole();
+`user.role` stays on the account for the Better Auth admin plugin (`admin` or `user`). Application checks do not read it. The plugin's own
+`/admin/*` routes still do.
 
-  if (isPending) return <div>Loading...</div>;
+Documentation audience (`public`, `user`, `admin`) is separate. It describes who an article is written for. Seeing staff-audience articles
+requires the `admin` permission.
 
-  return (
-    <div>
-      {isAdmin && <AdminPanel />}
-      {hasRole(Role.USER) && <UserContent />}
-    </div>
-  );
-}
-
-// Or use the convenience hook
-function AdminButton() {
-  const { isAdmin } = useIsAdmin();
-  if (!isAdmin) return null;
-  return <button>Admin Action</button>;
-}
-```
-
-### Backend: Protect Actions
+API routes use `withPermission(Permission.ADMIN)` from `app/api/with-context.ts`. That loads permissions from the database for the request. The
+browser session also receives the same codes, via Better Auth `customSession`, so the admin navigation can hide pages. Server checks do not
+trust that session copy.
 
 ```typescript
-import { auth } from '@/auth';
-import { requireAdmin, isAdmin } from '@/domain/role.utils';
+import { useAccess } from '@/app/lib/role';
+import { Permission } from '@/domain/permission.model';
 
-// In an API route or server action
-export async function adminAction() {
-  const session = await auth.api.getSession({ headers: await headers() });
-
-  // Throws if not admin
-  requireAdmin(session?.user);
-
-  // Or check without throwing
-  if (!isAdmin(session?.user)) {
-    return { error: 'Unauthorized' };
-  }
-
-  // Admin-only logic here
-}
+const { hasPermission, hasAnyPermission, isPending } = useAccess();
+const isStaff = hasPermission(Permission.ADMIN);
 ```
 
-### Available Utilities
-
-**Frontend (`@/app/lib/role`):**
-
-- `useRole()` — Returns `{ role, isAdmin, isBanned, isPending, hasRole(), hasAnyRole() }`
-- `useIsAdmin()` — Returns `{ isAdmin, isPending }`
-
-**Backend (`@/domain/role.utils`):**
-
-- `hasRole(user, role)` — Check if user has a specific role
-- `isAdmin(user)` — Check if user is admin
-- `hasAnyRole(user, roles)` — Check if user has any of the roles
-- `requireRole(user, role)` — Throws if user doesn't have the role
-- `requireAdmin(user)` — Throws if user isn't admin
+A verified email domain does not grant staff access. Assign a role on the user in the admin area.

@@ -1,8 +1,9 @@
+import { Permission } from '@/domain/permission.model';
 import { syncDocumentationEmbeddings } from '@/actions/documentation/embed';
-import { withAdmin } from '@/api/with-context';
+import { withPermission } from '@/api/with-context';
 import { logger } from '@/lib/logger';
 
-export const POST = withAdmin(async () => {
+export const POST = withPermission(Permission.ADMIN, async () => {
   try {
     const result = await syncDocumentationEmbeddings();
     return Response.json(result);

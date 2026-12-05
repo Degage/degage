@@ -12,7 +12,12 @@ vi.mock('@/app/lib/use-car-sharing-enabled', () => ({
 }));
 
 vi.mock('@/app/lib/role', () => ({
-  useIsAdmin: () => ({ isAdmin: false, isPending: false }),
+  useAccess: () => ({
+    permissions: [],
+    isPending: false,
+    hasPermission: () => false,
+    hasAnyPermission: false,
+  }),
 }));
 
 const messages = {

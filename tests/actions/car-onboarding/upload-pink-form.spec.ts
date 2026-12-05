@@ -30,7 +30,7 @@ vi.mock('@/actions/car-onboarding/notify-notification-emails', async (importOrig
 
 import { CarOnboardingInPreparationStatus } from '@/domain/car-onboarding.model';
 import { DocumentType } from '@/domain/document.model';
-import { Role } from '@/domain/role.model';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
 import { CarOnboardingLockedError } from '@/actions/car-onboarding/car-onboarding-locked.error';
 import { DocumentNotRecognizedError } from '@/actions/document/document-not-recognized.error';
@@ -46,7 +46,7 @@ import { document } from '../../builders/document.builder';
 
 const onboardingId = '550e8400-e29b-41d4-a716-446655440000';
 const owner = { id: 'user-1', role: 'user', banned: false };
-const admin = { id: 'admin-1', role: Role.ADMIN, banned: false };
+const admin = { id: 'admin-1', role: BetterAuthRole.ADMIN, banned: false };
 const file = {
   fileName: 'pink-form.jpg',
   contentType: 'image/jpeg',

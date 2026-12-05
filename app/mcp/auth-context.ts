@@ -1,13 +1,14 @@
 import { APIError } from 'better-auth/api';
-import { Role, type Role as RoleType } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import { Permission, type UserAccess } from '@/domain/permission.model';
+import { hasPermission } from '@/domain/permission.utils';
+import { dbUserReadAccess } from '@/storage/user/access';
 import { dbUserReadAuthContext } from '@/storage/user/user.read-auth';
 
 export type McpAuthContext = {
   userId: string;
-  role: RoleType;
   emailVerified: boolean;
   banned: boolean;
+  permissions: readonly Permission[];
   scopes: string[];
   clientId: string;
 };
@@ -20,11 +21,12 @@ export const parseScopes = (scopes: string | string[] | undefined): string[] => 
   return scopes.split(/\s+/).filter(Boolean);
 };
 
-export const canUseMcpTools = (ctx: McpAuthContext, requiredScope: string, requireAdminRole = false): McpToolGateResult => {
+export const canUseMcpTools = (ctx: McpAuthContext, requiredScope: string, permission?: Permission): McpToolGateResult => {
   if (ctx.banned) return { ok: false, reason: 'banned' };
   if (!ctx.emailVerified) return { ok: false, reason: 'unverified' };
   if (!ctx.scopes.includes(requiredScope)) return { ok: false, reason: 'forbidden_scope' };
-  if (requireAdminRole && !isAdmin({ id: ctx.userId, role: ctx.role, banned: ctx.banned })) {
+  const access: UserAccess = { id: ctx.userId, banned: ctx.banned, permissions: ctx.permissions };
+  if (permission && !hasPermission(access, permission)) {
     return { ok: false, reason: 'forbidden_role' };
   }
   return { ok: true };
@@ -39,7 +41,7 @@ export const mcpToolGateErrorMessage = (reason: Exclude<McpToolGateResult, { ok:
     case 'forbidden_scope':
       return 'This token does not include the required MCP scope.';
     case 'forbidden_role':
-      return 'Admin role is required for this tool.';
+      return 'You do not have permission to use this tool.';
     default:
       return 'Access denied.';
   }
@@ -62,13 +64,13 @@ export const loadMcpAuthContext = async (params: {
 
   if (!user) return null;
 
-  const role = (user.role === Role.ADMIN ? Role.ADMIN : Role.USER) as RoleType;
+  const access = await dbUserReadAccess(user.id);
 
   return {
     userId: user.id,
-    role,
     emailVerified: user.emailVerified,
     banned: user.banned ?? false,
+    permissions: access?.permissions ?? [],
     scopes: parseScopes(params.scopes),
     clientId: params.clientId ?? '',
   };

@@ -3,7 +3,7 @@ import { UserFilter, UserStatus } from '@/domain/user.filter';
 import { getPrismaClient } from '@/storage/utils';
 import { Page } from '@/domain/page.model';
 import { Prisma } from '@/storage/client/client';
-import { dbUserToDomain } from './user.mappers';
+import { dbUserToDomain, userWithRolesInclude } from './user.mappers';
 
 export const filterToQuery = (filter: UserFilter): Prisma.UserWhereInput => {
   const conditions: Prisma.UserWhereInput[] = [];
@@ -34,7 +34,7 @@ export const filterToQuery = (filter: UserFilter): Prisma.UserWhereInput => {
   // Role filter
   if (filter.roles.length > 0) {
     conditions.push({
-      role: { in: filter.roles },
+      userRoles: { some: { roleId: { in: filter.roles } } },
     });
   }
 
@@ -53,6 +53,7 @@ export const dbUserSearch = async (filter: UserFilter): Promise<Page<User>> => {
   });
   const users = await prisma.user.findMany({
     where: whereClause,
+    include: userWithRolesInclude,
     skip: filter.skip,
     take: filter.take,
     orderBy: filter.sortBy ? { [filter.sortBy]: filter.sortOrder } : undefined,

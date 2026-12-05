@@ -1,24 +1,28 @@
 import type { LucideIcon } from 'lucide-react';
 import { BookOpen, Calculator, Car, FilePenLine, Layers, LineChart, MapPin, MessagesSquare, Settings, Settings2, Users } from 'lucide-react';
 
+import { Permission } from '@/domain/permission.model';
+
 export const MAIN_ITEMS: {
   translationKey: 'simulations' | 'users' | 'chatConversations' | 'documentation';
   href: string;
   icon: LucideIcon;
+  permission: Permission;
 }[] = [
-  { translationKey: 'simulations', href: '/app/admin/simulations', icon: Calculator },
-  { translationKey: 'users', href: '/app/admin/users', icon: Users },
-  { translationKey: 'chatConversations', href: '/app/admin/chat-conversations', icon: MessagesSquare },
-  { translationKey: 'documentation', href: '/app/admin/documentation', icon: BookOpen },
+  { translationKey: 'simulations', href: '/app/admin/simulations', icon: Calculator, permission: Permission.ADMIN },
+  { translationKey: 'users', href: '/app/admin/users', icon: Users, permission: Permission.ADMIN },
+  { translationKey: 'chatConversations', href: '/app/admin/chat-conversations', icon: MessagesSquare, permission: Permission.ADMIN },
+  { translationKey: 'documentation', href: '/app/admin/documentation', icon: BookOpen, permission: Permission.ADMIN },
 ];
 
 export const UNDER_CONSTRUCTION_ITEMS: {
   translationKey: 'carOnboardings' | 'contracts';
   href: string;
   icon: LucideIcon;
+  permission: Permission;
 }[] = [
-  { translationKey: 'carOnboardings', href: '/app/admin/car-onboardings', icon: Car },
-  { translationKey: 'contracts', href: '/app/admin/contracts', icon: FilePenLine },
+  { translationKey: 'carOnboardings', href: '/app/admin/car-onboardings', icon: Car, permission: Permission.ADMIN },
+  { translationKey: 'contracts', href: '/app/admin/contracts', icon: FilePenLine, permission: Permission.ADMIN },
 ];
 
 /** Linked from the documentation admin “More” menu; listed in quick search (⌘K), not the sidebar. */
@@ -26,29 +30,40 @@ export const DOCUMENTATION_SUB_ITEMS: {
   translationKey: 'documentationGroups';
   href: string;
   icon: LucideIcon;
-}[] = [{ translationKey: 'documentationGroups', href: '/app/admin/documentation-groups', icon: Layers }];
+  permission: Permission;
+}[] = [
+  {
+    translationKey: 'documentationGroups',
+    href: '/app/admin/documentation-groups',
+    icon: Layers,
+    permission: Permission.ADMIN,
+  },
+];
 
 export const CAR_SETTINGS_ITEMS: {
   translationKey: 'carBrands' | 'carTypes' | 'fuelTypes' | 'euroNorms' | 'carStickers' | 'roadAssistancePlans';
   href: string;
+  permission: Permission;
 }[] = [
-  { translationKey: 'carBrands', href: '/app/admin/car-brands' },
-  { translationKey: 'carTypes', href: '/app/admin/car-types' },
-  { translationKey: 'fuelTypes', href: '/app/admin/fuel-types' },
-  { translationKey: 'euroNorms', href: '/app/admin/euro-norms' },
-  { translationKey: 'carStickers', href: '/app/admin/car-stickers' },
-  { translationKey: 'roadAssistancePlans', href: '/app/admin/road-assistance-plans' },
+  { translationKey: 'carBrands', href: '/app/admin/car-brands', permission: Permission.ADMIN },
+  { translationKey: 'carTypes', href: '/app/admin/car-types', permission: Permission.ADMIN },
+  { translationKey: 'fuelTypes', href: '/app/admin/fuel-types', permission: Permission.ADMIN },
+  { translationKey: 'euroNorms', href: '/app/admin/euro-norms', permission: Permission.ADMIN },
+  { translationKey: 'carStickers', href: '/app/admin/car-stickers', permission: Permission.ADMIN },
+  { translationKey: 'roadAssistancePlans', href: '/app/admin/road-assistance-plans', permission: Permission.ADMIN },
 ];
 
 export const CORE_SETTINGS_ITEMS: {
-  translationKey: 'systemParameters' | 'featureFlags' | 'translationOverrides' | 'emailTemplates' | 'contractTypes';
+  translationKey: 'systemParameters' | 'featureFlags' | 'translationOverrides' | 'emailTemplates' | 'contractTypes' | 'roles';
   href: string;
+  permission: Permission;
 }[] = [
-  { translationKey: 'systemParameters', href: '/app/admin/system-parameters' },
-  { translationKey: 'featureFlags', href: '/app/admin/feature-flags' },
-  { translationKey: 'translationOverrides', href: '/app/admin/translation-overrides' },
-  { translationKey: 'emailTemplates', href: '/app/admin/email-templates' },
-  { translationKey: 'contractTypes', href: '/app/admin/contract-types' },
+  { translationKey: 'roles', href: '/app/admin/roles', permission: Permission.ADMIN },
+  { translationKey: 'systemParameters', href: '/app/admin/system-parameters', permission: Permission.ADMIN },
+  { translationKey: 'featureFlags', href: '/app/admin/feature-flags', permission: Permission.ADMIN },
+  { translationKey: 'translationOverrides', href: '/app/admin/translation-overrides', permission: Permission.ADMIN },
+  { translationKey: 'emailTemplates', href: '/app/admin/email-templates', permission: Permission.ADMIN },
+  { translationKey: 'contractTypes', href: '/app/admin/contract-types', permission: Permission.ADMIN },
 ];
 
 export const SIMULATION_ITEMS: {
@@ -61,24 +76,26 @@ export const SIMULATION_ITEMS: {
     | 'carTaxFlatRates'
     | 'carTaxEuroNormAdjustments';
   href: string;
+  permission: Permission;
 }[] = [
-  { translationKey: 'carPriceEstimates', href: '/app/admin/car-price-estimates' },
-  { translationKey: 'carInfos', href: '/app/admin/car-infos' },
-  { translationKey: 'insurers', href: '/app/admin/insurers' },
-  { translationKey: 'insurancePriceBenchmarks', href: '/app/admin/insurance-price-benchmarks' },
-  { translationKey: 'carTaxBaseRates', href: '/app/admin/car-tax-base-rates' },
-  { translationKey: 'carTaxFlatRates', href: '/app/admin/car-tax-flat-rates' },
-  { translationKey: 'carTaxEuroNormAdjustments', href: '/app/admin/car-tax-euro-norm-adjustments' },
+  { translationKey: 'carPriceEstimates', href: '/app/admin/car-price-estimates', permission: Permission.ADMIN },
+  { translationKey: 'carInfos', href: '/app/admin/car-infos', permission: Permission.ADMIN },
+  { translationKey: 'insurers', href: '/app/admin/insurers', permission: Permission.ADMIN },
+  { translationKey: 'insurancePriceBenchmarks', href: '/app/admin/insurance-price-benchmarks', permission: Permission.ADMIN },
+  { translationKey: 'carTaxBaseRates', href: '/app/admin/car-tax-base-rates', permission: Permission.ADMIN },
+  { translationKey: 'carTaxFlatRates', href: '/app/admin/car-tax-flat-rates', permission: Permission.ADMIN },
+  { translationKey: 'carTaxEuroNormAdjustments', href: '/app/admin/car-tax-euro-norm-adjustments', permission: Permission.ADMIN },
 ];
 
 export const GEO_SETTINGS_ITEMS: {
   translationKey: 'fiscalRegions' | 'towns' | 'hubs' | 'provinces';
   href: string;
+  permission: Permission;
 }[] = [
-  { translationKey: 'fiscalRegions', href: '/app/admin/fiscal-regions' },
-  { translationKey: 'towns', href: '/app/admin/towns' },
-  { translationKey: 'hubs', href: '/app/admin/hubs' },
-  { translationKey: 'provinces', href: '/app/admin/provinces' },
+  { translationKey: 'fiscalRegions', href: '/app/admin/fiscal-regions', permission: Permission.ADMIN },
+  { translationKey: 'towns', href: '/app/admin/towns', permission: Permission.ADMIN },
+  { translationKey: 'hubs', href: '/app/admin/hubs', permission: Permission.ADMIN },
+  { translationKey: 'provinces', href: '/app/admin/provinces', permission: Permission.ADMIN },
 ];
 
 export type MainItemTranslationKey = (typeof MAIN_ITEMS)[number]['translationKey'];

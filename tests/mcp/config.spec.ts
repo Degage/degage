@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { Permission } from '@/domain/permission.model';
 import {
   betterAuthIssuer,
   filterGrantableScopes,
-  grantableMcpScopesForRole,
+  grantableMcpScopesForPermissions,
   isMcpEnabled,
   mcpAudience,
   mcpPath,
@@ -43,9 +44,9 @@ describe('mcp config', () => {
     expect(oauthProviderScopes).toContain(mcpRoleScope('user'));
   });
 
-  it('filters grantable scopes by role', () => {
-    expect(grantableMcpScopesForRole('admin')).toEqual(['mcp:user', 'mcp:admin']);
-    expect(grantableMcpScopesForRole('user')).toEqual(['mcp:user']);
-    expect(filterGrantableScopes(['openid', 'mcp:user', 'mcp:admin'], 'user')).toEqual(['openid', 'mcp:user']);
+  it('filters grantable scopes by permission', () => {
+    expect(grantableMcpScopesForPermissions([Permission.ADMIN])).toEqual(['mcp:user', 'mcp:admin']);
+    expect(grantableMcpScopesForPermissions([])).toEqual(['mcp:user']);
+    expect(filterGrantableScopes(['openid', 'mcp:user', 'mcp:admin'], [])).toEqual(['openid', 'mcp:user']);
   });
 });

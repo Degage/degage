@@ -20,7 +20,7 @@ import { getAdminDocExternalIdForPath } from '@/app/admin/admin-doc-help';
 import { AdminCommandPalette } from '@/app/admin/admin-command-palette';
 import { authClient } from '@/app/lib/auth';
 import { buildPostSignInReturnPath, buildSignInUrlWithReturnPath } from '@/app/lib/sign-in-return-path';
-import { useIsAdmin } from '@/app/lib/role';
+import { useAccess } from '@/app/lib/role';
 import { Avatar, AvatarFallback, AvatarImage } from '@/app/components/ui/avatar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/app/components/ui/collapsible';
 import { Separator } from '@/app/components/ui/separator';
@@ -82,7 +82,9 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const t = useTranslations('admin');
   const tChat = useTranslations('chat');
   const { isOpen: isChatOpen, toggleChat } = useSupportChat();
-  const { isAdmin, isPending } = useIsAdmin();
+  const { hasPermission, hasAnyPermission, isPending } = useAccess();
+  const visible = <T extends { permission: Parameters<typeof hasPermission>[0] }>(items: readonly T[]) =>
+    items.filter((item) => hasPermission(item.permission));
   const { data: session } = authClient.useSession();
   const pageTitle = usePageTitle(t);
   const docHelpExternalId = pathname ? getAdminDocExternalIdForPath(pathname) : null;
@@ -103,7 +105,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
     return <AdminLayoutLoading />;
   }
 
-  if (!isAdmin) {
+  if (!hasAnyPermission) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">
@@ -153,7 +155,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
             <SidebarGroup>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {MAIN_ITEMS.map((item) => {
+                  {visible(MAIN_ITEMS).map((item) => {
                     const title = t(`${item.translationKey}.title`);
                     const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
                     return (
@@ -171,147 +173,157 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            <SidebarGroup>
-              <SidebarGroupLabel>{t('sidebar.underConstruction')}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {UNDER_CONSTRUCTION_ITEMS.map((item) => {
-                    const title = t(`${item.translationKey}.title`);
-                    const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                    return (
-                      <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton asChild isActive={isActive} tooltip={title}>
-                          <Link href={item.href}>
-                            <item.icon />
-                            <span>{title}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+            {visible(UNDER_CONSTRUCTION_ITEMS).length > 0 && (
+              <SidebarGroup>
+                <SidebarGroupLabel>{t('sidebar.underConstruction')}</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {visible(UNDER_CONSTRUCTION_ITEMS).map((item) => {
+                      const title = t(`${item.translationKey}.title`);
+                      const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                      return (
+                        <SidebarMenuItem key={item.href}>
+                          <SidebarMenuButton asChild isActive={isActive} tooltip={title}>
+                            <Link href={item.href}>
+                              <item.icon />
+                              <span>{title}</span>
+                            </Link>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      );
+                    })}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </SidebarGroup>
+            )}
 
             <SidebarGroup>
               <SidebarGroupLabel>{t('sidebar.settings')}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  <Collapsible defaultOpen={false} className="group/collapsible">
-                    <SidebarMenuItem>
-                      <CollapsibleTrigger asChild>
-                        <SidebarMenuButton tooltip={t('sidebar.coreSettings')}>
-                          <SIDEBAR_SETTINGS_ICONS.core />
-                          <span>{t('sidebar.coreSettings')}</span>
-                          <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                        </SidebarMenuButton>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent>
-                        <SidebarMenuSub>
-                          {CORE_SETTINGS_ITEMS.map((item) => {
-                            const title = t(`${item.translationKey}.title`);
-                            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                            return (
-                              <SidebarMenuSubItem key={item.href}>
-                                <SidebarMenuSubButton asChild isActive={isActive}>
-                                  <Link href={item.href}>
-                                    <span>{title}</span>
-                                  </Link>
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                            );
-                          })}
-                        </SidebarMenuSub>
-                      </CollapsibleContent>
-                    </SidebarMenuItem>
-                  </Collapsible>
+                  {visible(CORE_SETTINGS_ITEMS).length > 0 && (
+                    <Collapsible defaultOpen={false} className="group/collapsible">
+                      <SidebarMenuItem>
+                        <CollapsibleTrigger asChild>
+                          <SidebarMenuButton tooltip={t('sidebar.coreSettings')}>
+                            <SIDEBAR_SETTINGS_ICONS.core />
+                            <span>{t('sidebar.coreSettings')}</span>
+                            <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                          </SidebarMenuButton>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <SidebarMenuSub>
+                            {visible(CORE_SETTINGS_ITEMS).map((item) => {
+                              const title = t(`${item.translationKey}.title`);
+                              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                              return (
+                                <SidebarMenuSubItem key={item.href}>
+                                  <SidebarMenuSubButton asChild isActive={isActive}>
+                                    <Link href={item.href}>
+                                      <span>{title}</span>
+                                    </Link>
+                                  </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                              );
+                            })}
+                          </SidebarMenuSub>
+                        </CollapsibleContent>
+                      </SidebarMenuItem>
+                    </Collapsible>
+                  )}
 
-                  <Collapsible defaultOpen={false} className="group/collapsible">
-                    <SidebarMenuItem>
-                      <CollapsibleTrigger asChild>
-                        <SidebarMenuButton tooltip={t('sidebar.simulation')}>
-                          <SIDEBAR_SETTINGS_ICONS.simulation />
-                          <span>{t('sidebar.simulation')}</span>
-                          <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                        </SidebarMenuButton>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent>
-                        <SidebarMenuSub>
-                          {SIMULATION_ITEMS.map((item) => {
-                            const title = t(`${item.translationKey}.title`);
-                            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                            return (
-                              <SidebarMenuSubItem key={item.href}>
-                                <SidebarMenuSubButton asChild isActive={isActive}>
-                                  <Link href={item.href}>
-                                    <span>{title}</span>
-                                  </Link>
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                            );
-                          })}
-                        </SidebarMenuSub>
-                      </CollapsibleContent>
-                    </SidebarMenuItem>
-                  </Collapsible>
+                  {visible(SIMULATION_ITEMS).length > 0 && (
+                    <Collapsible defaultOpen={false} className="group/collapsible">
+                      <SidebarMenuItem>
+                        <CollapsibleTrigger asChild>
+                          <SidebarMenuButton tooltip={t('sidebar.simulation')}>
+                            <SIDEBAR_SETTINGS_ICONS.simulation />
+                            <span>{t('sidebar.simulation')}</span>
+                            <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                          </SidebarMenuButton>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <SidebarMenuSub>
+                            {visible(SIMULATION_ITEMS).map((item) => {
+                              const title = t(`${item.translationKey}.title`);
+                              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                              return (
+                                <SidebarMenuSubItem key={item.href}>
+                                  <SidebarMenuSubButton asChild isActive={isActive}>
+                                    <Link href={item.href}>
+                                      <span>{title}</span>
+                                    </Link>
+                                  </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                              );
+                            })}
+                          </SidebarMenuSub>
+                        </CollapsibleContent>
+                      </SidebarMenuItem>
+                    </Collapsible>
+                  )}
 
-                  <Collapsible defaultOpen={false} className="group/collapsible">
-                    <SidebarMenuItem>
-                      <CollapsibleTrigger asChild>
-                        <SidebarMenuButton tooltip={t('sidebar.carSettings')}>
-                          <SIDEBAR_SETTINGS_ICONS.car />
-                          <span>{t('sidebar.carSettings')}</span>
-                          <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                        </SidebarMenuButton>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent>
-                        <SidebarMenuSub>
-                          {CAR_SETTINGS_ITEMS.map((item) => {
-                            const title = t(`${item.translationKey}.title`);
-                            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                            return (
-                              <SidebarMenuSubItem key={item.href}>
-                                <SidebarMenuSubButton asChild isActive={isActive}>
-                                  <Link href={item.href}>
-                                    <span>{title}</span>
-                                  </Link>
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                            );
-                          })}
-                        </SidebarMenuSub>
-                      </CollapsibleContent>
-                    </SidebarMenuItem>
-                  </Collapsible>
+                  {visible(CAR_SETTINGS_ITEMS).length > 0 && (
+                    <Collapsible defaultOpen={false} className="group/collapsible">
+                      <SidebarMenuItem>
+                        <CollapsibleTrigger asChild>
+                          <SidebarMenuButton tooltip={t('sidebar.carSettings')}>
+                            <SIDEBAR_SETTINGS_ICONS.car />
+                            <span>{t('sidebar.carSettings')}</span>
+                            <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                          </SidebarMenuButton>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <SidebarMenuSub>
+                            {visible(CAR_SETTINGS_ITEMS).map((item) => {
+                              const title = t(`${item.translationKey}.title`);
+                              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                              return (
+                                <SidebarMenuSubItem key={item.href}>
+                                  <SidebarMenuSubButton asChild isActive={isActive}>
+                                    <Link href={item.href}>
+                                      <span>{title}</span>
+                                    </Link>
+                                  </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                              );
+                            })}
+                          </SidebarMenuSub>
+                        </CollapsibleContent>
+                      </SidebarMenuItem>
+                    </Collapsible>
+                  )}
 
-                  <Collapsible defaultOpen={false} className="group/collapsible">
-                    <SidebarMenuItem>
-                      <CollapsibleTrigger asChild>
-                        <SidebarMenuButton tooltip={t('sidebar.geoSettings')}>
-                          <SIDEBAR_SETTINGS_ICONS.geo />
-                          <span>{t('sidebar.geoSettings')}</span>
-                          <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
-                        </SidebarMenuButton>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent>
-                        <SidebarMenuSub>
-                          {GEO_SETTINGS_ITEMS.map((item) => {
-                            const title = t(`${item.translationKey}.title`);
-                            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                            return (
-                              <SidebarMenuSubItem key={item.href}>
-                                <SidebarMenuSubButton asChild isActive={isActive}>
-                                  <Link href={item.href}>
-                                    <span>{title}</span>
-                                  </Link>
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                            );
-                          })}
-                        </SidebarMenuSub>
-                      </CollapsibleContent>
-                    </SidebarMenuItem>
-                  </Collapsible>
+                  {visible(GEO_SETTINGS_ITEMS).length > 0 && (
+                    <Collapsible defaultOpen={false} className="group/collapsible">
+                      <SidebarMenuItem>
+                        <CollapsibleTrigger asChild>
+                          <SidebarMenuButton tooltip={t('sidebar.geoSettings')}>
+                            <SIDEBAR_SETTINGS_ICONS.geo />
+                            <span>{t('sidebar.geoSettings')}</span>
+                            <ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                          </SidebarMenuButton>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <SidebarMenuSub>
+                            {visible(GEO_SETTINGS_ITEMS).map((item) => {
+                              const title = t(`${item.translationKey}.title`);
+                              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                              return (
+                                <SidebarMenuSubItem key={item.href}>
+                                  <SidebarMenuSubButton asChild isActive={isActive}>
+                                    <Link href={item.href}>
+                                      <span>{title}</span>
+                                    </Link>
+                                  </SidebarMenuSubButton>
+                                </SidebarMenuSubItem>
+                              );
+                            })}
+                          </SidebarMenuSub>
+                        </CollapsibleContent>
+                      </SidebarMenuItem>
+                    </Collapsible>
+                  )}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>

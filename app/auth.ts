@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { admin, jwt } from 'better-auth/plugins';
+import { admin, customSession, jwt } from 'better-auth/plugins';
 import { oauthProvider } from '@better-auth/oauth-provider';
 import { isMcpEnabled, mcpAudience, oauthProviderScopes } from '@/mcp/config';
 import { assertUserCanReceiveOAuthToken } from '@/mcp/auth-context';
@@ -9,6 +9,7 @@ import { captureImmediate } from '@/integrations/posthog';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { playConnectorAuth } from '@/auth-plugins/play-connector.plugin';
 import { setLocaleCookie, trackUserLoggedIn } from '@/auth-plugins/session-created';
+import { dbUserPermissionCodes } from './storage/user/access';
 import { dbUserGetLocale } from './storage/user/user.read';
 import { TemplatesEnum } from './domain/email-template.model';
 import { sendEmailByCode } from './actions/email-template/send';
@@ -65,6 +66,13 @@ export const auth = betterAuth({
   },
   plugins: [
     admin(),
+    customSession(async ({ user, session }) => {
+      const permissions = user?.id ? await dbUserPermissionCodes(user.id) : [];
+      return {
+        user: { ...user, permissions },
+        session,
+      };
+    }),
     playConnectorAuth(),
     ...(isMcpEnabled()
       ? [

@@ -117,20 +117,20 @@ describe('assertCarOnboardingNotConfirmedForOwner', () => {
   const owner = { id: 'user-1', role: 'user', banned: false };
   const admin = { id: 'admin-1', role: 'admin', banned: false };
 
-  it('throws for owner when preparation is confirmed', () => {
-    expect(() =>
+  it('throws for owner when preparation is confirmed', async () => {
+    await expect(
       assertCarOnboardingNotConfirmedForOwner(carOnboarding({ preparationConfirmedAt: new Date('2026-06-21T10:00:00') }), owner),
-    ).toThrow(CarOnboardingConfirmedError);
+    ).rejects.toBeInstanceOf(CarOnboardingConfirmedError);
   });
 
-  it('allows admin when preparation is confirmed', () => {
-    expect(() =>
+  it('allows admin when preparation is confirmed', async () => {
+    await expect(
       assertCarOnboardingNotConfirmedForOwner(carOnboarding({ preparationConfirmedAt: new Date('2026-06-21T10:00:00') }), admin),
-    ).not.toThrow();
+    ).resolves.toBeUndefined();
   });
 
-  it('does not throw when not confirmed', () => {
-    expect(() => assertCarOnboardingNotConfirmedForOwner(carOnboarding(), owner)).not.toThrow();
+  it('does not throw when not confirmed', async () => {
+    await expect(assertCarOnboardingNotConfirmedForOwner(carOnboarding(), owner)).resolves.toBeUndefined();
   });
 });
 
@@ -165,22 +165,22 @@ describe('assertCarOnboardingPartialUpdateAllowed', () => {
   const otherUser = { id: 'user-2', role: 'user', banned: false };
   const admin = { id: 'admin-1', role: 'admin', banned: false };
 
-  it('allows the owner', () => {
-    expect(() => assertCarOnboardingPartialUpdateAllowed(carOnboarding({ owner: { id: owner.id } }), owner)).not.toThrow();
+  it('allows the owner', async () => {
+    await expect(assertCarOnboardingPartialUpdateAllowed(carOnboarding({ owner: { id: owner.id } }), owner)).resolves.toBeUndefined();
   });
 
-  it('allows admins regardless of owner', () => {
-    expect(() => assertCarOnboardingPartialUpdateAllowed(carOnboarding({ owner: { id: owner.id } }), admin)).not.toThrow();
+  it('allows admins regardless of owner', async () => {
+    await expect(assertCarOnboardingPartialUpdateAllowed(carOnboarding({ owner: { id: owner.id } }), admin)).resolves.toBeUndefined();
   });
 
-  it('throws when user is neither owner nor admin', () => {
-    expect(() => assertCarOnboardingPartialUpdateAllowed(carOnboarding({ owner: { id: owner.id } }), otherUser)).toThrow(
+  it('throws when user is neither owner nor admin', async () => {
+    await expect(assertCarOnboardingPartialUpdateAllowed(carOnboarding({ owner: { id: owner.id } }), otherUser)).rejects.toBeInstanceOf(
       CarOnboardingForbiddenError,
     );
   });
 
-  it('throws when owner is unset and user is not admin', () => {
-    expect(() => assertCarOnboardingPartialUpdateAllowed(carOnboarding(), owner)).toThrow(CarOnboardingForbiddenError);
+  it('throws when owner is unset and user is not admin', async () => {
+    await expect(assertCarOnboardingPartialUpdateAllowed(carOnboarding(), owner)).rejects.toBeInstanceOf(CarOnboardingForbiddenError);
   });
 });
 

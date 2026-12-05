@@ -1,14 +1,15 @@
+import { Permission } from '@/domain/permission.model';
 import type { NextRequest } from 'next/server';
 import { createContractTypeTemplate } from '@/actions/contract-type/create-template';
 import { readContractType } from '@/actions/contract-type/read';
 import { getDocumensoTemplateEditorUrl } from '@/integrations/documenso';
 import { type IdRouteParams, getIdFromRoute, responseFromCaughtError } from '@/api/utils';
-import { withAdmin } from '@/api/with-context';
+import { withPermission } from '@/api/with-context';
 import { logger } from '@/lib/logger';
 import { statusCodes } from '@/api/status-codes';
 import { getMaxUploadFileSizeBytes } from '@/lib/max-upload-file-size';
 
-export const GET = withAdmin(async (_request, context) => {
+export const GET = withPermission(Permission.ADMIN, async (_request, context) => {
   try {
     const id = await getIdFromRoute(context as IdRouteParams);
     const contractType = await readContractType(id);
@@ -25,7 +26,7 @@ export const GET = withAdmin(async (_request, context) => {
   }
 });
 
-export const POST = withAdmin(async (request: NextRequest, context) => {
+export const POST = withPermission(Permission.ADMIN, async (request: NextRequest, context) => {
   try {
     const id = await getIdFromRoute(context as IdRouteParams);
     const formData = await request.formData();

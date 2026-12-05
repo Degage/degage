@@ -2,8 +2,10 @@ import { type UIMessage, convertToModelMessages, gateway, generateText, stepCoun
 import { z } from 'zod';
 import { searchDocumentationForRag } from '@/actions/documentation/search-rag';
 import type { DocumentationAudienceRole } from '@/domain/documentation.model';
-import { Role, type UserWithRole } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import { BetterAuthRole, type UserWithRole } from '@/domain/better-auth-role.model';
+import { Permission, type UserAccess } from '@/domain/permission.model';
+import { hasPermission } from '@/domain/permission.utils';
+import { dbUserReadAccess } from '@/storage/user/access';
 import { type ChatCitation } from '@/domain/chat.model';
 import {
   type DocumentationSupportCitation,
@@ -79,15 +81,16 @@ const buildSystemPrompt = async (input: {
 };
 
 const getViewerAudienceRole = (
-  viewer: UserWithRole | null | undefined,
+  viewer: UserAccess | null | undefined,
   forcePublic: boolean,
   audienceOverride?: DocumentationAudienceRole | null,
 ): DocumentationAudienceRole => {
   if (forcePublic || !viewer) return 'public';
-  if (audienceOverride && isAdmin(viewer)) {
+  const canPreviewStaff = hasPermission(viewer, Permission.ADMIN);
+  if (audienceOverride && canPreviewStaff) {
     return audienceOverride;
   }
-  return isAdmin(viewer) ? Role.ADMIN : Role.USER;
+  return canPreviewStaff ? BetterAuthRole.ADMIN : BetterAuthRole.USER;
 };
 
 type CommonSupportOptions = {
@@ -109,6 +112,7 @@ export const generateSupportReplyStream = async (
 ) => {
   const includeCitations = options.includeCitations ?? true;
   let latestRagCitations: DocumentationSupportCitation[] = [];
+  const viewerAccess = options.viewer?.id ? await dbUserReadAccess(options.viewer.id) : null;
 
   const result = streamText({
     model: gateway('google/gemini-2.5-flash'),
@@ -135,7 +139,7 @@ export const generateSupportReplyStream = async (
           query: z.string().min(3),
         }),
         execute: async ({ query }) => {
-          const viewerAudienceRole = getViewerAudienceRole(options.viewer, options.forcePublic ?? false, options.audienceOverride);
+          const viewerAudienceRole = getViewerAudienceRole(viewerAccess, options.forcePublic ?? false, options.audienceOverride);
           const search = await searchDocumentationForRag(query, {
             viewerAudienceRole,
             ...(options.searchLocales?.length ? { locales: options.searchLocales } : {}),
@@ -151,14 +155,14 @@ export const generateSupportReplyStream = async (
       if (!options.onFinish) return;
       await options.onFinish({
         text,
-        citations: includeCitations ? toChatCitationsForSupportViewer(latestRagCitations, options.viewer) : [],
+        citations: includeCitations ? toChatCitationsForSupportViewer(latestRagCitations, viewerAccess) : [],
       });
     },
   });
 
   return {
     result,
-    getLatestCitations: () => (includeCitations ? toChatCitationsForSupportViewer(latestRagCitations, options.viewer) : []),
+    getLatestCitations: () => (includeCitations ? toChatCitationsForSupportViewer(latestRagCitations, viewerAccess) : []),
   };
 };
 
@@ -172,6 +176,7 @@ export const generateSupportReplyText = async (
   const includeCitations = options.includeCitations ?? true;
   const outputFormat = options.outputFormat ?? 'plain';
   let latestRagCitations: DocumentationSupportCitation[] = [];
+  const viewerAccess = options.viewer?.id ? await dbUserReadAccess(options.viewer.id) : null;
 
   const response = await generateText({
     model: gateway('google/gemini-2.5-flash'),
@@ -200,7 +205,7 @@ export const generateSupportReplyText = async (
           query: z.string().min(3),
         }),
         execute: async ({ query }) => {
-          const viewerAudienceRole = getViewerAudienceRole(options.viewer, options.forcePublic ?? false, options.audienceOverride);
+          const viewerAudienceRole = getViewerAudienceRole(viewerAccess, options.forcePublic ?? false, options.audienceOverride);
           const search = await searchDocumentationForRag(query, {
             viewerAudienceRole,
             ...(options.searchLocales?.length ? { locales: options.searchLocales } : {}),
@@ -217,6 +222,6 @@ export const generateSupportReplyText = async (
   const text = outputFormat === 'plain' ? toPlainText(response.text) : response.text.trim();
   return {
     text,
-    citations: includeCitations ? toChatCitationsForSupportViewer(latestRagCitations, options.viewer) : [],
+    citations: includeCitations ? toChatCitationsForSupportViewer(latestRagCitations, viewerAccess) : [],
   };
 };
