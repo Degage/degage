@@ -9,27 +9,12 @@ import { captureImmediate } from '@/integrations/posthog';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { playConnectorAuth } from '@/auth-plugins/play-connector.plugin';
 import { setLocaleCookie, trackUserLoggedIn } from '@/auth-plugins/session-created';
-import { getPrismaClient } from './storage/utils';
 import { dbUserGetLocale } from './storage/user/user.read';
 import { TemplatesEnum } from './domain/email-template.model';
 import { sendEmailByCode } from './actions/email-template/send';
+import { getPrismaClient } from './storage/utils';
 
 const prisma = getPrismaClient();
-
-function isAdminDomain(email: string | null | undefined): boolean {
-  if (!email) return false;
-  const domain = email.split('@')[1]?.toLowerCase();
-  return !!domain && (process.env.ADMIN_EMAIL_DOMAINS?.split(',') ?? []).includes(domain);
-}
-
-async function promoteVerifiedAdminDomainUser(user: { id: string; email: string; emailVerified: boolean; role?: string | null }) {
-  if (!user.emailVerified || user.role === 'admin') return;
-  if (!isAdminDomain(user.email)) return;
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { role: 'admin' },
-  });
-}
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -108,12 +93,6 @@ export const auth = betterAuth({
       create: {
         after: async (user) => {
           await captureImmediate(AnalyticsEvent.USER_SIGNED_UP, undefined, user.id);
-          await promoteVerifiedAdminDomainUser(user);
-        },
-      },
-      update: {
-        after: async (user) => {
-          await promoteVerifiedAdminDomainUser(user);
         },
       },
     },
