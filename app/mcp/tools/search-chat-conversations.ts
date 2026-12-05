@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { readChatConversationForAdmin } from '@/actions/conversation/admin-read';
 import { searchChatConversationsForAdmin } from '@/actions/conversation/admin-search';
 import { chatConversationAdminFilterSchema } from '@/domain/chat-conversation-admin.filter';
+import { Permission } from '@/domain/permission.model';
 import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
 import { searchChatConversationsMcpInputSchema } from '@/mcp/tools/chat-conversation-input-schemas';
 
@@ -35,7 +36,7 @@ export const registerSearchChatConversationsTool = (
         };
       }
 
-      const gate = canUseMcpTools(ctx, requiredScope, true);
+      const gate = canUseMcpTools(ctx, requiredScope, Permission.ADMIN);
       if (!gate.ok) {
         return {
           content: [{ type: 'text' as const, text: mcpToolGateErrorMessage(gate.reason) }],

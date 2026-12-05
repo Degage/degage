@@ -1,9 +1,10 @@
+import { Permission } from '@/domain/permission.model';
 import { type NextRequest } from 'next/server';
 import { searchTowns } from '@/actions/town/search';
 import { createTown } from '@/actions/town/create';
 import { townFilterSchema } from '@/domain/town.filter';
 import { badRequestResponseFromZod, safeParseRequestJson, tryCreateResource } from '@/api/utils';
-import { withAdmin, withPublic } from '@/api/with-context';
+import { withPermission, withPublic } from '@/api/with-context';
 
 export const GET = withPublic(async (request: NextRequest) => {
   const filter = townFilterSchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
@@ -18,7 +19,7 @@ export const GET = withPublic(async (request: NextRequest) => {
   return Response.json({ ...result, records: recordsWithLabel });
 });
 
-export const POST = withAdmin(async (request: NextRequest) => {
+export const POST = withPermission(Permission.ADMIN, async (request: NextRequest) => {
   const { data, errorResponse } = await safeParseRequestJson(request);
   if (errorResponse) return errorResponse;
   return tryCreateResource(createTown, data);

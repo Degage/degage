@@ -1,5 +1,5 @@
 import { DocumentType, assertRegistrationCertificateUpload } from '@/domain/document.model';
-import type { UserWithRole } from '@/domain/role.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { analyzeProofOfPurchase } from '@/actions/document/analyze-proof-of-purchase';
 import { createDocumentWithUpload } from '@/actions/document/create-with-upload';
 import { DocumentNotRecognizedError } from '@/actions/document/document-not-recognized.error';
@@ -25,9 +25,9 @@ const isReadablePurchasePrice = (value: number | null): value is number => {
 
 export const uploadCarOnboardingProofOfPurchase = async (id: string, file: ProofOfPurchaseUploadFile, user: UserWithRole): Promise<void> => {
   const existing = await readCarOnboarding(id);
-  assertCarOnboardingPartialUpdateAllowed(existing, user);
+  await assertCarOnboardingPartialUpdateAllowed(existing, user);
   assertCarOnboardingNotLocked(existing);
-  assertCarOnboardingNotConfirmedForOwner(existing, user);
+  await assertCarOnboardingNotConfirmedForOwner(existing, user);
   assertRegistrationCertificateUpload(file.contentType, file.sizeBytes);
 
   const analysis = await analyzeProofOfPurchase({ body: file.body, contentType: file.contentType });

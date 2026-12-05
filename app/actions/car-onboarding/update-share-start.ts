@@ -5,7 +5,7 @@ import {
   isValidShareStartDate,
   startOfMonth,
 } from '@/domain/car-onboarding.model';
-import type { UserWithRole } from '@/domain/role.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { CarOnboardingInvalidInsurerStatusError } from '@/actions/car-onboarding/car-onboarding-invalid-insurer-status.error';
 import { CarOnboardingInvalidShareStartDateError } from '@/actions/car-onboarding/car-onboarding-invalid-share-start-date.error';
 import {
@@ -18,9 +18,9 @@ import { saveCarOnboardingWithPreparationCheck } from '@/actions/car-onboarding/
 
 export const updateCarOnboardingShareStart = async (id: string, body: unknown, user: UserWithRole): Promise<void> => {
   const existing = await readCarOnboarding(id);
-  assertCarOnboardingPartialUpdateAllowed(existing, user);
+  await assertCarOnboardingPartialUpdateAllowed(existing, user);
   assertCarOnboardingNotLocked(existing);
-  assertCarOnboardingNotConfirmedForOwner(existing, user);
+  await assertCarOnboardingNotConfirmedForOwner(existing, user);
 
   if (!isInsurerSectionComplete(existing)) {
     throw new CarOnboardingInvalidInsurerStatusError('Insurer step must be complete before choosing a share start date');

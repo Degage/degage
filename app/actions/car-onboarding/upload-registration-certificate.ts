@@ -1,7 +1,7 @@
 import { DocumentType, assertRegistrationCertificateUpload } from '@/domain/document.model';
 import type { CarOnboarding } from '@/domain/car-onboarding.model';
 import type { RegistrationCertificateAnalysis } from '@/domain/registration-certificate-analysis.model';
-import type { UserWithRole } from '@/domain/role.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { analyzeRegistrationCertificate } from '@/actions/document/analyze-registration-certificate';
 import { createDocumentWithUpload } from '@/actions/document/create-with-upload';
 import { DocumentNotRecognizedError } from '@/actions/document/document-not-recognized.error';
@@ -88,9 +88,9 @@ export const uploadCarOnboardingRegistrationCertificate = async (
   user: UserWithRole,
 ): Promise<void> => {
   const existing = await readCarOnboarding(id);
-  assertCarOnboardingPartialUpdateAllowed(existing, user);
+  await assertCarOnboardingPartialUpdateAllowed(existing, user);
   assertCarOnboardingNotLocked(existing);
-  assertCarOnboardingNotConfirmedForOwner(existing, user);
+  await assertCarOnboardingNotConfirmedForOwner(existing, user);
   assertRegistrationCertificateUpload(file.contentType, file.sizeBytes);
 
   const linkedDocument = getExistingDocument(existing, side);

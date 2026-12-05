@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { updateDocumentation } from '@/actions/documentation/update';
 import { withRequestContext } from '@/context/request-context';
 import { defaultUILocale, getContentLocale } from '@/i18n/locales';
+import { Permission } from '@/domain/permission.model';
 import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
 import { documentationUpdateBodySchema, documentationUpdateMcpInputSchema } from '@/mcp/tools/documentation-input-schemas';
 
@@ -24,7 +25,7 @@ export const registerUpdateDocumentationTool = (server: McpServer, getContext: (
         };
       }
 
-      const gate = canUseMcpTools(ctx, requiredScope, true);
+      const gate = canUseMcpTools(ctx, requiredScope, Permission.ADMIN);
       if (!gate.ok) {
         return {
           content: [{ type: 'text' as const, text: mcpToolGateErrorMessage(gate.reason) }],

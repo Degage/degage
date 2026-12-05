@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { McpServer } from '@modelcontextprotocol/server';
-import { Role } from '@/domain/role.model';
+import { Permission } from '@/domain/permission.model';
 import type { McpAuthContext } from '@/mcp/auth-context';
 import { documentation } from '../../builders/documentation.builder';
 
@@ -20,9 +20,9 @@ type ToolHandler = (input: unknown) => Promise<ToolResult>;
 
 const adminContext: McpAuthContext = {
   userId: 'admin-1',
-  role: Role.ADMIN,
   emailVerified: true,
   banned: false,
+  permissions: [Permission.ADMIN],
   scopes: ['mcp:admin'],
   clientId: 'client-1',
 };
@@ -64,12 +64,12 @@ describe('create_documentation tool', () => {
   it('rejects non-admin callers', async () => {
     const handler = registerAndGetHandler(() => ({
       ...adminContext,
-      role: Role.USER,
+      permissions: [],
       scopes: ['mcp:admin'],
     }));
     const result = await handler(createInput());
     expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toContain('Admin role');
+    expect(result.content[0]?.text).toContain('permission');
     expect(createDocumentation).not.toHaveBeenCalled();
   });
 

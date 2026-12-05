@@ -1,6 +1,7 @@
 import type { ChatConversation } from '@/domain/chat.model';
-import type { UserWithRole } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import { Permission } from '@/domain/permission.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { dbChatConversationRead } from '@/storage/conversation/conversation.read';
 
 type ReadChatConversationOptions = {
@@ -14,7 +15,7 @@ export const readChatConversation = async (
 ): Promise<ChatConversation | null> => {
   const conversation = await dbChatConversationRead(id);
   if (!conversation) return null;
-  if (isAdmin(viewer)) return conversation;
+  if (await callerHasPermission(viewer, Permission.ADMIN)) return conversation;
 
   const guestToken = options?.guestToken?.trim();
   if (!conversation.userId && guestToken && conversation.guestToken === guestToken) {

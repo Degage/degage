@@ -1,9 +1,10 @@
+import { Permission } from '@/domain/permission.model';
 import { type NextRequest } from 'next/server';
 import { searchEuroNorms } from '@/actions/euro-norm/search';
 import { createEuroNorm } from '@/actions/euro-norm/create';
 import { euroNormFilterSchema } from '@/domain/euro-norm.filter';
 import { badRequestResponseFromZod, safeParseRequestJson, tryCreateResource } from '@/api/utils';
-import { withAdmin, withAuth } from '@/api/with-context';
+import { withAuth, withPermission } from '@/api/with-context';
 
 export const GET = withAuth(async (request: NextRequest) => {
   const euroNormFilter = euroNormFilterSchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
@@ -15,7 +16,7 @@ export const GET = withAuth(async (request: NextRequest) => {
   return Response.json(result);
 });
 
-export const POST = withAdmin(async (request: NextRequest) => {
+export const POST = withPermission(Permission.ADMIN, async (request: NextRequest) => {
   const { data, errorResponse } = await safeParseRequestJson(request);
   if (errorResponse) return errorResponse;
   return tryCreateResource(createEuroNorm, data);

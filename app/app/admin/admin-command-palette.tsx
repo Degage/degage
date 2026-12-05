@@ -16,11 +16,15 @@ import {
   UNDER_CONSTRUCTION_ITEMS,
 } from '@/app/admin/nav-config';
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/app/components/ui/command';
+import { useAccess } from '@/app/lib/role';
 
 export function AdminCommandPalette() {
   const [open, setOpen] = React.useState(false);
   const router = useRouter();
   const t = useTranslations('admin');
+  const { hasPermission } = useAccess();
+  const visible = <T extends { permission: Parameters<typeof hasPermission>[0] }>(items: readonly T[]) =>
+    items.filter((item) => hasPermission(item.permission));
 
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -59,7 +63,7 @@ export function AdminCommandPalette() {
         <CommandEmpty>{t('command.empty')}</CommandEmpty>
 
         <CommandGroup heading={undefined}>
-          {[...MAIN_ITEMS, ...DOCUMENTATION_SUB_ITEMS].map((item) => {
+          {visible([...MAIN_ITEMS, ...DOCUMENTATION_SUB_ITEMS]).map((item) => {
             const title = t(`${item.translationKey}.title`);
             const searchValue =
               item.translationKey === 'documentationGroups' ? `${title} ${t('documentation.title')} documentation groups` : title;
@@ -73,7 +77,7 @@ export function AdminCommandPalette() {
         </CommandGroup>
 
         <CommandGroup heading={t('sidebar.underConstruction')}>
-          {UNDER_CONSTRUCTION_ITEMS.map((item) => {
+          {visible(UNDER_CONSTRUCTION_ITEMS).map((item) => {
             const title = t(`${item.translationKey}.title`);
             return (
               <CommandItem key={item.href} value={title} onSelect={() => run(item.href)}>
@@ -85,7 +89,7 @@ export function AdminCommandPalette() {
         </CommandGroup>
 
         <CommandGroup heading={t('sidebar.coreSettings')}>
-          {CORE_SETTINGS_ITEMS.map((item) => {
+          {visible(CORE_SETTINGS_ITEMS).map((item) => {
             const title = t(`${item.translationKey}.title`);
             return (
               <CommandItem key={item.href} value={title} onSelect={() => run(item.href)}>
@@ -97,7 +101,7 @@ export function AdminCommandPalette() {
         </CommandGroup>
 
         <CommandGroup heading={t('sidebar.carSettings')}>
-          {CAR_SETTINGS_ITEMS.map((item) => {
+          {visible(CAR_SETTINGS_ITEMS).map((item) => {
             const title = t(`${item.translationKey}.title`);
             return (
               <CommandItem key={item.href} value={title} onSelect={() => run(item.href)}>
@@ -109,7 +113,7 @@ export function AdminCommandPalette() {
         </CommandGroup>
 
         <CommandGroup heading={t('sidebar.simulation')}>
-          {SIMULATION_ITEMS.map((item) => {
+          {visible(SIMULATION_ITEMS).map((item) => {
             const title = t(`${item.translationKey}.title`);
             return (
               <CommandItem key={item.href} value={title} onSelect={() => run(item.href)}>
@@ -121,7 +125,7 @@ export function AdminCommandPalette() {
         </CommandGroup>
 
         <CommandGroup heading={t('sidebar.geoSettings')}>
-          {GEO_SETTINGS_ITEMS.map((item) => {
+          {visible(GEO_SETTINGS_ITEMS).map((item) => {
             const title = t(`${item.translationKey}.title`);
             return (
               <CommandItem key={item.href} value={title} onSelect={() => run(item.href)}>

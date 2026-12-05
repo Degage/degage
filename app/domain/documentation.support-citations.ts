@@ -1,6 +1,6 @@
 import type { ChatCitation } from '@/domain/chat.model';
-import type { UserWithRole } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import { Permission, type UserAccess } from '@/domain/permission.model';
+import { hasPermission } from '@/domain/permission.utils';
 
 export type DocumentationSupportCitation = {
   title: string;
@@ -16,8 +16,8 @@ export const documentationFaqArticlePath = (externalId: string): string => {
 
 const adminDocumentationPathPattern = /^\/app\/admin\/documentation\/(.+)$/;
 
-export const normalizeSupportChatCitationForViewer = (citation: ChatCitation, viewer: UserWithRole | null | undefined): ChatCitation => {
-  if (viewer && isAdmin(viewer)) {
+export const normalizeSupportChatCitationForViewer = (citation: ChatCitation, viewer: UserAccess | null | undefined): ChatCitation => {
+  if (viewer && hasPermission(viewer, Permission.ADMIN)) {
     return citation;
   }
 
@@ -48,9 +48,9 @@ export const mergeDocumentationSupportCitations = (
 
 export const toChatCitationsForSupportViewer = (
   citations: DocumentationSupportCitation[],
-  viewer: UserWithRole | null | undefined,
+  viewer: UserAccess | null | undefined,
 ): ChatCitation[] => {
-  const viewerIsAdmin = Boolean(viewer && isAdmin(viewer));
+  const viewerIsAdmin = Boolean(viewer && hasPermission(viewer, Permission.ADMIN));
 
   return citations
     .filter((c) => viewerIsAdmin || c.isPublic)

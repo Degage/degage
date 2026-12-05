@@ -1,5 +1,7 @@
 import type { NextRequest } from 'next/server';
-import { isAdmin } from '@/domain/role.utils';
+import { Permission } from '@/domain/permission.model';
+import { hasPermission } from '@/domain/permission.utils';
+import { dbUserReadAccess } from '@/storage/user/access';
 import { getDocumentationByExternalIdForViewer } from '@/actions/documentation/get-by-external-id-for-viewer';
 import { forbiddenResponse, notFoundResponse } from '@/api/utils';
 import { getRequestContentLocale } from '@/context/request-context';
@@ -12,7 +14,8 @@ export const GET = withPublic(async (request: NextRequest, context, session) => 
   const raw = params?.externalId ?? '';
   const externalId = decodeURIComponent(raw);
 
-  const isViewerAdmin = session?.user ? isAdmin(session.user) : false;
+  const access = session?.user ? await dbUserReadAccess(session.user.id) : null;
+  const isViewerAdmin = hasPermission(access, Permission.ADMIN);
   const locale = getRequestContentLocale();
   const publicCatalogOnly = new URL(request.url).searchParams.get('publicCatalog') === 'true';
 

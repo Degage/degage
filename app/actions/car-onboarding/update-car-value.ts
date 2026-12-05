@@ -1,6 +1,7 @@
+import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import { Permission } from '@/domain/permission.model';
 import { CarOnboardingCarValueStatus, carOnboardingCarValueCounterInputSchema } from '@/domain/car-onboarding.model';
-import type { UserWithRole } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import {
   assertCarOnboardingNotConfirmedForOwner,
   assertCarOnboardingNotLocked,
@@ -13,9 +14,9 @@ import { saveCarOnboardingWithPreparationCheck } from '@/actions/car-onboarding/
 
 export const updateCarOnboardingCarValue = async (id: string, body: unknown, user: UserWithRole): Promise<void> => {
   const existing = await readCarOnboarding(id);
-  assertCarOnboardingPartialUpdateAllowed(existing, user);
+  await assertCarOnboardingPartialUpdateAllowed(existing, user);
   assertCarOnboardingNotLocked(existing);
-  assertCarOnboardingNotConfirmedForOwner(existing, user);
+  await assertCarOnboardingNotConfirmedForOwner(existing, user);
   assertCarValueStatusIsProposal(existing);
   const parsed = carOnboardingCarValueCounterInputSchema.parse(body);
   const merged = {
@@ -24,7 +25,7 @@ export const updateCarOnboardingCarValue = async (id: string, body: unknown, use
     carValueStatus: CarOnboardingCarValueStatus.COUNTER,
   };
   const saved = await saveCarOnboardingWithPreparationCheck(merged);
-  if (!isAdmin(user)) {
+  if (!(await callerHasPermission(user, Permission.ADMIN))) {
     await notifyCarOnboardingCarValueCounter(saved);
   }
 };
