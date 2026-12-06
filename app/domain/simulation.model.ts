@@ -10,6 +10,9 @@ export enum SimulationResultCode {
   MANUAL_REVIEW = 'manualReview',
 }
 
+export const isQualifyingSimulationResult = (code: SimulationResultCode): boolean =>
+  code === SimulationResultCode.CATEGORY_A || code === SimulationResultCode.CATEGORY_B;
+
 // Step codes — used as translation keys (simulation.step.*) and for unit testing
 export enum SimulationStepCode {
   ESTIMATED_TOTAL_YEARLY_MILEAGE = 'estimated_total_yearly_mileage',

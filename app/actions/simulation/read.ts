@@ -1,16 +1,25 @@
 import type { Simulation } from '@/domain/simulation.model';
+import { type SimulationOnboardingStart, readSimulationOnboardingStart } from '@/actions/car-onboarding/read-simulation-onboarding-start';
 import { dbSimulationReadPublic, dbSimulationReadWithRelations } from '@/storage/simulation/simulation.read';
 
 export type PublicSimulation = Omit<Simulation, 'email'> & {
   email: string | null;
   townHasActiveMembers: boolean;
   townMunicipality: string;
+  carOnboardingStart: SimulationOnboardingStart;
 };
 
 export const readSimulation = async (id: string) => {
   return dbSimulationReadWithRelations(id);
 };
 
-export const readPublicSimulation = async (id: string, options?: { includeEmail?: boolean }): Promise<PublicSimulation> => {
-  return dbSimulationReadPublic(id, options);
+export const readPublicSimulation = async (
+  id: string,
+  options?: { includeEmail?: boolean; callerId?: string | null },
+): Promise<PublicSimulation> => {
+  const simulation = await dbSimulationReadPublic(id, options);
+  return {
+    ...simulation,
+    carOnboardingStart: await readSimulationOnboardingStart(id, options?.callerId ?? null),
+  };
 };

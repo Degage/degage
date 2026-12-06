@@ -6,9 +6,9 @@ import { FaqByTags } from '@/app/components/documentation/faq-by-tags';
 import { InlineCopy } from '@/app/components/inline-copy';
 import type { PublicSimulation } from '@/actions/simulation/read';
 import { analyticsSimulationStepEvent } from '@/domain/analytics-event.model';
-import { SimulationResultCode } from '@/domain/simulation.model';
+import { SimulationResultCode, isQualifyingSimulationResult } from '@/domain/simulation.model';
 import { cn } from '@/app/lib/utils';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
@@ -18,6 +18,8 @@ import {
   COST_SCENARIO_PEOPLE_BY_INDEX,
   type ConfirmationMemberPath,
   NUMBERED_STEP_TOTAL,
+  SIMULATION_CONFIRMATION_STEP_PARAM,
+  SIMULATION_CONFIRMATION_STEP_VALUE,
   SIMULATION_FAQ_TAGS,
   SIM_FAQ_PANEL,
   STEP_CONFIRMATION,
@@ -27,6 +29,7 @@ import {
 import { notOkReasonDetailKey } from '../not-ok-reason-detail';
 import styles from '../simulation.module.css';
 import { NewRegionWarning } from './new-region-warning';
+import { SimulationOnboardingStart } from './simulation-onboarding-start';
 
 type Props = {
   simulation: PublicSimulation;
@@ -37,7 +40,10 @@ export function SimulationResultView({ simulation }: Props) {
   const t = useTranslations('simulationPublic');
   const tWizard = useTranslations('simulation.wizard');
 
-  const [screen, setScreen] = useState(STEP_RESULT);
+  const searchParams = useSearchParams();
+  const isSuccessResult = isQualifyingSimulationResult(simulation.resultCode);
+  const opensOnConfirmation = isSuccessResult && searchParams.get(SIMULATION_CONFIRMATION_STEP_PARAM) === SIMULATION_CONFIRMATION_STEP_VALUE;
+  const [screen, setScreen] = useState(opensOnConfirmation ? STEP_CONFIRMATION : STEP_RESULT);
   const [resultHeroAutoState, setResultHeroAutoState] = useState<'parked' | 'driving' | 'gone'>('parked');
   const [costScenarioIndex, setCostScenarioIndex] = useState(1);
   const [costDetailOpen, setCostDetailOpen] = useState(false);
@@ -75,8 +81,6 @@ export function SimulationResultView({ simulation }: Props) {
     }
   }, [screen]);
 
-  const isSuccessResult =
-    simulation.resultCode === SimulationResultCode.CATEGORY_A || simulation.resultCode === SimulationResultCode.CATEGORY_B;
   const isNotOkResult = simulation.resultCode === SimulationResultCode.NOT_OK;
   const isUnclearResult = simulation.resultCode === SimulationResultCode.MANUAL_REVIEW;
 
@@ -782,6 +786,8 @@ export function SimulationResultView({ simulation }: Props) {
               </div>
             )}
           </div>
+
+          <SimulationOnboardingStart simulationId={simulationId} carOnboardingStart={simulation.carOnboardingStart} />
 
           {confirmationStatus === 'success' && !isPurchasedCar && (
             <div className={styles.bevestigingNextCard}>

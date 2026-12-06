@@ -21,6 +21,7 @@ import { POST } from '@/api/car-onboardings/route';
 import { auth } from '@/auth';
 import { createCarOnboarding } from '@/actions/car-onboarding/create';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
+import { CarOnboardingSimulationTakenError } from '@/actions/car-onboarding/car-onboarding-simulation-taken.error';
 import { carOnboarding } from '../../builders/car-onboarding.builder';
 
 describe('POST /api/car-onboardings', () => {
@@ -92,6 +93,18 @@ describe('POST /api/car-onboardings', () => {
 
     expect(response.status).toBe(400);
     expect(createCarOnboarding).not.toHaveBeenCalled();
+  });
+
+  it('returns 409 when the simulation already has an onboarding', async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValueOnce({ user: mockUser } as any);
+    vi.mocked(createCarOnboarding).mockRejectedValueOnce(new CarOnboardingSimulationTakenError());
+
+    const request = { json: vi.fn().mockResolvedValue({ simulation: { id: simulationId } }) } as any;
+    const response = await POST(request);
+    const json = await response.json();
+
+    expect(response.status).toBe(409);
+    expect(json.code).toBe('conflict');
   });
 
   it('returns 404 when simulation is not found', async () => {

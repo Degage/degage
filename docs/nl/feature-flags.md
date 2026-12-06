@@ -6,8 +6,8 @@ roles:
 
 # Feature flags
 
-Eenvoudige aan/uit-schakelaars die bepalen of bepaalde functies beschikbaar zijn. Flags worden door het systeem gedefinieerd; beheerders kunnen
-ze alleen in- of uitschakelen.
+Feature flags bepalen of bepaalde functies beschikbaar zijn. Ze worden door het systeem gedefinieerd; beheerders kunnen ze alleen in- of
+uitschakelen.
 
 | Eigenschap   | Beschrijving                                     |
 | ------------ | ------------------------------------------------ |
