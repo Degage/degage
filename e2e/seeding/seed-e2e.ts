@@ -1,6 +1,6 @@
 import { auth } from '@/auth';
 import { getPrismaClient } from '@/storage/utils';
-import { seedAccessRoles } from '../../seeding/seed-access-roles';
+import { assignAdministratorRole, seedAccessRoles } from '../../seeding/seed-access-roles';
 
 import { seedE2eSimulationData } from './seed-e2e-simulation-data';
 import { seedE2eCarOnboarding } from './seed-e2e-car-onboarding';
@@ -17,12 +17,12 @@ const accounts: E2eAccount[] = [
   { email: process.env.E2E_USER_EMAIL ?? 'delivered+e2e-user@resend.dev', role: 'user' },
 ];
 
-async function ensureE2eAccount({ email, role }: E2eAccount) {
+async function ensureE2eAccount({ email, role }: E2eAccount): Promise<boolean> {
   const prisma = getPrismaClient();
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
     console.log(`E2E account already exists: ${email}`);
-    return;
+    return false;
   }
 
   const localPart = email.split('@')[0] ?? role;
@@ -43,13 +43,21 @@ async function ensureE2eAccount({ email, role }: E2eAccount) {
   });
 
   console.log(`E2E account created: ${email} (role: ${role})`);
+  return true;
 }
 
 async function seedE2e() {
+  const created: E2eAccount[] = [];
   for (const account of accounts) {
-    await ensureE2eAccount(account);
+    if (await ensureE2eAccount(account)) created.push(account);
   }
-  await seedAccessRoles(getPrismaClient());
+  const prisma = getPrismaClient();
+  await seedAccessRoles(prisma);
+  for (const account of created) {
+    if (account.role !== 'admin') continue;
+    const user = await prisma.user.findUnique({ where: { email: account.email }, select: { id: true } });
+    if (user) await assignAdministratorRole(prisma, user.id);
+  }
   await seedE2eSimulationData();
   await seedE2eCarOnboarding();
   await getPrismaClient().$disconnect();

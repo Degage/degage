@@ -8,3 +8,4 @@
 ### Technical
 
 - Staff checks read database roles. Better Auth's `user.role` string remains for the auth plugin only.
+- A later seed no longer gives the administrator role back to former admins.

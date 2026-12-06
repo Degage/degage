@@ -142,7 +142,7 @@ Staff permissions live in the database, not on Better Auth's `user.role` string.
   new codes.
 - **Role** — a named set of permissions. People can hold several roles. The effective permissions are the union. A banned person has none.
 - **Administrator** — the built-in role (`code` `administrator`) that holds `admin`. It cannot be deleted, and it cannot lose that permission.
-  Seed assigns it to every non-banned user whose Better Auth role is `admin`.
+  The first seed assigns it to every non-banned user whose Better Auth role is `admin`. Later seeds leave those assignments unchanged.
 
 `user.role` stays on the account for the Better Auth admin plugin (`admin` or `user`). Application checks do not read it. The plugin's own
 `/admin/*` routes still do.
