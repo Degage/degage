@@ -49,7 +49,7 @@ describe('GET /api/simulations/[id]', () => {
     expect(json.id).toBe(simId);
     expect(json.email).toBeNull();
     expect(json.townHasActiveMembers).toBe(true);
-    expect(readPublicSimulation).toHaveBeenCalledWith(simId, { includeEmail: false });
+    expect(readPublicSimulation).toHaveBeenCalledWith(simId, { includeEmail: false, callerId: null });
   });
 
   it('returns simulation including email and town metadata when authenticated', async () => {
@@ -65,7 +65,7 @@ describe('GET /api/simulations/[id]', () => {
     const json = await res.json();
     expect(json.email).toBe('admin@example.com');
     expect(json.townHasActiveMembers).toBe(true);
-    expect(readPublicSimulation).toHaveBeenCalledWith(simId, { includeEmail: true });
+    expect(readPublicSimulation).toHaveBeenCalledWith(simId, { includeEmail: true, callerId: 'user-1' });
     expect(readSimulation).not.toHaveBeenCalled();
   });
 });

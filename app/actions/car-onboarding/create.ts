@@ -1,5 +1,8 @@
 import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import { isFeatureFlagEnabled } from '@/actions/feature-flag/read';
 import { Permission } from '@/domain/permission.model';
+import { CAR_ONBOARDING_FEATURE_FLAG } from '@/domain/feature-flag.model';
+import { isQualifyingSimulationResult } from '@/domain/simulation.model';
 import {
   CarOnboarding,
   type CarOnboardingCreateInput,
@@ -13,22 +16,42 @@ import {
 import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { readSimulation } from '@/actions/simulation/read';
 import { dbCarOnboardingCreate } from '@/storage/car-onboarding/car-onboarding.create';
+import { dbCarOnboardingFindBySimulationId } from '@/storage/car-onboarding/car-onboarding.find-by-simulation';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
+import { CarOnboardingSimulationTakenError } from '@/actions/car-onboarding/car-onboarding-simulation-taken.error';
 import { notifyCarOnboardingCreated } from '@/actions/car-onboarding/notify-notification-emails';
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
 
+const draftFromSimulation = async (simulationId: string, caller: UserWithRole) => {
+  const isAdmin = await callerHasPermission(caller, Permission.ADMIN);
+  if (!isAdmin && !(await isFeatureFlagEnabled(CAR_ONBOARDING_FEATURE_FLAG))) {
+    throw new CarOnboardingForbiddenError();
+  }
+
+  const simulation = await readSimulation(simulationId);
+  if (!isAdmin) {
+    if (!isQualifyingSimulationResult(simulation.resultCode)) {
+      throw new CarOnboardingForbiddenError();
+    }
+    const existing = await dbCarOnboardingFindBySimulationId(simulationId);
+    if (existing.length > 0) {
+      throw new CarOnboardingSimulationTakenError();
+    }
+  }
+
+  return carOnboardingFromSimulation(simulation, { ownerId: caller.id });
+};
+
+const emptyDraftForAdmin = async (caller: UserWithRole) => {
+  if (!(await callerHasPermission(caller, Permission.ADMIN))) {
+    throw new CarOnboardingForbiddenError();
+  }
+  return carOnboardingSchema.parse({ id: null, createdAt: null, updatedAt: null });
+};
+
 export const createCarOnboarding = async (input: CarOnboardingCreateInput, caller: UserWithRole): Promise<CarOnboarding> => {
   const validatedInput = carOnboardingCreateInputSchema.parse(input);
-
-  const draft =
-    validatedInput.simulation != null
-      ? carOnboardingFromSimulation(await readSimulation(validatedInput.simulation.id), { ownerId: caller.id })
-      : await (async () => {
-          if (!(await callerHasPermission(caller, Permission.ADMIN))) {
-            throw new CarOnboardingForbiddenError();
-          }
-          return carOnboardingSchema.parse({ id: null, createdAt: null, updatedAt: null });
-        })();
+  const draft = validatedInput.simulation ? await draftFromSimulation(validatedInput.simulation.id, caller) : await emptyDraftForAdmin(caller);
 
   const withCarTypeFlags =
     validatedInput.simulation == null && (validatedInput.isPurchased !== undefined || validatedInput.isNewCar !== undefined)

@@ -4,9 +4,17 @@ import { ZodError } from 'zod';
 import { createCarOnboarding } from '@/actions/car-onboarding/create';
 import { searchCarOnboardings } from '@/actions/car-onboarding/search';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
+import { CarOnboardingSimulationTakenError } from '@/actions/car-onboarding/car-onboarding-simulation-taken.error';
 import { carOnboardingCreateInputSchema } from '@/domain/car-onboarding.model';
 import { carOnboardingFilterSchema } from '@/domain/car-onboarding.filter';
-import { badRequestResponseFromZod, forbiddenResponse, isPrismaNotFoundError, notFoundResponse, safeParseRequestJson } from '@/api/utils';
+import {
+  badRequestResponseFromZod,
+  conflictResponse,
+  forbiddenResponse,
+  isPrismaNotFoundError,
+  notFoundResponse,
+  safeParseRequestJson,
+} from '@/api/utils';
 import { statusCodes } from '@/api/status-codes';
 import { withAuth, withPermission } from '@/api/with-context';
 import { logger } from '@/lib/logger';
@@ -50,6 +58,9 @@ export const POST = withAuth(async (request: NextRequest, _context, session) => 
     }
     if (error instanceof CarOnboardingForbiddenError) {
       return forbiddenResponse(error.message);
+    }
+    if (error instanceof CarOnboardingSimulationTakenError) {
+      return conflictResponse(error.message);
     }
     if (isPrismaNotFoundError(error)) {
       return notFoundResponse();

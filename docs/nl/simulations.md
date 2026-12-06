@@ -122,6 +122,14 @@ prijslimiet **niets**. Zie [Hubs](hubs.md) voor uitleg en configuratie.
 | **Niet OK**                | Voertuig faalt op toelating, kwaliteit of prijscriteria.                                                                                                                                                                                                                                                             |
 | **Handmatige beoordeling** | Ofwel: (1) **Hoge autowaarde** — hubgrens voor maximale prijs is overschreden en de regels zouden het voertuig geaccepteerd hebben (categorie A of B); zie de stappen voor de bedoelde categorie. Ofwel: (2) **Technische fallback** — de run is niet afgewerkt (ontbrekende referentiegegevens, runtimefout, enz.). |
 
+## Onboarding starten
+
+Als de schakelaar voor auto-onboarding aan staat, staat op de laatste stap van een openbaar resultaat **Categorie A** of **Categorie B**, onder
+het e-mailadres, de start van de onboarding. Die persoon bevestigt dat eerst in een venster. Wie niet is aangemeld, gaat naar aanmelden of
+registreren en komt daarna op die stap terug. Heeft de simulatie al een onboarding, dan opent die persoon de eigen onboarding, of ziet die dat
+ze al bezet is. Een afwijzing of een handmatige beoordeling biedt dit niet. De schakelaar blijft uit tot je ze aanzet. Starten vanaf de
+adminpagina van een simulatie blijft zoals het was. Bij het aanmaken krijgt de eigenaar een e-mail.
+
 ## Tabellen die de simulatie gebruikt
 
 De simulatie leest operationele en referentietabellen uit de admin data.
