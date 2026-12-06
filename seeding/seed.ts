@@ -19,6 +19,7 @@ import { seedSupportAssistantPrompts } from './seed-support-assistant-prompts';
 import { seedEmailTemplates } from './seed-email-templates';
 import { seedFeatureFlags } from './seed-feature-flags';
 import { seedContractTypes } from './seed-contract-types';
+import { seedAccessRoles } from './seed-access-roles';
 import { getPrismaClient } from '@/storage/utils';
 
 const prisma = getPrismaClient();
@@ -52,6 +53,7 @@ async function seed() {
   await seedEmailTemplates(prisma);
   await seedFeatureFlags(prisma);
   await seedContractTypes(prisma);
+  await seedAccessRoles(prisma);
 }
 
 seed()

@@ -2122,7 +2122,8 @@
       "columns": {
         "name": "Naam",
         "email": "E-mail",
-        "role": "Rol",
+        "superAdmin": "Superadmin",
+        "roles": "Rollen",
         "language": "Taal",
         "verified": "Email geverifieerd",
         "status": "Status",
@@ -2148,15 +2149,53 @@
         "help": {
           "name": "Weergavenaam in de app.",
           "email": "E-mailadres om in te loggen. Dit kan hier niet worden gewijzigd.",
-          "role": "Admins hebben toegang tot de adminzone. Kies Admin om toegang te geven.",
+          "role": "Rollen bepalen of deze persoon de adminzone mag gebruiken. Rollen toewijzen vereist het adminrecht.",
           "language": "Taal voor de app en e-mails.",
           "verified": "Of de gebruiker het e-mailadres heeft bevestigd.",
           "status": "Geblokkeerde gebruikers kunnen niet inloggen.",
           "banReason": "Optionele reden die bij de blokkering wordt bewaard."
-        }
+        },
+        "rolesPlaceholder": "Rollen kiezen"
       },
       "errors": {
-        "lastAdmin": "Er moet minstens één admin overblijven. Promoveer eerst een andere gebruiker."
+        "lastAdmin": "Er moet minstens één administrator overblijven. Wijs de administratorrol eerst aan iemand anders toe."
+      }
+    },
+    "roles": {
+      "title": "Rollen",
+      "searchPlaceholder": "Rollen zoeken...",
+      "tryAgain": "Opnieuw proberen",
+      "system": "Ingebouwd",
+      "columns": {
+        "name": "Naam",
+        "code": "Code",
+        "description": "Beschrijving",
+        "created": "Aangemaakt",
+        "updated": "Bijgewerkt"
+      },
+      "actions": {
+        "openMenu": "Menu openen",
+        "edit": "Bewerken",
+        "delete": "Verwijderen"
+      },
+      "delete": {
+        "title": "Rol verwijderen",
+        "description": "{name} verwijderen? Mensen met deze rol verliezen de bijbehorende rechten.",
+        "confirm": "Verwijderen",
+        "cancel": "Annuleren",
+        "success": "Rol verwijderd.",
+        "error": "De rol verwijderen is mislukt."
+      },
+      "form": {
+        "name": "Naam",
+        "description": "Beschrijving",
+        "permissions": "Rechten"
+      },
+      "permissions": {
+        "admin": "Admin"
+      },
+      "errors": {
+        "systemRole": "De administratorrol kan niet worden verwijderd en moet het adminrecht houden."
       }
     },
     "documentation": {

@@ -1,15 +1,18 @@
 import type { NextRequest } from 'next/server';
-import { isAdmin } from '@/domain/role.utils';
+import { Permission } from '@/domain/permission.model';
+import { hasPermission } from '@/domain/permission.utils';
+import { dbUserReadAccess } from '@/storage/user/access';
 import { documentationFilterFromSearchParams, documentationFilterSchema } from '@/domain/documentation.filter';
 import { searchDocumentation } from '@/actions/documentation/search';
 import { createDocumentation } from '@/actions/documentation/create';
 import { badRequestResponseFromZod, safeParseRequestJson, tryCreateResource } from '@/api/utils';
-import { withAdmin, withPublic } from '@/api/with-context';
+import { withPermission, withPublic } from '@/api/with-context';
 
 // GET is public for anonymous visitors. Non-admins are always scoped to the public
 // documentation catalog (isPublic: true); admins may query without that constraint.
 export const GET = withPublic(async (request: NextRequest, _context, session) => {
-  const viewerIsAdmin = session?.user ? isAdmin(session.user) : false;
+  const access = session?.user ? await dbUserReadAccess(session.user.id) : null;
+  const viewerIsAdmin = hasPermission(access, Permission.ADMIN);
   const isAuthenticated = Boolean(session?.user);
 
   const rawParams = documentationFilterFromSearchParams(request.nextUrl.searchParams);
@@ -25,7 +28,7 @@ export const GET = withPublic(async (request: NextRequest, _context, session) =>
   return Response.json(result);
 });
 
-export const POST = withAdmin(async (request: NextRequest) => {
+export const POST = withPermission(Permission.ADMIN, async (request: NextRequest) => {
   const { data, errorResponse } = await safeParseRequestJson(request);
   if (errorResponse) return errorResponse;
   return tryCreateResource(createDocumentation, data);

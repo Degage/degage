@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { RowSelectionState, VisibilityState, getCoreRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
-import { Ban, Shield, UserCheck, UserIcon } from 'lucide-react';
+import { Ban, UserCheck } from 'lucide-react';
 
+import { Role } from '@/domain/role.model';
 import { User } from '@/domain/user.model';
 import { Page } from '@/domain/page.model';
-import { Role } from '@/domain/role.model';
-import { ALL_USER_ROLES, ALL_USER_STATUSES, UserStatus } from '@/domain/user.filter';
+import { ALL_USER_STATUSES, UserStatus } from '@/domain/user.filter';
 import { useAdminListUrlSync } from '@/app/admin/admin-list-url-sync';
 import { useIsMobile } from '@/app/hooks/use-mobile';
 import { Skeleton } from '@/app/components/ui/skeleton';
@@ -60,6 +60,7 @@ export default function UsersPage() {
   const statuses = csv.statuses;
   const roles = csv.roles;
 
+  const [roleChoices, setRoleChoices] = useState<Role[]>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
     updatedAt: false,
   });
@@ -99,21 +100,31 @@ export default function UsersPage() {
     [t],
   );
 
+  useEffect(() => {
+    let cancelled = false;
+    const loadRoles = async () => {
+      const response = await fetch('/api/roles?take=100&sortBy=name&sortOrder=asc');
+      if (!response.ok) return;
+      const page = (await response.json()) as Page<Role>;
+      if (!cancelled) setRoleChoices(page.records);
+    };
+    void loadRoles();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const roleOptions: FacetedFilterOption[] = useMemo(
-    () =>
-      ALL_USER_ROLES.map((role) => ({
-        value: role,
-        label: role === Role.ADMIN ? t('roleAdmin') : t('roleUser'),
-        icon: role === Role.ADMIN ? Shield : UserIcon,
-      })),
-    [t],
+    () => roleChoices.flatMap((role) => (role.id ? [{ value: role.id, label: role.name }] : [])),
+    [roleChoices],
   );
 
   const columnLabels = useMemo(
     () => ({
       name: t('columns.name'),
       email: t('columns.email'),
-      role: t('columns.role'),
+      role: t('columns.superAdmin'),
+      roles: t('columns.roles'),
       locale: t('columns.language'),
       emailVerified: t('columns.verified'),
       banned: t('columns.status'),

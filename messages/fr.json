@@ -2122,7 +2122,8 @@
       "columns": {
         "name": "Nom",
         "email": "E-mail",
-        "role": "Rôle",
+        "superAdmin": "Super admin",
+        "roles": "Rôles",
         "language": "Langue",
         "verified": "Email vérifié",
         "status": "Statut",
@@ -2148,15 +2149,53 @@
         "help": {
           "name": "Nom affiché dans l'application.",
           "email": "Adresse e-mail de connexion. Elle ne peut pas être modifiée ici.",
-          "role": "Les admins accèdent à la zone d'administration. Choisissez Admin pour accorder l'accès.",
+          "role": "Les rôles déterminent si cette personne peut utiliser l'administration. Attribuer des rôles exige le droit admin.",
           "language": "Langue utilisée pour l'application et les e-mails.",
           "verified": "Indique si l'utilisateur a confirmé son adresse e-mail.",
           "status": "Les utilisateurs bannis ne peuvent pas se connecter.",
           "banReason": "Motif facultatif enregistré avec le bannissement."
-        }
+        },
+        "rolesPlaceholder": "Choisir des rôles"
       },
       "errors": {
-        "lastAdmin": "Il doit rester au moins un admin. Promouvez d'abord un autre utilisateur."
+        "lastAdmin": "Il doit rester au moins un administrateur. Attribuez d'abord le rôle administrateur à quelqu'un d'autre."
+      }
+    },
+    "roles": {
+      "title": "Rôles",
+      "searchPlaceholder": "Rechercher des rôles...",
+      "tryAgain": "Réessayer",
+      "system": "Intégré",
+      "columns": {
+        "name": "Nom",
+        "code": "Code",
+        "description": "Description",
+        "created": "Créé le",
+        "updated": "Modifié le"
+      },
+      "actions": {
+        "openMenu": "Ouvrir le menu",
+        "edit": "Modifier",
+        "delete": "Supprimer"
+      },
+      "delete": {
+        "title": "Supprimer le rôle",
+        "description": "Supprimer {name} ? Les personnes qui ont ce rôle perdent ses droits.",
+        "confirm": "Supprimer",
+        "cancel": "Annuler",
+        "success": "Rôle supprimé.",
+        "error": "Échec de la suppression du rôle."
+      },
+      "form": {
+        "name": "Nom",
+        "description": "Description",
+        "permissions": "Droits"
+      },
+      "permissions": {
+        "admin": "Admin"
+      },
+      "errors": {
+        "systemRole": "Le rôle administrateur ne peut pas être supprimé et doit conserver le droit admin."
       }
     },
     "documentation": {

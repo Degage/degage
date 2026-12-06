@@ -2122,7 +2122,8 @@
       "columns": {
         "name": "Name",
         "email": "Email",
-        "role": "Role",
+        "superAdmin": "Super Admin",
+        "roles": "Roles",
         "language": "Language",
         "verified": "Email Verified",
         "status": "Status",
@@ -2148,15 +2149,53 @@
         "help": {
           "name": "Display name shown in the app.",
           "email": "Sign-in email. This cannot be changed here.",
-          "role": "Admins can access the admin area. Set to Admin to grant access.",
+          "role": "Roles decide whether this person can use the admin area. Assigning roles requires the admin permission.",
           "language": "Language used for the app and emails.",
           "verified": "Whether the user has confirmed their email address.",
           "status": "Banned users cannot sign in.",
           "banReason": "Optional reason stored with the ban."
-        }
+        },
+        "rolesPlaceholder": "Select roles"
       },
       "errors": {
-        "lastAdmin": "There must be at least one admin. Promote another user first."
+        "lastAdmin": "There must be at least one administrator. Assign the administrator role to someone else first."
+      }
+    },
+    "roles": {
+      "title": "Roles",
+      "searchPlaceholder": "Search roles...",
+      "tryAgain": "Try again",
+      "system": "Built-in",
+      "columns": {
+        "name": "Name",
+        "code": "Code",
+        "description": "Description",
+        "created": "Created",
+        "updated": "Updated"
+      },
+      "actions": {
+        "openMenu": "Open menu",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete role",
+        "description": "Delete {name}? People with this role lose its permissions.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "success": "Role deleted.",
+        "error": "Failed to delete the role."
+      },
+      "form": {
+        "name": "Name",
+        "description": "Description",
+        "permissions": "Permissions"
+      },
+      "permissions": {
+        "admin": "Admin"
+      },
+      "errors": {
+        "systemRole": "The administrator role cannot be deleted, and it must keep the admin permission."
       }
     },
     "documentation": {

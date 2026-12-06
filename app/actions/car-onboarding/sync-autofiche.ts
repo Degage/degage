@@ -1,6 +1,7 @@
+import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import { Permission } from '@/domain/permission.model';
 import { isPlayConnectorSectionComplete } from '@/domain/car-onboarding.model';
-import type { UserWithRole } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { CarOnboardingAdminModeUnavailableError } from '@/actions/car-onboarding/car-onboarding-admin-mode-unavailable.error';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
 import { CarOnboardingPlayConnectorMissingError } from '@/actions/car-onboarding/car-onboarding-play-connector-missing.error';
@@ -14,7 +15,7 @@ import { dbCarOnboardingUpdate } from '@/storage/car-onboarding/car-onboarding.u
 import { dbUserReadOldestAdmin } from '@/storage/user/user.read-oldest-admin';
 
 export const syncCarOnboardingAutofiche = async (id: string, caller: UserWithRole) => {
-  if (!isAdmin(caller)) {
+  if (!(await callerHasPermission(caller, Permission.ADMIN))) {
     throw new CarOnboardingForbiddenError();
   }
 

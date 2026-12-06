@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { localeDisplayNames, uiLocales } from '@/i18n/locales';
 import { apiPatch } from '@/app/lib/api-client';
 import { authClient } from '@/app/lib/auth';
-import { useIsAdmin } from '@/app/lib/role';
+import { useAccess } from '@/app/lib/role';
 import { cn } from '@/app/lib/utils';
 import { Avatar, AvatarImage } from './ui/avatar';
 import { Button } from './ui/button';
@@ -37,7 +37,7 @@ export function UserMenu({ name, email, image, size = 'default' }: UserMenuProps
   const t = useTranslations('language');
   const tAuth = useTranslations('auth');
   const tAdmin = useTranslations('admin');
-  const { isAdmin } = useIsAdmin();
+  const { hasAnyPermission } = useAccess();
 
   const handleSignOut = async () => {
     await authClient.signOut();
@@ -81,7 +81,7 @@ export function UserMenu({ name, email, image, size = 'default' }: UserMenuProps
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {isAdmin && (
+        {hasAnyPermission && (
           <>
             <DropdownMenuItem asChild>
               <Link href="/app/admin">

@@ -14,7 +14,7 @@ import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboar
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
 import { resendContract } from '@/actions/contract/resend';
 import { ContractStatus } from '@/domain/contract.model';
-import { Role } from '@/domain/role.model';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 import { carOnboarding } from '../../builders/car-onboarding.builder';
 import { contract } from '../../builders/contract.builder';
 
@@ -32,7 +32,7 @@ describe('resendCarOnboardingContract', () => {
     );
     vi.mocked(resendContract).mockResolvedValueOnce(linked);
 
-    const result = await resendCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'admin', role: Role.ADMIN });
+    const result = await resendCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'admin', role: BetterAuthRole.ADMIN });
 
     expect(resendContract).toHaveBeenCalledWith(linked.id);
     expect(result).toEqual(linked);
@@ -41,14 +41,14 @@ describe('resendCarOnboardingContract', () => {
   it('rejects when no contract is linked', async () => {
     vi.mocked(readCarOnboarding).mockResolvedValueOnce(carOnboarding({ contract: null }));
 
-    await expect(resendCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'admin', role: Role.ADMIN })).rejects.toBeInstanceOf(
-      CarOnboardingContractMissingError,
-    );
+    await expect(
+      resendCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'admin', role: BetterAuthRole.ADMIN }),
+    ).rejects.toBeInstanceOf(CarOnboardingContractMissingError);
   });
 
   it('rejects non-admins', async () => {
-    await expect(resendCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'user', role: Role.USER })).rejects.toBeInstanceOf(
-      CarOnboardingForbiddenError,
-    );
+    await expect(
+      resendCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'user', role: BetterAuthRole.USER }),
+    ).rejects.toBeInstanceOf(CarOnboardingForbiddenError);
   });
 });

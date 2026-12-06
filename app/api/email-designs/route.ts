@@ -1,10 +1,11 @@
+import { Permission } from '@/domain/permission.model';
 import { searchEmailDesigns } from '@/actions/email-design/search';
 import { responseFromCaughtError } from '@/api/utils';
-import { withAdmin } from '@/api/with-context';
+import { withPermission } from '@/api/with-context';
 import { logger } from '@/lib/logger';
 import { statusCodes } from '@/api/status-codes';
 
-export const GET = withAdmin(async () => {
+export const GET = withPermission(Permission.ADMIN, async () => {
   try {
     const result = await searchEmailDesigns();
     return Response.json(result);

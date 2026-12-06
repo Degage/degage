@@ -1,4 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/server';
+import { Permission } from '@/domain/permission.model';
 import { canUseMcpTools } from '@/mcp/auth-context';
 import { mcpRoleScope } from '@/mcp/config';
 import { getMcpAuthContext } from '@/mcp/request-context';
@@ -36,11 +37,14 @@ export const registerMcpTools = (server: McpServer): void => {
     registerCreateSimulationPrompt(server);
   }
 
-  if (canUseMcpTools(ctx, adminScope, true).ok) {
+  if (canUseMcpTools(ctx, adminScope, Permission.ADMIN).ok) {
     registerCreateDocumentationTool(server, getMcpAuthContext, adminScope);
     registerUpdateDocumentationTool(server, getMcpAuthContext, adminScope);
     registerCreateDocumentationGroupTool(server, getMcpAuthContext, adminScope);
     registerUpdateDocumentationGroupTool(server, getMcpAuthContext, adminScope);
+  }
+
+  if (canUseMcpTools(ctx, adminScope, Permission.ADMIN).ok) {
     registerSearchChatConversationsTool(server, getMcpAuthContext, adminScope);
   }
 };

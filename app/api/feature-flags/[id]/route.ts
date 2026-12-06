@@ -1,3 +1,4 @@
+import { Permission } from '@/domain/permission.model';
 import type { NextRequest } from 'next/server';
 import { ZodError } from 'zod';
 import {
@@ -11,7 +12,7 @@ import {
 } from '@/api/utils';
 import { readFeatureFlag } from '@/actions/feature-flag/read';
 import { updateFeatureFlagEnabled } from '@/actions/feature-flag/update-enabled';
-import { withAdmin, withPublic } from '@/api/with-context';
+import { withPermission, withPublic } from '@/api/with-context';
 import { statusCodes } from '@/api/status-codes';
 
 export const GET = withPublic(async (request: NextRequest, context?: { params: Promise<Record<string, string>> }) => {
@@ -19,7 +20,7 @@ export const GET = withPublic(async (request: NextRequest, context?: { params: P
   return tryReadResource(readFeatureFlag, id);
 });
 
-export const PATCH = withAdmin(async (request: NextRequest, context?: { params: Promise<Record<string, string>> }) => {
+export const PATCH = withPermission(Permission.ADMIN, async (request: NextRequest, context?: { params: Promise<Record<string, string>> }) => {
   const id = await getIdFromRoute(context as IdRouteParams);
 
   const { data, errorResponse } = await safeParseRequestJson(request);

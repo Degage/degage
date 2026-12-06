@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     exclude: [...configDefaults.exclude, 'e2e/**', '_work/**'],
     environment: 'jsdom',
+    setupFiles: ['./tests/setup/user-access.mock.ts'],
     coverage: {
       include: ['app/**/*.{ts,tsx}'],
       reporter: ['text', 'json-summary', 'json'],

@@ -36,7 +36,7 @@ import { sendContract } from '@/actions/contract/send';
 import { readContractTypeByCode } from '@/actions/contract-type/read';
 import { ContractStatus } from '@/domain/contract.model';
 import { ContractTypeCode } from '@/domain/contract-type.model';
-import { Role } from '@/domain/role.model';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 import { dbCarOnboardingSetContract } from '@/storage/car-onboarding/car-onboarding.update';
 import { dbUserRead } from '@/storage/user/user.read';
 import { carOnboarding } from '../../builders/car-onboarding.builder';
@@ -68,6 +68,7 @@ describe('startCarOnboardingContract', () => {
       image: null,
       locale: 'en',
       role: null,
+      roles: [],
       banned: false,
       banReason: null,
       banExpires: null,
@@ -77,7 +78,7 @@ describe('startCarOnboardingContract', () => {
     vi.mocked(createContract).mockResolvedValueOnce(draft);
     vi.mocked(sendContract).mockResolvedValueOnce(sent);
 
-    const result = await startCarOnboardingContract(onboarding.id!, { id: 'admin', role: Role.ADMIN });
+    const result = await startCarOnboardingContract(onboarding.id!, { id: 'admin', role: BetterAuthRole.ADMIN });
 
     expect(createContract).toHaveBeenCalled();
     expect(dbCarOnboardingSetContract).toHaveBeenCalledWith(onboarding.id, draft.id);
@@ -92,7 +93,7 @@ describe('startCarOnboardingContract', () => {
     vi.mocked(readCarOnboarding).mockResolvedValueOnce(onboarding);
     vi.mocked(sendContract).mockResolvedValueOnce(sent);
 
-    const result = await startCarOnboardingContract(onboarding.id!, { id: 'admin', role: Role.ADMIN });
+    const result = await startCarOnboardingContract(onboarding.id!, { id: 'admin', role: BetterAuthRole.ADMIN });
 
     expect(createContract).not.toHaveBeenCalled();
     expect(sendContract).toHaveBeenCalledWith(draftRef.id);
@@ -107,22 +108,22 @@ describe('startCarOnboardingContract', () => {
       }),
     );
 
-    await expect(startCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'admin', role: Role.ADMIN })).rejects.toBeInstanceOf(
-      CarOnboardingContractAlreadyStartedError,
-    );
+    await expect(
+      startCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'admin', role: BetterAuthRole.ADMIN }),
+    ).rejects.toBeInstanceOf(CarOnboardingContractAlreadyStartedError);
   });
 
   it('rejects when owner is missing', async () => {
     vi.mocked(readCarOnboarding).mockResolvedValueOnce(carOnboarding({ owner: null, contract: null }));
 
-    await expect(startCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'admin', role: Role.ADMIN })).rejects.toBeInstanceOf(
-      CarOnboardingOwnerMissingError,
-    );
+    await expect(
+      startCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'admin', role: BetterAuthRole.ADMIN }),
+    ).rejects.toBeInstanceOf(CarOnboardingOwnerMissingError);
   });
 
   it('rejects non-admins', async () => {
-    await expect(startCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'user', role: Role.USER })).rejects.toBeInstanceOf(
-      CarOnboardingForbiddenError,
-    );
+    await expect(
+      startCarOnboardingContract('550e8400-e29b-41d4-a716-446655440000', { id: 'user', role: BetterAuthRole.USER }),
+    ).rejects.toBeInstanceOf(CarOnboardingForbiddenError);
   });
 });

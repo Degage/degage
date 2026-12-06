@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Role } from '@/domain/role.model';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 import { userToDbUpdate } from '@/storage/user/user.mappers';
 import { user } from '../../builders/user.builder';
 
@@ -10,7 +10,7 @@ describe('userToDbUpdate', () => {
       user({
         name: 'Jane',
         locale: 'fr',
-        role: Role.ADMIN,
+        role: BetterAuthRole.ADMIN,
         banned: true,
         banReason: 'abuse',
         banExpires,
@@ -20,7 +20,6 @@ describe('userToDbUpdate', () => {
     expect(result).toEqual({
       name: 'Jane',
       locale: 'fr',
-      role: Role.ADMIN,
       banned: true,
       banReason: 'abuse',
       banExpires,

@@ -1,12 +1,12 @@
 import type { DocumentationAudienceRole } from '@/domain/documentation.model';
-import { Role } from './role.model';
+import { BetterAuthRole } from './better-auth-role.model';
 
 export type DocumentationSearchViewerContext = {
   isViewerAdmin: boolean;
   isAuthenticated: boolean;
 };
 
-const documentationAudienceRolesByWidestScope: DocumentationAudienceRole[] = ['public', Role.USER, Role.ADMIN];
+const documentationAudienceRolesByWidestScope: DocumentationAudienceRole[] = ['public', BetterAuthRole.USER, BetterAuthRole.ADMIN];
 
 export const keepWidestDocumentationAudienceRoles = (roles: DocumentationAudienceRole[]): DocumentationAudienceRole[] => {
   const unique = new Set(roles);
@@ -16,17 +16,17 @@ export const keepWidestDocumentationAudienceRoles = (roles: DocumentationAudienc
 
 export const documentationSearchVisibleAudiences = (ctx: DocumentationSearchViewerContext): DocumentationAudienceRole[] => {
   if (ctx.isViewerAdmin) {
-    return [Role.ADMIN, Role.USER, 'public'];
+    return [BetterAuthRole.ADMIN, BetterAuthRole.USER, 'public'];
   }
   if (ctx.isAuthenticated) {
-    return [Role.USER, 'public'];
+    return [BetterAuthRole.USER, 'public'];
   }
   return ['public'];
 };
 
-export const documentationAdminOnlyAudiences: DocumentationAudienceRole[] = [Role.ADMIN];
+export const documentationAdminOnlyAudiences: DocumentationAudienceRole[] = [BetterAuthRole.ADMIN];
 
-export const documentationViewerRolesWithPrivilegedDocSearchAccess: DocumentationAudienceRole[] = [Role.ADMIN];
+export const documentationViewerRolesWithPrivilegedDocSearchAccess: DocumentationAudienceRole[] = [BetterAuthRole.ADMIN];
 
 export const documentationViewerHasPrivilegedDocSearchAccess = (viewerAudienceRole: DocumentationAudienceRole): boolean => {
   return documentationViewerRolesWithPrivilegedDocSearchAccess.includes(viewerAudienceRole);

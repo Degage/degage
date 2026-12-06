@@ -5,7 +5,8 @@ import { createMessage } from '@/actions/conversation/message/create';
 import type { IdRouteParams } from '@/api/utils';
 import { forbiddenResponse, getIdFromRoute, notFoundResponse, safeParseRequestJson } from '@/api/utils';
 import { withAuth } from '@/api/with-context';
-import { isAdmin } from '@/domain/role.utils';
+import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import { Permission } from '@/domain/permission.model';
 import { chatUserMessageMaxLength } from '@/domain/chat.model';
 
 const citationSchema = z.object({
@@ -27,7 +28,7 @@ export const POST = withAuth(async (request: NextRequest, context, session) => {
   if (!conversation) {
     return notFoundResponse('Conversation not found');
   }
-  if (conversation.userId && conversation.userId !== session.user.id && !isAdmin(session.user)) {
+  if (conversation.userId && conversation.userId !== session.user.id && !(await callerHasPermission(session.user, Permission.ADMIN))) {
     return forbiddenResponse('Access denied');
   }
 

@@ -531,6 +531,7 @@ model User {
   contracts          Contract[]
   contractTypesAsDefaultSignee ContractType[] @relation("ContractTypeDefaultSignee")
   contractTypeViewers ContractTypeViewer[]
+  userRoles          UserRole[]
 
   @@unique([email])
   @@map("user")
@@ -1043,4 +1044,40 @@ model Contract {
   @@index([typeId])
   @@index([status])
   @@index([documensoDocumentEnvelopeId])
+}
+
+model Permission {
+  code  String           @id
+  roles RolePermission[]
+}
+
+model Role {
+  id          String           @id @default(uuid())
+  code        String           @unique
+  name        String
+  description String           @default("")
+  system      Boolean          @default(false)
+  permissions RolePermission[]
+  users       UserRole[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model RolePermission {
+  roleId         String
+  permissionCode String
+  role           Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission     Permission @relation(fields: [permissionCode], references: [code], onDelete: Cascade)
+
+  @@id([roleId, permissionCode])
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
 }

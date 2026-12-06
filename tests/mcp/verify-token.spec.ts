@@ -36,9 +36,9 @@ describe('verifyMcpAccessToken', () => {
     });
     vi.mocked(loadMcpAuthContext).mockResolvedValueOnce({
       userId: 'user-1',
-      role: 'user',
       emailVerified: true,
       banned: false,
+      permissions: [],
       scopes: ['openid', 'mcp:user'],
       clientId: 'client-1',
     });

@@ -7,7 +7,7 @@ import type { ProofOfPurchaseUploadFile } from '@/actions/car-onboarding/upload-
 import { forbiddenResponse, isPrismaNotFoundError, noContentResponse, notFoundResponse } from '@/api/utils';
 import { statusCodes } from '@/api/status-codes';
 import { logger } from '@/lib/logger';
-import type { UserWithRole } from '@/domain/role.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 
 const parseUploadFile = async (request: NextRequest): Promise<ProofOfPurchaseUploadFile | Response> => {
   const formData = await request.formData();
