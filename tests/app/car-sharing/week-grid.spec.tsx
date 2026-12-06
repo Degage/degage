@@ -31,6 +31,39 @@ describe('CarSharingWeekGrid', () => {
     cleanup();
   });
 
+  it('groups personal reservations by car and keeps their status on each interval', () => {
+    const ride = {
+      carPcId: car.pcId,
+      status: 'confirmed' as const,
+      startsAt: degappDateTime('2026-12-02 10:00')!,
+      endsAt: degappDateTime('2026-12-02 12:00')!,
+    };
+    const booking = { ...ride, carName: car.name, reservationPcId: 1 };
+    const other = { ...booking, carPcId: 22, carName: 'Another car', reservationPcId: 2 };
+    render(
+      <CarSharingWeekGrid
+        cars={[car]}
+        rides={[ride]}
+        period={period}
+        reservations={[
+          booking,
+          other,
+          {
+            ...other,
+            reservationPcId: 3,
+            status: 'requested',
+            startsAt: degappDateTime('2026-12-03 10:00')!,
+            endsAt: degappDateTime('2026-12-03 11:00')!,
+          },
+        ]}
+      />,
+    );
+    expect(screen.getAllByRole('rowheader').map((header) => header.textContent)).toEqual([car.name, 'Another car']);
+    expect(screen.getAllByRole('button', { name: /reservations.accepted · 10:00–12:00/ })).toHaveLength(2);
+    expect(screen.getByRole('button', { name: /reservations.pending · 10:00–11:00/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '10:00–12:00' })).toBeNull();
+  });
+
   it('places reserved time and the searched period on a 7:00–23:00 track', () => {
     render(
       <CarSharingWeekGrid
@@ -53,24 +86,17 @@ describe('CarSharingWeekGrid', () => {
       />,
     );
 
-    expect(screen.getByText('Near car')).toBeTruthy();
-    expect(screen.queryByText('10:00–12:00')).toBeNull();
-
     // Dec 1 (day before) through Dec 4 (day after) for period Dec 2–Dec 3.
     const headerRow = screen.getAllByRole('row')[0];
     const dayHeaders = Array.from(headerRow?.querySelectorAll('th') ?? []).slice(1);
     expect(dayHeaders.map((th) => th.textContent)).toEqual(['Tue 1 Dec', 'Wed 2 Dec', 'Thu 3 Dec', 'Fri 4 Dec']);
 
     const reserved = screen.getByRole('button', { name: '10:00–12:00' });
-    expect(reserved.className).toContain('bg-stone-900');
-    const reservedWidth = Number.parseFloat(reserved.style.width);
-    expect(Number.parseFloat(reserved.style.left)).toBeGreaterThan(0);
-    expect(reservedWidth).toBeGreaterThan(0);
-    expect(reservedWidth).toBeLessThan(100);
     expect(screen.queryByRole('button', { name: '13:00–14:00' })).toBeNull();
 
-    const searched = screen.getAllByRole('button').filter((node) => node.className.includes('bg-[var(--public-brand)]'));
-    expect(searched.map((node) => node.getAttribute('aria-label'))).toEqual(['10:00–23:00', '07:00–18:00']);
-    expect(reservedWidth).toBeLessThan(Number.parseFloat(searched[0]?.style.width ?? '0'));
+    const searched = screen.getByRole('button', { name: '10:00–23:00' });
+    expect(screen.getByRole('button', { name: '07:00–18:00' })).toBeTruthy();
+    expect(reserved.style.left).toBe(searched.style.left);
+    expect(parseFloat(reserved.style.width)).toBeLessThan(parseFloat(searched.style.width));
   });
 });

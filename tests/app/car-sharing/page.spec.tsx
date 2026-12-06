@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const replace = vi.hoisted(() => vi.fn());
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string, values?: { distance?: number }) => (values?.distance == null ? key : `${values.distance} km`),
 }));
 
@@ -21,6 +22,7 @@ vi.mock('@/app/lib/use-car-sharing-enabled', () => ({
   useCarSharingEnabled: () => 'enabled',
 }));
 
+import MyReservationsPage from '@/app/car-sharing/reservations/page';
 import CarSharingPage, { CarSharingContent } from '@/app/car-sharing/page';
 
 const okJson = (body: unknown) => ({
@@ -32,7 +34,7 @@ const mockFetchRoutes = (routes: Record<string, unknown>) =>
   vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<unknown>>(async (input) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
     if (url in routes) return okJson(routes[url]);
-    return okJson({});
+    return okJson({ reservations: [] });
   });
 
 describe('CarSharingContent', () => {
@@ -42,13 +44,56 @@ describe('CarSharingContent', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows the period form without a connect link', () => {
+  it('keeps the reservations link and search form visible when there are no reservations', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(okJson({ status: 'success', reservations: [] })));
     render(<CarSharingContent />);
 
-    expect(screen.getByRole('heading', { name: 'title' })).toBeTruthy();
-    expect(screen.getByText('intro')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText('loading')).toBeNull());
+    expect(screen.queryByText('next')).toBeNull();
     expect(screen.getByRole('button', { name: 'search' })).toBeTruthy();
-    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('link', { name: 'reservations.title' }).getAttribute('href')).toBe('/app/car-sharing/reservations');
+  });
+
+  it('shows the next reservation before the search form', async () => {
+    const reservation = {
+      reservationPcId: 1,
+      carPcId: 4,
+      carName: 'Milo',
+      details: { ownerName: 'Car owner', ownerPhone: '+32 123', remarks: ['Pickup note'] },
+      startsAt: '2026-12-07T08:00:00Z',
+      endsAt: '2026-12-07T12:00:00Z',
+      status: 'requested',
+    };
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ reservations: [reservation] }) }));
+    render(<CarSharingContent />);
+    const car = await screen.findByRole('link', { name: /Milo/ });
+    expect(screen.getByRole('img', { name: 'Milo' }).getAttribute('src')).toBe('/api/car-sharing/cars/4/picture');
+    expect(car.getAttribute('href')).toBe('/app/car-sharing/reservations');
+    expect(screen.getByText('pending')).toBeTruthy();
+    expect(screen.getByText('Pickup note')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'callOwner' }).getAttribute('href')).toBe('tel:+32123');
+    expect(screen.getByRole('link', { name: 'emailCar' }).getAttribute('href')).toBe('mailto:milo@degage.be');
+    expect(screen.queryByText('+32 123')).toBeNull();
+    expect(screen.queryByText('milo@degage.be')).toBeNull();
+    expect(car.compareDocumentPosition(screen.getByRole('button', { name: 'search' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('pages through My reservations', async () => {
+    const trip = { reservationPcId: 1, carName: 'Milo', startsAt: '2026-12-07T08:00:00Z', endsAt: '2026-12-07T12:00:00Z', status: 'requested' };
+    vi.stubGlobal(
+      'fetch',
+      mockFetchRoutes({
+        '/api/play-connector': { status: 'success' },
+        '/api/car-sharing/reservations': { reservations: [trip], hasMore: true },
+        '/api/car-sharing/reservations?page=2': { reservations: [{ ...trip, reservationPcId: 2, carName: 'Pip', status: 'confirmed' }] },
+      }),
+    );
+    render(<MyReservationsPage />);
+    expect(await screen.findByText('Milo')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'nextPage' }));
+    expect(await screen.findByText('Pip')).toBeTruthy();
+    expect(screen.getByText('accepted')).toBeTruthy();
+    expect(screen.queryByText('Milo')).toBeNull();
   });
 
   it('sends a visitor without a working Degapp connection back to the dashboard', async () => {
@@ -129,6 +174,37 @@ describe('CarSharingContent', () => {
 
     expect(await screen.findByText('weekUnavailable')).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
+  });
+
+  it('shows personal rides for the submitted calendar window even when the car search is empty', async () => {
+    const url =
+      '/api/car-sharing/reservations?' +
+      new URLSearchParams({
+        view: 'calendar',
+        from: '2026-11-30T23:00:00.000Z',
+        until: '2026-12-04T23:00:00.000Z',
+      });
+    const ride = {
+      carName: 'Booked car',
+      reservationPcId: 12,
+      status: 'confirmed',
+      startsAt: '2026-11-30T20:00:00Z',
+      endsAt: '2026-12-01T10:00:00Z',
+    };
+    vi.stubGlobal(
+      'fetch',
+      mockFetchRoutes({
+        '/api/car-sharing/search': { cars: [] },
+        [url]: { reservations: [ride] },
+      }),
+    );
+    render(<CarSharingContent />);
+    fireEvent.change(screen.getByLabelText('from'), { target: { value: '2026-12-02T10:00' } });
+    fireEvent.change(screen.getByLabelText('until'), { target: { value: '2026-12-03T18:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'search' }));
+    expect(await screen.findByText('Booked car')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('from'), { target: { value: '2026-12-06T10:00' } });
+    expect(screen.getByText('Booked car')).toBeTruthy();
   });
 
   it('asks for a week of the ten nearest cars', async () => {

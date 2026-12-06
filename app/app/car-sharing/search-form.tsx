@@ -4,11 +4,12 @@ import { FormEvent, useRef, useState } from 'react';
 import { Heart, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { CarThumbnail } from './car-thumbnail';
 import { CarSharingWeekGrid } from '@/app/car-sharing/week-grid';
-import type { WeekRide } from '@/app/car-sharing/week';
+import { type WeekRide, daysAroundPeriod } from '@/app/car-sharing/week';
 import { CAR_WEEK_LIMIT } from '@/domain/car-calendar.model';
 import type { CarSearchResult } from '@/domain/car-search.model';
-import type { RideStatus } from '@/domain/ride.model';
+import { type RideStatus, type UpcomingRide, upcomingRideSchema } from '@/domain/ride.model';
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
@@ -41,12 +42,33 @@ type CalendarResponse = {
 export function CarSharingSearchForm() {
   const t = useTranslations('carSharingPage');
   const [period, setPeriod] = useState(defaultPeriod);
+  const [viewedPeriod, setViewedPeriod] = useState(period);
+  const [reservations, setReservations] = useState<UpcomingRide[]>([]);
+  const [reservationsFailed, setReservationsFailed] = useState(false);
   const [cars, setCars] = useState<CarSearchResult[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [failed, setFailed] = useState(false);
   const [week, setWeek] = useState<'hidden' | 'loading' | 'ready' | 'unavailable'>('hidden');
   const [weekRides, setWeekRides] = useState<WeekRide[]>([]);
   const requestId = useRef(0);
+
+  const loadReservations = async (window: typeof period, id: number) => {
+    try {
+      const days = daysAroundPeriod(window);
+      const query = new URLSearchParams({
+        view: 'calendar',
+        from: days[0].start.toISOString(),
+        until: days[days.length - 1].end.toISOString(),
+      });
+      const response = await fetch(`/api/car-sharing/reservations?${query}`);
+      if (!response.ok) throw new Error('reservations failed');
+      const data = await response.json();
+      const rows = upcomingRideSchema.array().parse(data.reservations);
+      if (id === requestId.current) setReservations(rows);
+    } catch {
+      if (id === requestId.current) setReservationsFailed(true);
+    }
+  };
 
   const loadWeek = async (nearest: CarSearchResult[], id: number) => {
     if (nearest.length === 0) {
@@ -60,9 +82,9 @@ export function CarSharingSearchForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pcIds: nearest.map((car) => car.pcId) }),
       });
-      if (id !== requestId.current) return;
       if (!response.ok) throw new Error('calendar failed');
       const data = (await response.json()) as CalendarResponse;
+      if (id !== requestId.current) return;
       if (!data.available) {
         setWeekRides([]);
         setWeek('unavailable');
@@ -87,6 +109,9 @@ export function CarSharingSearchForm() {
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const id = ++requestId.current;
+    setViewedPeriod(period);
+    setReservations([]);
+    setReservationsFailed(false);
     setSearching(true);
     setFailed(false);
     setCars(null);
@@ -99,11 +124,12 @@ export function CarSharingSearchForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(period),
       });
-      if (id !== requestId.current) return;
       if (!response.ok) throw new Error('search failed');
       const data = (await response.json()) as { cars?: CarSearchResult[] };
       const found = data.cars ?? [];
+      if (id !== requestId.current) return;
       setCars(found);
+      void loadReservations(period, id);
       void loadWeek(found.slice(0, CAR_WEEK_LIMIT), id);
     } catch {
       if (id !== requestId.current) return;
@@ -176,13 +202,7 @@ export function CarSharingSearchForm() {
                     className={`rounded-2xl border p-4 ${isAvailable ? 'border-stone-200 bg-white' : 'border-stone-200/80 bg-stone-50/70'}`}
                   >
                     <div className="flex items-start gap-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={`/api/car-sharing/cars/${car.pcId}/picture`}
-                        alt={car.name}
-                        className="h-[72px] w-24 shrink-0 rounded-xl bg-stone-100 object-cover"
-                        loading="lazy"
-                      />
+                      <CarThumbnail pcId={car.pcId} name={car.name} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -220,7 +240,10 @@ export function CarSharingSearchForm() {
           )}
 
           {week === 'unavailable' ? <p className="mt-4 text-sm text-stone-600">{t('weekUnavailable')}</p> : null}
-          {week === 'ready' && weekCars.length > 0 ? <CarSharingWeekGrid cars={weekCars} rides={weekRides} period={period} /> : null}
+          {reservationsFailed ? <p className="mt-4 text-sm text-stone-600">{t('reservations.error')}</p> : null}
+          {week === 'ready' || reservations.length > 0 ? (
+            <CarSharingWeekGrid cars={week === 'ready' ? weekCars : []} rides={weekRides} period={viewedPeriod} reservations={reservations} />
+          ) : null}
         </div>
       ) : null}
     </div>
