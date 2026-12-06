@@ -9,7 +9,7 @@ import { cn } from '@/app/lib/utils';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 
 const contactClass =
-  'relative z-10 inline-flex size-10 items-center justify-center rounded-full text-stone-600 hover:bg-stone-100 focus-visible:outline-2';
+  'ph-no-capture relative z-10 inline-flex size-10 items-center justify-center rounded-full text-stone-600 hover:bg-stone-100 focus-visible:outline-2';
 
 function ReservationContacts({ ride }: { ride: UpcomingRide }) {
   const t = useTranslations('carSharingPage.reservations');
