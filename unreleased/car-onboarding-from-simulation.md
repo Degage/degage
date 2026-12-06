@@ -1,6 +1,6 @@
 ### Public features
 
-- Added: when car onboarding from a simulation is turned on, the last step of a qualifying result lets you start onboarding after you confirm. A simulation that already has an onboarding does not start another.
+- Added: the last step of a qualifying result lets you start onboarding after you confirm. Starting stays off until the switch is turned on. A simulation that already has an onboarding does not start another.
 
 ### Admin features
 

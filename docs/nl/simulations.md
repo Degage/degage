@@ -124,11 +124,11 @@ prijslimiet **niets**. Zie [Hubs](hubs.md) voor uitleg en configuratie.
 
 ## Onboarding starten
 
-Als de feature flag voor auto-onboarding aan staat, staat op de laatste stap van een openbaar resultaat **Categorie A** of **Categorie B**,
-onder het e-mailadres, de start van de onboarding. Die persoon bevestigt dat eerst in een venster. Wie niet is aangemeld, gaat naar aanmelden of
-registreren en komt daarna op die stap terug. Heeft de simulatie al een onboarding, dan opent die persoon de eigen onboarding, of ziet die dat
-ze al bezet is. Een afwijzing of een handmatige beoordeling biedt dit niet. De feature flag blijft uit tot je die aanzet. Starten vanaf de
-adminpagina van een simulatie blijft zoals het was. Bij het aanmaken krijgt de eigenaar een e-mail.
+Op de laatste stap van een openbaar resultaat **Categorie A** of **Categorie B**, onder het e-mailadres, kan iemand de onboarding starten. Die
+persoon bevestigt dat eerst in een venster. Wie niet is aangemeld, gaat naar aanmelden of registreren en komt daarna op die stap terug. Heeft de
+simulatie al een onboarding, dan opent die persoon de eigen onboarding, of ziet die dat ze al bezet is. Een afwijzing of een handmatige
+beoordeling biedt dit niet. De feature flag blijft uit tot je die aanzet; zolang ze uit staat, wordt starten vanaf deze stap geweigerd. Starten
+vanaf de adminpagina van een simulatie blijft zoals het was. Bij het aanmaken krijgt de eigenaar een e-mail.
 
 ## Tabellen die de simulatie gebruikt
 

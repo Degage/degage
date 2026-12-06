@@ -122,11 +122,11 @@ configuration are in [Hubs](hubs.md).
 
 ## Starting car onboarding
 
-When the car-onboarding switch is on, the last step of a public **Category A** or **Category B** result, below the email address, lets a person
-start car onboarding. They confirm in a dialog first. Someone who is not signed in is sent to sign in or sign up and brought back to that step.
-If that simulation already has an onboarding, they open their own, or they see that it is already taken. A rejection or a manual review does not
-offer this. The switch stays off until you turn it on. Starting one from the admin simulation page is unchanged. Creating an onboarding emails
-the owner.
+The last step of a public **Category A** or **Category B** result, below the email address, lets a person start car onboarding. They confirm in
+a dialog first. Someone who is not signed in is sent to sign in or sign up and brought back to that step. If that simulation already has an
+onboarding, they open their own, or they see that it is already taken. A rejection or a manual review does not offer this. The switch stays off
+until you turn it on, and while it is off starting from this step is refused. Starting one from the admin simulation page is unchanged. Creating
+an onboarding emails the owner.
 
 ## Tables used by simulation
 

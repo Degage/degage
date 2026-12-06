@@ -124,11 +124,11 @@ l'issue. Voir [Hubs](hubs.md) pour le detail et la configuration.
 
 ## Demarrer un onboarding
 
-Quand l'interrupteur d'onboarding voiture est active, la derniere etape d'un resultat public **Category A** ou **Category B**, sous l'adresse
-e-mail, permet de demarrer l'onboarding. La personne confirme d'abord dans une fenetre. Quelqu'un qui n'est pas connecte va vers la connexion ou
-l'inscription, puis revient sur cette etape. Si la simulation a deja un onboarding, elle ouvre le sien, ou elle voit qu'il est deja pris. Un
-refus ou une revue manuelle ne propose pas cela. L'interrupteur reste eteint jusqu'a ce que vous l'activiez. Le demarrage depuis la page admin
-d'une simulation ne change pas. La creation envoie un e-mail au proprietaire.
+La derniere etape d'un resultat public **Category A** ou **Category B**, sous l'adresse e-mail, permet de demarrer l'onboarding. La personne
+confirme d'abord dans une fenetre. Quelqu'un qui n'est pas connecte va vers la connexion ou l'inscription, puis revient sur cette etape. Si la
+simulation a deja un onboarding, elle ouvre le sien, ou elle voit qu'il est deja pris. Un refus ou une revue manuelle ne propose pas cela.
+L'interrupteur reste eteint jusqu'a ce que vous l'activiez, et tant qu'il est eteint le demarrage depuis cette etape est refuse. Le demarrage
+depuis la page admin d'une simulation ne change pas. La creation envoie un e-mail au proprietaire.
 
 ## Tables utilisees par la simulation
 

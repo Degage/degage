@@ -42,6 +42,7 @@ describe('GET /api/simulations/[id]', () => {
       email: null,
       townHasActiveMembers: true,
       townMunicipality: 'Test Municipality',
+      carOnboardingStart: { state: 'available' },
     });
     const res = await GET({} as any, { params: Promise.resolve({ id: simId }) });
     expect(res.status).toBe(200);
@@ -59,6 +60,7 @@ describe('GET /api/simulations/[id]', () => {
       email: 'admin@example.com',
       townHasActiveMembers: true,
       townMunicipality: 'Test Municipality',
+      carOnboardingStart: { state: 'available' },
     });
     const res = await GET({} as any, { params: Promise.resolve({ id: simId }) });
     expect(res.status).toBe(200);
