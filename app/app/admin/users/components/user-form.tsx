@@ -151,7 +151,7 @@ export function UserForm({ initialUser, formId = USER_FORM_ID, isSubmitting = fa
           control={form.control}
           render={({ field }) => (
             <AdminMultiSelectFieldControl
-              label={t('columns.role')}
+              label={t('columns.roles')}
               values={field.value}
               onValuesChange={field.onChange}
               options={roleOptions}

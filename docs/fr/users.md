@@ -13,6 +13,7 @@ modifiables, y compris les rôles de la personne.
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Nom                   | Nom affiché dans l'application.                                                                                                            |
 | E-mail                | Adresse e-mail de connexion. Elle ne peut pas être modifiée depuis l'écran d'admin.                                                        |
+| Super admin           | Cochée lorsque cette personne est un super admin.                                                                                          |
 | Rôles                 | Ensembles nommés de droits. Une personne peut en avoir plusieurs. Le rôle intégré **Administrateur** ouvre toute la zone d'administration. |
 | Langue                | Langue utilisée pour l'application et les e-mails.                                                                                         |
 | Email vérifié         | Indique si l'utilisateur a confirmé son adresse e-mail.                                                                                    |

@@ -13,6 +13,7 @@ they have.
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Name           | Display name shown in the app.                                                                                                         |
 | Email          | Sign-in email address. This cannot be changed from the admin screen.                                                                   |
+| Super Admin    | Checked when this person is a super admin.                                                                                             |
 | Roles          | Named sets of permissions. A person can have more than one. The built-in **Administrator** role can open every part of the admin area. |
 | Language       | Language used for the app and emails.                                                                                                  |
 | Email verified | Whether the user has confirmed their email address.                                                                                    |

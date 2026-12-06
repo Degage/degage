@@ -2122,7 +2122,8 @@
       "columns": {
         "name": "Naam",
         "email": "E-mail",
-        "role": "Rol",
+        "superAdmin": "Superadmin",
+        "roles": "Rollen",
         "language": "Taal",
         "verified": "Email geverifieerd",
         "status": "Status",

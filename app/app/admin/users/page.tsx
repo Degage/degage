@@ -123,7 +123,8 @@ export default function UsersPage() {
     () => ({
       name: t('columns.name'),
       email: t('columns.email'),
-      roles: t('columns.role'),
+      role: t('columns.superAdmin'),
+      roles: t('columns.roles'),
       locale: t('columns.language'),
       emailVerified: t('columns.verified'),
       banned: t('columns.status'),

@@ -13,6 +13,7 @@ rollen die die persoon heeft.
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Naam                 | Weergavenaam in de app.                                                                                                         |
 | E-mail               | E-mailadres om in te loggen. Dit kan niet worden gewijzigd in het admin-scherm.                                                 |
+| Superadmin           | Aangevinkt wanneer deze persoon een superadmin is.                                                                              |
 | Rollen               | Benoemde sets rechten. Een persoon kan er meerdere hebben. De ingebouwde rol **Administrator** opent elk deel van de adminzone. |
 | Taal                 | Taal voor de app en e-mails.                                                                                                    |
 | Email geverifieerd   | Of de gebruiker het e-mailadres heeft bevestigd.                                                                                |
