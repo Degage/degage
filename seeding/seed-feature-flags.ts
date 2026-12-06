@@ -1,5 +1,10 @@
 import { PrismaClient } from '@/storage/client/client';
-import { CAR_SHARING_FEATURE_FLAG, FAQ_ARTICLES_FEATURE_FLAG, SUPPORT_CHAT_FEATURE_FLAG } from '@/domain/feature-flag.model';
+import {
+  CAR_ONBOARDING_FEATURE_FLAG,
+  CAR_SHARING_FEATURE_FLAG,
+  FAQ_ARTICLES_FEATURE_FLAG,
+  SUPPORT_CHAT_FEATURE_FLAG,
+} from '@/domain/feature-flag.model';
 
 const featureFlags = [
   {
@@ -15,6 +20,11 @@ const featureFlags = [
   {
     code: CAR_SHARING_FEATURE_FLAG,
     description: 'Shows a car-sharing card on the dashboard after sign-in. Stays off until then.',
+    enabled: false,
+  },
+  {
+    code: CAR_ONBOARDING_FEATURE_FLAG,
+    description: 'Lets a signed-in person start car onboarding from a qualifying simulation (category A or B). Stays off until then.',
     enabled: false,
   },
 ] as const;
