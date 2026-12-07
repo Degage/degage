@@ -7,6 +7,7 @@ import { Check, ChevronDown, HandHelping, LayoutDashboard, Shield } from 'lucide
 
 import { AppAreaId, type AppAreaOption, appAreaFromPathname, appAreaOptions, canSwitchApps } from '@/app/lib/app-areas';
 import { useAccess } from '@/app/lib/role';
+import { Permission } from '@/domain/permission.model';
 import { cn } from '@/app/lib/utils';
 import { DropdownMenuItem, DropdownMenuLabel } from './ui/dropdown-menu';
 
@@ -42,8 +43,11 @@ function AppMark({ id, size = 'md' }: { id: AppAreaId; size?: 'sm' | 'md' }) {
 export function useAppSwitcherModel() {
   const pathname = usePathname() ?? '';
   const t = useTranslations('apps');
-  const { hasAnyPermission, isPending } = useAccess();
-  const options = appAreaOptions(hasAnyPermission);
+  const { hasPermission, isPending } = useAccess();
+  const options = appAreaOptions({
+    admin: hasPermission(Permission.ADMIN),
+    volunteer: hasPermission(Permission.VOLUNTEER),
+  });
 
   if (isPending || !canSwitchApps(options)) return null;
 

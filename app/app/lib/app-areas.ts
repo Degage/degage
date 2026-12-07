@@ -23,11 +23,20 @@ export const appAreaFromPathname = (pathname: string): AppAreaId => {
   return AppAreaId.Regular;
 };
 
-export const appAreaOptions = (canOpenAdmin: boolean): AppAreaOption[] => {
-  const regular: AppAreaOption = { id: AppAreaId.Regular, href: REGULAR_APP_HREF, disabled: false };
-  if (!canOpenAdmin) return [regular];
-
-  return [regular, { id: AppAreaId.Volunteer, href: null, disabled: true }, { id: AppAreaId.Admin, href: ADMIN_APP_HREF, disabled: false }];
+export type AppAreaAccess = {
+  admin: boolean;
+  volunteer: boolean;
 };
 
-export const canSwitchApps = (options: readonly AppAreaOption[]): boolean => options.filter((option) => !option.disabled).length > 1;
+export const appAreaOptions = ({ admin, volunteer }: AppAreaAccess): AppAreaOption[] => {
+  const options: AppAreaOption[] = [{ id: AppAreaId.Regular, href: REGULAR_APP_HREF, disabled: false }];
+  if (admin || volunteer) {
+    options.push({ id: AppAreaId.Volunteer, href: null, disabled: true });
+  }
+  if (admin) {
+    options.push({ id: AppAreaId.Admin, href: ADMIN_APP_HREF, disabled: false });
+  }
+  return options;
+};
+
+export const canSwitchApps = (options: readonly AppAreaOption[]): boolean => options.length > 1;

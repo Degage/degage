@@ -215,7 +215,6 @@
       "backToApp": "Retour au tableau de bord",
       "administration": "Administration",
       "panel": "Panneau d'administration",
-      "underConstruction": "En construction",
       "settings": "Paramètres",
       "coreSettings": "Core",
       "carSettings": "Voiture",
@@ -2210,10 +2209,11 @@
         "permissions": "Droits"
       },
       "permissions": {
-        "admin": "Admin"
+        "admin": "Admin",
+        "volunteer": "Bénévole"
       },
       "errors": {
-        "systemRole": "Le rôle administrateur ne peut pas être supprimé et doit conserver le droit admin."
+        "systemRole": "Un rôle intégré ne peut pas être supprimé et doit conserver son accès."
       }
     },
     "documentation": {

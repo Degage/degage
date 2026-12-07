@@ -18,6 +18,7 @@ import styles from '@/app/components/public/public-theme.module.css';
 import { PublicPage } from '@/app/components/public/public-shell';
 import { Button } from '@/app/components/ui/button';
 import { useAccess } from '@/app/lib/role';
+import { Permission } from '@/domain/permission.model';
 import { useCarSharingEnabled } from '@/app/lib/use-car-sharing-enabled';
 import { usePlayConnectorStatus } from '@/app/lib/use-play-connector-status';
 
@@ -125,7 +126,7 @@ function CarSharingDashboardCard({ connection }: { connection: CarSharingConnect
 
 export function DashboardPage({ name }: DashboardPageProps) {
   const t = useTranslations('dashboard');
-  const { hasAnyPermission } = useAccess();
+  const { hasPermission } = useAccess();
   const carSharing = useCarSharingEnabled();
   const playConnector = usePlayConnectorStatus();
   const connection: CarSharingConnection | null =
@@ -171,7 +172,7 @@ export function DashboardPage({ name }: DashboardPageProps) {
           <CarSharingDashboardCard connection={connection} />
         ) : null}
 
-        {hasAnyPermission ? (
+        {hasPermission(Permission.ADMIN) ? (
           <article className={cardClassName}>
             <span className={iconWellClassName} aria-hidden>
               <Shield className={iconClassName} />
