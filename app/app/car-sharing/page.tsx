@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { PublicPage } from '@/app/components/public/public-shell';
 import { CarSharingSearchForm } from './search-form';
@@ -7,6 +8,7 @@ import CarSharingGate from './gate';
 import { Reservations } from './reservations';
 export function CarSharingContent() {
   const t = useTranslations('carSharingPage');
+  const [refreshKey, setRefreshKey] = useState(0);
 
   return (
     <PublicPage narrow>
@@ -17,8 +19,8 @@ export function CarSharingContent() {
         </Link>
       </div>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-stone-600">{t('intro')}</p>
-      <Reservations nextOnly />
-      <CarSharingSearchForm />
+      <Reservations nextOnly refreshKey={refreshKey} />
+      <CarSharingSearchForm onBooked={() => setRefreshKey((key) => key + 1)} />
     </PublicPage>
   );
 }
