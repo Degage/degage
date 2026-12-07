@@ -24,6 +24,7 @@ vi.mock('@/app/lib/use-car-sharing-enabled', () => ({
 
 import MyReservationsPage from '@/app/car-sharing/reservations/page';
 import CarSharingPage, { CarSharingContent } from '@/app/car-sharing/page';
+import { ReservationDialog } from '@/app/car-sharing/reservation-dialog';
 
 const okJson = (body: unknown) => ({
   ok: true,
@@ -42,6 +43,7 @@ describe('CarSharingContent', () => {
     cleanup();
     replace.mockClear();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('keeps the reservations link and search form visible when there are no reservations', async () => {
@@ -97,6 +99,136 @@ describe('CarSharingContent', () => {
     expect(await screen.findByText('Pip')).toBeTruthy();
     expect(screen.getByText('accepted')).toBeTruthy();
     expect(screen.queryByText('Milo')).toBeNull();
+  });
+
+  it('keeps the tile and message on failure, then removes the booked car from the results and refreshes the next reservation', async () => {
+    const trip = {
+      reservationPcId: 42,
+      carPcId: 7,
+      carName: 'Milo',
+      status: 'requested',
+      startsAt: '2029-12-10T09:00:00Z',
+      endsAt: '2029-12-10T11:00:00Z',
+    };
+    let attempts = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === '/api/car-sharing/search')
+          return okJson({
+            cars: [
+              { pcId: 7, name: 'Milo', distanceKm: 1, isFavourite: true },
+              { pcId: 8, name: 'Pip', distanceKm: 2 },
+            ],
+          });
+        if (url === '/api/car-sharing/calendar') return okJson({ available: true, rides: [] });
+        if (init?.method === 'POST') {
+          expect(JSON.parse(String(init.body))).toEqual({
+            carPcId: 7,
+            from: '2029-12-10T10:00',
+            until: '2029-12-10T12:00',
+            message: 'Pickup at noon?',
+          });
+          if (++attempts === 1) return { ok: false, json: async () => ({ code: 'rejected' }) };
+          return okJson({ status: 'requested' });
+        }
+        return okJson({ reservations: attempts === 2 ? [trip] : [] });
+      }),
+    );
+    render(<CarSharingContent />);
+    fireEvent.change(screen.getByLabelText('from'), { target: { value: '2029-12-10T10:00' } });
+    fireEvent.change(screen.getByLabelText('until'), { target: { value: '2029-12-10T12:00' } });
+    fireEvent.click(screen.getByRole('button', { name: 'search' }));
+    const book = await screen.findByRole('button', { name: /request.*Milo/ });
+    const tile = book.closest('li');
+    fireEvent.change(screen.getByLabelText('until'), { target: { value: '2029-12-10T18:00' } });
+    fireEvent.click(book);
+    fireEvent.change(screen.getByLabelText('message'), { target: { value: 'Pickup at noon?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('rejected');
+    expect(tile?.isConnected).toBe(true);
+    expect((screen.getByLabelText('message') as HTMLTextAreaElement).value).toBe('Pickup at noon?');
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
+    expect(await screen.findByRole('link', { name: /Milo/ })).toBeTruthy();
+    expect(tile?.isConnected).toBe(false);
+    expect(screen.getByRole('button', { name: /request.*Pip/ })).toBeTruthy();
+    expect(screen.getByRole('row', { name: /Milo/ })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('booking.saved');
+  });
+
+  it('offers a status check and lets the user close the dialog after a stalled request', async () => {
+    const deadline = new AbortController();
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(deadline.signal);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise((_, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true });
+          }),
+      ),
+    );
+    const onComplete = vi.fn();
+    render(
+      <ReservationDialog
+        booking={{ carPcId: 7, from: '2029-12-10T10:00', until: '2029-12-10T12:00' }}
+        carName="Milo"
+        range={[new Date('2029-12-10T09:00:00Z'), new Date('2029-12-10T11:00:00Z')]}
+        onComplete={onComplete}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /request.*Milo/ }));
+    fireEvent.change(screen.getByLabelText('message'), { target: { value: 'Pickup at noon?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
+    deadline.abort(new DOMException('Deadline expired', 'TimeoutError'));
+
+    expect(await screen.findByRole('link', { name: 'checkReservations' })).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'send' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(onComplete).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('keeps an accepted reservation after a failed cancellation and removes it once Degapp confirms', async () => {
+    const pending = {
+      reservationPcId: 42,
+      carName: 'Milo',
+      status: 'requested',
+      canCancel: true,
+      startsAt: '2029-12-10T09:00:00Z',
+      endsAt: '2029-12-10T11:00:00Z',
+    };
+    const accepted = { ...pending, reservationPcId: 43, carName: 'Pip', status: 'confirmed' };
+    let acceptedExists = true;
+    let attempts = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === '/api/play-connector') return okJson({ status: 'success' });
+        if (init?.method === 'DELETE') {
+          expect(JSON.parse(String(init.body))).toEqual({
+            reservationPcId: 43,
+            reason: 'TRIP_NO_LONGER_NECESSARY',
+            remarks: '',
+          });
+          if (++attempts === 1) return { ok: false, json: async () => ({ code: 'reservations_unavailable' }) };
+          acceptedExists = false;
+          return okJson({ status: 'cancelled' });
+        }
+        return okJson({ reservations: acceptedExists ? [pending, accepted] : [pending] });
+      }),
+    );
+    render(<MyReservationsPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /cancel.*Pip/ }));
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'TRIP_NO_LONGER_NECESSARY' } });
+    fireEvent.click(screen.getByRole('button', { name: 'confirmCancel' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('failed');
+    expect(screen.getByText('Pip')).toBeTruthy();
+    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('TRIP_NO_LONGER_NECESSARY');
+    fireEvent.click(screen.getByRole('button', { name: 'confirmCancel' }));
+    expect(await screen.findByText('cancelled')).toBeTruthy();
+    expect(screen.queryByText('Pip')).toBeNull();
+    expect(screen.getByText('Milo')).toBeTruthy();
   });
 
   it('sends a visitor without a working Degapp connection back to the dashboard', async () => {

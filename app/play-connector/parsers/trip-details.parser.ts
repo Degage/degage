@@ -28,6 +28,27 @@ export function parseTripDetails(html: string) {
   };
 }
 
+export function tripOffersCancellation(html: string, reservationPcId: number) {
+  const $ = load(html);
+  return $('a[href]')
+    .toArray()
+    .some((link) => $(link).attr('href') === `/reservation/cancel?id=${reservationPcId}`);
+}
+
+export function tripIsCancelled(html: string) {
+  const $ = load(html);
+  const status = $('dt')
+    .filter((_, label) => /^(status|statut|état)\s*:?$/i.test($(label).text().trim()))
+    .first()
+    .next('dd')
+    .text()
+    .trim()
+    .replace(/\s+/g, ' ');
+  const subject = /^(?:aanvraag|reservatie|demande|réservation|reservation request|request|reservation|booking) /i;
+  const result = status.replace(/^(?:goedgekeurde|approved|accepted) /i, '').replace(subject, '');
+  return /^(geannuleerd|annulée?|cancelled|canceled)$/i.test(result);
+}
+
 export function parseReservationCarDetails(html: string) {
   const $ = load(html);
   const label = (text: string) => text.trim().replace(/:$/, '').toLowerCase();

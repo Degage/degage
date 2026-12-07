@@ -2902,6 +2902,38 @@
     }
   },
   "carSharingPage": {
+    "booking": {
+      "saved": "Réservation enregistrée.",
+      "request": "Demander une réservation",
+      "cancel": "Annuler la réservation",
+      "requestCar": "Réserver {car}",
+      "cancelCar": "Annuler votre réservation pour {car} ?",
+      "reason": "Motif de l’annulation",
+      "chooseReason": "Choisissez un motif",
+      "message": "Message au propriétaire",
+      "explanation": "Précisez le motif",
+      "optionalRemarks": "Remarques supplémentaires (facultatif)",
+      "close": "Fermer",
+      "submitting": "Envoi en cours…",
+      "send": "Envoyer la demande",
+      "confirmCancel": "Confirmer l’annulation",
+      "failed": "L’envoi à Degapp a échoué. Réessayez.",
+      "rejected": "Degapp a refusé la demande. Vérifiez les informations et réessayez.",
+      "unverified": "Nous n’avons pas pu vérifier le résultat dans Degapp. Vérifiez votre réservation avant de réessayer.",
+      "requestUnavailable": "Cette réservation est indisponible. Vérifiez vos dates ou relancez la recherche.",
+      "cancelUnavailable": "Degapp ne propose pas d’annulation anticipée pour cette réservation.",
+      "checkReservations": "Ouvrir Mes réservations",
+      "refreshReservations": "Actualiser Mes réservations",
+      "cancelled": "Réservation annulée.",
+      "reasons": {
+        "SUSTAINABLE_ALTERNATIVE": "J’ai trouvé une solution plus durable",
+        "CARPOOLING_WITH_OTHERS": "Je peux faire le trajet avec quelqu’un d’autre",
+        "TRIP_NO_LONGER_NECESSARY": "Je n’ai plus besoin de faire le trajet",
+        "RESERVED_OTHER_SHARED_CAR": "J’ai réservé une autre voiture partagée",
+        "AGREED_WITH_OWNER": "J’ai convenu de l’annulation avec le propriétaire",
+        "OTHER": "Autre motif"
+      }
+    },
     "reservations": {
       "callOwner": "Appeler le propriétaire",
       "emailCar": "Envoyer un e-mail à {car}",

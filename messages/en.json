@@ -2902,6 +2902,38 @@
     }
   },
   "carSharingPage": {
+    "booking": {
+      "saved": "Reservation saved.",
+      "request": "Request reservation",
+      "cancel": "Cancel reservation",
+      "requestCar": "Request {car}",
+      "cancelCar": "Cancel your reservation for {car}?",
+      "reason": "Reason for cancelling",
+      "chooseReason": "Choose a reason",
+      "message": "Message to the owner",
+      "explanation": "Explain your reason",
+      "optionalRemarks": "Additional remarks (optional)",
+      "close": "Close",
+      "submitting": "Submitting…",
+      "send": "Send request",
+      "confirmCancel": "Confirm cancellation",
+      "failed": "We couldn’t send this to Degapp. Try again.",
+      "rejected": "Degapp rejected the request. Check the details and try again.",
+      "unverified": "We couldn’t verify the result in Degapp. Check your reservation before trying again.",
+      "requestUnavailable": "This reservation is unavailable. Check your dates or search again.",
+      "cancelUnavailable": "Degapp hasn’t offered early cancellation for this reservation.",
+      "checkReservations": "Open My reservations",
+      "refreshReservations": "Refresh My reservations",
+      "cancelled": "Reservation cancelled.",
+      "reasons": {
+        "SUSTAINABLE_ALTERNATIVE": "I found a more sustainable alternative",
+        "CARPOOLING_WITH_OTHERS": "I can ride with someone else",
+        "TRIP_NO_LONGER_NECESSARY": "I no longer need to make the trip",
+        "RESERVED_OTHER_SHARED_CAR": "I reserved another shared car",
+        "AGREED_WITH_OWNER": "I agreed to cancel with the owner",
+        "OTHER": "Other reason"
+      }
+    },
     "reservations": {
       "callOwner": "Call owner",
       "emailCar": "Email {car}",

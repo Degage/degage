@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('posthog-js', () => ({
   default: {
+    init: vi.fn(),
     capture: vi.fn(),
     identify: vi.fn(),
     reset: vi.fn(),
@@ -21,6 +22,23 @@ const enablePostHog = () => {
   vi.stubEnv('NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN', 'phc_test');
   vi.stubEnv('NEXT_PUBLIC_POSTHOG_HOST', 'https://eu.i.posthog.com');
 };
+
+it('omits reservation network entries from session replay while allowing unrelated requests', async () => {
+  enablePostHog();
+  await import('../../../instrumentation-client');
+  const mask = vi.mocked(posthog.init).mock.calls[0]?.[1]?.session_recording?.maskCapturedNetworkRequestFn;
+  const entry = {
+    entryType: 'resource',
+    startTime: 0,
+    duration: 100,
+    name: 'https://app.example.test/api/car-sharing/reservations?page=2',
+    requestBody: '{"message":"Pickup instructions"}',
+    responseBody: '{"remarks":["Pickup instructions"]}',
+  };
+  expect(mask?.(entry)).toBeNull();
+  const other = { ...entry, name: '/api/car-sharing/search' };
+  expect(mask?.(other)).toEqual(other);
+});
 
 describe('capture', () => {
   it('delegates to posthog.capture when enabled', () => {

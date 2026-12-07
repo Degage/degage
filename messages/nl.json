@@ -2902,6 +2902,38 @@
     }
   },
   "carSharingPage": {
+    "booking": {
+      "saved": "Reservatie opgeslagen.",
+      "request": "Reservatie aanvragen",
+      "cancel": "Reservatie annuleren",
+      "requestCar": "{car} aanvragen",
+      "cancelCar": "Je reservatie voor {car} annuleren?",
+      "reason": "Reden voor annulering",
+      "chooseReason": "Kies een reden",
+      "message": "Bericht aan de eigenaar",
+      "explanation": "Licht je reden toe",
+      "optionalRemarks": "Bijkomende opmerkingen (optioneel)",
+      "close": "Sluiten",
+      "submitting": "Bezig met verzenden…",
+      "send": "Aanvraag versturen",
+      "confirmCancel": "Annulering bevestigen",
+      "failed": "We konden dit niet naar Degapp versturen. Probeer opnieuw.",
+      "rejected": "Degapp heeft de aanvraag geweigerd. Controleer de gegevens en probeer opnieuw.",
+      "unverified": "We konden het resultaat niet verifiëren in Degapp. Controleer je reservatie voordat je het opnieuw probeert.",
+      "requestUnavailable": "Deze reservatie is niet beschikbaar. Controleer je datums of zoek opnieuw.",
+      "cancelUnavailable": "Degapp biedt voor deze reservatie geen vroegtijdige annulering aan.",
+      "checkReservations": "Open Mijn reservaties",
+      "refreshReservations": "Mijn reservaties vernieuwen",
+      "cancelled": "Reservatie geannuleerd.",
+      "reasons": {
+        "SUSTAINABLE_ALTERNATIVE": "Ik heb een duurzamer alternatief",
+        "CARPOOLING_WITH_OTHERS": "Ik kan meerijden met anderen",
+        "TRIP_NO_LONGER_NECESSARY": "De verplaatsing is niet meer nodig",
+        "RESERVED_OTHER_SHARED_CAR": "Ik heb een andere deelauto gereserveerd",
+        "AGREED_WITH_OWNER": "Ik heb met de eigenaar afgesproken om te annuleren",
+        "OTHER": "Andere reden"
+      }
+    },
     "reservations": {
       "callOwner": "Bel de eigenaar",
       "emailCar": "Mail {car}",
