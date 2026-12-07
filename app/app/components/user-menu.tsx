@@ -116,14 +116,7 @@ function UserMenuItems({ model, onOpenChat }: { model: ReturnType<typeof useUser
   );
 }
 
-function DefaultUserMenu({
-  name,
-  email,
-  image,
-  size = 'default',
-  triggerClassName,
-  showMenuIndicator = false,
-}: UserMenuProps) {
+function DefaultUserMenu({ name, email, image, size = 'default', triggerClassName, showMenuIndicator = false }: UserMenuProps) {
   const model = useUserMenuModel({ name, email });
   const openingChatRef = useRef(false);
   const buttonSize = size === 'sm' ? 'h-8' : 'h-9';
