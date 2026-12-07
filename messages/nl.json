@@ -2214,7 +2214,7 @@
         "volunteer": "Vrijwilliger"
       },
       "errors": {
-        "systemRole": "Een ingebouwde rol kan niet worden verwijderd en moet zijn toegang houden."
+        "systemRole": "Een ingebouwde rol kan niet worden verwijderd en zijn rechten kunnen niet worden gewijzigd."
       }
     },
     "documentation": {

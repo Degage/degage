@@ -68,14 +68,85 @@ describe('updateRole', () => {
     expect(dbRoleUpdate).not.toHaveBeenCalled();
   });
 
+  it('rejects adding admin to the volunteer role', async () => {
+    vi.mocked(dbRoleRead).mockResolvedValueOnce({
+      id: roleId,
+      code: RoleCode.VOLUNTEER,
+      name: 'Volunteer',
+      description: '',
+      system: true,
+      permissions: [Permission.VOLUNTEER],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    await expect(
+      updateRole({
+        id: roleId,
+        name: 'Volunteer',
+        description: '',
+        permissions: [Permission.VOLUNTEER, Permission.ADMIN],
+      }),
+    ).rejects.toMatchObject({ code: 'system_role', httpStatus: 409 } satisfies Partial<AppError>);
+    expect(dbRoleUpdate).not.toHaveBeenCalled();
+  });
+
   it('keeps the volunteer role without admin access', async () => {
     const role = {
       id: roleId,
       code: RoleCode.VOLUNTEER,
-      name: 'Volunteer',
+      name: 'Vrijwilliger',
       description: 'Opens the volunteer area.',
       system: true,
       permissions: [Permission.VOLUNTEER],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    vi.mocked(dbRoleRead).mockResolvedValueOnce({ ...role, name: 'Volunteer' });
+    vi.mocked(dbRoleUpdate).mockResolvedValueOnce(role);
+
+    await expect(
+      updateRole({
+        id: roleId,
+        name: role.name,
+        description: role.description,
+        permissions: [Permission.VOLUNTEER],
+      }),
+    ).resolves.toEqual(role);
+  });
+
+  it('updates permissions on a custom role', async () => {
+    const role = {
+      id: roleId,
+      code: 'desk',
+      name: 'Desk',
+      description: '',
+      system: false,
+      permissions: [Permission.VOLUNTEER, Permission.ADMIN],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    vi.mocked(dbRoleRead).mockResolvedValueOnce({ ...role, permissions: [Permission.VOLUNTEER] });
+    vi.mocked(dbRoleUpdate).mockResolvedValueOnce(role);
+
+    await expect(
+      updateRole({
+        id: roleId,
+        name: role.name,
+        description: role.description,
+        permissions: [Permission.VOLUNTEER, Permission.ADMIN],
+      }),
+    ).resolves.toEqual(role);
+  });
+
+  it('treats reordered permissions as unchanged', async () => {
+    const role = {
+      id: roleId,
+      code: RoleCode.VOLUNTEER,
+      name: 'Volunteer',
+      description: '',
+      system: true,
+      permissions: [Permission.VOLUNTEER, Permission.ADMIN],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -86,8 +157,8 @@ describe('updateRole', () => {
       updateRole({
         id: roleId,
         name: role.name,
-        description: role.description,
-        permissions: [Permission.VOLUNTEER],
+        description: 'Renamed note',
+        permissions: [Permission.ADMIN, Permission.VOLUNTEER],
       }),
     ).resolves.toEqual(role);
   });

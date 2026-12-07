@@ -2214,7 +2214,7 @@
         "volunteer": "Volunteer"
       },
       "errors": {
-        "systemRole": "A built-in role cannot be deleted, and it must keep its access."
+        "systemRole": "A built-in role cannot be deleted, and its permissions cannot be changed."
       }
     },
     "documentation": {

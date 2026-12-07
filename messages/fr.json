@@ -2214,7 +2214,7 @@
         "volunteer": "Bénévole"
       },
       "errors": {
-        "systemRole": "Un rôle intégré ne peut pas être supprimé et doit conserver son accès."
+        "systemRole": "Un rôle intégré ne peut pas être supprimé et ses droits ne peuvent pas être modifiés."
       }
     },
     "documentation": {
