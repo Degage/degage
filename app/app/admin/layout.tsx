@@ -14,7 +14,6 @@ import {
   MAIN_ITEMS,
   SIDEBAR_SETTINGS_ICONS,
   SIMULATION_ITEMS,
-  UNDER_CONSTRUCTION_ITEMS,
 } from '@/app/admin/nav-config';
 import { getAdminDocExternalIdForPath } from '@/app/admin/admin-doc-help';
 import { AdminCommandPalette } from '@/app/admin/admin-command-palette';
@@ -162,30 +161,6 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-
-            {visible(UNDER_CONSTRUCTION_ITEMS).length > 0 && (
-              <SidebarGroup>
-                <SidebarGroupLabel>{t('sidebar.underConstruction')}</SidebarGroupLabel>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    {visible(UNDER_CONSTRUCTION_ITEMS).map((item) => {
-                      const title = t(`${item.translationKey}.title`);
-                      const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                      return (
-                        <SidebarMenuItem key={item.href}>
-                          <SidebarMenuButton asChild isActive={isActive} tooltip={title}>
-                            <Link href={item.href}>
-                              <item.icon />
-                              <span>{title}</span>
-                            </Link>
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      );
-                    })}
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            )}
 
             <SidebarGroup>
               <SidebarGroupLabel>{t('sidebar.settings')}</SidebarGroupLabel>

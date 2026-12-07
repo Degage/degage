@@ -4,7 +4,7 @@ import { BookOpen, Calculator, Car, FilePenLine, Layers, LineChart, MapPin, Mess
 import { Permission } from '@/domain/permission.model';
 
 export const MAIN_ITEMS: {
-  translationKey: 'simulations' | 'users' | 'chatConversations' | 'documentation';
+  translationKey: 'simulations' | 'users' | 'chatConversations' | 'documentation' | 'carOnboardings' | 'contracts';
   href: string;
   icon: LucideIcon;
   permission: Permission;
@@ -13,14 +13,6 @@ export const MAIN_ITEMS: {
   { translationKey: 'users', href: '/app/admin/users', icon: Users, permission: Permission.ADMIN },
   { translationKey: 'chatConversations', href: '/app/admin/chat-conversations', icon: MessagesSquare, permission: Permission.ADMIN },
   { translationKey: 'documentation', href: '/app/admin/documentation', icon: BookOpen, permission: Permission.ADMIN },
-];
-
-export const UNDER_CONSTRUCTION_ITEMS: {
-  translationKey: 'carOnboardings' | 'contracts';
-  href: string;
-  icon: LucideIcon;
-  permission: Permission;
-}[] = [
   { translationKey: 'carOnboardings', href: '/app/admin/car-onboardings', icon: Car, permission: Permission.ADMIN },
   { translationKey: 'contracts', href: '/app/admin/contracts', icon: FilePenLine, permission: Permission.ADMIN },
 ];
@@ -99,7 +91,6 @@ export const GEO_SETTINGS_ITEMS: {
 ];
 
 export type MainItemTranslationKey = (typeof MAIN_ITEMS)[number]['translationKey'];
-export type UnderConstructionItemTranslationKey = (typeof UNDER_CONSTRUCTION_ITEMS)[number]['translationKey'];
 export type CarSettingsTranslationKey = (typeof CAR_SETTINGS_ITEMS)[number]['translationKey'];
 export type CoreSettingsTranslationKey = (typeof CORE_SETTINGS_ITEMS)[number]['translationKey'];
 export type SimulationSettingsTranslationKey = (typeof SIMULATION_ITEMS)[number]['translationKey'];
@@ -108,7 +99,6 @@ export type GeoSettingsTranslationKey = (typeof GEO_SETTINGS_ITEMS)[number]['tra
 /** All admin pages with titleKey for i18n. Used by sidebar (page title) and command palette. */
 export const ALL_PAGE_ITEMS = [
   ...MAIN_ITEMS.map((i) => ({ ...i, titleKey: `${i.translationKey}.title` as const })),
-  ...UNDER_CONSTRUCTION_ITEMS.map((i) => ({ ...i, titleKey: `${i.translationKey}.title` as const })),
   ...DOCUMENTATION_SUB_ITEMS.map((i) => ({ ...i, titleKey: `${i.translationKey}.title` as const })),
   ...CORE_SETTINGS_ITEMS.map((i) => ({ ...i, titleKey: `${i.translationKey}.title` as const })),
   ...CAR_SETTINGS_ITEMS.map((i) => ({ ...i, titleKey: `${i.translationKey}.title` as const })),
