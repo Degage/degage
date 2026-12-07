@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
-import { ADMIN_APP_HREF, AppAreaId, REGULAR_APP_HREF, appAreaFromPathname, appAreaOptions, canSwitchApps } from '@/app/lib/app-areas';
+import {
+  ADMIN_APP_HREF,
+  AppAreaId,
+  REGULAR_APP_HREF,
+  VOLUNTEER_APP_HREF,
+  appAreaFromPathname,
+  appAreaOptions,
+  canSwitchApps,
+} from '@/app/lib/app-areas';
 
 describe('appAreaFromPathname', () => {
   it('treats the admin zone as the admin app', () => {
     expect(appAreaFromPathname('/app/admin')).toBe(AppAreaId.Admin);
     expect(appAreaFromPathname('/app/admin/users')).toBe(AppAreaId.Admin);
+  });
+
+  it('treats the volunteer area as the volunteer app', () => {
+    expect(appAreaFromPathname('/app/volunteer')).toBe(AppAreaId.Volunteer);
+    expect(appAreaFromPathname('/app/volunteer/tasks')).toBe(AppAreaId.Volunteer);
   });
 
   it('treats every other page as the regular app', () => {
@@ -24,22 +37,22 @@ describe('appAreaOptions', () => {
     expect(canSwitchApps(options)).toBe(false);
   });
 
-  it('lists the closed volunteer area for volunteers without opening admin', () => {
+  it('lists the volunteer area for volunteers without opening admin', () => {
     const options = appAreaOptions({ admin: false, volunteer: true });
 
     expect(options).toEqual([
       { id: AppAreaId.Regular, href: REGULAR_APP_HREF, disabled: false },
-      { id: AppAreaId.Volunteer, href: null, disabled: true },
+      { id: AppAreaId.Volunteer, href: VOLUNTEER_APP_HREF, disabled: false },
     ]);
     expect(canSwitchApps(options)).toBe(true);
   });
 
-  it('lists the closed volunteer area and open admin area for admins', () => {
+  it('lists the volunteer area and admin area for admins', () => {
     const options = appAreaOptions({ admin: true, volunteer: false });
 
     expect(options).toEqual([
       { id: AppAreaId.Regular, href: REGULAR_APP_HREF, disabled: false },
-      { id: AppAreaId.Volunteer, href: null, disabled: true },
+      { id: AppAreaId.Volunteer, href: VOLUNTEER_APP_HREF, disabled: false },
       { id: AppAreaId.Admin, href: ADMIN_APP_HREF, disabled: false },
     ]);
     expect(canSwitchApps(options)).toBe(true);

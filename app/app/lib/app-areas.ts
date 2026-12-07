@@ -7,6 +7,7 @@ export const AppAreaId = {
 export type AppAreaId = (typeof AppAreaId)[keyof typeof AppAreaId];
 
 export const REGULAR_APP_HREF = '/app/dashboard';
+export const VOLUNTEER_APP_HREF = '/app/volunteer';
 export const ADMIN_APP_HREF = '/app/admin';
 
 export type AppAreaOption = {
@@ -20,6 +21,10 @@ export const appAreaFromPathname = (pathname: string): AppAreaId => {
     return AppAreaId.Admin;
   }
 
+  if (pathname === VOLUNTEER_APP_HREF || pathname.startsWith(`${VOLUNTEER_APP_HREF}/`)) {
+    return AppAreaId.Volunteer;
+  }
+
   return AppAreaId.Regular;
 };
 
@@ -31,7 +36,7 @@ export type AppAreaAccess = {
 export const appAreaOptions = ({ admin, volunteer }: AppAreaAccess): AppAreaOption[] => {
   const options: AppAreaOption[] = [{ id: AppAreaId.Regular, href: REGULAR_APP_HREF, disabled: false }];
   if (admin || volunteer) {
-    options.push({ id: AppAreaId.Volunteer, href: null, disabled: true });
+    options.push({ id: AppAreaId.Volunteer, href: VOLUNTEER_APP_HREF, disabled: false });
   }
   if (admin) {
     options.push({ id: AppAreaId.Admin, href: ADMIN_APP_HREF, disabled: false });

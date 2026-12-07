@@ -55,7 +55,7 @@ export const seedAccessRoles = async (prisma: PrismaClient): Promise<void> => {
     create: {
       code: VOLUNTEER_ROLE_CODE,
       name: 'Volunteer',
-      description: 'Sees the volunteer area in the app menu.',
+      description: 'Opens the volunteer area.',
       system: true,
     },
     update: { system: true },

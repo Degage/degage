@@ -99,7 +99,7 @@ describe('seedAccessRoles', () => {
     });
     expect(store.roles.get(VOLUNTEER_ROLE_CODE)).toMatchObject({
       name: 'Volunteer',
-      description: 'Sees the volunteer area in the app menu.',
+      description: 'Opens the volunteer area.',
       system: true,
     });
     expect(permissionKeys(store.roles, store.rolePermissions, ADMINISTRATOR_ROLE_CODE)).toEqual([Permission.ADMIN]);

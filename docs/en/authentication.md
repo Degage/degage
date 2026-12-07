@@ -144,8 +144,8 @@ Staff permissions live in the database, not on Better Auth's `user.role` string.
 - **Administrator** — the built-in role (`code` `administrator`) that holds `admin`. It cannot be deleted, and it cannot lose that permission.
   The first seed assigns it to every non-banned user whose Better Auth role is `admin`. Later seeds leave those assignments unchanged.
 - **Volunteer** — the built-in role (`code` `volunteer`) that holds `volunteer`. It cannot be deleted, and it cannot lose that permission.
-  People with `volunteer` or `admin` see the volunteer area in the app menu. That area is not open yet, and `volunteer` does not open the admin
-  area.
+  People with `volunteer` or `admin` can open the volunteer area. It uses the public shell and shows the title with a short note on what is
+  coming. The `volunteer` permission does not open the admin area.
 
 `user.role` stays on the account for the Better Auth admin plugin (`admin` or `user`). Application checks do not read it. The plugin's own
 `/admin/*` routes still do.
