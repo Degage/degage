@@ -1,6 +1,7 @@
 {
   "language": {
     "label": "Langue",
+    "change": "Changer de langue",
     "updateFailed": "Impossible de mettre à jour la langue",
     "nonDefaultLocaleNotice": "Cette page est disponible en {language}, mais les services et la communauté Dégage sont principalement en néerlandais."
   },
@@ -131,6 +132,7 @@
     "avatar": "Avatar",
     "avatarDescription": "Cliquez sur l'avatar pour télécharger une image personnalisée.",
     "settings": "Paramètres",
+    "profile": "Profil",
     "accountTabProfile": "Profil",
     "accountTabPassword": "Mot de passe",
     "accountTabSignIn": "Méthodes de connexion",
@@ -195,7 +197,7 @@
   "admin": {
     "menu": "Admin",
     "sidebar": {
-      "backToApp": "Retour à l'application",
+      "backToApp": "Retour au tableau de bord",
       "administration": "Administration",
       "panel": "Panneau d'administration",
       "underConstruction": "En construction",
@@ -203,7 +205,8 @@
       "coreSettings": "Core",
       "carSettings": "Voiture",
       "simulation": "Simulation",
-      "geoSettings": "Geo"
+      "geoSettings": "Geo",
+      "searchHint": "Appuyez sur <kbd>{shortcut}</kbd> pour rechercher"
     },
     "command": {
       "title": "Palette de commandes",

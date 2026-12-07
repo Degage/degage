@@ -1,6 +1,7 @@
 {
   "language": {
     "label": "Taal",
+    "change": "Taal wijzigen",
     "updateFailed": "Taal bijwerken mislukt",
     "nonDefaultLocaleNotice": "Deze pagina is beschikbaar in {language}, maar de Dégage-diensten en -community zijn voornamelijk in het Nederlands."
   },
@@ -131,6 +132,7 @@
     "avatar": "Avatar",
     "avatarDescription": "Klik op de avatar om een aangepaste afbeelding te uploaden.",
     "settings": "Instellingen",
+    "profile": "Profiel",
     "accountTabProfile": "Profiel",
     "accountTabPassword": "Wachtwoord",
     "accountTabSignIn": "Inlogmethoden",
@@ -195,7 +197,7 @@
   "admin": {
     "menu": "Admin",
     "sidebar": {
-      "backToApp": "Terug naar app",
+      "backToApp": "Terug naar dashboard",
       "administration": "Administratie",
       "panel": "Beheerpaneel",
       "underConstruction": "In aanbouw",
@@ -203,7 +205,8 @@
       "coreSettings": "Kern",
       "carSettings": "Auto",
       "simulation": "Simulaties",
-      "geoSettings": "Geo"
+      "geoSettings": "Geo",
+      "searchHint": "Druk op <kbd>{shortcut}</kbd> om te zoeken"
     },
     "command": {
       "title": "Commandopalet",

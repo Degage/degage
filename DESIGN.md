@@ -47,7 +47,7 @@ All unauthenticated marketing and self-service surfaces share one shell:
 - **At rest:** transparent background, no border.
 - **Scrolled (>8px):** `stone-50` at 90% opacity, backdrop blur, bottom border `stone-200/80`.
 - **Logo:** `/landing/logo.png`, links to `/app`, height `h-7` / `sm:h-8`.
-- **Actions (right):** language switcher; guests get a **rounded-full** primary “Sign in” button; signed-in users get `UserMenu`.
+- **Actions (right):** language switcher; guests get a **rounded-full** primary “Sign in” button; signed-in users get a bordered pill account menu with a chevron.
 - **Main offset:** `pt-14 sm:pt-16` on `<main>` (`publicMainPadTop`) so content clears the header.
 
 ### Brand palette (logo-aligned greens)
