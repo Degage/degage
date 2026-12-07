@@ -17,6 +17,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const isAuthArea = pathname?.startsWith('/app/auth');
   const isAccountArea = pathname?.startsWith('/app/account');
   const isDashboardArea = pathname?.startsWith('/app/dashboard') || pathname?.startsWith('/app/degapp-connect');
+  const isVolunteerArea = pathname?.startsWith('/app/volunteer');
   const isCarSharingArea = pathname?.startsWith('/app/car-sharing');
 
   return (
@@ -30,6 +31,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           !isAuthArea &&
           !isAccountArea &&
           !isDashboardArea &&
+          !isVolunteerArea &&
           !isCarSharingArea && <Header />}
         {children}
       </SupportChatProvider>

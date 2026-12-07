@@ -20,7 +20,8 @@
     },
     "volunteer": {
       "label": "Volunteer area",
-      "description": "Not available yet"
+      "description": "Not available yet",
+      "subtitle": "Volunteer tools will show up here."
     },
     "admin": {
       "label": "Admin",
