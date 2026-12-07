@@ -11,7 +11,7 @@ vi.mock('@/storage/role/role.update', () => ({
 import { AppError } from '@/actions/app.error';
 import { updateRole } from '@/actions/role/update';
 import { Permission } from '@/domain/permission.model';
-import { VOLUNTEER_ROLE_CODE } from '@/domain/role.model';
+import { RoleCode } from '@/domain/role.model';
 import { dbRoleRead } from '@/storage/role/role.read';
 import { dbRoleUpdate } from '@/storage/role/role.update';
 
@@ -25,7 +25,7 @@ describe('updateRole', () => {
   it('rejects removing admin from the system role', async () => {
     vi.mocked(dbRoleRead).mockResolvedValueOnce({
       id: roleId,
-      code: 'administrator',
+      code: RoleCode.ADMINISTRATOR,
       name: 'Administrator',
       description: '',
       system: true,
@@ -48,7 +48,7 @@ describe('updateRole', () => {
   it('rejects removing volunteer from the volunteer role', async () => {
     vi.mocked(dbRoleRead).mockResolvedValueOnce({
       id: roleId,
-      code: VOLUNTEER_ROLE_CODE,
+      code: RoleCode.VOLUNTEER,
       name: 'Volunteer',
       description: '',
       system: true,
@@ -71,7 +71,7 @@ describe('updateRole', () => {
   it('keeps the volunteer role without admin access', async () => {
     const role = {
       id: roleId,
-      code: VOLUNTEER_ROLE_CODE,
+      code: RoleCode.VOLUNTEER,
       name: 'Volunteer',
       description: 'Opens the volunteer area.',
       system: true,

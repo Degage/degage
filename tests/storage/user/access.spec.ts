@@ -6,13 +6,13 @@ vi.mock('@/storage/utils', () => ({
   getPrismaClient: vi.fn(),
 }));
 
-import { ADMINISTRATOR_ROLE_CODE } from '@/domain/role.model';
+import { RoleCode } from '@/domain/role.model';
 import { Permission } from '@/domain/permission.model';
 import { dbUserCountActiveAdministrators, dbUserReadAccess } from '@/storage/user/access';
 import { getPrismaClient } from '@/storage/utils';
 
 const activeAdministratorWhere = {
-  userRoles: { some: { role: { code: ADMINISTRATOR_ROLE_CODE } } },
+  userRoles: { some: { role: { code: RoleCode.ADMINISTRATOR } } },
   OR: [{ banned: false }, { banned: null }],
 };
 

@@ -1,10 +1,10 @@
 import { AppError } from '@/actions/app.error';
-import { Role, RoleUpdate, VOLUNTEER_ROLE_CODE, roleUpdateSchema } from '@/domain/role.model';
+import { Role, RoleCode, RoleUpdate, roleUpdateSchema } from '@/domain/role.model';
 import { Permission } from '@/domain/permission.model';
 import { dbRoleRead } from '@/storage/role/role.read';
 import { dbRoleUpdate } from '@/storage/role/role.update';
 
-const requiredSystemPermission = (code: string): Permission => (code === VOLUNTEER_ROLE_CODE ? Permission.VOLUNTEER : Permission.ADMIN);
+const requiredSystemPermission = (code: string): Permission => (code === RoleCode.VOLUNTEER ? Permission.VOLUNTEER : Permission.ADMIN);
 
 export const updateRole = async (input: RoleUpdate): Promise<Role> => {
   const validated = roleUpdateSchema.parse(input);
