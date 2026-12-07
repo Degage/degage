@@ -12,6 +12,21 @@
     "noResults": "Aucun résultat.",
     "loading": "Chargement…"
   },
+  "apps": {
+    "menu": "Changer d'application",
+    "regular": {
+      "label": "Tableau de bord",
+      "description": "Accueil, aide et votre compte"
+    },
+    "volunteer": {
+      "label": "Espace bénévoles",
+      "description": "Pas encore disponible"
+    },
+    "admin": {
+      "label": "Administration",
+      "description": "Outils pour l'équipe"
+    }
+  },
   "previewEnvironment": {
     "message": "Vous êtes sur l'environnement de test. Ce n'est pas le site en ligne.",
     "dismiss": "Fermer"

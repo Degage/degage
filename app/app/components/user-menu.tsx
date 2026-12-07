@@ -8,6 +8,7 @@ import { ChevronDown, CircleUser, Globe, LogOut, MessagesSquare } from 'lucide-r
 import { toast } from 'sonner';
 
 import { localeDisplayNames, uiLocales } from '@/i18n/locales';
+import { AppSwitcherLabel, AppSwitcherMenuItems, useAppSwitcherModel } from '@/app/components/app-switcher';
 import { useSupportChat } from '@/app/components/support-chat-provider';
 import { apiPatch } from '@/app/lib/api-client';
 import { authClient } from '@/app/lib/auth';
@@ -22,6 +23,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
@@ -35,6 +37,7 @@ interface UserMenuProps {
   size?: 'sm' | 'default';
   triggerClassName?: string;
   showMenuIndicator?: boolean;
+  showAppSwitcher?: boolean;
 }
 
 function useUserMenuModel({ name, email }: Pick<UserMenuProps, 'name' | 'email'>) {
@@ -116,9 +119,19 @@ function UserMenuItems({ model, onOpenChat }: { model: ReturnType<typeof useUser
   );
 }
 
-function DefaultUserMenu({ name, email, image, size = 'default', triggerClassName, showMenuIndicator = false }: UserMenuProps) {
+function DefaultUserMenu({
+  name,
+  email,
+  image,
+  size = 'default',
+  triggerClassName,
+  showMenuIndicator = false,
+  showAppSwitcher = false,
+}: UserMenuProps) {
   const model = useUserMenuModel({ name, email });
   const openingChatRef = useRef(false);
+  const appSwitcher = useAppSwitcherModel();
+  const showSwitcher = Boolean(showAppSwitcher && appSwitcher);
   const buttonSize = size === 'sm' ? 'h-8' : 'h-9';
   const avatarSize = size === 'sm' ? 'sm' : 'default';
   const profileImage = image?.trim() || null;
@@ -129,33 +142,46 @@ function DefaultUserMenu({ name, email, image, size = 'default', triggerClassNam
         <Button
           variant="ghost"
           className={cn(
-            'group relative max-w-[min(100%,12rem)] rounded-full',
+            'group relative rounded-full',
+            showSwitcher ? 'max-w-[min(100%,20rem)]' : 'max-w-[min(100%,12rem)]',
             buttonSize,
-            profileImage ? 'gap-2 px-2' : 'px-3',
+            profileImage && !showSwitcher ? 'gap-2 px-2' : 'px-3',
             showMenuIndicator && 'gap-1.5 pr-2',
             triggerClassName,
           )}
         >
-          {profileImage ? (
-            <Avatar size={avatarSize}>
-              <AvatarImage src={profileImage} alt={model.triggerLabel} />
-            </Avatar>
-          ) : null}
-          <span className="truncate text-sm font-medium">{model.triggerLabel}</span>
-          {showMenuIndicator ? (
-            <ChevronDown className="size-3.5 shrink-0 opacity-70 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
-          ) : null}
+          {showSwitcher && appSwitcher ? (
+            <AppSwitcherLabel model={appSwitcher} name={model.triggerLabel} />
+          ) : (
+            <>
+              {profileImage ? (
+                <Avatar size={avatarSize}>
+                  <AvatarImage src={profileImage} alt={model.triggerLabel} />
+                </Avatar>
+              ) : null}
+              <span className="truncate text-sm font-medium">{model.triggerLabel}</span>
+              {showMenuIndicator ? (
+                <ChevronDown className="size-3.5 shrink-0 opacity-70 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
+              ) : null}
+            </>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-56"
+        className={showSwitcher ? 'w-72' : 'w-56'}
         onCloseAutoFocus={(event) => {
           if (!openingChatRef.current) return;
           openingChatRef.current = false;
           event.preventDefault();
         }}
       >
+        {showSwitcher && appSwitcher ? (
+          <>
+            <AppSwitcherMenuItems model={appSwitcher} />
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
         <UserMenuItems
           model={model}
           onOpenChat={() => {

@@ -12,6 +12,21 @@
     "noResults": "Geen resultaten.",
     "loading": "Laden…"
   },
+  "apps": {
+    "menu": "Wissel van app",
+    "regular": {
+      "label": "Dashboard",
+      "description": "Start, hulp en je account"
+    },
+    "volunteer": {
+      "label": "Vrijwilligers",
+      "description": "Nog niet beschikbaar"
+    },
+    "admin": {
+      "label": "Beheer",
+      "description": "Voor medewerkers"
+    }
+  },
   "previewEnvironment": {
     "message": "Je zit op de testomgeving. Dit is niet de echte site.",
     "dismiss": "Sluiten"
