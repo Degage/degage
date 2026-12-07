@@ -56,7 +56,7 @@ export function PublicHeader() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <LanguageSwitcher triggerClassName={styles.langTrigger} showLabel />
+          <LanguageSwitcher triggerClassName={cn(styles.langTrigger, 'max-sm:hidden')} showLabel />
 
           {showLoadingUi ? (
             <Skeleton className="h-9 w-32 rounded-full" />
