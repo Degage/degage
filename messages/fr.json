@@ -2884,6 +2884,23 @@
     }
   },
   "carSharingPage": {
+    "reservations": {
+      "callOwner": "Appeler le propriétaire",
+      "emailCar": "Envoyer un e-mail à {car}",
+      "owner": "Propriétaire",
+      "remarks": "Remarques",
+      "detailsUnavailable": "Certains détails de la réservation n’ont pas pu être chargés.",
+      "previousPage": "Précédent",
+      "nextPage": "Suivant",
+      "title": "Mes réservations",
+      "next": "Prochaine réservation",
+      "pending": "En attente",
+      "accepted": "Acceptée",
+      "loading": "Chargement des réservations…",
+      "empty": "Vous n’avez aucune réservation à venir.",
+      "error": "Impossible de charger vos réservations.",
+      "retry": "Réessayer"
+    },
     "title": "Autopartage",
     "intro": "Choisissez une période. Vos favoris et les voitures les plus proches apparaissent ici, avec leur disponibilité pour cette période.",
     "seats": "{count} places",

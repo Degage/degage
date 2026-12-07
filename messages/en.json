@@ -2884,6 +2884,23 @@
     }
   },
   "carSharingPage": {
+    "reservations": {
+      "callOwner": "Call owner",
+      "emailCar": "Email {car}",
+      "owner": "Owner",
+      "remarks": "Remarks",
+      "detailsUnavailable": "Some reservation details could not be loaded.",
+      "previousPage": "Previous",
+      "nextPage": "Next",
+      "title": "My reservations",
+      "next": "Next reservation",
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "loading": "Loading reservations…",
+      "empty": "You have no upcoming reservations.",
+      "error": "Your reservations could not be loaded.",
+      "retry": "Try again"
+    },
     "title": "Car sharing",
     "intro": "Pick a period. Your favourites and the nearest cars appear here, with their availability for that window.",
     "seats": "{count} seats",

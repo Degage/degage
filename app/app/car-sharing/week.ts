@@ -78,11 +78,6 @@ export const blockOnTrack = (start: Date, end: Date, day: WeekDay): TrackBlock |
   };
 };
 
-export const rideBlock = (ride: WeekRide, day: WeekDay): TrackBlock | null => {
-  if (ride.status === 'declined') return null;
-  return blockOnTrack(ride.startsAt, ride.endsAt, day);
-};
-
 export const periodBlock = (period: { from: string; until: string }, day: WeekDay): TrackBlock | null => {
   const from = degappDateTime(period.from);
   const until = degappDateTime(period.until);

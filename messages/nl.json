@@ -2884,6 +2884,23 @@
     }
   },
   "carSharingPage": {
+    "reservations": {
+      "callOwner": "Bel de eigenaar",
+      "emailCar": "Mail {car}",
+      "owner": "Eigenaar",
+      "remarks": "Opmerkingen",
+      "detailsUnavailable": "De reservatiegegevens konden niet volledig worden geladen.",
+      "previousPage": "Vorige",
+      "nextPage": "Volgende",
+      "title": "Mijn reservaties",
+      "next": "Volgende reservatie",
+      "pending": "In aanvraag",
+      "accepted": "Goedgekeurd",
+      "loading": "Reservaties laden…",
+      "empty": "Je hebt geen geplande reservaties.",
+      "error": "Je reservaties konden niet worden geladen.",
+      "retry": "Opnieuw proberen"
+    },
     "title": "Autodelen",
     "intro": "Kies een periode. Je favorieten en de dichtstbijzijnde wagens staan hier, met hun beschikbaarheid voor die periode.",
     "seats": "{count} zitplaatsen",
