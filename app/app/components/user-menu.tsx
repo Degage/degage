@@ -2,23 +2,29 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { LogOut, Settings, Shield } from 'lucide-react';
+import { ChevronDown, CircleUser, Globe, LogOut, MessagesSquare } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { localeDisplayNames, uiLocales } from '@/i18n/locales';
+import { useSupportChat } from '@/app/components/support-chat-provider';
 import { apiPatch } from '@/app/lib/api-client';
 import { authClient } from '@/app/lib/auth';
-import { useAccess } from '@/app/lib/role';
 import { cn } from '@/app/lib/utils';
 import { Avatar, AvatarImage } from './ui/avatar';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 
@@ -27,17 +33,18 @@ interface UserMenuProps {
   email?: string | null;
   image?: string | null;
   size?: 'sm' | 'default';
+  triggerClassName?: string;
+  showMenuIndicator?: boolean;
 }
 
-export function UserMenu({ name, email, image, size = 'default' }: UserMenuProps) {
-  const displayName = name || email || '';
+function useUserMenuModel({ name, email }: Pick<UserMenuProps, 'name' | 'email'>) {
   const displayEmail = email || '';
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations('language');
   const tAuth = useTranslations('auth');
-  const tAdmin = useTranslations('admin');
-  const { hasAnyPermission } = useAccess();
+  const tChat = useTranslations('chat');
+  const { openChat } = useSupportChat();
 
   const handleSignOut = async () => {
     await authClient.signOut();
@@ -53,9 +60,67 @@ export function UserMenu({ name, email, image, size = 'default' }: UserMenuProps
     router.refresh();
   };
 
+  const triggerLabel = name?.trim() || email?.trim() || '?';
+
+  return {
+    displayEmail,
+    locale,
+    t,
+    tAuth,
+    tChat,
+    openChat,
+    handleSignOut,
+    switchLocale,
+    triggerLabel,
+  };
+}
+
+function UserMenuItems({ model, onOpenChat }: { model: ReturnType<typeof useUserMenuModel>; onOpenChat: () => void }) {
+  const { displayEmail, locale, t, tAuth, tChat, handleSignOut, switchLocale } = model;
+
+  return (
+    <DropdownMenuGroup>
+      {displayEmail ? (
+        <DropdownMenuLabel className="text-muted-foreground truncate text-xs font-medium">{displayEmail}</DropdownMenuLabel>
+      ) : null}
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <Globe className="mr-2 h-4 w-4" />
+          {t('change')}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuRadioGroup value={locale} onValueChange={switchLocale}>
+            {uiLocales.map((code) => (
+              <DropdownMenuRadioItem key={code} value={code}>
+                {localeDisplayNames[code]}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+      <DropdownMenuItem asChild>
+        <Link href="/app/account/settings">
+          <CircleUser className="mr-2 h-4 w-4" />
+          {tAuth('profile')}
+        </Link>
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={onOpenChat}>
+        <MessagesSquare className="mr-2 h-4 w-4" />
+        {tChat('supportChat')}
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={handleSignOut} variant="destructive">
+        <LogOut className="mr-2 h-4 w-4" />
+        {tAuth('signOut')}
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+  );
+}
+
+function DefaultUserMenu({ name, email, image, size = 'default', triggerClassName, showMenuIndicator = false }: UserMenuProps) {
+  const model = useUserMenuModel({ name, email });
+  const openingChatRef = useRef(false);
   const buttonSize = size === 'sm' ? 'h-8' : 'h-9';
   const avatarSize = size === 'sm' ? 'sm' : 'default';
-  const triggerLabel = name?.trim() || email?.trim() || '?';
   const profileImage = image?.trim() || null;
 
   return (
@@ -63,54 +128,47 @@ export function UserMenu({ name, email, image, size = 'default' }: UserMenuProps
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className={cn('relative max-w-[min(100%,12rem)] rounded-full', buttonSize, profileImage ? 'gap-2 px-2' : 'px-3')}
+          className={cn(
+            'group relative max-w-[min(100%,12rem)] rounded-full',
+            buttonSize,
+            profileImage ? 'gap-2 px-2' : 'px-3',
+            showMenuIndicator && 'gap-1.5 pr-2',
+            triggerClassName,
+          )}
         >
           {profileImage ? (
             <Avatar size={avatarSize}>
-              <AvatarImage src={profileImage} alt={triggerLabel} />
+              <AvatarImage src={profileImage} alt={model.triggerLabel} />
             </Avatar>
           ) : null}
-          <span className="truncate text-sm font-medium">{triggerLabel}</span>
+          <span className="truncate text-sm font-medium">{model.triggerLabel}</span>
+          {showMenuIndicator ? (
+            <ChevronDown className="size-3.5 shrink-0 opacity-70 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
+          ) : null}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="font-normal">
-          <div className="flex flex-col space-y-1">
-            <p className="text-sm leading-none font-medium">{displayName}</p>
-            <p className="text-muted-foreground text-xs leading-none">{displayEmail}</p>
-          </div>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        {hasAnyPermission && (
-          <>
-            <DropdownMenuItem asChild>
-              <Link href="/app/admin">
-                <Shield className="mr-2 h-4 w-4" />
-                {tAdmin('sidebar.panel')}
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-          </>
-        )}
-        <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">{t('label')}</DropdownMenuLabel>
-        {uiLocales.map((code) => (
-          <DropdownMenuItem key={code} onClick={() => switchLocale(code)} className={locale === code ? 'bg-accent' : ''}>
-            {localeDisplayNames[code]}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/app/account/settings">
-            <Settings className="mr-2 h-4 w-4" />
-            {tAuth('settings')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleSignOut} variant="destructive">
-          <LogOut className="mr-2 h-4 w-4" />
-          {tAuth('signOut')}
-        </DropdownMenuItem>
+      <DropdownMenuContent
+        align="end"
+        className="w-56"
+        onCloseAutoFocus={(event) => {
+          if (!openingChatRef.current) return;
+          openingChatRef.current = false;
+          event.preventDefault();
+        }}
+      >
+        <UserMenuItems
+          model={model}
+          onOpenChat={() => {
+            // Let the menu finish closing before the chat opens. Opening it mid-animation cancels the close and leaves both up.
+            openingChatRef.current = true;
+            window.setTimeout(model.openChat, 200);
+          }}
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+export function UserMenu(props: UserMenuProps) {
+  return <DefaultUserMenu {...props} />;
 }

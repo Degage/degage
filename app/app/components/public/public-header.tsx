@@ -61,7 +61,14 @@ export function PublicHeader() {
           {showLoadingUi ? (
             <Skeleton className="h-9 w-32 rounded-full" />
           ) : showAuthenticatedUi && session ? (
-            <UserMenu name={session.user.name} email={session.user.email} image={session.user.image} size="sm" />
+            <UserMenu
+              name={session.user.name}
+              email={session.user.email}
+              image={session.user.image}
+              size="sm"
+              showMenuIndicator
+              triggerClassName={styles.accountTrigger}
+            />
           ) : showGuestUi ? (
             <Button size="sm" className="rounded-full bg-[var(--public-brand)] px-4 text-white hover:bg-[var(--public-brand-hover)]" asChild>
               <Link href={buildSignInUrlWithReturnPath(DEFAULT_POST_SIGN_IN_PATH)}>{tAuth('signIn')}</Link>

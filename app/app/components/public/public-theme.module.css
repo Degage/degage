@@ -139,6 +139,18 @@
   color: var(--public-lang-hover-fg);
 }
 
+.accountTrigger {
+  border: 1px solid var(--public-header-border);
+  background-color: rgb(255 255 255 / 0.72);
+  color: var(--public-text-heading);
+}
+
+.accountTrigger:hover,
+.accountTrigger[data-state='open'] {
+  background-color: #ffffff;
+  color: var(--public-text-heading);
+}
+
 .shinyCard {
   position: relative;
   overflow: hidden;

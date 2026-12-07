@@ -402,6 +402,25 @@ export function SupportChatDialog({ open, onOpenChange }: SupportChatDialogProps
     return activeConversationLabel;
   }, [isPending, supportChatAvailability, session?.user, isHistoryOpen, activeConversationLabel, t]);
 
+  const blockOutsideDismissUntilRef = useRef(0);
+
+  useEffect(() => {
+    if (!open) return;
+    blockOutsideDismissUntilRef.current = Date.now() + 300;
+  }, [open]);
+
+  const keepOpenThroughMenuClose = (event: { preventDefault: () => void; target: EventTarget | null }) => {
+    if (Date.now() < blockOutsideDismissUntilRef.current) {
+      event.preventDefault();
+      return;
+    }
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('[data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-trigger"]')) {
+      event.preventDefault();
+    }
+  };
+
   const handleSourceNavigate = useCallback(() => {
     onOpenChange(false);
   }, [onOpenChange]);
@@ -426,6 +445,7 @@ export function SupportChatDialog({ open, onOpenChange }: SupportChatDialogProps
       <DialogContent
         showCloseButton={false}
         withOverlay={false}
+        onInteractOutside={keepOpenThroughMenuClose}
         className={cn(
           'fixed z-50 flex flex-col gap-0 overflow-hidden p-0 shadow-lg',
           'inset-0 h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 rounded-none border-0',

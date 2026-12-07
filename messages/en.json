@@ -1,6 +1,7 @@
 {
   "language": {
     "label": "Language",
+    "change": "Change language",
     "updateFailed": "Failed to update language",
     "nonDefaultLocaleNotice": "This page is available in {language}, but the Dégage services and community are mostly in Dutch."
   },
@@ -131,6 +132,7 @@
     "avatar": "Avatar",
     "avatarDescription": "Click on the avatar to upload a custom one from your files.",
     "settings": "Settings",
+    "profile": "Profile",
     "accountTabProfile": "Profile",
     "accountTabPassword": "Password",
     "accountTabSignIn": "Sign-in methods",
@@ -195,7 +197,7 @@
   "admin": {
     "menu": "Admin",
     "sidebar": {
-      "backToApp": "Back to App",
+      "backToApp": "Back to dashboard",
       "administration": "Administration",
       "panel": "Admin Panel",
       "underConstruction": "Under Construction",
@@ -203,7 +205,8 @@
       "coreSettings": "Core",
       "carSettings": "Car",
       "simulation": "Simulation",
-      "geoSettings": "Geo"
+      "geoSettings": "Geo",
+      "searchHint": "Press <kbd>{shortcut}</kbd> to search"
     },
     "command": {
       "title": "Command palette",
