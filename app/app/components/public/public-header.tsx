@@ -67,6 +67,7 @@ export function PublicHeader() {
               image={session.user.image}
               size="sm"
               showMenuIndicator
+              showAppSwitcher
               triggerClassName={styles.accountTrigger}
             />
           ) : showGuestUi ? (

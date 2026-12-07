@@ -12,6 +12,21 @@
     "noResults": "No results.",
     "loading": "Loading…"
   },
+  "apps": {
+    "menu": "Switch app",
+    "regular": {
+      "label": "Dashboard",
+      "description": "Home, help and your account"
+    },
+    "volunteer": {
+      "label": "Volunteer area",
+      "description": "Not available yet"
+    },
+    "admin": {
+      "label": "Admin",
+      "description": "Staff tools"
+    }
+  },
   "previewEnvironment": {
     "message": "You are on the test environment. This is not the live site.",
     "dismiss": "Dismiss"

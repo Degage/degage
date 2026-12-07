@@ -350,6 +350,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
               image={session.user.image}
               size="sm"
               showMenuIndicator
+              showAppSwitcher
               triggerClassName="ml-auto border bg-background"
             />
           </header>

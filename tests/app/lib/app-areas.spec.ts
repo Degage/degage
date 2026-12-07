@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+
+import { ADMIN_APP_HREF, AppAreaId, REGULAR_APP_HREF, appAreaFromPathname, appAreaOptions, canSwitchApps } from '@/app/lib/app-areas';
+
+describe('appAreaFromPathname', () => {
+  it('treats the admin zone as the admin app', () => {
+    expect(appAreaFromPathname('/app/admin')).toBe(AppAreaId.Admin);
+    expect(appAreaFromPathname('/app/admin/users')).toBe(AppAreaId.Admin);
+  });
+
+  it('treats every other page as the regular app', () => {
+    expect(appAreaFromPathname('/app/dashboard')).toBe(AppAreaId.Regular);
+    expect(appAreaFromPathname('/app/faq')).toBe(AppAreaId.Regular);
+    expect(appAreaFromPathname('/app/simulation')).toBe(AppAreaId.Regular);
+    expect(appAreaFromPathname('/app/account/settings')).toBe(AppAreaId.Regular);
+  });
+});
+
+describe('appAreaOptions', () => {
+  it('offers only the regular app without admin access', () => {
+    const options = appAreaOptions(false);
+
+    expect(options).toEqual([{ id: AppAreaId.Regular, href: REGULAR_APP_HREF, disabled: false }]);
+    expect(canSwitchApps(options)).toBe(false);
+  });
+
+  it('lists the volunteer area as disabled and admin as open for admins', () => {
+    const options = appAreaOptions(true);
+
+    expect(options).toEqual([
+      { id: AppAreaId.Regular, href: REGULAR_APP_HREF, disabled: false },
+      { id: AppAreaId.Volunteer, href: null, disabled: true },
+      { id: AppAreaId.Admin, href: ADMIN_APP_HREF, disabled: false },
+    ]);
+    expect(canSwitchApps(options)).toBe(true);
+  });
+});
