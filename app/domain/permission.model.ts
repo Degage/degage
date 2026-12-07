@@ -2,6 +2,7 @@ import * as z from 'zod';
 
 export const Permission = {
   ADMIN: 'admin',
+  VOLUNTEER: 'volunteer',
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];

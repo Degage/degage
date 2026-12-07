@@ -7,11 +7,16 @@ import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
 
 import { Role } from '@/domain/role.model';
-import { Permission, permissionSchema } from '@/domain/permission.model';
+import { Permission, permissionSchema, permissionValues } from '@/domain/permission.model';
 import { AdminTextFieldControl } from '@/app/components/form/admin-text-field-control';
 import { AdminTextareaFieldControl } from '@/app/components/form/admin-textarea-field-control';
 import { Checkbox } from '@/app/components/ui/checkbox';
 import { Field, FieldGroup, FieldLabel } from '@/app/components/ui/field';
+
+const permissionLabelKey: Record<Permission, 'permissions.admin' | 'permissions.volunteer'> = {
+  [Permission.ADMIN]: 'permissions.admin',
+  [Permission.VOLUNTEER]: 'permissions.volunteer',
+};
 
 export const ROLE_FORM_ID = 'role-editor-form';
 
@@ -105,16 +110,23 @@ export function RoleForm({ initialRole, formId = ROLE_FORM_ID, isSubmitting = fa
           render={({ field }) => (
             <Field>
               <FieldLabel>{t('form.permissions')}</FieldLabel>
-              <label className="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={field.value.includes(Permission.ADMIN)}
-                  disabled={isSubmitting || initialRole?.system === true}
-                  onCheckedChange={(value) => {
-                    field.onChange(value === true ? [Permission.ADMIN] : []);
-                  }}
-                />
-                <span>{t('permissions.admin')}</span>
-              </label>
+              <div className="flex flex-col gap-2">
+                {permissionValues.map((permission) => (
+                  <label key={permission} className="flex items-center gap-2 text-sm">
+                    <Checkbox
+                      checked={field.value.includes(permission)}
+                      disabled={isSubmitting || initialRole?.system === true}
+                      onCheckedChange={(value) => {
+                        const selected = new Set(field.value);
+                        if (value === true) selected.add(permission);
+                        else selected.delete(permission);
+                        field.onChange(permissionValues.filter((item) => selected.has(item)));
+                      }}
+                    />
+                    <span>{t(permissionLabelKey[permission])}</span>
+                  </label>
+                ))}
+              </div>
             </Field>
           )}
         />

@@ -20,6 +20,7 @@ import { AdminCommandPalette } from '@/app/admin/admin-command-palette';
 import { authClient } from '@/app/lib/auth';
 import { buildPostSignInReturnPath, buildSignInUrlWithReturnPath } from '@/app/lib/sign-in-return-path';
 import { useAccess } from '@/app/lib/role';
+import { Permission } from '@/domain/permission.model';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/app/components/ui/collapsible';
 import { Separator } from '@/app/components/ui/separator';
 import {
@@ -76,7 +77,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
   const t = useTranslations('admin');
-  const { hasPermission, hasAnyPermission, isPending } = useAccess();
+  const { hasPermission, isPending } = useAccess();
   const visible = <T extends { permission: Parameters<typeof hasPermission>[0] }>(items: readonly T[]) =>
     items.filter((item) => hasPermission(item.permission));
   const { data: session } = authClient.useSession();
@@ -105,7 +106,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
     return <AdminLayoutLoading />;
   }
 
-  if (!hasAnyPermission) {
+  if (!hasPermission(Permission.ADMIN)) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="text-center">

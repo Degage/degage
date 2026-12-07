@@ -2209,10 +2209,11 @@
         "permissions": "Permissions"
       },
       "permissions": {
-        "admin": "Admin"
+        "admin": "Admin",
+        "volunteer": "Volunteer"
       },
       "errors": {
-        "systemRole": "The administrator role cannot be deleted, and it must keep the admin permission."
+        "systemRole": "A built-in role cannot be deleted, and it must keep its access."
       }
     },
     "documentation": {

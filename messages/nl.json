@@ -2209,10 +2209,11 @@
         "permissions": "Rechten"
       },
       "permissions": {
-        "admin": "Admin"
+        "admin": "Admin",
+        "volunteer": "Vrijwilliger"
       },
       "errors": {
-        "systemRole": "De administratorrol kan niet worden verwijderd en moet het adminrecht houden."
+        "systemRole": "Een ingebouwde rol kan niet worden verwijderd en moet zijn toegang houden."
       }
     },
     "documentation": {

@@ -1,5 +1,5 @@
-import { ADMINISTRATOR_ROLE_CODE } from '@/domain/role.model';
-import { permissionValues } from '@/domain/permission.model';
+import { ADMINISTRATOR_ROLE_CODE, VOLUNTEER_ROLE_CODE } from '@/domain/role.model';
+import { Permission, permissionValues } from '@/domain/permission.model';
 import { PrismaClient } from '@/storage/client/client';
 
 const grantAdministratorRole = async (prisma: PrismaClient, userId: string, roleId: string): Promise<void> => {
@@ -20,18 +20,10 @@ export const assignAdministratorRole = async (prisma: PrismaClient, userId: stri
 };
 
 export const seedAccessRoles = async (prisma: PrismaClient): Promise<void> => {
-  const existingPermissions = await prisma.permission.count({
-    where: { code: { in: [...permissionValues] } },
-  });
   const existingAdministrator = await prisma.role.findUnique({
     where: { code: ADMINISTRATOR_ROLE_CODE },
     select: { id: true },
   });
-  const existingRolePermissions = existingAdministrator
-    ? await prisma.rolePermission.count({
-        where: { roleId: existingAdministrator.id, permissionCode: { in: [...permissionValues] } },
-      })
-    : 0;
 
   for (const code of permissionValues) {
     await prisma.permission.upsert({
@@ -52,17 +44,30 @@ export const seedAccessRoles = async (prisma: PrismaClient): Promise<void> => {
     update: { system: true },
   });
 
-  for (const permissionCode of permissionValues) {
-    await prisma.rolePermission.upsert({
-      where: { roleId_permissionCode: { roleId: administrator.id, permissionCode } },
-      create: { roleId: administrator.id, permissionCode },
-      update: {},
-    });
-  }
+  await prisma.rolePermission.upsert({
+    where: { roleId_permissionCode: { roleId: administrator.id, permissionCode: Permission.ADMIN } },
+    create: { roleId: administrator.id, permissionCode: Permission.ADMIN },
+    update: {},
+  });
 
-  const insertedCatalog =
-    existingPermissions < permissionValues.length || existingAdministrator === null || existingRolePermissions < permissionValues.length;
-  if (!insertedCatalog) return;
+  const volunteer = await prisma.role.upsert({
+    where: { code: VOLUNTEER_ROLE_CODE },
+    create: {
+      code: VOLUNTEER_ROLE_CODE,
+      name: 'Volunteer',
+      description: 'Sees the volunteer area in the app menu.',
+      system: true,
+    },
+    update: { system: true },
+  });
+
+  await prisma.rolePermission.upsert({
+    where: { roleId_permissionCode: { roleId: volunteer.id, permissionCode: Permission.VOLUNTEER } },
+    create: { roleId: volunteer.id, permissionCode: Permission.VOLUNTEER },
+    update: {},
+  });
+
+  if (existingAdministrator) return;
 
   const betterAuthAdmins = await prisma.user.findMany({
     where: {

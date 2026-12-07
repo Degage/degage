@@ -2209,10 +2209,11 @@
         "permissions": "Droits"
       },
       "permissions": {
-        "admin": "Admin"
+        "admin": "Admin",
+        "volunteer": "Bénévole"
       },
       "errors": {
-        "systemRole": "Le rôle administrateur ne peut pas être supprimé et doit conserver le droit admin."
+        "systemRole": "Un rôle intégré ne peut pas être supprimé et doit conserver son accès."
       }
     },
     "documentation": {

@@ -5,7 +5,7 @@ import { dbRoleRead } from '@/storage/role/role.read';
 export const deleteRole = async (id: string): Promise<void> => {
   const existing = await dbRoleRead(id);
   if (existing.system) {
-    throw new AppError('system_role', 'The administrator role cannot be deleted.', 409);
+    throw new AppError('system_role', 'A built-in role cannot be deleted.', 409);
   }
   await dbRoleDelete(id);
 };
