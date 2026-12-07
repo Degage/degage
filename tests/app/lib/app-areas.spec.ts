@@ -17,15 +17,25 @@ describe('appAreaFromPathname', () => {
 });
 
 describe('appAreaOptions', () => {
-  it('offers only the regular app without admin access', () => {
-    const options = appAreaOptions(false);
+  it('offers only the regular app without extra access', () => {
+    const options = appAreaOptions({ admin: false, volunteer: false });
 
     expect(options).toEqual([{ id: AppAreaId.Regular, href: REGULAR_APP_HREF, disabled: false }]);
     expect(canSwitchApps(options)).toBe(false);
   });
 
-  it('lists the volunteer area as disabled and admin as open for admins', () => {
-    const options = appAreaOptions(true);
+  it('lists the closed volunteer area for volunteers without opening admin', () => {
+    const options = appAreaOptions({ admin: false, volunteer: true });
+
+    expect(options).toEqual([
+      { id: AppAreaId.Regular, href: REGULAR_APP_HREF, disabled: false },
+      { id: AppAreaId.Volunteer, href: null, disabled: true },
+    ]);
+    expect(canSwitchApps(options)).toBe(true);
+  });
+
+  it('lists the closed volunteer area and open admin area for admins', () => {
+    const options = appAreaOptions({ admin: true, volunteer: false });
 
     expect(options).toEqual([
       { id: AppAreaId.Regular, href: REGULAR_APP_HREF, disabled: false },

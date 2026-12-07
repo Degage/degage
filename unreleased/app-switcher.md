@@ -1,6 +1,7 @@
 ### Public features
 
-- Added: if you can open more than one area, the header shows your name and the area you are in, and lets you switch.
+- Added: if more than one area is listed for you, the header shows your name and the area you are in, and lets you switch.
+- Changed: people with volunteer access see the volunteer area in that menu. It is still not open.
 
 ### Admin features
 
