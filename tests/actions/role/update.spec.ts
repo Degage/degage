@@ -73,7 +73,7 @@ describe('updateRole', () => {
       id: roleId,
       code: VOLUNTEER_ROLE_CODE,
       name: 'Volunteer',
-      description: 'Sees the volunteer area in the app menu.',
+      description: 'Opens the volunteer area.',
       system: true,
       permissions: [Permission.VOLUNTEER],
       createdAt: new Date(),

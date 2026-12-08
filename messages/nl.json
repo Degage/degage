@@ -20,7 +20,8 @@
     },
     "volunteer": {
       "label": "Vrijwilligers",
-      "description": "Nog niet beschikbaar"
+      "description": "Voor vrijwilligers",
+      "subtitle": "Tools voor vrijwilligers verschijnen hier."
     },
     "admin": {
       "label": "Beheer",

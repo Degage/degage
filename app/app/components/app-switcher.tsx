@@ -19,7 +19,7 @@ const areaIcons = {
 
 const areaMarkClassName = {
   [AppAreaId.Regular]: 'bg-[#388e3c] text-white',
-  [AppAreaId.Volunteer]: 'bg-stone-200 text-stone-500',
+  [AppAreaId.Volunteer]: 'bg-amber-800 text-white',
   [AppAreaId.Admin]: 'bg-stone-800 text-white',
 } as const;
 

@@ -14,7 +14,7 @@ user's page.
 | Name        | Label shown when you assign the role.                                                                                                              |
 | Code        | Stable identifier created from the name. It is not edited afterwards.                                                                              |
 | Description | Optional note about who the role is for.                                                                                                           |
-| Permissions | Admin access opens the admin area. Volunteer access shows the volunteer area in the app menu.                                                      |
+| Permissions | Admin access opens the admin area. Volunteer access opens the volunteer area.                                                                      |
 | Built-in    | **Administrator** includes admin access. **Volunteer** includes volunteer access. A built-in role cannot be deleted, and it must keep that access. |
 | Created     | When the role was created.                                                                                                                         |
 | Updated     | When the role was last changed.                                                                                                                    |

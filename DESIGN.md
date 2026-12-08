@@ -46,18 +46,15 @@ All unauthenticated marketing and self-service surfaces share one shell:
 - **Fixed** to the top; content scrolls underneath.
 - **At rest:** transparent background, no border.
 - **Scrolled (>8px):** `stone-50` at 90% opacity, backdrop blur, bottom border `stone-200/80`.
-- **Logo:** `/landing/logo.png`, links to `/app`, height `h-7` / `sm:h-8`.
-- **Actions (right):** language switcher; guests get a **rounded-full** primary “Sign in” button; signed-in users get a bordered pill account menu with a chevron.
-- **App switcher:** people with admin access use that pill to switch areas. It shows their name and the current area. The menu lists **Dashboard**, **Volunteer area** (shown, disabled), and **Admin**, then a group titled with the email for language, profile, support chat, and sign out. The admin header uses that same menu. Someone without admin access keeps the account menu labeled with their name.
 - **Main offset:** `pt-14 sm:pt-16` on `<main>` (`publicMainPadTop`) so content clears the header.
 
 ### Areas
 
-| Area           | Who                          | What opens                                                                                                                               |
-| -------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Dashboard      | Everyone signed in           | Public header and the dashboard                                                                                                          |
-| Volunteer area | Listed only for admin access | Not built. The menu row is visible and cannot be opened.                                                                                 |
-| Admin          | Admin access                 | Admin sidebar, starting with back to the dashboard and a note that ⌘K searches. The same switcher sits on the right of the admin header. |
+| Area           | Who                       | What opens                                                                                                                               |
+| -------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard      | Everyone signed in        | Public header and the dashboard                                                                                                          |
+| Volunteer area | Volunteer or admin access | Public header and a page with the title and a note on what is coming.                                                                    |
+| Admin          | Admin access              | Admin sidebar, starting with back to the dashboard and a note that ⌘K searches. The same switcher sits on the right of the admin header. |
 
 ### Brand palette (logo-aligned greens)
 

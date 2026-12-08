@@ -20,7 +20,8 @@
     },
     "volunteer": {
       "label": "Espace bénévoles",
-      "description": "Pas encore disponible"
+      "description": "Pour les bénévoles",
+      "subtitle": "Les outils pour les bénévoles apparaîtront ici."
     },
     "admin": {
       "label": "Administration",

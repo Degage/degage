@@ -14,7 +14,7 @@ rollen toe op de pagina van een gebruiker.
 | Naam         | Label dat je ziet wanneer je de rol toewijst.                                                                                                               |
 | Code         | Vaste identificatie, afgeleid van de naam. Die wijzig je daarna niet.                                                                                       |
 | Beschrijving | Optionele toelichting over voor wie de rol bedoeld is.                                                                                                      |
-| Rechten      | Adminrechten openen de adminzone. Vrijwilligersrechten tonen het vrijwilligersgebied in het app-menu.                                                       |
+| Rechten      | Adminrechten openen de adminzone. Vrijwilligersrechten openen het vrijwilligersgebied.                                                                      |
 | Ingebouwd    | **Administrator** bevat adminrechten. **Volunteer** bevat vrijwilligersrechten. Een ingebouwde rol kun je niet verwijderen, en hij moet die toegang houden. |
 | Aangemaakt   | Wanneer de rol is aangemaakt.                                                                                                                               |
 | Bijgewerkt   | Wanneer de rol voor het laatst is gewijzigd.                                                                                                                |

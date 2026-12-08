@@ -14,7 +14,7 @@ droits. Attribuez les rôles depuis la page d'un utilisateur.
 | Nom         | Libellé affiché lorsque vous attribuez le rôle.                                                                                                           |
 | Code        | Identifiant stable créé à partir du nom. Il ne se modifie plus ensuite.                                                                                   |
 | Description | Note facultative sur les personnes à qui le rôle est destiné.                                                                                             |
-| Droits      | L'accès admin ouvre la zone d'administration. L'accès bénévole affiche l'espace bénévoles dans le menu de l'application.                                  |
+| Droits      | L'accès admin ouvre la zone d'administration. L'accès bénévole ouvre l'espace bénévoles.                                                                  |
 | Intégré     | **Administrateur** contient l'accès admin. **Bénévole** contient l'accès bénévole. Un rôle intégré ne peut pas être supprimé et doit conserver cet accès. |
 | Créé le     | Date de création du rôle.                                                                                                                                 |
 | Modifié le  | Date de la dernière modification du rôle.                                                                                                                 |
