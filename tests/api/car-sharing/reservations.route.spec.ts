@@ -1,0 +1,161 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+vi.mock('@/auth', () => ({ auth: { api: { getSession: vi.fn() } } }));
+vi.mock('next/headers', () => ({
+  headers: vi.fn().mockResolvedValue(new Headers()),
+  cookies: vi.fn().mockResolvedValue({ get: () => undefined }),
+}));
+vi.mock('@/actions/play-connector/get-session-cookie', () => ({
+  getPlaySessionCookie: vi.fn().mockResolvedValue({ cookieHeader: 'member-session' }),
+}));
+
+import { DELETE, POST } from '@/api/car-sharing/reservations/route';
+import { auth } from '@/auth';
+import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
+
+const booking = { carPcId: 7, from: '2026-12-10T10:00', until: '2026-12-10T12:00', message: 'Where can I pick up the key?' };
+const cancellation = { reservationPcId: 42, reason: 'TRIP_NO_LONGER_NECESSARY', remarks: '' };
+
+const request = (method: 'POST' | 'DELETE', body: unknown, contentType = 'application/json') =>
+  new Request('http://localhost/api/car-sharing/reservations', {
+    method,
+    headers: { 'Content-Type': contentType },
+    body: JSON.stringify(body),
+  }) as Parameters<typeof POST>[0];
+
+const tripRow = `<tr><td><a href="/cars/view?id=7">Milo</a></td><td>do 10 dec 2026 10:00</td>
+  <td>do 10 dec 2026 12:00</td><td><a href="/trip?id=42">Trip</a></td></tr>`;
+
+const tripsResponse = (hasTrip: boolean) =>
+  new Response(`<table id="dataTables-trips"><tbody>${hasTrip ? tripRow : ''}</tbody></table><p id="pagination" name="1,1"></p>`);
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-07T10:00:00Z'));
+  vi.mocked(auth.api.getSession).mockResolvedValue({ user: { id: 'member' }, session: {} } as never);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  vi.restoreAllMocks();
+});
+
+it('submits the car, Brussels-local search times and message, and verifies the request in the member’s trips', async () => {
+  let requested = false;
+  const upstream = vi.fn(async (url: string, init?: RequestInit) => {
+    const { pathname, searchParams } = new URL(url);
+    if (pathname === '/trips/page') return tripsResponse(requested && searchParams.get('filter') === 'status=REQUEST');
+    expect(pathname).toBe('/reservation/create');
+    expect(searchParams.get('carId')).toBe('7');
+    if (init?.method !== 'POST') {
+      expect(searchParams.get('from')).toBe('2026-12-10 10:00');
+      expect(searchParams.get('until')).toBe('2026-12-10 12:00');
+      return new Response('<form method="POST" action="/reservation/create?carId=7"></form>');
+    }
+    expect(init.redirect).toBe('manual');
+    expect(new Headers(init.headers).get('cookie')).toBe('member-session');
+    expect(Object.fromEntries(init.body as URLSearchParams)).toEqual({
+      name: '',
+      from: '2026-12-10 10:00',
+      until: '2026-12-10 12:00',
+      message: booking.message,
+    });
+    requested = true;
+    return new Response(null, { status: 303, headers: { Location: '/trips' } });
+  });
+  vi.stubGlobal('fetch', upstream);
+
+  const response = await POST(request('POST', booking));
+  expect(response.status).toBe(201);
+  expect(await response.json()).toEqual({ status: 'requested' });
+  expect(getPlaySessionCookie).toHaveBeenCalledWith('member');
+
+  // Retrying the same period reuses the visible upstream request.
+  expect((await POST(request('POST', booking))).status).toBe(201);
+  expect(upstream.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+});
+
+it.each([
+  { outcome: 'validation rejection', upstreamStatus: 422, status: 422, code: 'rejected' },
+  { outcome: 'successful redirect without a reservation', upstreamStatus: 303, status: 502, code: 'unverified' },
+  { outcome: 'submission timeout', upstreamStatus: null, status: 502, code: 'unverified' },
+])('reports $outcome as $code', async ({ upstreamStatus, status, code }) => {
+  const deadline = new AbortController();
+  vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(deadline.signal);
+  let submittedWithSignal: AbortSignal | null | undefined;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (new URL(url).pathname === '/trips/page') return tripsResponse(false);
+      if (init?.method !== 'POST') return new Response('<form method="POST" action="/reservation/create?carId=7"></form>');
+      submittedWithSignal = init.signal;
+      if (upstreamStatus !== null) return new Response(null, { status: upstreamStatus, headers: { Location: '/trips' } });
+      deadline.abort(new DOMException('Deadline expired', 'TimeoutError'));
+      init.signal?.throwIfAborted();
+      throw new Error('Expected the request to use the reservation deadline');
+    }),
+  );
+  const response = await POST(request('POST', booking));
+  expect(response.status).toBe(status);
+  expect(await response.json()).toEqual({ code });
+  expect(submittedWithSignal).toBe(deadline.signal);
+});
+
+it.each([
+  ['REQUEST', 'Status', 'Aanvraag geannuleerd'],
+  ['ACCEPTED', 'Statut', 'Réservation annulée'],
+])('cancels the member’s %s reservation using the early form and verifies the updated status', async (filter, label, after) => {
+  let active = true;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const { pathname, searchParams } = new URL(url);
+      if (pathname === '/trips/page') return tripsResponse(active && searchParams.get('filter') === `status=${filter}`);
+      if (pathname === '/trip')
+        return new Response(active ? '<a href="/reservation/cancel?id=42">Cancel</a>' : `<dl><dt>${label}</dt><dd>${after}</dd></dl>`);
+      expect(pathname).toBe('/reservation/cancelearly');
+      expect(searchParams.get('id')).toBe('42');
+      if (init?.method !== 'POST')
+        return new Response(`
+      <form method="POST" action="/reservation/cancelearly?id=42">
+        <select name="cancelReason"><option value="USER_EARLY_CANCEL_TRIP_NO_LONGER_NECESSARY">Unused</option></select>
+      </form>`);
+      expect(Object.fromEntries(init.body as URLSearchParams)).toEqual({
+        cancelReason: 'USER_EARLY_CANCEL_TRIP_NO_LONGER_NECESSARY',
+        remarks: '',
+      });
+      active = false;
+      return new Response(null, { status: 303, headers: { Location: '/trip?id=42' } });
+    }),
+  );
+  const response = await DELETE(request('DELETE', cancellation));
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ status: 'cancelled' });
+});
+
+it('does not cancel someone else’s trip or follow a redirect to a different cancellation flow', async () => {
+  const upstream = vi.fn(async (url: string, init?: RequestInit) => {
+    const { pathname, searchParams } = new URL(url);
+    if (pathname === '/trips/page') return tripsResponse(searchParams.get('filter') === 'status=ACCEPTED');
+    if (pathname === '/trip') return new Response('<a href="/reservation/cancel?id=42">Cancel</a>');
+    expect(pathname).toBe('/reservation/cancelearly');
+    expect(init?.method).toBe('GET');
+    expect(init?.redirect).toBe('manual');
+    return new Response(null, { status: 303, headers: { Location: '/reservation/cancel?id=42' } });
+  });
+  vi.stubGlobal('fetch', upstream);
+  expect((await DELETE(request('DELETE', { ...cancellation, reservationPcId: 100 }))).status).toBe(409);
+  expect(upstream.mock.calls.every(([url]) => new URL(url).pathname === '/trips/page')).toBe(true);
+  expect((await DELETE(request('DELETE', cancellation))).status).toBe(409);
+  expect(upstream.mock.calls.every(([, init]) => init?.method !== 'POST')).toBe(true);
+});
+
+it('requires a session, JSON, and an explanation for the Other cancellation reason', async () => {
+  vi.mocked(auth.api.getSession).mockResolvedValueOnce(null);
+  expect((await POST(request('POST', booking))).status).toBe(401);
+  expect((await POST(request('POST', booking, 'text/plain'))).status).toBe(415);
+  expect((await DELETE(request('DELETE', { ...cancellation, reason: 'OTHER' }))).status).toBe(400);
+  expect(getPlaySessionCookie).not.toHaveBeenCalled();
+});

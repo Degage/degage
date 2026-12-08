@@ -1,13 +1,31 @@
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
-import type { UpcomingRide } from '@/domain/ride.model';
-import { fetchPlay } from '@/play-connector/client';
+import { format } from 'date-fns';
+import { tz } from '@date-fns/tz';
+import type { z } from 'zod';
+import { toPlayPeriod } from '@/domain/car-search.model';
+import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
+import type { UpcomingRide, reservationCancellationSchema, reservationRequestSchema } from '@/domain/ride.model';
+import { RESERVATION_TIMEOUT_MS } from '@/domain/ride.model';
+import { fetchPlay, postPlayUrlEncodedForm } from '@/play-connector/client';
+import { getPlayConnectorBaseUrl } from '@/play-connector/config';
+import { PlayConnectorError } from '@/play-connector/errors';
+import { hasReservationForm, offersCancellationReason } from '@/play-connector/parsers/reservation-forms.parser';
 import { parseReservationsPage } from '@/play-connector/parsers/reservations.parser';
-
-import { parseReservationCarDetails, parseTripDetails } from '@/play-connector/parsers/trip-details.parser';
+import {
+  parseReservationCarDetails,
+  parseTripDetails,
+  tripIsCancelled,
+  tripOffersCancellation,
+} from '@/play-connector/parsers/trip-details.parser';
+import { parsePlayLocalDateTime } from '@/play-connector/play-local-time';
 
 const pageSize = 6;
 
-async function reservationRows(cookieHeader: string, from: Date, until?: Date, nextOnly = false) {
+async function reservationRows(
+  cookieHeader: string,
+  from: Date,
+  { until, nextOnly, signal }: { until?: Date; nextOnly?: boolean; signal?: AbortSignal } = {},
+) {
   async function byStatus(status: UpcomingRide['status']) {
     const rows: UpcomingRide[] = [];
     let pages = 1;
@@ -19,7 +37,7 @@ async function reservationRows(cookieHeader: string, from: Date, until?: Date, n
         orderBy: 'from',
         filter: `status=${status === 'requested' ? 'REQUEST' : 'ACCEPTED'}`,
       });
-      const { html } = await fetchPlay(`/trips/page?${query}`, cookieHeader);
+      const { html } = await fetchPlay(`/trips/page?${query}`, cookieHeader, { signal });
       const result = parseReservationsPage(html, status);
       rows.push(...result.reservations.filter((row) => row.endsAt > from && (!until || row.startsAt < until)));
       if ((nextOnly && rows.length) || (until && result.reservations.some((ride) => ride.startsAt >= until))) break;
@@ -35,12 +53,12 @@ async function reservationRows(cookieHeader: string, from: Date, until?: Date, n
 
 export async function reservationsInWindow(userId: string, from: Date, until: Date) {
   const { cookieHeader } = await getPlaySessionCookie(userId);
-  return reservationRows(cookieHeader, from, until);
+  return reservationRows(cookieHeader, from, { until });
 }
 
 export async function upcomingReservations(userId: string, nextOnly: boolean, page = 1) {
   const { cookieHeader } = await getPlaySessionCookie(userId);
-  const rows = await reservationRows(cookieHeader, new Date(), undefined, nextOnly);
+  const rows = await reservationRows(cookieHeader, new Date(), { nextOnly });
   const start = nextOnly ? 0 : (page - 1) * pageSize;
   const end = start + (nextOnly ? 1 : pageSize);
   const cars = new Map<string, Promise<ReturnType<typeof parseReservationCarDetails> | null>>();
@@ -64,11 +82,105 @@ export async function upcomingReservations(userId: string, nextOnly: boolean, pa
           ownerPhone: ownerPhone || car?.ownerPhone || '',
           remarks,
         };
-        return { ...ride, details: details.ownerName || details.ownerPhone || details.remarks.length ? details : null };
+        return {
+          ...ride,
+          canCancel: tripOffersCancellation(html, ride.reservationPcId),
+          details: details.ownerName || details.ownerPhone || details.remarks.length ? details : null,
+        };
       } catch {
         return { ...ride, details: null };
       }
     }),
   );
   return { reservations, hasMore: !nextOnly && end < rows.length };
+}
+
+async function submitReservationForm(
+  path: string,
+  cookieHeader: string,
+  fields: Record<string, string>,
+  destination: string,
+  signal: AbortSignal,
+) {
+  signal.throwIfAborted();
+  try {
+    const { status, location } = await postPlayUrlEncodedForm(path, cookieHeader, fields, signal);
+    if (status === 400 || status === 409 || status === 422) return 'rejected';
+    const base = getPlayConnectorBaseUrl();
+    return status === 303 && location && URL.canParse(location, base) && new URL(location, base).href === new URL(destination, base).href
+      ? 'submitted'
+      : 'unverified';
+  } catch {
+    return 'unverified';
+  }
+}
+
+export async function requestReservation(userId: string, input: z.output<typeof reservationRequestSchema>) {
+  const from = parsePlayLocalDateTime(input.from);
+  const until = parsePlayLocalDateTime(input.until);
+  const zone = tz(PLAY_TIME_ZONE);
+  if (
+    !from ||
+    !until ||
+    from <= new Date() ||
+    from >= until ||
+    format(from, "yyyy-MM-dd'T'HH:mm", { in: zone }) !== input.from ||
+    format(until, "yyyy-MM-dd'T'HH:mm", { in: zone }) !== input.until
+  )
+    return 'unavailable';
+
+  const signal = AbortSignal.timeout(RESERVATION_TIMEOUT_MS);
+  const { cookieHeader } = await getPlaySessionCookie(userId);
+  const findRide = async () =>
+    (await reservationRows(cookieHeader, from, { until, signal })).find(
+      (ride) => ride.carPcId === input.carPcId && ride.startsAt.getTime() === from.getTime() && ride.endsAt.getTime() === until.getTime(),
+    );
+  const existing = await findRide();
+  if (existing) return existing.status;
+
+  const path = `/reservation/create?carId=${input.carPcId}`;
+  const period = { from: toPlayPeriod(input.from), until: toPlayPeriod(input.until) };
+  const { html } = await fetchPlay(`${path}&${new URLSearchParams(period)}`, cookieHeader, { signal });
+  if (!hasReservationForm(html, path)) return 'unavailable';
+
+  const result = await submitReservationForm(path, cookieHeader, { name: '', ...period, message: input.message }, '/trips', signal);
+  if (result !== 'submitted') return result;
+  try {
+    return (await findRide())?.status ?? 'unverified';
+  } catch {
+    return 'unverified';
+  }
+}
+
+export async function cancelReservation(userId: string, input: z.output<typeof reservationCancellationSchema>) {
+  const signal = AbortSignal.timeout(RESERVATION_TIMEOUT_MS);
+  const { cookieHeader } = await getPlaySessionCookie(userId);
+  const now = new Date();
+  const rows = await reservationRows(cookieHeader, now, { signal });
+  const ride = rows.find((row) => row.reservationPcId === input.reservationPcId);
+  if (!ride || ride.startsAt <= now) return 'unavailable';
+  const tripPath = `/trip?id=${ride.reservationPcId}`;
+  const trip = await fetchPlay(tripPath, cookieHeader, { signal });
+  if (!tripOffersCancellation(trip.html, ride.reservationPcId)) return 'unavailable';
+
+  // The generic Degapp cancellation link can choose a different flow. Only submit the captured early form.
+  const path = `/reservation/cancelearly?id=${ride.reservationPcId}`;
+  let html: string;
+  try {
+    ({ html } = await fetchPlay(path, cookieHeader, { redirect: 'manual', signal }));
+  } catch (error) {
+    if (error instanceof PlayConnectorError && error.status && error.status >= 300 && error.status < 500) return 'unavailable';
+    throw error;
+  }
+  const cancelReason = `USER_EARLY_CANCEL_${input.reason}`;
+  if (!offersCancellationReason(html, path, cancelReason)) return 'unavailable';
+
+  const result = await submitReservationForm(path, cookieHeader, { cancelReason, remarks: input.remarks }, tripPath, signal);
+  if (result !== 'submitted') return result;
+  try {
+    const updated = await fetchPlay(tripPath, cookieHeader, { signal });
+    return tripIsCancelled(updated.html) ? 'cancelled' : 'unverified';
+  } catch {
+    return 'unverified';
+  }
 }
