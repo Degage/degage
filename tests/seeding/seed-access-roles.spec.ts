@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { Permission } from '@/domain/permission.model';
-import { ADMINISTRATOR_ROLE_CODE, VOLUNTEER_ROLE_CODE } from '@/domain/role.model';
+import { RoleCode } from '@/domain/role.model';
 import { seedAccessRoles } from '../../seeding/seed-access-roles';
 
 type RoleRow = {
@@ -93,28 +93,28 @@ describe('seedAccessRoles', () => {
     await seedAccessRoles(store.prisma as never);
 
     expect([...store.permissions].sort()).toEqual([Permission.ADMIN, Permission.VOLUNTEER].sort());
-    expect(store.roles.get(ADMINISTRATOR_ROLE_CODE)).toMatchObject({
+    expect(store.roles.get(RoleCode.ADMINISTRATOR)).toMatchObject({
       name: 'Administrator',
       system: true,
     });
-    expect(store.roles.get(VOLUNTEER_ROLE_CODE)).toMatchObject({
+    expect(store.roles.get(RoleCode.VOLUNTEER)).toMatchObject({
       name: 'Volunteer',
       description: 'Opens the volunteer area.',
       system: true,
     });
-    expect(permissionKeys(store.roles, store.rolePermissions, ADMINISTRATOR_ROLE_CODE)).toEqual([Permission.ADMIN]);
-    expect(permissionKeys(store.roles, store.rolePermissions, VOLUNTEER_ROLE_CODE)).toEqual([Permission.VOLUNTEER]);
+    expect(permissionKeys(store.roles, store.rolePermissions, RoleCode.ADMINISTRATOR)).toEqual([Permission.ADMIN]);
+    expect(permissionKeys(store.roles, store.rolePermissions, RoleCode.VOLUNTEER)).toEqual([Permission.VOLUNTEER]);
 
-    const administrator = store.roles.get(ADMINISTRATOR_ROLE_CODE);
+    const administrator = store.roles.get(RoleCode.ADMINISTRATOR);
     expect([...store.userRoles]).toEqual([`active-admin:${administrator?.id}`]);
     expect(store.grants()).toBe(1);
   });
 
   it('does not assign administrator again when that role already exists', async () => {
     const store = createPrisma([{ id: 'former-admin', role: 'admin', banned: false }]);
-    store.roles.set(ADMINISTRATOR_ROLE_CODE, {
+    store.roles.set(RoleCode.ADMINISTRATOR, {
       id: 'existing-administrator',
-      code: ADMINISTRATOR_ROLE_CODE,
+      code: RoleCode.ADMINISTRATOR,
       name: 'Administrator',
       description: 'Full access to the admin area.',
       system: true,
@@ -122,9 +122,9 @@ describe('seedAccessRoles', () => {
 
     await seedAccessRoles(store.prisma as never);
 
-    expect(store.roles.has(VOLUNTEER_ROLE_CODE)).toBe(true);
-    expect(permissionKeys(store.roles, store.rolePermissions, VOLUNTEER_ROLE_CODE)).toEqual([Permission.VOLUNTEER]);
-    expect(permissionKeys(store.roles, store.rolePermissions, ADMINISTRATOR_ROLE_CODE)).toEqual([Permission.ADMIN]);
+    expect(store.roles.has(RoleCode.VOLUNTEER)).toBe(true);
+    expect(permissionKeys(store.roles, store.rolePermissions, RoleCode.VOLUNTEER)).toEqual([Permission.VOLUNTEER]);
+    expect(permissionKeys(store.roles, store.rolePermissions, RoleCode.ADMINISTRATOR)).toEqual([Permission.ADMIN]);
     expect(store.userRoles.size).toBe(0);
     expect(store.grants()).toBe(0);
   });

@@ -19,7 +19,7 @@ vi.mock('@/storage/user/access', () => ({
 
 import { AppError } from '@/actions/app.error';
 import { updateUser } from '@/actions/user/update';
-import { ADMINISTRATOR_ROLE_CODE } from '@/domain/role.model';
+import { RoleCode } from '@/domain/role.model';
 import { Permission, type UserAccess } from '@/domain/permission.model';
 import { dbUserCountActiveAdministrators } from '@/storage/user/access';
 import { dbRolesByIds } from '@/storage/role/role.read';
@@ -30,7 +30,7 @@ import { user } from '../../builders/user.builder';
 const administratorRoleId = '550e8400-e29b-41d4-a716-446655440010';
 const memberRoleId = '550e8400-e29b-41d4-a716-446655440011';
 
-const administratorRole = { id: administratorRoleId, code: ADMINISTRATOR_ROLE_CODE, name: 'Administrator' };
+const administratorRole = { id: administratorRoleId, code: RoleCode.ADMINISTRATOR, name: 'Administrator' };
 const memberRole = { id: memberRoleId, code: 'member', name: 'Member' };
 
 const caller: UserAccess = {

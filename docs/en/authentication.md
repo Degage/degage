@@ -141,9 +141,9 @@ Staff permissions live in the database, not on Better Auth's `user.role` string.
 - **Permission** — the catalog has `admin` and `volunteer`, in `app/domain/permission.model.ts`. Both are seeded. The admin UI does not create
   new codes.
 - **Role** — a named set of permissions. People can hold several roles. The effective permissions are the union. A banned person has none.
-- **Administrator** — the built-in role (`code` `administrator`) that holds `admin`. It cannot be deleted, and it cannot lose that permission.
-  The first seed assigns it to every non-banned user whose Better Auth role is `admin`. Later seeds leave those assignments unchanged.
-- **Volunteer** — the built-in role (`code` `volunteer`) that holds `volunteer`. It cannot be deleted, and it cannot lose that permission.
+- **Administrator** — the built-in role (`code` `administrator`) that holds `admin`. It cannot be deleted, and its permissions cannot be
+  changed. The first seed assigns it to every non-banned user whose Better Auth role is `admin`. Later seeds leave those assignments unchanged.
+- **Volunteer** — the built-in role (`code` `volunteer`) that holds `volunteer`. It cannot be deleted, and its permissions cannot be changed.
   People with `volunteer` or `admin` can open the volunteer area. It uses the public shell and shows the title with a short note on what is
   coming. The `volunteer` permission does not open the admin area.
 

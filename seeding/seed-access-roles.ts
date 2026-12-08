@@ -1,4 +1,4 @@
-import { ADMINISTRATOR_ROLE_CODE, VOLUNTEER_ROLE_CODE } from '@/domain/role.model';
+import { RoleCode } from '@/domain/role.model';
 import { Permission, permissionValues } from '@/domain/permission.model';
 import { PrismaClient } from '@/storage/client/client';
 
@@ -12,7 +12,7 @@ const grantAdministratorRole = async (prisma: PrismaClient, userId: string, role
 
 export const assignAdministratorRole = async (prisma: PrismaClient, userId: string): Promise<void> => {
   const administrator = await prisma.role.findUnique({
-    where: { code: ADMINISTRATOR_ROLE_CODE },
+    where: { code: RoleCode.ADMINISTRATOR },
     select: { id: true },
   });
   if (!administrator) return;
@@ -21,7 +21,7 @@ export const assignAdministratorRole = async (prisma: PrismaClient, userId: stri
 
 export const seedAccessRoles = async (prisma: PrismaClient): Promise<void> => {
   const existingAdministrator = await prisma.role.findUnique({
-    where: { code: ADMINISTRATOR_ROLE_CODE },
+    where: { code: RoleCode.ADMINISTRATOR },
     select: { id: true },
   });
 
@@ -34,9 +34,9 @@ export const seedAccessRoles = async (prisma: PrismaClient): Promise<void> => {
   }
 
   const administrator = await prisma.role.upsert({
-    where: { code: ADMINISTRATOR_ROLE_CODE },
+    where: { code: RoleCode.ADMINISTRATOR },
     create: {
-      code: ADMINISTRATOR_ROLE_CODE,
+      code: RoleCode.ADMINISTRATOR,
       name: 'Administrator',
       description: 'Full access to the admin area.',
       system: true,
@@ -51,9 +51,9 @@ export const seedAccessRoles = async (prisma: PrismaClient): Promise<void> => {
   });
 
   const volunteer = await prisma.role.upsert({
-    where: { code: VOLUNTEER_ROLE_CODE },
+    where: { code: RoleCode.VOLUNTEER },
     create: {
-      code: VOLUNTEER_ROLE_CODE,
+      code: RoleCode.VOLUNTEER,
       name: 'Volunteer',
       description: 'Opens the volunteer area.',
       system: true,

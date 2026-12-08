@@ -1,5 +1,5 @@
 import { AppError } from '@/actions/app.error';
-import { ADMINISTRATOR_ROLE_CODE } from '@/domain/role.model';
+import { RoleCode } from '@/domain/role.model';
 import { Permission, type UserAccess } from '@/domain/permission.model';
 import { hasPermission } from '@/domain/permission.utils';
 import { User, userSchema } from '@/domain/user.model';
@@ -28,7 +28,7 @@ export const updateUser = async (user: User, caller: UserAccess): Promise<User> 
     throw new AppError('unknown_role', 'One or more roles do not exist.', 400);
   }
 
-  const administratorIds = new Set(knownRoles.filter((role) => role.code === ADMINISTRATOR_ROLE_CODE).map((role) => role.id));
+  const administratorIds = new Set(knownRoles.filter((role) => role.code === RoleCode.ADMINISTRATOR).map((role) => role.id));
   const hadAdministrator = existing.roles.some((role) => administratorIds.has(role.id));
   const keepsAdministrator = validated.roles.some((role) => administratorIds.has(role.id));
   const wasActive = existing.banned !== true;

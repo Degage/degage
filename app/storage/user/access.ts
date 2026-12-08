@@ -1,4 +1,4 @@
-import { ADMINISTRATOR_ROLE_CODE } from '@/domain/role.model';
+import { RoleCode } from '@/domain/role.model';
 import { Permission, type UserAccess, isPermission } from '@/domain/permission.model';
 import { getPrismaClient } from '@/storage/utils';
 
@@ -44,7 +44,7 @@ export const dbUserPermissionCodes = async (userId: string): Promise<Permission[
 };
 
 const activeAdministratorWhere = {
-  userRoles: { some: { role: { code: ADMINISTRATOR_ROLE_CODE } } },
+  userRoles: { some: { role: { code: RoleCode.ADMINISTRATOR } } },
   OR: [{ banned: false }, { banned: null }],
 };
 

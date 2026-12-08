@@ -2,8 +2,10 @@ import * as z from 'zod';
 
 import { permissionSchema } from './permission.model';
 
-export const ADMINISTRATOR_ROLE_CODE = 'administrator';
-export const VOLUNTEER_ROLE_CODE = 'volunteer';
+export enum RoleCode {
+  ADMINISTRATOR = 'administrator',
+  VOLUNTEER = 'volunteer',
+}
 
 export const roleRefSchema = z.object({
   id: z.uuid(),
