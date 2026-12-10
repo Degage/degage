@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const replace = vi.hoisted(() => vi.fn());
@@ -99,6 +99,45 @@ describe('CarSharingContent', () => {
     expect(await screen.findByText('Pip')).toBeTruthy();
     expect(screen.getByText('accepted')).toBeTruthy();
     expect(screen.queryByText('Milo')).toBeNull();
+  });
+
+  it('shows both unfinished ride statuses above upcoming reservations', async () => {
+    const dates = { startsAt: '2026-12-03T08:00:00Z', endsAt: '2026-12-03T12:00:00Z' };
+    vi.stubGlobal(
+      'fetch',
+      mockFetchRoutes({
+        '/api/play-connector': { status: 'success' },
+        '/api/car-sharing/reservations?view=attention': {
+          reservations: [
+            { ...dates, reservationPcId: 1, carPcId: 4, carName: 'Milo', status: 'awaitingDetails' },
+            { ...dates, reservationPcId: 2, carName: 'Pip', status: 'detailsRejected' },
+          ],
+        },
+        '/api/car-sharing/reservations': {
+          reservations: [{ ...dates, reservationPcId: 3, carName: 'Cleo', status: 'confirmed' }],
+        },
+      }),
+    );
+
+    render(<MyReservationsPage />);
+
+    const attention = await screen.findByRole('region', { name: 'reservations.attention' });
+    const upcoming = screen.getByRole('region', { name: 'reservations.upcoming' });
+    expect(attention.compareDocumentPosition(upcoming) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(await within(attention).findByRole('img', { name: 'Milo' })).toBeTruthy();
+    expect(within(attention).getByText('awaitingDetails')).toBeTruthy();
+    expect(within(attention).getByText('detailsRejected')).toBeTruthy();
+    expect(
+      within(attention)
+        .getByRole('link', { name: /editInDegapp.*Milo/ })
+        .getAttribute('href'),
+    ).toBe('https://degapp.be/trip/edit?id=1');
+    expect(
+      within(attention)
+        .getByRole('link', { name: /editInDegapp.*Pip/ })
+        .getAttribute('href'),
+    ).toBe('https://degapp.be/trip/edit?id=2');
+    expect(await within(upcoming).findByText('Cleo')).toBeTruthy();
   });
 
   it('keeps the tile and message on failure, then removes the booked car from the results and refreshes the next reservation', async () => {
@@ -205,6 +244,7 @@ describe('CarSharingContent', () => {
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
         if (url === '/api/play-connector') return okJson({ status: 'success' });
+        if (url === '/api/car-sharing/reservations?view=attention') return okJson({ reservations: [] });
         if (init?.method === 'DELETE') {
           expect(JSON.parse(String(init.body))).toEqual({
             reservationPcId: 43,

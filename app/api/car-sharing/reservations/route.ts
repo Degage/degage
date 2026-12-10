@@ -1,6 +1,12 @@
 import * as z from 'zod';
 
-import { cancelReservation, requestReservation, reservationsInWindow, upcomingReservations } from '@/actions/car/reservations';
+import {
+  cancelReservation,
+  requestReservation,
+  reservationsInWindow,
+  reservationsNeedingAttention,
+  upcomingReservations,
+} from '@/actions/car/reservations';
 import { withAuth } from '@/api/with-context';
 import { responseFromCaughtError, safeParseRequestJson } from '@/api/utils';
 import { reservationCancellationSchema, reservationRequestSchema } from '@/domain/ride.model';
@@ -22,7 +28,10 @@ export const GET = withAuth(async (request, _context, session) => {
     }
     const page = Number(query.get('page') ?? 1);
     if (!Number.isSafeInteger(page) || page < 1) return Response.json({ code: 'validation_error' }, { status: 400 });
-    const result = await upcomingReservations(session.user.id, query.get('view') === 'next', page);
+    const result =
+      query.get('view') === 'attention'
+        ? await reservationsNeedingAttention(session.user.id, page, request.signal)
+        : await upcomingReservations(session.user.id, query.get('view') === 'next', page);
     return Response.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     const mapped = responseFromCaughtError(error);

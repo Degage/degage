@@ -8,6 +8,9 @@ roles:
 Je volgende reservatie staat boven de datumkiezer. Open **Mijn reservaties** voor je lopende en geplande reservaties en de status van elke
 aanvraag.
 
+Onder **Vraagt je aandacht**, boven **Geplande reservaties**, staan ritten waarvan je de ritdetails nog moet invullen of corrigeren. Kies
+**Ritdetails aanpassen in Degapp** op een tegel om het formulier in een nieuw tabblad te openen.
+
 Bel de eigenaar via het telefoonicoon of mail de auto via het envelopje. Selecteer de tegel van je volgende reservatie om Mijn reservaties te
 openen.
 
