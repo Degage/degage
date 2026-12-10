@@ -8,6 +8,8 @@ roles:
 Votre prochaine réservation apparaît au-dessus du sélecteur de dates. Ouvrez **Mes réservations** pour consulter vos réservations en cours et à
 venir ainsi que le statut de chaque demande.
 
+La section **À traiter**, au-dessus de **À venir**, présente les trajets dont vous devez renseigner ou corriger les détails.
+
 L’icône de téléphone permet d’appeler le propriétaire et l’enveloppe d’écrire à l’adresse de la voiture. Sélectionnez la prochaine réservation
 pour ouvrir Mes réservations.
 
