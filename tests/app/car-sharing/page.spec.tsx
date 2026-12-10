@@ -127,7 +127,16 @@ describe('CarSharingContent', () => {
     expect(await within(attention).findByRole('img', { name: 'Milo' })).toBeTruthy();
     expect(within(attention).getByText('awaitingDetails')).toBeTruthy();
     expect(within(attention).getByText('detailsRejected')).toBeTruthy();
-    expect(within(attention).queryByRole('button')).toBeNull();
+    expect(
+      within(attention)
+        .getByRole('link', { name: /editInDegapp.*Milo/ })
+        .getAttribute('href'),
+    ).toBe('https://degapp.be/trip/edit?id=1');
+    expect(
+      within(attention)
+        .getByRole('link', { name: /editInDegapp.*Pip/ })
+        .getAttribute('href'),
+    ).toBe('https://degapp.be/trip/edit?id=2');
     expect(await within(upcoming).findByText('Cleo')).toBeTruthy();
   });
 
