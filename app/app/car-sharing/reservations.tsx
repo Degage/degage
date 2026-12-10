@@ -1,12 +1,13 @@
 'use client';
 import Link from 'next/link';
-import { Mail, Phone } from 'lucide-react';
+import { ExternalLink, Mail, Phone } from 'lucide-react';
 import { CarThumbnail } from './car-thumbnail';
 import { ReservationDialog } from './reservation-dialog';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type AttentionRide, type UpcomingRide, attentionRideSchema, upcomingRideSchema } from '@/domain/ride.model';
 import { cn } from '@/app/lib/utils';
+import { DEGAPP_URL } from '@/app/degapp-connect/paths';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 
 const contactClass = cn(
@@ -162,6 +163,18 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
                   <p className="mt-1 text-sm text-stone-600">{dates.formatRange(row.startsAt, row.endsAt)}</p>
                 </div>
               </div>
+              {needsAttention && (
+                <a
+                  href={`${DEGAPP_URL}trip/edit?id=${row.reservationPcId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ph-no-capture mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--public-brand)] underline"
+                >
+                  {t('editInDegapp')}
+                  <span className="sr-only"> — {row.carName}</span>
+                  <ExternalLink className="size-3.5" aria-hidden="true" />
+                </a>
+              )}
               {upcoming && <ReservationContacts ride={upcoming} />}
               {Boolean(upcoming?.details?.remarks.length) && (
                 <div className="mt-3 text-sm text-stone-700">
