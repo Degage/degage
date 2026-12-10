@@ -19,7 +19,7 @@ export function CarSharingContent() {
         </Link>
       </div>
       <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-stone-600">{t('intro')}</p>
-      <Reservations nextOnly refreshKey={refreshKey} />
+      <Reservations view="next" refreshKey={refreshKey} />
       <CarSharingSearchForm onBooked={() => setRefreshKey((key) => key + 1)} />
     </PublicPage>
   );

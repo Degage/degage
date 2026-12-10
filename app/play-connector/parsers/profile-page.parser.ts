@@ -94,6 +94,12 @@ const findPlayProfileName = ($: cheerio.CheerioAPI): PlayProfileName | null =>
 
 export const parsePlayProfileNameFromHtml = (html: string): PlayProfileName | null => findPlayProfileName(cheerio.load(html));
 
+export const parsePlayProfileUserId = (html: string) => {
+  const $ = cheerio.load(html);
+  const editLink = $('a[href^="/profile/edit?"]').first().attr('href');
+  return /^\/profile\/edit\?userId=([1-9]\d*)$/.exec(editLink ?? '')?.[1] ?? null;
+};
+
 export const parsePlayProfileBasicInfo = (html: string): PlayProfileBasicInfo | null => {
   const $ = cheerio.load(html);
 

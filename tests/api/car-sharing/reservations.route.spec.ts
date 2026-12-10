@@ -9,7 +9,7 @@ vi.mock('@/actions/play-connector/get-session-cookie', () => ({
   getPlaySessionCookie: vi.fn().mockResolvedValue({ cookieHeader: 'member-session' }),
 }));
 
-import { DELETE, POST } from '@/api/car-sharing/reservations/route';
+import { DELETE, GET, POST } from '@/api/car-sharing/reservations/route';
 import { auth } from '@/auth';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 
@@ -40,6 +40,48 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
   vi.restoreAllMocks();
+});
+
+it('lists the member’s rides awaiting details or corrections, newest first, across pages', async () => {
+  const rows = (days: number[], borrowerPcId = 123) =>
+    days.map(
+      (day) => `<tr><td><a href="/cars/view?id=7">Milo</a></td><td>di 0${day} dec 2026 10:00</td>
+       <td>di 0${day} dec 2026 12:00</td><td><a href="/profile/byid?userId=${borrowerPcId}">Borrower</a></td>
+       <td><a href="/trip?id=${day}">Trip</a></td></tr>`,
+    );
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const { pathname, searchParams } = new URL(url);
+    expect(new Headers(init?.headers).get('cookie')).toBe('member-session');
+    if (pathname === '/profile') return new Response('<a href="/profile/edit?userId=123">Edit my profile</a>');
+    expect(pathname).toBe('/trips/page');
+    const filter = searchParams.get('filter');
+    const results = {
+      'status=REQUEST_DETAILS': rows([7, 6, 5, 3, 2, 1]),
+      'status=DETAILS_REJECTED': [...rows([8], 456), ...rows([4, 3])],
+    };
+    if (filter !== 'status=REQUEST_DETAILS' && filter !== 'status=DETAILS_REJECTED') throw new Error('Unexpected ride status filter');
+    return new Response(`<table id="dataTables-trips"><tbody>${results[filter].join('')}</tbody></table><p id="pagination" name="1,1"></p>`);
+  });
+  const attention = (page: number) =>
+    GET(new Request(`http://localhost/api/car-sharing/reservations?view=attention&page=${page}`) as Parameters<typeof GET>[0]);
+
+  const first = await attention(1);
+  expect(first.status).toBe(200);
+  expect(first.headers.get('Cache-Control')).toBe('private, no-store');
+  const { reservations, hasMore } = await first.json();
+  expect(reservations.map((ride: { reservationPcId: number; status: string }) => [ride.reservationPcId, ride.status])).toEqual([
+    [7, 'awaitingDetails'],
+    [6, 'awaitingDetails'],
+    [5, 'awaitingDetails'],
+    [4, 'detailsRejected'],
+    [3, 'detailsRejected'],
+    [2, 'awaitingDetails'],
+  ]);
+  expect(hasMore).toBe(true);
+  expect(await (await attention(2)).json()).toMatchObject({
+    reservations: [{ reservationPcId: 1, status: 'awaitingDetails' }],
+    hasMore: false,
+  });
 });
 
 it('submits the car, Brussels-local search times and message, and verifies the request in the member’s trips', async () => {
