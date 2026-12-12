@@ -11,14 +11,20 @@ const rootDir = join(__dirname, '..');
 // URL regex pattern - matches http://, https://, and git URLs
 const URL_REGEX = /(https?:\/\/[^\s\)]+|git@[^\s\)]+|https?:\/\/[^\s\)]+)/g;
 
-// URLs to skip (e.g., git URLs that might not be publicly accessible)
-const SKIP_PATTERNS = [
-  /^git@/, // Skip SSH git URLs
-  /\.git$/, // Skip .git URLs (they're usually not directly accessible)
-  /^https:\/\/mcp(-eu)?\.posthog\.com\/mcp$/, // MCP endpoint; HEAD without auth returns 401
-  /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/, // Local services are not reachable from CI
-  /ngrok/i, // Tunnel hostnames are ephemeral and not reachable from CI
-];
+function loadExcludes() {
+  const config = JSON.parse(readFileSync(join(__dirname, 'validate-docs.excludes.json'), 'utf8'));
+  if (!Array.isArray(config.urls) || !Array.isArray(config.patterns)) {
+    throw new Error('scripts/validate-docs.excludes.json must contain "urls" and "patterns" arrays');
+  }
+
+  return {
+    urls: new Set(config.urls),
+    // Case-insensitive so `ngrok` matches any casing.
+    patterns: config.patterns.map((pattern) => new RegExp(pattern, 'i')),
+  };
+}
+
+const excludes = loadExcludes();
 
 function extractUrls(content) {
   const matches = content.matchAll(URL_REGEX);
@@ -29,8 +35,7 @@ function extractUrls(content) {
     // Remove trailing punctuation that might be part of markdown or JSON
     url = url.replace(/[.,;:!?\)"'`]+$/, '');
 
-    // Skip if matches skip patterns
-    if (SKIP_PATTERNS.some((pattern) => pattern.test(url))) {
+    if (excludes.urls.has(url) || excludes.patterns.some((pattern) => pattern.test(url))) {
       continue;
     }
 
