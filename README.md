@@ -264,7 +264,7 @@ ShadCn is used to build a compent library in this codebase. The [manual instruct
 
 ### URL Validation
 
-All external URLs referenced in the README.md are automatically validated in CI/CD. The validation ensures that all links are accessible and will fail the CI/CD pipeline if any URLs are broken or inaccessible.
+All external URLs referenced in the README.md are automatically validated in CI/CD. The validation ensures that all links are accessible and will fail the CI/CD pipeline if any URLs are broken or inaccessible. URLs listed in `scripts/validate-docs.excludes.json` are skipped.
 
 To validate URLs locally:
 
