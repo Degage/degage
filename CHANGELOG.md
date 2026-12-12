@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Public features
+
+- Changed: the account menu is in the header and titled with your email. Profile, Change language, support chat, and sign out open from there. On small screens the language menu is no longer shown beside it.
+- Added: if more than one area is listed for you, the header shows your name and the area you are in, and lets you switch.
+- Added: people with volunteer access can open the volunteer area. It shows the title and a short note on what is coming.
+- Added: the last step of a qualifying result lets you start onboarding after you confirm. Starting stays off until an admin turns it on. A simulation that already has an onboarding does not start another.
+- Added: when car sharing is turned on, the dashboard card opens that page after you connect the play connect app, then brings you back.
+- Added: on the car-sharing page you pick a period and see your favourites and the nearest available cars as tiles, with photo, favourite mark, and availability for that period.
+- Added: a week grid under that list includes unavailable nearby cars, from the day before until the day after the searched period. Reserved time and the period you searched show as bars from 7:00 to 23:00, and the hours appear when you point at a bar. Your reservations are highlighted on a car’s row when they overlap those dates.
+- Added: your next reservation sits above the search and opens My reservations, with upcoming requests and accepted reservations. Tiles show the car photo, the owner’s name and trip remarks when available, and icons to call the owner and email the car.
+- Security: reservation phone and email links are excluded from click analytics and session replay.
+- Added: owners receive a welcome email when their car onboarding is created, or when an admin assigns them as owner for the first time.
+- Added: you can sign in with the email and password from the play connect app, without signing up first. Signing up with those credentials links the play connect app right away and skips the confirmation email. An email already linked to a play connect account cannot be used to sign up.
+- Added: the dashboard asks you to link the play connect app when it is not linked yet. When it is linked, the dashboard explains what this app can do for now and links out to the play connect app for everything else.
+- Removed: the sign-in choice between the play connect app and owner onboarding. The sign-in button opens the sign-in page directly.
+- Added: a page explains how this app and the play connect app connect, with a page for people who do not have a play connect account yet.
+- Changed: a play connect account can be linked to only one account in this app.
+
+### Admin features
+
+- Changed: the account menu is in the header, with the same choices as on the dashboard. Support chat opens from there instead of the sidebar, and the account button is no longer in the sidebar.
+- Changed: the sidebar starts with back to the dashboard, then Administration, including onboardings and contracts, and notes that you can press ⌘K to search.
+- Added: staff can switch between the dashboard, the admin area, and the volunteer area.
+- Changed: staff access is assigned through roles. A verified company email no longer becomes staff on its own. The administrator role includes admin access, and a built-in volunteer role opens the volunteer area without admin access.
+- Changed: the last built-in administrator cannot be unassigned or banned. Built-in roles keep their permissions. An administrator cannot add or remove access on them.
+- Changed: the users list shows super admin as a check mark, and roles in their own column.
+- Added: switches for starting car onboarding from a qualifying simulation, and for car sharing. Both stay off until you turn them on. Car sharing does not add a sign-in option.
+- Added: operations is emailed when a car onboarding is created, when an owner uploads a pink form, or when an owner submits a car value counter proposal.
+
+### Technical
+
+- Staff checks read database roles. Better Auth's `user.role` string remains for the auth plugin only.
+- Seeding no longer gives the administrator role back to former admins.
+- Car sharing fetches `GET /calendar/cars` (nearby cars, favourites first), `GET /calendar/list` (availability for the chosen period), and `GET /carprefs` (favourite car IDs) in parallel. The search limit defaults to 10. Cars and rides stay on the response and are not stored.
+- Car thumbnails are proxied from the play connect app (`/api/cars/thumbnails/{pcId}`) through `GET /api/car-sharing/cars/[pcId]/picture`, using the user's play session.
+- The week grid fetches `GET /calendarevents/car?id=&separator=` in parallel for the ten nearest cars after probing the first, and fades in with the tiles. Play connect datetimes are parsed as civil time with `@date-fns/tz`. If that body is not reservation intervals, the grid stays out.
+- A read-only script reads a downloaded play connect fleet page and matches each car's brand and model onto the catalog. When the brand prefix misses, it rewrites Toyoya, Peugot, Huyndai, Mercedes, FIAT500, and zoe, then matches again. Identical catalog type names count as one match.
+- Updated Next.js to 16.4.6, including the November 2026 security fixes. Route handler responses are compressed when they are not already compressed.
+- Updated the XML parser used by Google Cloud Storage to 5.12.1.
+- Added car-onboarding `button-email` templates for the owner (`car-onboarding-created-email`) and for backoffice (`car-onboarding-created-notification`, `car-onboarding-pink-form-uploaded-notification`, `car-onboarding-car-value-counter-notification`), sent to `SUPPORT_REPLY_TO_EMAIL`.
+- Resend send failures are logged via `logger.error`. Optional `throwOnError` (default false) rethrows as `ResendRequestError`.
+- Added the `playConnectorAuth` better-auth plugin: a play fallback after `/sign-in/email` and a play-aware hook before `/sign-up/email`. Play logins time out after 8 seconds.
+- Play connector emails are stored in lowercase and the column is unique. Lookups match that exact value, so the unique index is used.
+
 ## [0.0.10] - 2026-11-08
 
 ### Public features
