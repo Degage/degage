@@ -120,6 +120,14 @@ configuration are in [Hubs](hubs.md).
 | **Not OK**        | Vehicle fails eligibility, quality, or pricing criteria.                                                                                                                                                                                                            |
 | **Manual review** | Either: (1) **High car value** — hub max price is exceeded and rules would have accepted the car (Category A or B); check the steps for the intended category. (2) **Technical fallback** — the run could not finish (missing reference data, runtime error, etc.). |
 
+## Starting car onboarding
+
+The last step of a public **Category A** or **Category B** result, below the email address, lets a person start car onboarding. They confirm in
+a dialog first. Someone who is not signed in is sent to sign in or sign up and brought back to that step. If that simulation already has an
+onboarding, they open their own, or they see that it is already taken. A rejection or a manual review does not offer this. The switch stays off
+until you turn it on, and while it is off starting from this step is refused. Starting one from the admin simulation page is unchanged. Creating
+an onboarding emails the owner.
+
 ## Tables used by simulation
 
 The simulation reads operational/reference tables from the admin data set.

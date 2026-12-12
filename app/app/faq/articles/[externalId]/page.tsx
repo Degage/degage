@@ -4,7 +4,9 @@ import { getLocale } from 'next-intl/server';
 import { auth } from '@/auth';
 import { getDocumentationByExternalIdForViewer } from '@/actions/documentation/get-by-external-id-for-viewer';
 import { getDocumentationByShortLinkForViewer } from '@/actions/documentation/get-by-short-link-for-viewer';
-import { isAdmin } from '@/domain/role.utils';
+import { Permission } from '@/domain/permission.model';
+import { hasPermission } from '@/domain/permission.utils';
+import { dbUserReadAccess } from '@/storage/user/access';
 import { getContentLocale } from '@/i18n/locales';
 
 import { FaqArticleDetail, FaqArticleUnavailable } from '../../components/faq-article-detail';
@@ -18,7 +20,8 @@ export default async function FaqArticleDetailPage({ params }: PageProps) {
   const externalId = decodeURIComponent(raw);
 
   const [session, locale] = await Promise.all([auth.api.getSession({ headers: await headers() }), getLocale()]);
-  const isViewerAdmin = session?.user ? isAdmin(session.user) : false;
+  const access = session?.user ? await dbUserReadAccess(session.user.id) : null;
+  const isViewerAdmin = hasPermission(access, Permission.ADMIN);
   const contentLocale = getContentLocale(locale);
 
   const byExternalId = await getDocumentationByExternalIdForViewer(externalId, contentLocale, isViewerAdmin, { publicCatalogOnly: true });

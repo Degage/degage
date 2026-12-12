@@ -1,7 +1,8 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { searchDocumentation } from '@/actions/documentation/search';
 import { documentationFilterSchema } from '@/domain/documentation.filter';
-import { isAdmin } from '@/domain/role.utils';
+import { Permission } from '@/domain/permission.model';
+import { hasPermission } from '@/domain/permission.utils';
 import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
 import { documentationSearchMcpInputSchema } from '@/mcp/tools/documentation-input-schemas';
 
@@ -32,7 +33,7 @@ export const registerSearchDocumentationTool = (server: McpServer, getContext: (
         };
       }
 
-      const viewerIsAdmin = isAdmin({ id: ctx.userId, role: ctx.role, banned: ctx.banned });
+      const viewerIsAdmin = hasPermission({ id: ctx.userId, banned: ctx.banned, permissions: ctx.permissions }, Permission.ADMIN);
       const filter = documentationFilterSchema.parse({
         ...input,
         ...(viewerIsAdmin ? {} : { isPublic: true }),

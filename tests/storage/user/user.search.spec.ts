@@ -8,16 +8,19 @@ vi.mock('@/storage/utils', () => ({
 // Mock the user mappers
 vi.mock('@/storage/user/user.mappers', () => ({
   dbUserToDomain: vi.fn(),
+  userWithRolesInclude: { userRoles: { include: { role: true } } },
 }));
 
 import { dbUserSearch, filterToQuery } from '@/storage/user/user.search';
 import { UserSortColumns, UserStatus } from '@/domain/user.filter';
-import { Role } from '@/domain/role.model';
 import { SortOrder } from '@/domain/utils';
 import { getPrismaClient } from '@/storage/utils';
-import { dbUserToDomain } from '@/storage/user/user.mappers';
+import { dbUserToDomain, userWithRolesInclude } from '@/storage/user/user.mappers';
 import { user } from '../../builders/user.builder';
 import { userFilter } from '../../builders/user-filter.builder';
+
+const roleA = '550e8400-e29b-41d4-a716-446655440001';
+const roleB = '550e8400-e29b-41d4-a716-446655440002';
 
 describe('filterToQuery', () => {
   it('returns empty where clause when no filters are provided', () => {
@@ -96,22 +99,22 @@ describe('filterToQuery', () => {
 
   describe('role filter', () => {
     it('filters by single role', () => {
-      const filter = userFilter({ roles: [Role.ADMIN] });
+      const filter = userFilter({ roles: [roleA] });
 
       const result = filterToQuery(filter);
 
       expect(result).toEqual({
-        role: { in: [Role.ADMIN] },
+        userRoles: { some: { roleId: { in: [roleA] } } },
       });
     });
 
     it('filters by multiple roles', () => {
-      const filter = userFilter({ roles: [Role.ADMIN, Role.USER] });
+      const filter = userFilter({ roles: [roleA, roleB] });
 
       const result = filterToQuery(filter);
 
       expect(result).toEqual({
-        role: { in: [Role.ADMIN, Role.USER] },
+        userRoles: { some: { roleId: { in: [roleA, roleB] } } },
       });
     });
 
@@ -142,7 +145,7 @@ describe('filterToQuery', () => {
       const filter = userFilter({
         query: 'john',
         statuses: [UserStatus.ACTIVE],
-        roles: [Role.ADMIN],
+        roles: [roleA],
       });
 
       const result = filterToQuery(filter);
@@ -151,7 +154,7 @@ describe('filterToQuery', () => {
         AND: [
           { OR: [{ name: { contains: 'john', mode: 'insensitive' } }, { email: { contains: 'john', mode: 'insensitive' } }] },
           { banned: { equals: false } },
-          { role: { in: [Role.ADMIN] } },
+          { userRoles: { some: { roleId: { in: [roleA] } } } },
         ],
       });
     });
@@ -159,13 +162,13 @@ describe('filterToQuery', () => {
     it('combines status and role filters without query', () => {
       const filter = userFilter({
         statuses: [UserStatus.BANNED],
-        roles: [Role.USER],
+        roles: [roleB],
       });
 
       const result = filterToQuery(filter);
 
       expect(result).toEqual({
-        AND: [{ banned: { equals: true } }, { role: { in: [Role.USER] } }],
+        AND: [{ banned: { equals: true } }, { userRoles: { some: { roleId: { in: [roleB] } } } }],
       });
     });
   });
@@ -250,6 +253,7 @@ describe('dbUserSearch', () => {
     });
     expect(mockPrisma.user.findMany).toHaveBeenCalledTimes(1);
     expect(mockPrisma.user.findMany).toHaveBeenCalledWith({
+      include: userWithRolesInclude,
       where: {},
       skip: 0,
       take: 10,
@@ -305,6 +309,7 @@ describe('dbUserSearch', () => {
       },
     });
     expect(mockPrisma.user.findMany).toHaveBeenCalledWith({
+      include: userWithRolesInclude,
       where: {
         OR: [{ name: { contains: 'john', mode: 'insensitive' } }, { email: { contains: 'john', mode: 'insensitive' } }],
       },
@@ -356,6 +361,7 @@ describe('dbUserSearch', () => {
     const result = await dbUserSearch(filter);
 
     expect(mockPrisma.user.findMany).toHaveBeenCalledWith({
+      include: userWithRolesInclude,
       where: {},
       skip: 10,
       take: 5,
@@ -408,6 +414,7 @@ describe('dbUserSearch', () => {
     const result = await dbUserSearch(filter);
 
     expect(mockPrisma.user.findMany).toHaveBeenCalledWith({
+      include: userWithRolesInclude,
       where: {},
       skip: 0,
       take: 10,

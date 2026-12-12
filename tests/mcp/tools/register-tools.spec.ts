@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Role } from '@/domain/role.model';
+import { Permission } from '@/domain/permission.model';
 import type { McpAuthContext } from '@/mcp/auth-context';
 
 const {
@@ -97,9 +97,9 @@ const server = {} as Parameters<typeof registerMcpTools>[0];
 
 const baseContext: McpAuthContext = {
   userId: 'user-1',
-  role: Role.USER,
   emailVerified: true,
   banned: false,
+  permissions: [],
   scopes: ['mcp:user'],
   clientId: 'client-1',
 };
@@ -150,7 +150,7 @@ describe('registerMcpTools', () => {
     runWithMcpAuthContext(
       {
         ...baseContext,
-        role: Role.ADMIN,
+        permissions: [Permission.ADMIN, Permission.ADMIN],
         scopes: ['mcp:user', 'mcp:admin'],
       },
       () => registerMcpTools(server),
@@ -195,7 +195,7 @@ describe('registerMcpTools', () => {
     runWithMcpAuthContext(
       {
         ...baseContext,
-        role: Role.ADMIN,
+        permissions: [Permission.ADMIN, Permission.ADMIN],
         scopes: ['mcp:user'],
       },
       () => registerMcpTools(server),

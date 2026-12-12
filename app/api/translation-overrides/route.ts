@@ -1,3 +1,4 @@
+import { Permission } from '@/domain/permission.model';
 import { type NextRequest } from 'next/server';
 import { ZodError } from 'zod';
 import { getTranslationCatalog } from '@/actions/translation-override/catalog';
@@ -9,7 +10,7 @@ import {
 import { upsertTranslationOverride } from '@/actions/translation-override/upsert';
 import { TranslationOverrideValidationError } from '@/actions/translation-override/validation';
 import { safeParseRequestJson } from '@/api/utils';
-import { withAdmin } from '@/api/with-context';
+import { withPermission } from '@/api/with-context';
 import { statusCodes } from '@/api/status-codes';
 
 const internalErrorResponse = (): Response =>
@@ -35,12 +36,12 @@ const validationErrorResponse = (error: ZodError | TranslationOverrideValidation
     { status: statusCodes.BAD_REQUEST },
   );
 
-export const GET = withAdmin(async () => {
+export const GET = withPermission(Permission.ADMIN, async () => {
   const catalog = await getTranslationCatalog();
   return Response.json(catalog);
 });
 
-export const POST = withAdmin(async (request: NextRequest) => {
+export const POST = withPermission(Permission.ADMIN, async (request: NextRequest) => {
   const { data, errorResponse } = await safeParseRequestJson(request);
   if (errorResponse) return errorResponse;
 
@@ -55,7 +56,7 @@ export const POST = withAdmin(async (request: NextRequest) => {
   }
 });
 
-export const DELETE = withAdmin(async (request: NextRequest) => {
+export const DELETE = withPermission(Permission.ADMIN, async (request: NextRequest) => {
   try {
     if (request.nextUrl.searchParams.get('scope') === 'all') {
       const deleted = await deleteAllTranslationOverrides();

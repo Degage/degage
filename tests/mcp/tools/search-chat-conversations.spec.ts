@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { McpServer } from '@modelcontextprotocol/server';
-import { Role } from '@/domain/role.model';
+import { Permission } from '@/domain/permission.model';
 import type { McpAuthContext } from '@/mcp/auth-context';
 
 vi.mock('@/actions/conversation/admin-search', () => ({
@@ -24,9 +24,9 @@ type ToolHandler = (input: { id?: string; mediums?: Array<'frontend' | 'email'>;
 
 const adminContext: McpAuthContext = {
   userId: 'admin-1',
-  role: Role.ADMIN,
   emailVerified: true,
   banned: false,
+  permissions: [Permission.ADMIN],
   scopes: ['mcp:admin'],
   clientId: 'client-1',
 };
@@ -55,11 +55,11 @@ describe('search_chat_conversations tool', () => {
   it('rejects callers without the admin role', async () => {
     const handler = registerAndGetHandler(() => ({
       ...adminContext,
-      role: Role.USER,
+      permissions: [],
     }));
     const result = await handler({});
     expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toContain('Admin role');
+    expect(result.content[0]?.text).toContain('permission');
     expect(searchChatConversationsForAdmin).not.toHaveBeenCalled();
   });
 

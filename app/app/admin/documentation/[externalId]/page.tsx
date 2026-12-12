@@ -8,7 +8,9 @@ import { auth } from '@/auth';
 import { readDocumentationByExternalId } from '@/actions/documentation/read-by-external-id';
 import { DocumentationMarkdown } from '@/app/components/documentation/documentation-markdown';
 import { Button } from '@/app/components/ui/button';
-import { isAdmin } from '@/domain/role.utils';
+import { Permission } from '@/domain/permission.model';
+import { hasPermission } from '@/domain/permission.utils';
+import { dbUserReadAccess } from '@/storage/user/access';
 import { type UILocale, defaultUILocale, getContentLocale, uiLocales } from '@/i18n/locales';
 import { AdminPageToolbar } from '@/app/admin/components/admin-page-toolbar';
 
@@ -21,7 +23,8 @@ export default async function DocumentationDetailPage({ params }: PageProps) {
   const externalId = decodeURIComponent(raw);
 
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user || !isAdmin(session.user)) {
+  const access = session?.user ? await dbUserReadAccess(session.user.id) : null;
+  if (!hasPermission(access, Permission.ADMIN)) {
     notFound();
   }
 

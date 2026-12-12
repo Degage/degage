@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DocumentationSortColumns } from '@/domain/documentation.filter';
-import { Role } from '@/domain/role.model';
 import { SortOrder } from '@/domain/utils';
 import { canUseMcpTools } from '@/mcp/auth-context';
 
@@ -23,9 +22,9 @@ describe('search_documentation gate', () => {
 
     const ctx = {
       userId: 'user-1',
-      role: Role.USER,
       emailVerified: true,
       banned: false,
+      permissions: [],
       scopes: ['mcp:user'],
       clientId: 'client-1',
     };

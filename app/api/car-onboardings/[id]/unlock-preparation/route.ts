@@ -1,11 +1,12 @@
+import { Permission } from '@/domain/permission.model';
 import { type IdRouteParams, forbiddenResponse, getIdFromRoute, isPrismaNotFoundError, noContentResponse, notFoundResponse } from '@/api/utils';
 import { unlockCarOnboardingPreparation } from '@/actions/car-onboarding/unlock-preparation';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
-import { withAdmin } from '@/api/with-context';
+import { withPermission } from '@/api/with-context';
 import { logger } from '@/lib/logger';
 import { statusCodes } from '@/api/status-codes';
 
-export const PUT = withAdmin(async (_request, context, session) => {
+export const PUT = withPermission(Permission.ADMIN, async (_request, context, session) => {
   const id = await getIdFromRoute(context as IdRouteParams);
 
   try {

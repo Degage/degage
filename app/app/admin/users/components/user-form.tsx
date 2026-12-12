@@ -1,17 +1,21 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';
 import * as z from 'zod';
 
-import { Role, roleValues } from '@/domain/role.model';
+import { Role } from '@/domain/role.model';
+import { Page } from '@/domain/page.model';
+import { Permission } from '@/domain/permission.model';
 import { User } from '@/domain/user.model';
 import { DEFAULT_LOCALE } from '@/domain/locale.model';
 import { type UILocale, localeDisplayNames, uiLocales } from '@/i18n/locales';
 import { FieldGroup } from '@/app/components/ui/field';
+import { AdminMultiSelectFieldControl } from '@/app/components/form/admin-multi-select-field-control';
 import { AdminSelectFieldControl } from '@/app/components/form/admin-select-field-control';
+import { useAccess } from '@/app/lib/role';
 import { AdminSwitchFieldControl } from '@/app/components/form/admin-switch-field-control';
 import { AdminTextFieldControl } from '@/app/components/form/admin-text-field-control';
 import { AdminTextareaFieldControl } from '@/app/components/form/admin-textarea-field-control';
@@ -27,7 +31,7 @@ interface UserFormProps {
 
 interface UserFormValues {
   name: string;
-  role: Role;
+  roleIds: string[];
   locale: UILocale;
   banned: boolean;
   banReason: string;
@@ -42,7 +46,7 @@ const toUiLocale = (locale: string | null | undefined): UILocale => {
 
 const getInitialState = (user: User): UserFormValues => ({
   name: user.name,
-  role: user.role === Role.ADMIN ? Role.ADMIN : Role.USER,
+  roleIds: user.roles.map((role) => role.id),
   locale: toUiLocale(user.locale),
   banned: user.banned === true,
   banReason: user.banReason ?? '',
@@ -51,7 +55,7 @@ const getInitialState = (user: User): UserFormValues => ({
 const createUserFormSchema = (tCommon: (key: string) => string) =>
   z.object({
     name: z.string().trim().min(1, tCommon('validation.required')).max(255),
-    role: z.enum(roleValues),
+    roleIds: z.array(z.uuid()),
     locale: z.enum(uiLocales),
     banned: z.boolean(),
     banReason: z.string(),
@@ -60,6 +64,9 @@ const createUserFormSchema = (tCommon: (key: string) => string) =>
 export function UserForm({ initialUser, formId = USER_FORM_ID, isSubmitting = false, onSubmit }: UserFormProps) {
   const t = useTranslations('admin.users');
   const tCommon = useTranslations('admin.common');
+  const { hasPermission } = useAccess();
+  const canAssignRoles = hasPermission(Permission.ADMIN);
+  const [roleOptions, setRoleOptions] = useState<{ value: string; label: string }[]>([]);
   const schema = useMemo(() => createUserFormSchema(tCommon), [tCommon]);
   const initialState = useMemo(() => getInitialState(initialUser), [initialUser]);
   const initialStateKey = useMemo(() => JSON.stringify(initialState), [initialState]);
@@ -78,13 +85,20 @@ export function UserForm({ initialUser, formId = USER_FORM_ID, isSubmitting = fa
 
   const banned = form.watch('banned');
 
-  const roleOptions = useMemo(
-    () => [
-      { value: Role.ADMIN, label: t('roleAdmin') },
-      { value: Role.USER, label: t('roleUser') },
-    ],
-    [t],
-  );
+  useEffect(() => {
+    let cancelled = false;
+    const loadRoles = async () => {
+      const response = await fetch('/api/roles?take=100&sortBy=name&sortOrder=asc');
+      if (!response.ok) return;
+      const page = (await response.json()) as Page<Role>;
+      if (cancelled) return;
+      setRoleOptions(page.records.flatMap((role) => (role.id ? [{ value: role.id, label: role.name }] : [])));
+    };
+    void loadRoles();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const localeOptions = useMemo(() => uiLocales.map((locale) => ({ value: locale, label: localeDisplayNames[locale] })), []);
 
@@ -92,7 +106,11 @@ export function UserForm({ initialUser, formId = USER_FORM_ID, isSubmitting = fa
     const payload: User = {
       ...initialUser,
       name: values.name.trim(),
-      role: values.role,
+      roles: values.roleIds.map((id) => ({
+        id,
+        name: roleOptions.find((option) => option.value === id)?.label,
+        code: initialUser.roles.find((role) => role.id === id)?.code,
+      })),
       locale: values.locale,
       banned: values.banned,
       banReason: values.banned ? values.banReason.trim() || null : null,
@@ -129,17 +147,17 @@ export function UserForm({ initialUser, formId = USER_FORM_ID, isSubmitting = fa
         />
 
         <Controller
-          name="role"
+          name="roleIds"
           control={form.control}
-          render={({ field, fieldState }) => (
-            <AdminSelectFieldControl
-              label={t('columns.role')}
-              value={field.value}
-              onChange={field.onChange}
+          render={({ field }) => (
+            <AdminMultiSelectFieldControl
+              label={t('columns.roles')}
+              values={field.value}
+              onValuesChange={field.onChange}
               options={roleOptions}
+              placeholder={t('form.rolesPlaceholder')}
               description={t('form.help.role')}
-              error={fieldState.error?.message}
-              disabled={isSubmitting}
+              disabled={isSubmitting || !canAssignRoles}
             />
           )}
         />

@@ -58,12 +58,24 @@ Mock endpoints:
   - `parsers/infosession-chosen.parser.ts` — enrolled "Gekozen infosessie" panel from `/infosession` HTML
   - `parsers/profile-page.parser.ts` — name (first/last), Dégage ID, Verblijfsadres (street/house number/zip/city), GSM from `/profile` HTML
   - `parsers/cars-page.parser.ts` — car names from `/cars/page` `/cars/view` links (exact match for availability)
+  - `parsers/reserve-fleet.parser.ts` — car id, name, brand-and-model text, and fuel from a saved `/calendar/cars` page
+  - `parsers/calendar-cars.parser.ts` — one `GET /calendar/cars` listing all nearby reservable cars (favourites first, then by distance,
+    including cars unavailable in the searched period). Skips bicycles and leaves street addresses out.
+  - `parsers/calendar-list.parser.ts` — one `GET /calendar/list` for a chosen period to determine which listed cars are available for that
+    window (`pageSize` defaults to 10).
+  - `parsers/car-prefs.parser.ts` — checked favourite car IDs from `GET /carprefs`.
+  - `car-picture.ts` — car thumbnail path (`/api/cars/thumbnails/{pcId}`), proxied via `GET /api/car-sharing/cars/[pcId]/picture`.
+  - `parsers/calendar-events.parser.ts` — reservation intervals from one `GET /calendarevents/car?id=&separator=` for each of the ten nearest
+    listed cars. Degapp answers 400 when `separator` is missing. An unrecognized body leaves the week grid out. Listed cars and rides are not
+    written to Postgres.
+  - `match-car-brand.ts` — longest brand prefix, then explicit fleet spellings, then the model prefix (`mercedes` maps to `mercedes-benz`)
 - `app/storage/play-connector/` — `PlayConnector` table (encrypted secrets at rest)
 - `app/actions/play-connector/` — link, disconnect, status, session cookie orchestration (including admin mode), create car
 - `app/actions/play-infosession/` — list owner infosessions (type contains `eigenaar`) and unenroll
 
 Play backend datetimes have no timezone. They are Belgium local time (`Europe/Brussels`, CET UTC+1 / CEST UTC+2) and are converted to UTC
-instants when parsed.
+instants when parsed. Calendar event strings are converted with `@date-fns/tz` in `app/play-connector/play-local-time.ts`. Info-session strings
+are converted in `app/domain/play-infosession.parse.ts`.
 
 ### Create car
 
@@ -97,6 +109,29 @@ defaults `INFINITE` / `THREEMONTHS` / `NONE`).
 
 Car onboarding car-name availability uses admin mode via the oldest Code1 admin user (temporary).
 
+### Degapp brand mapping
+
+Save `https://degapp.be/calendar/cars` while logged in, then run:
+
+```bash
+pnpm map:degapp-car-brands -- /path/to/Reserveer.html
+```
+
+The page lists the reservable fleet. Each car row has the Degapp car name and one free-text brand and model, such as `Opel Zafira`, plus a fuel
+label. Bicycles on the same page are counted and left out. The script matches the leading words to a catalog brand, then matches the remaining
+words to a catalog type of that brand and fuel. `Benzine` is gasoline, `Elektrisch` is electric, and `Plugin Hybride` is plugin-hybrid. Extra
+words still match: `Golf 1.6` matches `GOLF`, while `Golf Variant` matches `GOLF Variant`. `ID3` matches `ID.3`. It prints a JSON report and
+writes nothing to Play or to this database.
+
+A match folds case, accents, spaces, and hyphens. When that prefix misses, the script rewrites a few fleet spellings and matches again: `Toyoya`
+to Toyota, `Peugot` to Peugeot, `Huyndai` to Hyundai, `Mercedes` to Mercedes-Benz, `FIAT500` to Fiat 500, and `zoe` to Renault ZOE.
+`Mercedes C220` then matches with model `C220`. An abbreviation such as `VW` stays unmatched. Two catalog types with the same name and fuel
+count as one match.
+
+Each car has a brand result and a type result. A type is `confident`, `suggested` when the brand matches and no catalog type does, or
+`conflict`. Unmatched brand-and-model strings are listed once. Suggested types are listed once per brand, fuel, and model text. A confident
+match on an inactive catalog row includes `isActive: false`.
+
 `// TODO: replace oldest-admin lookup with a dedicated admin-mode play connector account.`
 
 ## API
@@ -110,7 +145,34 @@ Car onboarding car-name availability uses admin mode via the oldest Code1 admin 
 | `PUT`    | `/api/play-infosessions/unenroll`          | Unenroll from the current Play infosession (legacy platform only; does not update car onboarding)                                                           |
 | `PUT`    | `/api/car-onboardings/{id}/play-connector` | Link credentials during car onboarding; on success fetches Play profile and pre-fills empty `street`, `town` (by zip + city), and `phone` on the onboarding |
 
+A Play email can be linked to only one app account. `email` is unique and stored in lowercase, and lookups use that exact value.
+`PUT /api/play-connector` returns `409` with code `play_email_already_linked` when another user already linked it, or when another user already
+signs in with that email.
+
+## Sign-in and sign-up with Play credentials
+
+The better-auth plugin in `app/auth-plugins/play-connector.plugin.ts` uses Play as a fallback credential check. See
+[Authentication](authentication.md#play-degapp-credentials) for the flow. `resolvePlaySignInFallback` decides what happens:
+
+| Result     | When                                                                  | Effect                                                   |
+| ---------- | --------------------------------------------------------------------- | -------------------------------------------------------- |
+| `existing` | A connector with this Play email exists                               | Sign in as its owner; store the new password and cookie  |
+| `link`     | A user with this email exists without a connector                     | Link the connector, mark the email verified, sign in     |
+| `verify`   | A user with this email exists, linked to a different Play email       | Keep the existing link, mark the email verified, sign in |
+| `create`   | No connector and no user                                              | Create a verified user (name from Play `/profile`)       |
+| `null`     | Play rejected the credentials, or Play could not be reached (timeout) | The original sign-in error is returned                   |
+
+`loginToPlay` times out after 8 seconds. A timeout counts as a failed Play login.
+
 ## UI
 
-Account settings → **Play connector** tab (`/app/account/settings`) is where users connect and disconnect. Car onboarding → **Play connector**
-step uses the onboarding-specific connect endpoint above and does not offer disconnect (use account settings).
+- `/app/degapp-connect` — dedicated page that explains the link and shows the link form. Accepts `?redirectTo=` (allowlisted:
+  `/app/car-sharing`, `/app/dashboard`).
+- `/app/degapp-connect/no-account` — explains that members must sign up on degapp.be first.
+- Dashboard — shows a card in the card row, the same size as the other cards, that links to `/app/degapp-connect` when the user has no connector
+  (`missing`). That card matches the other cards and uses a shiny gradient border. When a connector exists (`success` or `failing`), a card of
+  the same size lists what Deel je auto can do and links out to Degapp.
+- Account settings → **Play connector** tab (`/app/account/settings`) shows the status and offers disconnect.
+- Car onboarding → **Play connector** step uses the onboarding-specific connect endpoint above and does not offer disconnect.
+
+The link form is shared as `PlayConnectorLinkForm` (`app/app/components/account/play-connector-link-form.tsx`).

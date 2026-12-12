@@ -4,8 +4,9 @@ import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboar
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
 import { type CarOnboarding, isCarOnboardingDueForPreparationNudge } from '@/domain/car-onboarding.model';
 import { TemplatesEnum } from '@/domain/email-template.model';
-import type { UserWithRole } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
+import { Permission } from '@/domain/permission.model';
 import { type UILocale, defaultUILocale, uiLocales } from '@/i18n/locales';
 import { logger } from '@/lib/logger';
 import {
@@ -52,7 +53,7 @@ const sendPreparationNudgeIfDue = async (
 };
 
 export const nudgeCarOnboardingPreparation = async (id: string, caller: UserWithRole): Promise<PreparationNudgeSendResult> => {
-  if (!isAdmin(caller)) {
+  if (!(await callerHasPermission(caller, Permission.ADMIN))) {
     throw new CarOnboardingForbiddenError();
   }
 

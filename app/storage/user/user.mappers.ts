@@ -1,8 +1,16 @@
 import { User } from '@/domain/user.model';
-import { Role } from '@/domain/role.model';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 import { Prisma } from '@/storage/client/client';
 
-export const dbUserToDomain = (user: Prisma.UserGetPayload<Prisma.UserDefaultArgs>): User => {
+export const userWithRolesInclude = {
+  userRoles: {
+    include: { role: true },
+  },
+} satisfies Prisma.UserInclude;
+
+type DbUserWithRoles = Prisma.UserGetPayload<{ include: typeof userWithRolesInclude }>;
+
+export const dbUserToDomain = (user: DbUserWithRoles): User => {
   return {
     id: user.id,
     name: user.name,
@@ -10,7 +18,14 @@ export const dbUserToDomain = (user: Prisma.UserGetPayload<Prisma.UserDefaultArg
     emailVerified: user.emailVerified,
     image: user.image,
     locale: user.locale,
-    role: user.role as Role | null,
+    role: user.role as BetterAuthRole | null,
+    roles: user.userRoles
+      .map((userRole) => ({
+        id: userRole.role.id,
+        name: userRole.role.name,
+        code: userRole.role.code,
+      }))
+      .sort((left, right) => (left.name ?? left.code ?? '').localeCompare(right.name ?? right.code ?? '')),
     banned: user.banned,
     banReason: user.banReason,
     banExpires: user.banExpires,
@@ -24,7 +39,6 @@ export const userToDbUpdate = (user: User): Prisma.UserUpdateInput => {
   return {
     name: user.name,
     locale: user.locale,
-    role: user.role,
     banned,
     banReason: banned ? user.banReason : null,
     banExpires: banned ? user.banExpires : null,

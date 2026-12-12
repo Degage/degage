@@ -24,12 +24,13 @@ import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { type ChatCitation, chatUserMessageMaxLength } from '@/domain/chat.model';
 import { normalizeSupportChatCitationForViewer } from '@/domain/documentation.support-citations';
 import { type DocumentationAudienceRole, documentationAudienceRoleValues } from '@/domain/documentation.model';
-import { Role } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import { Permission } from '@/domain/permission.model';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 import { apiDelete, apiPost } from '@/app/lib/api-client';
 import { clearSupportChatGuestSession, readSupportChatGuestSession, writeSupportChatGuestSession } from '@/app/lib/support-chat-guest-session';
 import { cn } from '@/app/lib/utils';
 import { authClient } from '@/app/lib/auth';
+import { useAccess } from '@/app/lib/role';
 import { Button } from '@/app/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/app/components/ui/dialog';
@@ -147,8 +148,9 @@ export function SupportChatDialog({ open, onOpenChange }: SupportChatDialogProps
   const supportChatAvailability = useSupportChatAvailability();
   const isSupportChatEnabled = supportChatAvailability === 'enabled';
   const { data: session, isPending } = authClient.useSession();
-  const isViewerAdmin = Boolean(session?.user && isAdmin(session.user));
-  const [previewAudience, setPreviewAudience] = useState<DocumentationAudienceRole>(Role.ADMIN);
+  const { hasPermission, permissions } = useAccess();
+  const isViewerAdmin = hasPermission(Permission.ADMIN);
+  const [previewAudience, setPreviewAudience] = useState<DocumentationAudienceRole>(BetterAuthRole.ADMIN);
   const [input, setInput] = useState('');
   const [conversationList, setConversationList] = useState<ConversationListItem[]>([]);
   const [activeConversationId, setActiveConversationIdState] = useState<string | null>(null);
@@ -167,7 +169,7 @@ export function SupportChatDialog({ open, onOpenChange }: SupportChatDialogProps
       return next;
     });
   }, []);
-  const previewAudienceRef = useRef<DocumentationAudienceRole>(Role.ADMIN);
+  const previewAudienceRef = useRef<DocumentationAudienceRole>(BetterAuthRole.ADMIN);
   const isViewerAdminRef = useRef(false);
   const promptTextareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -400,6 +402,25 @@ export function SupportChatDialog({ open, onOpenChange }: SupportChatDialogProps
     return activeConversationLabel;
   }, [isPending, supportChatAvailability, session?.user, isHistoryOpen, activeConversationLabel, t]);
 
+  const blockOutsideDismissUntilRef = useRef(0);
+
+  useEffect(() => {
+    if (!open) return;
+    blockOutsideDismissUntilRef.current = Date.now() + 300;
+  }, [open]);
+
+  const keepOpenThroughMenuClose = (event: { preventDefault: () => void; target: EventTarget | null }) => {
+    if (Date.now() < blockOutsideDismissUntilRef.current) {
+      event.preventDefault();
+      return;
+    }
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('[data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-trigger"]')) {
+      event.preventDefault();
+    }
+  };
+
   const handleSourceNavigate = useCallback(() => {
     onOpenChange(false);
   }, [onOpenChange]);
@@ -424,6 +445,7 @@ export function SupportChatDialog({ open, onOpenChange }: SupportChatDialogProps
       <DialogContent
         showCloseButton={false}
         withOverlay={false}
+        onInteractOutside={keepOpenThroughMenuClose}
         className={cn(
           'fixed z-50 flex flex-col gap-0 overflow-hidden p-0 shadow-lg',
           'inset-0 h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 rounded-none border-0',
@@ -560,7 +582,12 @@ export function SupportChatDialog({ open, onOpenChange }: SupportChatDialogProps
                     {messages.map((message, messageIndex) => {
                       const citations = (
                         (((message.metadata as { citations?: ChatCitation[] } | undefined)?.citations ?? []) as ChatCitation[]) || []
-                      ).map((citation) => normalizeSupportChatCitationForViewer(citation, session?.user ?? null));
+                      ).map((citation) =>
+                        normalizeSupportChatCitationForViewer(
+                          citation,
+                          session?.user ? { id: session.user.id, banned: session.user.banned, permissions } : null,
+                        ),
+                      );
                       const hasTextPart = message.parts.some((part) => part.type === 'text' && part.text.trim().length > 0);
                       const isLastMessage = messageIndex === messages.length - 1;
                       const reasoningFromModel = message.parts
@@ -632,7 +659,7 @@ export function SupportChatDialog({ open, onOpenChange }: SupportChatDialogProps
                         <SelectContent>
                           {documentationAudienceRoleValues.map((role) => (
                             <SelectItem key={role} value={role} className="text-xs">
-                              {role === 'public' ? t('audiencePublic') : role === Role.USER ? t('audienceUser') : t('audienceAdmin')}
+                              {role === 'public' ? t('audiencePublic') : role === BetterAuthRole.USER ? t('audienceUser') : t('audienceAdmin')}
                             </SelectItem>
                           ))}
                         </SelectContent>

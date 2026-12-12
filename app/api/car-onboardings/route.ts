@@ -1,13 +1,22 @@
+import { Permission } from '@/domain/permission.model';
 import type { NextRequest } from 'next/server';
 import { ZodError } from 'zod';
 import { createCarOnboarding } from '@/actions/car-onboarding/create';
 import { searchCarOnboardings } from '@/actions/car-onboarding/search';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
+import { CarOnboardingSimulationTakenError } from '@/actions/car-onboarding/car-onboarding-simulation-taken.error';
 import { carOnboardingCreateInputSchema } from '@/domain/car-onboarding.model';
 import { carOnboardingFilterSchema } from '@/domain/car-onboarding.filter';
-import { badRequestResponseFromZod, forbiddenResponse, isPrismaNotFoundError, notFoundResponse, safeParseRequestJson } from '@/api/utils';
+import {
+  badRequestResponseFromZod,
+  conflictResponse,
+  forbiddenResponse,
+  isPrismaNotFoundError,
+  notFoundResponse,
+  safeParseRequestJson,
+} from '@/api/utils';
 import { statusCodes } from '@/api/status-codes';
-import { withAdmin, withAuth } from '@/api/with-context';
+import { withAuth, withPermission } from '@/api/with-context';
 import { logger } from '@/lib/logger';
 
 const carOnboardingFilterInputFromSearchParams = (sp: URLSearchParams): Record<string, unknown> => ({
@@ -21,7 +30,7 @@ const carOnboardingFilterInputFromSearchParams = (sp: URLSearchParams): Record<s
   sortOrder: sp.get('sortOrder') ?? undefined,
 });
 
-export const GET = withAdmin(async (request: NextRequest) => {
+export const GET = withPermission(Permission.ADMIN, async (request: NextRequest) => {
   const filter = carOnboardingFilterSchema.safeParse(carOnboardingFilterInputFromSearchParams(request.nextUrl.searchParams));
   if (!filter.success) {
     return badRequestResponseFromZod(filter);
@@ -49,6 +58,9 @@ export const POST = withAuth(async (request: NextRequest, _context, session) => 
     }
     if (error instanceof CarOnboardingForbiddenError) {
       return forbiddenResponse(error.message);
+    }
+    if (error instanceof CarOnboardingSimulationTakenError) {
+      return conflictResponse(error.message);
     }
     if (isPrismaNotFoundError(error)) {
       return notFoundResponse();

@@ -1,0 +1,6 @@
+{
+  "urls": [
+    "https://www.vlaanderen.be/belastingen-en-begroting/vlaamse-belastingen/verkeersbelastingen/verkeersbelastingen-voor-personenwagens"
+  ],
+  "patterns": ["^git@", "\\.git$", "^https://mcp(-eu)?\\.posthog\\.com/mcp$", "^https?://(localhost|127\\.0\\.0\\.1)(:|/|$)", "ngrok"]
+}

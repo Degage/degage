@@ -113,4 +113,29 @@ describe('getPlaySessionCookie', () => {
     expect(result.cookieHeader).toBe('PLAY_SESSION=fresh');
     expect(dbPlayConnectorUpdateSession).toHaveBeenCalled();
   });
+
+  it('falls back to a default TTL when Play returns a session cookie without expiry', async () => {
+    vi.setSystemTime(new Date('2026-06-18T12:00:00.000Z'));
+    vi.mocked(dbPlayConnectorReadByUserId).mockResolvedValueOnce(
+      playConnectorRecord({
+        encryptedPassword: encryptPlayConnectorSecret('secret'),
+        encryptedSessionCookie: null,
+        sessionExpiresAt: null,
+      }),
+    );
+    vi.mocked(loginToPlay).mockResolvedValueOnce({
+      cookieHeader: 'PLAY_SESSION=session-only',
+      expiresAt: null,
+    });
+    vi.mocked(dbPlayConnectorUpdateSession).mockResolvedValueOnce(playConnectorRecord());
+
+    await getPlaySessionCookie('user-1');
+
+    expect(dbPlayConnectorUpdateSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'user-1',
+        sessionExpiresAt: new Date('2026-06-18T12:15:00.000Z'),
+      }),
+    );
+  });
 });

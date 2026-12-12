@@ -2,41 +2,27 @@
 
 import { useMemo } from 'react';
 
-import { Role, type UserWithRole } from '@/domain/role.model';
-import { hasAnyRole, hasRole, isAdmin } from '@/domain/role.utils';
+import { Permission, isPermission } from '@/domain/permission.model';
 
 import { authClient } from './auth';
 
-type Session = ReturnType<typeof authClient.useSession>['data'];
-
-const getUserFromSession = (session: Session): UserWithRole | null => {
-  if (!session?.user) return null;
-  return {
-    id: session.user.id,
-    role: session.user.role,
-    banned: session.user.banned,
-  };
+const permissionsFromSession = (session: ReturnType<typeof authClient.useSession>['data']): Permission[] => {
+  const raw = (session?.user as { permissions?: unknown } | undefined)?.permissions;
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((permission): permission is Permission => typeof permission === 'string' && isPermission(permission));
 };
 
-export const useRole = () => {
+export const useAccess = () => {
   const { data: session, isPending } = authClient.useSession();
-
-  const user = useMemo(() => getUserFromSession(session), [session]);
+  const permissions = useMemo(() => permissionsFromSession(session), [session]);
 
   return useMemo(
     () => ({
-      role: user?.role ?? null,
-      isAdmin: isAdmin(user),
-      isBanned: user?.banned ?? false,
+      permissions,
       isPending,
-      hasRole: (role: Role) => hasRole(user, role),
-      hasAnyRole: (roles: Role[]) => hasAnyRole(user, roles),
+      hasPermission: (permission: Permission) => permissions.includes(permission),
+      hasAnyPermission: permissions.length > 0,
     }),
-    [user, isPending],
+    [permissions, isPending],
   );
-};
-
-export const useIsAdmin = () => {
-  const { isAdmin, isPending } = useRole();
-  return { isAdmin, isPending };
 };

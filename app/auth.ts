@@ -1,24 +1,21 @@
 import { betterAuth } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { admin, jwt } from 'better-auth/plugins';
+import { admin, customSession, jwt } from 'better-auth/plugins';
 import { oauthProvider } from '@better-auth/oauth-provider';
 import { isMcpEnabled, mcpAudience, oauthProviderScopes } from '@/mcp/config';
 import { assertUserCanReceiveOAuthToken } from '@/mcp/auth-context';
 import { captureImmediate } from '@/integrations/posthog';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
-import { getPrismaClient } from './storage/utils';
+import { playConnectorAuth } from '@/auth-plugins/play-connector.plugin';
+import { setLocaleCookie, trackUserLoggedIn } from '@/auth-plugins/session-created';
+import { dbUserPermissionCodes } from './storage/user/access';
 import { dbUserGetLocale } from './storage/user/user.read';
 import { TemplatesEnum } from './domain/email-template.model';
 import { sendEmailByCode } from './actions/email-template/send';
+import { getPrismaClient } from './storage/utils';
 
 const prisma = getPrismaClient();
-
-function isAdminDomain(email: string | null | undefined): boolean {
-  if (!email) return false;
-  const domain = email.split('@')[1]?.toLowerCase();
-  return !!domain && (process.env.ADMIN_EMAIL_DOMAINS?.split(',') ?? []).includes(domain);
-}
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -69,6 +66,14 @@ export const auth = betterAuth({
   },
   plugins: [
     admin(),
+    customSession(async ({ user, session }) => {
+      const permissions = user?.id ? await dbUserPermissionCodes(user.id) : [];
+      return {
+        user: { ...user, permissions },
+        session,
+      };
+    }),
+    playConnectorAuth(),
     ...(isMcpEnabled()
       ? [
           jwt(),
@@ -98,16 +103,6 @@ export const auth = betterAuth({
           await captureImmediate(AnalyticsEvent.USER_SIGNED_UP, undefined, user.id);
         },
       },
-      update: {
-        after: async (user) => {
-          if (!user.emailVerified || user.role === 'admin') return;
-          if (!isAdminDomain(user.email)) return;
-          await prisma.user.update({
-            where: { id: user.id },
-            data: { role: 'admin' },
-          });
-        },
-      },
     },
   },
   hooks: {
@@ -124,21 +119,12 @@ export const auth = betterAuth({
       const userId = newSession?.user?.id;
 
       if (userId && (ctx.path.startsWith('/sign-in') || ctx.path.startsWith('/callback'))) {
-        await captureImmediate(AnalyticsEvent.USER_LOGGED_IN, { path: ctx.path }, userId);
+        await trackUserLoggedIn(ctx.path, userId);
       }
 
       // Set locale cookie after successful sign-in, sign-up, or OAuth callback
-      if (ctx.path.startsWith('/sign-in') || ctx.path.startsWith('/sign-up') || ctx.path.startsWith('/callback')) {
-        if (userId) {
-          const locale = await dbUserGetLocale(userId);
-          if (locale) {
-            ctx.setCookie('locale', locale, {
-              path: '/',
-              maxAge: 60 * 60 * 24 * 365,
-              sameSite: 'lax',
-            });
-          }
-        }
+      if (userId && (ctx.path.startsWith('/sign-in') || ctx.path.startsWith('/sign-up') || ctx.path.startsWith('/callback'))) {
+        await setLocaleCookie(ctx, userId);
       }
     }),
   },

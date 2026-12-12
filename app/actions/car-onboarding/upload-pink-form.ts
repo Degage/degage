@@ -1,5 +1,7 @@
+import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import { Permission } from '@/domain/permission.model';
 import { DocumentType, assertRegistrationCertificateUpload } from '@/domain/document.model';
-import type { UserWithRole } from '@/domain/role.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { analyzePinkForm } from '@/actions/document/analyze-pink-form';
 import { createDocumentWithUpload } from '@/actions/document/create-with-upload';
 import { DocumentNotRecognizedError } from '@/actions/document/document-not-recognized.error';
@@ -9,6 +11,7 @@ import {
   assertCarOnboardingNotLocked,
   assertCarOnboardingPartialUpdateAllowed,
 } from '@/actions/car-onboarding/preparation';
+import { notifyCarOnboardingPinkFormUploaded } from '@/actions/car-onboarding/notify-notification-emails';
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
 import { saveCarOnboardingWithPreparationCheck } from '@/actions/car-onboarding/save-with-preparation';
 
@@ -21,9 +24,9 @@ export type PinkFormUploadFile = {
 
 export const uploadCarOnboardingPinkForm = async (id: string, file: PinkFormUploadFile, user: UserWithRole): Promise<void> => {
   const existing = await readCarOnboarding(id);
-  assertCarOnboardingPartialUpdateAllowed(existing, user);
+  await assertCarOnboardingPartialUpdateAllowed(existing, user);
   assertCarOnboardingNotLocked(existing);
-  assertCarOnboardingNotConfirmedForOwner(existing, user);
+  await assertCarOnboardingNotConfirmedForOwner(existing, user);
   assertRegistrationCertificateUpload(file.contentType, file.sizeBytes);
 
   const analysis = await analyzePinkForm({ body: file.body, contentType: file.contentType });
@@ -41,6 +44,9 @@ export const uploadCarOnboardingPinkForm = async (id: string, file: PinkFormUplo
       sizeBytes: file.sizeBytes,
       body: file.body,
     });
+    if (!(await callerHasPermission(user, Permission.ADMIN))) {
+      await notifyCarOnboardingPinkFormUploaded(existing);
+    }
     return;
   }
 
@@ -52,8 +58,12 @@ export const uploadCarOnboardingPinkForm = async (id: string, file: PinkFormUplo
     body: file.body,
   });
 
-  await saveCarOnboardingWithPreparationCheck({
+  const saved = await saveCarOnboardingWithPreparationCheck({
     ...existing,
     pinkForm: { id: created.id! },
   });
+
+  if (!(await callerHasPermission(user, Permission.ADMIN))) {
+    await notifyCarOnboardingPinkFormUploaded(saved);
+  }
 };

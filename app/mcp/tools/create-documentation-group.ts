@@ -2,6 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { createDocumentationGroup } from '@/actions/documentation-group/create';
 import { withRequestContext } from '@/context/request-context';
 import { defaultUILocale, getContentLocale } from '@/i18n/locales';
+import { Permission } from '@/domain/permission.model';
 import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
 import { documentationGroupCreateBodySchema, documentationGroupCreateMcpInputSchema } from '@/mcp/tools/documentation-group-input-schemas';
 
@@ -25,7 +26,7 @@ export const registerCreateDocumentationGroupTool = (
         };
       }
 
-      const gate = canUseMcpTools(ctx, requiredScope, true);
+      const gate = canUseMcpTools(ctx, requiredScope, Permission.ADMIN);
       if (!gate.ok) {
         return {
           content: [{ type: 'text' as const, text: mcpToolGateErrorMessage(gate.reason) }],

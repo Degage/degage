@@ -1,6 +1,6 @@
 'use client';
 
-import { filterGrantableScopes, grantableMcpScopesForRole, mcpOidcScopes } from '@/mcp/config';
+import { filterGrantableScopes, grantableMcpScopesForPermissions, mcpOidcScopes } from '@/mcp/config';
 
 const parseSignedQuery = (search: string): string | undefined => {
   const params = new URLSearchParams(search);
@@ -38,12 +38,12 @@ export const hasOAuthQueryInUrl = (): boolean => {
   return new URLSearchParams(window.location.search).has('sig');
 };
 
-export const filterConsentScopes = (scopeParam: string | null, role: string | null | undefined): string => {
+export const filterConsentScopes = (scopeParam: string | null, permissions: readonly string[] | null | undefined): string => {
   const requested = scopeParam?.split(/\s+/).filter(Boolean) ?? [];
   const oidc = [...mcpOidcScopes];
-  const mcpScopes = filterGrantableScopes(requested, role);
+  const mcpScopes = filterGrantableScopes(requested, permissions);
   const merged = [...new Set([...oidc, ...mcpScopes.filter((scope) => requested.includes(scope))])];
-  const grantableMcp = grantableMcpScopesForRole(role);
+  const grantableMcp = grantableMcpScopesForPermissions(permissions);
   for (const scope of requested) {
     if (scope.startsWith('mcp:') && grantableMcp.includes(scope) && !merged.includes(scope)) {
       merged.push(scope);

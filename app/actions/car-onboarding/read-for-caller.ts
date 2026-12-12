@@ -4,7 +4,7 @@ import { readCarOnboarding } from '@/actions/car-onboarding/read';
 
 export const readCarOnboardingForCaller = async (id: string, caller: Parameters<typeof assertCarOnboardingPartialUpdateAllowed>[1]) => {
   const onboarding = await readCarOnboarding(id);
-  assertCarOnboardingPartialUpdateAllowed(onboarding, caller);
+  await assertCarOnboardingPartialUpdateAllowed(onboarding, caller);
   return onboarding;
 };
 

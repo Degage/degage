@@ -7,7 +7,7 @@ import type { InspectionCertificateUploadFile } from '@/actions/car-onboarding/u
 import { forbiddenResponse, isPrismaNotFoundError, noContentResponse, notFoundResponse } from '@/api/utils';
 import { statusCodes } from '@/api/status-codes';
 import { logger } from '@/lib/logger';
-import type { UserWithRole } from '@/domain/role.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 
 const parseUploadFile = async (request: NextRequest): Promise<InspectionCertificateUploadFile | Response> => {
   const formData = await request.formData();

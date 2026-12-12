@@ -1,4 +1,5 @@
-import { roleValues } from '@/domain/role.model';
+import { Permission } from '@/domain/permission.model';
+import { betterAuthRoleValues } from '@/domain/better-auth-role.model';
 
 export const isMcpEnabled = (): boolean => process.env.MCP_ENABLED === 'true';
 
@@ -16,20 +17,21 @@ export const mcpServerName = 'deg-mcp';
 
 export const mcpRoleScope = (role: string): `mcp:${string}` => `mcp:${role}`;
 
-export const mcpRoleScopes = roleValues.map(mcpRoleScope);
+export const mcpRoleScopes = betterAuthRoleValues.map(mcpRoleScope);
 
 export const mcpOidcScopes = ['openid', 'profile', 'email', 'offline_access'] as const;
 
 export const oauthProviderScopes = [...mcpOidcScopes, ...mcpRoleScopes];
 
-export const grantableMcpScopesForRole = (role: string | null | undefined): string[] => {
-  if (role === 'admin') {
-    return [mcpRoleScope('user'), mcpRoleScope('admin')];
+export const grantableMcpScopesForPermissions = (permissions: readonly string[] | null | undefined): string[] => {
+  const scopes = [mcpRoleScope('user')];
+  if (permissions?.includes(Permission.ADMIN)) {
+    scopes.push(mcpRoleScope('admin'));
   }
-  return [mcpRoleScope('user')];
+  return scopes;
 };
 
-export const filterGrantableScopes = (requestedScopes: string[], role: string | null | undefined): string[] => {
-  const grantableMcp = new Set(grantableMcpScopesForRole(role));
+export const filterGrantableScopes = (requestedScopes: string[], permissions: readonly string[] | null | undefined): string[] => {
+  const grantableMcp = new Set(grantableMcpScopesForPermissions(permissions));
   return requestedScopes.filter((scope) => !scope.startsWith('mcp:') || grantableMcp.has(scope));
 };

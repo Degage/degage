@@ -28,7 +28,6 @@ All unauthenticated marketing and self-service surfaces share one shell:
 | Layout utilities | `app/app/components/public/public-layout.ts`        | Container widths, section spacing                         |
 | Header           | `app/app/components/public/public-header.tsx`       | Fixed, logo image, language switcher, sign-in / user menu |
 | Shell            | `app/app/components/public/public-shell.tsx`        | Wraps header + main; use on FAQ, simulation, etc.         |
-| Login dialog     | `app/app/components/public/public-login-dialog.tsx` | Guest sign-in entry points                                |
 
 **Used on:** landing (`/app`), FAQ (`/app/faq/*`), public simulation (`/app/simulation`).
 
@@ -47,9 +46,15 @@ All unauthenticated marketing and self-service surfaces share one shell:
 - **Fixed** to the top; content scrolls underneath.
 - **At rest:** transparent background, no border.
 - **Scrolled (>8px):** `stone-50` at 90% opacity, backdrop blur, bottom border `stone-200/80`.
-- **Logo:** `/landing/logo.png`, links to `/app`, height `h-7` / `sm:h-8`.
-- **Actions (right):** language switcher; guests get a **rounded-full** primary “Sign in” button; signed-in users get `UserMenu`.
 - **Main offset:** `pt-14 sm:pt-16` on `<main>` (`publicMainPadTop`) so content clears the header.
+
+### Areas
+
+| Area           | Who                       | What opens                                                                                                                               |
+| -------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard      | Everyone signed in        | Public header and the dashboard                                                                                                          |
+| Volunteer area | Volunteer or admin access | Public header and a page with the title and a note on what is coming.                                                                    |
+| Admin          | Admin access              | Admin sidebar, starting with back to the dashboard and a note that ⌘K searches. The same switcher sits on the right of the admin header. |
 
 ### Brand palette (logo-aligned greens)
 

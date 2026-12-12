@@ -1,0 +1,14 @@
+---
+roles:
+  - user
+---
+
+# My reservations
+
+Your next reservation appears above the date picker. Open **My reservations** to see current and upcoming reservations and whether each request
+is pending or accepted.
+
+Use the phone icon to call the owner or the envelope to email the car. Select the next reservation tile to open My reservations.
+
+The search calendar shows your pending and accepted reservations on the days they overlap, including the day before and after your search. Each
+car has one row. Your reservations appear in teal on that row.

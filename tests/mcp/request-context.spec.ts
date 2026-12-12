@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { Role } from '@/domain/role.model';
 import { getMcpAuthContext, mcpContextFromAuthExtra, runWithMcpAuthContext } from '@/mcp/request-context';
 
 describe('mcp request context', () => {
@@ -10,9 +9,9 @@ describe('mcp request context', () => {
   it('stores context for the synchronous callback', () => {
     const ctx = {
       userId: 'user-1',
-      role: Role.USER,
       emailVerified: true,
       banned: false,
+      permissions: [],
       scopes: ['mcp:user'],
       clientId: 'client-1',
     };
@@ -25,9 +24,9 @@ describe('mcp request context', () => {
   it('propagates context through awaited work started inside runWithMcpAuthContext', async () => {
     const ctx = {
       userId: 'user-1',
-      role: Role.USER,
       emailVerified: true,
       banned: false,
+      permissions: [],
       scopes: ['mcp:user'],
       clientId: 'client-1',
     };
@@ -41,9 +40,9 @@ describe('mcp request context', () => {
   it('extracts mcpContext from auth extra', () => {
     const ctx = {
       userId: 'user-1',
-      role: Role.USER,
       emailVerified: true,
       banned: false,
+      permissions: [],
       scopes: ['mcp:user'],
       clientId: 'client-1',
     };

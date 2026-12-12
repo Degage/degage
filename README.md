@@ -236,7 +236,6 @@ Copy `.env.example` to `.env` and fill in your values. The app loads `.env` loca
 | GOOGLE_CLIENT_ID                  | Google OAuth client ID (required for Google auth).                                                                                                                                                                                   |
 | GOOGLE_CLIENT_SECRET              | Google OAuth client secret (required for Google auth).                                                                                                                                                                               |
 | AI_GATEWAY_API_KEY                | Vercel AI Gateway key (`vck_…`) for Gemini chat, document reading, price estimates, and documentation embeddings.                                                                                                                    |
-| ADMIN_EMAIL_DOMAINS               | Comma-separated email domains allowed for admin users.                                                                                                                                                                               |
 | RESEND_API_KEY                    | API key for transactional emails sent by auth flows.                                                                                                                                                                                 |
 | RESEND_FROM                       | Sender address used by Resend (for auth and support replies).                                                                                                                                                                        |
 | BOT_SUPPORT_MAIL                  | Inbound support mailbox address handled by the webhook.                                                                                                                                                                              |
@@ -265,7 +264,7 @@ ShadCn is used to build a compent library in this codebase. The [manual instruct
 
 ### URL Validation
 
-All external URLs referenced in the README.md are automatically validated in CI/CD. The validation ensures that all links are accessible and will fail the CI/CD pipeline if any URLs are broken or inaccessible.
+All external URLs referenced in the README.md are automatically validated in CI/CD. The validation ensures that all links are accessible and will fail the CI/CD pipeline if any URLs are broken or inaccessible. URLs listed in `scripts/validate-docs.excludes.json` are skipped.
 
 To validate URLs locally:
 
@@ -341,6 +340,7 @@ This log explains why packages were installed.
 | Faceted Filter                                  | cmdk (shadcn command component)                                                                        |
 | Internationalization                            | next-intl                                                                                              |
 | ShadCN Calendar / Date picker                   | react-day-picker, date-fns                                                                             |
+| Time zones for date-fns                         | @date-fns/tz                                                                                           |
 | GCS object storage for documents                | @google-cloud/storage                                                                                  |
 | Google Sheets API (service account)             | @googleapis/sheets, google-auth-library                                                                |
 | AI SDK (chat, documents, estimates, embeddings) | ai, @ai-sdk/google, @ai-sdk/react                                                                      |

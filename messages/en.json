@@ -1,6 +1,7 @@
 {
   "language": {
     "label": "Language",
+    "change": "Change language",
     "updateFailed": "Failed to update language",
     "nonDefaultLocaleNotice": "This page is available in {language}, but the Dégage services and community are mostly in Dutch."
   },
@@ -10,6 +11,22 @@
     "search": "Search…",
     "noResults": "No results.",
     "loading": "Loading…"
+  },
+  "apps": {
+    "menu": "Switch app",
+    "regular": {
+      "label": "Dashboard",
+      "description": "Home, help and your account"
+    },
+    "volunteer": {
+      "label": "Volunteer area",
+      "description": "For volunteers",
+      "subtitle": "Volunteer tools will show up here."
+    },
+    "admin": {
+      "label": "Admin",
+      "description": "Staff tools"
+    }
   },
   "previewEnvironment": {
     "message": "You are on the test environment. This is not the live site.",
@@ -131,6 +148,7 @@
     "avatar": "Avatar",
     "avatarDescription": "Click on the avatar to upload a custom one from your files.",
     "settings": "Settings",
+    "profile": "Profile",
     "accountTabProfile": "Profile",
     "accountTabPassword": "Password",
     "accountTabSignIn": "Sign-in methods",
@@ -179,7 +197,7 @@
     "emailOtp": "Sign in with a code",
     "emailOtpLink": "Sign in with a code",
     "onboardingNoticeTitle": "You are signing in to owner onboarding",
-    "onboardingNoticeBody": "This app is for enrolling your car with Dégage—not for booking shared cars or your member account. Use <degapp>Degapp</degapp> for that instead.",
+    "onboardingNoticeBody": "Already a Dégage member? Sign in with your <degapp>Degapp</degapp> email and password. Booking shared cars still happens on Degapp.",
     "oauthConsent": {
       "title": "Authorize application",
       "description": "An application is requesting access to your account.",
@@ -189,20 +207,21 @@
       "accept": "Allow",
       "deny": "Deny",
       "error": "Authorization failed. Please try again."
-    }
+    },
+    "playEmailAlreadyLinked": "This email is already in use. Sign in instead."
   },
   "admin": {
     "menu": "Admin",
     "sidebar": {
-      "backToApp": "Back to App",
+      "backToApp": "Back to dashboard",
       "administration": "Administration",
       "panel": "Admin Panel",
-      "underConstruction": "Under Construction",
       "settings": "Settings",
       "coreSettings": "Core",
       "carSettings": "Car",
       "simulation": "Simulation",
-      "geoSettings": "Geo"
+      "geoSettings": "Geo",
+      "searchHint": "Press <kbd>{shortcut}</kbd> to search"
     },
     "command": {
       "title": "Command palette",
@@ -322,7 +341,11 @@
         "simulation-results-support": "Simulation results (support)",
         "simulation-manual-review-email": "Simulation manual review",
         "simulation-manual-review-support": "Simulation manual review (support)",
-        "car-onboarding-preparation-nudge-email": "Car onboarding preparation reminder"
+        "car-onboarding-preparation-nudge-email": "Car onboarding preparation reminder",
+        "car-onboarding-pink-form-uploaded-notification": "Car onboarding pink form uploaded (notification)",
+        "car-onboarding-car-value-counter-notification": "Car onboarding car value counter (notification)",
+        "car-onboarding-created-email": "Car onboarding created",
+        "car-onboarding-created-notification": "Car onboarding created (notification)"
       },
       "actions": {
         "openMenu": "Open menu",
@@ -2117,7 +2140,8 @@
       "columns": {
         "name": "Name",
         "email": "Email",
-        "role": "Role",
+        "superAdmin": "Super Admin",
+        "roles": "Roles",
         "language": "Language",
         "verified": "Email Verified",
         "status": "Status",
@@ -2143,15 +2167,54 @@
         "help": {
           "name": "Display name shown in the app.",
           "email": "Sign-in email. This cannot be changed here.",
-          "role": "Admins can access the admin area. Set to Admin to grant access.",
+          "role": "Roles decide whether this person can use the admin area. Assigning roles requires the admin permission.",
           "language": "Language used for the app and emails.",
           "verified": "Whether the user has confirmed their email address.",
           "status": "Banned users cannot sign in.",
           "banReason": "Optional reason stored with the ban."
-        }
+        },
+        "rolesPlaceholder": "Select roles"
       },
       "errors": {
-        "lastAdmin": "There must be at least one admin. Promote another user first."
+        "lastAdmin": "There must be at least one administrator. Assign the administrator role to someone else first."
+      }
+    },
+    "roles": {
+      "title": "Roles",
+      "searchPlaceholder": "Search roles...",
+      "tryAgain": "Try again",
+      "system": "Built-in",
+      "columns": {
+        "name": "Name",
+        "code": "Code",
+        "description": "Description",
+        "created": "Created",
+        "updated": "Updated"
+      },
+      "actions": {
+        "openMenu": "Open menu",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "delete": {
+        "title": "Delete role",
+        "description": "Delete {name}? People with this role lose its permissions.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "success": "Role deleted.",
+        "error": "Failed to delete the role."
+      },
+      "form": {
+        "name": "Name",
+        "description": "Description",
+        "permissions": "Permissions"
+      },
+      "permissions": {
+        "admin": "Admin",
+        "volunteer": "Volunteer"
+      },
+      "errors": {
+        "systemRole": "A built-in role cannot be deleted, and its permissions cannot be changed."
       }
     },
     "documentation": {
@@ -2759,6 +2822,18 @@
     "bevestiging": {
       "title": "Your simulation is ready",
       "body": "Leave your details and we'll send you a summary.",
+      "startTitle": "Ready to get started?",
+      "startBody": "Your car qualifies, so you can start onboarding now. Book an info session and fill in your car details. This is not a final approval: Dégage still reviews your car before it joins the fleet.",
+      "logInToStart": "Log in to get started",
+      "getStarted": "Get started!",
+      "confirmTitle": "Start onboarding?",
+      "confirmBody": "This starts the real onboarding for this car. You can book an info session and enter your car details. Final approval still depends on our review.",
+      "confirmStart": "Get started",
+      "confirmCancel": "Cancel",
+      "starting": "Starting…",
+      "startError": "Could not start onboarding. Please try again.",
+      "continueOnboarding": "Continue your onboarding",
+      "taken": "This simulation already has an onboarding.",
       "emailLabel": "Email address",
       "emailPlaceholder": "you@email.com",
       "isMemberLabel": "Are you already a Dégage member?",
@@ -2827,22 +2902,45 @@
       "startNewCta": "Start a new simulation →"
     }
   },
+  "carSharingPage": {
+    "reservations": {
+      "callOwner": "Call owner",
+      "emailCar": "Email {car}",
+      "owner": "Owner",
+      "remarks": "Remarks",
+      "detailsUnavailable": "Some reservation details could not be loaded.",
+      "previousPage": "Previous",
+      "nextPage": "Next",
+      "title": "My reservations",
+      "next": "Next reservation",
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "loading": "Loading reservations…",
+      "empty": "You have no upcoming reservations.",
+      "error": "Your reservations could not be loaded.",
+      "retry": "Try again"
+    },
+    "title": "Car sharing",
+    "intro": "Pick a period. Your favourites and the nearest cars appear here, with their availability for that window.",
+    "seats": "{count} seats",
+    "doors": "{count} doors",
+    "from": "From",
+    "until": "Until",
+    "search": "Show cars",
+    "searching": "Looking for cars…",
+    "empty": "No nearby cars were found.",
+    "error": "The search did not go through. Try again.",
+    "distance": "{distance} km",
+    "favourite": "Favourite",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "weekLoading": "Loading the week…",
+    "weekUnavailable": "The week view is not available yet.",
+    "reserved": "Reserved",
+    "searched": "Searched period"
+  },
   "landing": {
     "brand": "Dégage!",
-    "header": {
-      "loginDialog": {
-        "title": "Sign in",
-        "degapp": {
-          "title": "Degapp",
-          "badge": "Most people",
-          "description": "Book shared cars, manage reservations, and use your member account as a borrower or owner."
-        },
-        "onboarding": {
-          "title": "New owner onboarding",
-          "description": "Continue enrolling your car with Dégage. Follow your application and upload documents."
-        }
-      }
-    },
     "hero": {
       "badge": "Community supported mobility",
       "title": "Share your car, share the costs",
@@ -2961,6 +3059,13 @@
         "title": "Admin",
         "description": "Manage users and reference data.",
         "cta": "Go to admin →"
+      },
+      "carSharing": {
+        "title": "Car sharing",
+        "description": "This is the new place to find a shared car. Search is not here yet.",
+        "cta": "Open car sharing →",
+        "connect": "Connect Degapp →",
+        "loadError": "The Degapp connection could not be loaded."
       }
     },
     "playConnector": {
@@ -2982,6 +3087,22 @@
         "registrations": "Registrations",
         "host": "Host"
       }
+    },
+    "playNudge": {
+      "title": "Link your Degapp account",
+      "description": "Connect your Degapp account so this app can use your member details and sign you in with one password.",
+      "cta": "Link Degapp →"
+    },
+    "degappLegacy": {
+      "title": "Deel je auto does a few things for now",
+      "description": "Your Degapp account is linked. Here you can:",
+      "canDo": {
+        "simulation": "check whether your car can join with a simulation",
+        "onboarding": "enroll your car with Dégage and follow up your application",
+        "help": "find answers in the help center"
+      },
+      "elsewhere": "Booking shared cars, managing reservations and your member account still happen on Degapp.",
+      "cta": "Go to Degapp"
     }
   },
   "chat": {
@@ -3036,7 +3157,8 @@
     "loadFailed": "Could not load Degapp connection status.",
     "failingTitle": "Connection failing",
     "failingDescription": "Recent login attempts failed. Wait a moment, then reconnect with your Degapp credentials.",
-    "sessionValidUntil": "Session cached until {date}"
+    "sessionValidUntil": "Session cached until {date}",
+    "emailAlreadyLinked": "This Degapp account is already linked to another account."
   },
   "carOnboardingPublic": {
     "eyebrow": "Car onboarding",
@@ -3370,6 +3492,35 @@
     "table": {
       "property": "Property",
       "description": "Description"
+    }
+  },
+  "degappConnect": {
+    "degappLabel": "Degapp",
+    "thisAppLabel": "Deel je auto",
+    "title": "Link Degapp to this app",
+    "intro": "Degapp is the Dégage member platform you already use. Linking it lets this app work with your existing member account.",
+    "benefits": {
+      "signIn": "Sign in here with your Degapp email and password.",
+      "data": "Your member details and infosessions are picked up automatically.",
+      "secure": "Your Degapp password is stored encrypted and only used for actions you start."
+    },
+    "formTitle": "Your Degapp login",
+    "formDescription": "Enter the email and password you use on Degapp.",
+    "failingDescription": "Your Degapp connection stopped working. Enter your current Degapp password to link it again.",
+    "connectedAs": "Linked to Degapp as {email}",
+    "continue": "Continue →",
+    "noAccount": "I don't have a Degapp account",
+    "loadError": "The Degapp connection could not be loaded. Try again later.",
+    "noAccountPage": {
+      "title": "You need a Degapp account first",
+      "intro": "For now, Dégage memberships start on Degapp. Create your account there, then come back to link it.",
+      "steps": {
+        "signUp": "Sign up on degapp.be.",
+        "wait": "Complete your Degapp registration.",
+        "comeBack": "Come back here and link your Degapp account."
+      },
+      "signUpCta": "Sign up on degapp.be",
+      "back": "I have a Degapp account"
     }
   }
 }

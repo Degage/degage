@@ -7,6 +7,12 @@ export const STEP_RESULT = 1;
 export const STEP_COST_SCENARIOS = 2;
 export const STEP_CONFIRMATION = 3;
 
+export const SIMULATION_CONFIRMATION_STEP_PARAM = 'step';
+export const SIMULATION_CONFIRMATION_STEP_VALUE = 'confirmation';
+
+export const simulationConfirmationPath = (simulationId: string): string =>
+  `/app/simulation/${simulationId}?${SIMULATION_CONFIRMATION_STEP_PARAM}=${SIMULATION_CONFIRMATION_STEP_VALUE}`;
+
 export const NUMBERED_STEP_TOTAL = 4;
 
 export const COST_SCENARIO_PEOPLE_BY_INDEX = [8, 14, 20] as const;

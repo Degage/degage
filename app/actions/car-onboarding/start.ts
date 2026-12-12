@@ -1,13 +1,14 @@
+import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import { Permission } from '@/domain/permission.model';
 import { CarOnboardingInPreparationStatus } from '@/domain/car-onboarding.model';
-import type { UserWithRole } from '@/domain/role.model';
-import { isAdmin } from '@/domain/role.utils';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
 import { assertCarOnboardingPreparationReady } from '@/actions/car-onboarding/preparation';
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
 import { dbCarOnboardingUpdate } from '@/storage/car-onboarding/car-onboarding.update';
 
 export const startCarOnboarding = async (id: string, caller: UserWithRole): Promise<void> => {
-  if (!isAdmin(caller)) {
+  if (!(await callerHasPermission(caller, Permission.ADMIN))) {
     throw new CarOnboardingForbiddenError();
   }
 

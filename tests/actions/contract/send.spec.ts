@@ -59,6 +59,7 @@ describe('sendContract', () => {
       image: null,
       locale: 'en',
       role: null,
+      roles: [],
       banned: false,
       banReason: null,
       banExpires: null,

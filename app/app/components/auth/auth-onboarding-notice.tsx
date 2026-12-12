@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-const DEGAPP_URL = 'https://degapp.be/';
+import { DEGAPP_URL } from '@/app/degapp-connect/paths';
 
 export function AuthOnboardingNotice() {
   const t = useTranslations('auth');

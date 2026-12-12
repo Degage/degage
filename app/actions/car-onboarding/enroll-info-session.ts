@@ -3,7 +3,7 @@ import {
   carOnboardingInfoSessionEnrollInputSchema,
   isPlayConnectorSectionComplete,
 } from '@/domain/car-onboarding.model';
-import type { UserWithRole } from '@/domain/role.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import {
   assertCarOnboardingNotConfirmedForOwner,
   assertCarOnboardingNotLocked,
@@ -17,9 +17,9 @@ import { playConnectorEnrollInfosession } from '@/play-connector/infosession';
 
 export const enrollCarOnboardingInfoSession = async (id: string, body: unknown, user: UserWithRole): Promise<void> => {
   const existing = await readCarOnboarding(id);
-  assertCarOnboardingPartialUpdateAllowed(existing, user);
+  await assertCarOnboardingPartialUpdateAllowed(existing, user);
   assertCarOnboardingNotLocked(existing);
-  assertCarOnboardingNotConfirmedForOwner(existing, user);
+  await assertCarOnboardingNotConfirmedForOwner(existing, user);
   assertInfoSessionStatusIsTodo(existing);
 
   if (!isPlayConnectorSectionComplete(existing)) {

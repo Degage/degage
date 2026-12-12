@@ -19,7 +19,9 @@ export function OAuthConsentForm() {
 
   const clientId = searchParams.get('client_id');
   const scopeParam = searchParams.get('scope');
-  const scopes = filterConsentScopes(scopeParam, session?.user?.role).split(/\s+/).filter(Boolean);
+  const scopes = filterConsentScopes(scopeParam, (session?.user as { permissions?: string[] } | undefined)?.permissions)
+    .split(/\s+/)
+    .filter(Boolean);
 
   const onAccept = async () => {
     setLoading(true);

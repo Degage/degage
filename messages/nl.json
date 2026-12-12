@@ -1,6 +1,7 @@
 {
   "language": {
     "label": "Taal",
+    "change": "Taal wijzigen",
     "updateFailed": "Taal bijwerken mislukt",
     "nonDefaultLocaleNotice": "Deze pagina is beschikbaar in {language}, maar de Dégage-diensten en -community zijn voornamelijk in het Nederlands."
   },
@@ -10,6 +11,22 @@
     "search": "Zoeken…",
     "noResults": "Geen resultaten.",
     "loading": "Laden…"
+  },
+  "apps": {
+    "menu": "Wissel van app",
+    "regular": {
+      "label": "Dashboard",
+      "description": "Start, hulp en je account"
+    },
+    "volunteer": {
+      "label": "Vrijwilligers",
+      "description": "Voor vrijwilligers",
+      "subtitle": "Tools voor vrijwilligers verschijnen hier."
+    },
+    "admin": {
+      "label": "Beheer",
+      "description": "Voor medewerkers"
+    }
   },
   "previewEnvironment": {
     "message": "Je zit op de testomgeving. Dit is niet de echte site.",
@@ -131,6 +148,7 @@
     "avatar": "Avatar",
     "avatarDescription": "Klik op de avatar om een aangepaste afbeelding te uploaden.",
     "settings": "Instellingen",
+    "profile": "Profiel",
     "accountTabProfile": "Profiel",
     "accountTabPassword": "Wachtwoord",
     "accountTabSignIn": "Inlogmethoden",
@@ -179,7 +197,7 @@
     "emailOtp": "Inloggen met een code",
     "emailOtpLink": "Inloggen met een code",
     "onboardingNoticeTitle": "Je logt in op het instapportaal voor eigenaars",
-    "onboardingNoticeBody": "Op deze pagina kan je een nieuwe auto toevoegen aan de Dégage-vloot. Om een wagen te reserveren of je ledenaccount te beheren, ga je naar <degapp>Degapp</degapp>.",
+    "onboardingNoticeBody": "Al lid van Dégage? Log in met het e-mailadres en wachtwoord van je <degapp>Degapp</degapp>-account. Een wagen reserveren doe je nog altijd op Degapp.",
     "oauthConsent": {
       "title": "Applicatie autoriseren",
       "description": "Een applicatie vraagt toegang tot je account.",
@@ -189,20 +207,21 @@
       "accept": "Toestaan",
       "deny": "Weigeren",
       "error": "Autorisatie mislukt. Probeer opnieuw."
-    }
+    },
+    "playEmailAlreadyLinked": "Dit e-mailadres is al in gebruik. Log in plaats daarvan in."
   },
   "admin": {
     "menu": "Admin",
     "sidebar": {
-      "backToApp": "Terug naar app",
+      "backToApp": "Terug naar dashboard",
       "administration": "Administratie",
       "panel": "Beheerpaneel",
-      "underConstruction": "In aanbouw",
       "settings": "Instellingen",
       "coreSettings": "Kern",
       "carSettings": "Auto",
       "simulation": "Simulaties",
-      "geoSettings": "Geo"
+      "geoSettings": "Geo",
+      "searchHint": "Druk op <kbd>{shortcut}</kbd> om te zoeken"
     },
     "command": {
       "title": "Commandopalet",
@@ -322,7 +341,11 @@
         "simulation-results-support": "Simulatieresultaten (support)",
         "simulation-manual-review-email": "Simulatie manuele review",
         "simulation-manual-review-support": "Simulatie manuele review (support)",
-        "car-onboarding-preparation-nudge-email": "Herinnering voorbereiding wagenonboarding"
+        "car-onboarding-preparation-nudge-email": "Herinnering voorbereiding wagenonboarding",
+        "car-onboarding-pink-form-uploaded-notification": "Wagenonboarding roze formulier geüpload (notificatie)",
+        "car-onboarding-car-value-counter-notification": "Wagenonboarding tegenvoorstel waarde (notificatie)",
+        "car-onboarding-created-email": "Wagenonboarding aangemaakt",
+        "car-onboarding-created-notification": "Wagenonboarding aangemaakt (notificatie)"
       },
       "actions": {
         "openMenu": "Menu openen",
@@ -2117,7 +2140,8 @@
       "columns": {
         "name": "Naam",
         "email": "E-mail",
-        "role": "Rol",
+        "superAdmin": "Superadmin",
+        "roles": "Rollen",
         "language": "Taal",
         "verified": "Email geverifieerd",
         "status": "Status",
@@ -2143,15 +2167,54 @@
         "help": {
           "name": "Weergavenaam in de app.",
           "email": "E-mailadres om in te loggen. Dit kan hier niet worden gewijzigd.",
-          "role": "Admins hebben toegang tot de adminzone. Kies Admin om toegang te geven.",
+          "role": "Rollen bepalen of deze persoon de adminzone mag gebruiken. Rollen toewijzen vereist het adminrecht.",
           "language": "Taal voor de app en e-mails.",
           "verified": "Of de gebruiker het e-mailadres heeft bevestigd.",
           "status": "Geblokkeerde gebruikers kunnen niet inloggen.",
           "banReason": "Optionele reden die bij de blokkering wordt bewaard."
-        }
+        },
+        "rolesPlaceholder": "Rollen kiezen"
       },
       "errors": {
-        "lastAdmin": "Er moet minstens één admin overblijven. Promoveer eerst een andere gebruiker."
+        "lastAdmin": "Er moet minstens één administrator overblijven. Wijs de administratorrol eerst aan iemand anders toe."
+      }
+    },
+    "roles": {
+      "title": "Rollen",
+      "searchPlaceholder": "Rollen zoeken...",
+      "tryAgain": "Opnieuw proberen",
+      "system": "Ingebouwd",
+      "columns": {
+        "name": "Naam",
+        "code": "Code",
+        "description": "Beschrijving",
+        "created": "Aangemaakt",
+        "updated": "Bijgewerkt"
+      },
+      "actions": {
+        "openMenu": "Menu openen",
+        "edit": "Bewerken",
+        "delete": "Verwijderen"
+      },
+      "delete": {
+        "title": "Rol verwijderen",
+        "description": "{name} verwijderen? Mensen met deze rol verliezen de bijbehorende rechten.",
+        "confirm": "Verwijderen",
+        "cancel": "Annuleren",
+        "success": "Rol verwijderd.",
+        "error": "De rol verwijderen is mislukt."
+      },
+      "form": {
+        "name": "Naam",
+        "description": "Beschrijving",
+        "permissions": "Rechten"
+      },
+      "permissions": {
+        "admin": "Admin",
+        "volunteer": "Vrijwilliger"
+      },
+      "errors": {
+        "systemRole": "Een ingebouwde rol kan niet worden verwijderd en zijn rechten kunnen niet worden gewijzigd."
       }
     },
     "documentation": {
@@ -2759,6 +2822,18 @@
     "bevestiging": {
       "title": "Je simulatie is klaar",
       "body": "Laat je e-mailadres hieronder achter. We sturen je een samenvatting en meer uitleg over hoe je je wagen aan onze vloot kan toevoegen. ",
+      "startTitle": "Klaar om te starten?",
+      "startBody": "Je wagen komt in aanmerking, dus je kan de onboarding nu starten. Schrijf je in voor een infosessie en vul de gegevens van je wagen in. Dit is nog geen definitieve goedkeuring: Dégage bekijkt je wagen nog voor hij in de vloot komt.",
+      "logInToStart": "Log in om te starten",
+      "getStarted": "Aan de slag!",
+      "confirmTitle": "Onboarding starten?",
+      "confirmBody": "Dit start de echte onboarding voor deze wagen. Je kan een infosessie boeken en de gegevens van je wagen invullen. De definitieve goedkeuring hangt nog af van onze controle.",
+      "confirmStart": "Aan de slag",
+      "confirmCancel": "Annuleren",
+      "starting": "Starten…",
+      "startError": "De onboarding kon niet gestart worden. Probeer opnieuw.",
+      "continueOnboarding": "Ga verder met je onboarding",
+      "taken": "Voor deze simulatie is al een onboarding gestart.",
       "emailLabel": "E-mailadres",
       "emailPlaceholder": "jouw@email.be",
       "isMemberLabel": "Ben je al lid van Dégage?",
@@ -2827,22 +2902,45 @@
       "startNewCta": "Nieuwe simulatie starten →"
     }
   },
+  "carSharingPage": {
+    "reservations": {
+      "callOwner": "Bel de eigenaar",
+      "emailCar": "Mail {car}",
+      "owner": "Eigenaar",
+      "remarks": "Opmerkingen",
+      "detailsUnavailable": "De reservatiegegevens konden niet volledig worden geladen.",
+      "previousPage": "Vorige",
+      "nextPage": "Volgende",
+      "title": "Mijn reservaties",
+      "next": "Volgende reservatie",
+      "pending": "In aanvraag",
+      "accepted": "Goedgekeurd",
+      "loading": "Reservaties laden…",
+      "empty": "Je hebt geen geplande reservaties.",
+      "error": "Je reservaties konden niet worden geladen.",
+      "retry": "Opnieuw proberen"
+    },
+    "title": "Autodelen",
+    "intro": "Kies een periode. Je favorieten en de dichtstbijzijnde wagens staan hier, met hun beschikbaarheid voor die periode.",
+    "seats": "{count} zitplaatsen",
+    "doors": "{count} deuren",
+    "from": "Van",
+    "until": "Tot",
+    "search": "Toon wagens",
+    "searching": "Wagens zoeken…",
+    "empty": "Er werden geen wagens in de buurt gevonden.",
+    "error": "De zoekopdracht is niet gelukt. Probeer opnieuw.",
+    "distance": "{distance} km",
+    "favourite": "Favoriet",
+    "available": "Beschikbaar",
+    "unavailable": "Niet beschikbaar",
+    "weekLoading": "Week laden…",
+    "weekUnavailable": "De weekweergave is nog niet beschikbaar.",
+    "reserved": "Gereserveerd",
+    "searched": "Gezochte periode"
+  },
   "landing": {
     "brand": "Dégage!",
-    "header": {
-      "loginDialog": {
-        "title": "Inloggen",
-        "degapp": {
-          "title": "Degapp",
-          "badge": "Meest gekozen",
-          "description": "Reserveer gedeelde wagens, beheer je reservaties en gebruik je ledenaccount als ontlener of eigenaar."
-        },
-        "onboarding": {
-          "title": "Instap nieuwe eigenaar",
-          "description": "Ga verder met de inschrijving van je wagen bij Dégage. "
-        }
-      }
-    },
     "hero": {
       "badge": "Community supported mobility",
       "title": "Deel je auto, deel de kosten",
@@ -2961,6 +3059,13 @@
         "title": "Beheer",
         "description": "Beheer gebruikers en referentiedata voor Dégage medewerkers.",
         "cta": "Naar beheer →"
+      },
+      "carSharing": {
+        "title": "Autodelen",
+        "description": "Dit is de nieuwe plek om een deelwagen te zoeken. Zoeken kan hier nog niet.",
+        "cta": "Autodelen openen →",
+        "connect": "Degapp koppelen →",
+        "loadError": "De Degapp-koppeling kon niet worden geladen."
       }
     },
     "playConnector": {
@@ -2982,6 +3087,22 @@
         "registrations": "Inschrijvingen",
         "host": "Gastvrouw / gastheer"
       }
+    },
+    "playNudge": {
+      "title": "Koppel je Degapp-account",
+      "description": "Koppel je Degapp-account zodat deze app je ledengegevens kan gebruiken en je met één wachtwoord kan inloggen.",
+      "cta": "Degapp koppelen →"
+    },
+    "degappLegacy": {
+      "title": "Deel je auto doet voorlopig een paar dingen",
+      "description": "Je Degapp-account is gekoppeld. Hier kan je:",
+      "canDo": {
+        "simulation": "met een simulatie nagaan of je wagen kan instappen",
+        "onboarding": "je wagen inschrijven bij Dégage en je aanvraag opvolgen",
+        "help": "antwoorden vinden in het helpcentrum"
+      },
+      "elsewhere": "Wagens reserveren, je reservaties en je ledenaccount beheren doe je nog altijd op Degapp.",
+      "cta": "Naar Degapp"
     }
   },
   "chat": {
@@ -3036,7 +3157,8 @@
     "loadFailed": "Status van Degapp koppeling laden mislukt.",
     "failingTitle": "Verbinding mislukt",
     "failingDescription": "Recente aanmeldpogingen zijn mislukt. Wacht even en koppel opnieuw met je Degapp-gegevens.",
-    "sessionValidUntil": "Sessie in cache tot {date}"
+    "sessionValidUntil": "Sessie in cache tot {date}",
+    "emailAlreadyLinked": "Dit Degapp-account is al gekoppeld aan een ander account."
   },
   "carOnboardingPublic": {
     "eyebrow": "Instap wagen",
@@ -3370,6 +3492,35 @@
     "table": {
       "property": "Eigenschap",
       "description": "Beschrijving"
+    }
+  },
+  "degappConnect": {
+    "degappLabel": "Degapp",
+    "thisAppLabel": "Deel je auto",
+    "title": "Koppel Degapp aan deze app",
+    "intro": "Degapp is het Dégage-ledenplatform dat je al gebruikt. Door het te koppelen werkt deze app met je bestaande ledenaccount.",
+    "benefits": {
+      "signIn": "Log hier in met je Degapp-e-mailadres en -wachtwoord.",
+      "data": "Je ledengegevens en infosessies worden automatisch opgehaald.",
+      "secure": "Je Degapp-wachtwoord wordt versleuteld bewaard en enkel gebruikt voor acties die je zelf start."
+    },
+    "formTitle": "Je Degapp-login",
+    "formDescription": "Vul het e-mailadres en wachtwoord in waarmee je inlogt op Degapp.",
+    "failingDescription": "Je Degapp-koppeling werkt niet meer. Vul je huidige Degapp-wachtwoord in om opnieuw te koppelen.",
+    "connectedAs": "Gekoppeld aan Degapp als {email}",
+    "continue": "Verder →",
+    "noAccount": "Ik heb geen Degapp-account",
+    "loadError": "De Degapp-koppeling kon niet geladen worden. Probeer later opnieuw.",
+    "noAccountPage": {
+      "title": "Je hebt eerst een Degapp-account nodig",
+      "intro": "Voorlopig start een Dégage-lidmaatschap op Degapp. Maak daar je account aan en kom dan terug om het te koppelen.",
+      "steps": {
+        "signUp": "Registreer je op degapp.be.",
+        "wait": "Rond je registratie op Degapp af.",
+        "comeBack": "Kom hier terug en koppel je Degapp-account."
+      },
+      "signUpCta": "Registreren op degapp.be",
+      "back": "Ik heb een Degapp-account"
     }
   }
 }

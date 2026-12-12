@@ -8,7 +8,7 @@ import { withAuth, withPublic } from '@/api/with-context';
 /** Public endpoint: fetch a persisted simulation by id (email omitted for anonymous callers). */
 export const GET = withPublic(async (_request, context, session) => {
   const id = await getIdFromRoute(context as IdRouteParams);
-  return tryReadResource(() => readPublicSimulation(id, { includeEmail: !!session?.user }), id);
+  return tryReadResource(() => readPublicSimulation(id, { includeEmail: !!session?.user, callerId: session?.user?.id ?? null }), id);
 });
 
 export const DELETE = withAuth(async (_request, context) => {

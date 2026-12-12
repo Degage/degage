@@ -12,7 +12,9 @@ import { statusCodes } from '@/api/status-codes';
 import { withPublic } from '@/api/with-context';
 import { isFeatureFlagEnabled } from '@/actions/feature-flag/read';
 import { logger } from '@/lib/logger';
-import { isAdmin } from '@/domain/role.utils';
+import { Permission } from '@/domain/permission.model';
+import { hasPermission } from '@/domain/permission.utils';
+import { dbUserReadAccess } from '@/storage/user/access';
 import { type ChatCitation, chatUserMessageMaxLength } from '@/domain/chat.model';
 import { SUPPORT_CHAT_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { type DocumentationAudienceRole, documentationAudienceRoleSchema } from '@/domain/documentation.model';
@@ -114,7 +116,8 @@ export const POST = withPublic(async (request: NextRequest, _context, session) =
     if (conversationId && !existingConversation) {
       return notFoundResponse('Conversation not found');
     }
-    if (existingConversation?.userId && existingConversation.userId !== user.id && !isAdmin(user)) {
+    const access = await dbUserReadAccess(user.id);
+    if (existingConversation?.userId && existingConversation.userId !== user.id && !hasPermission(access, Permission.ADMIN)) {
       return forbiddenResponse('Access denied');
     }
 
@@ -210,7 +213,8 @@ export const POST = withPublic(async (request: NextRequest, _context, session) =
 
   const userLocaleRaw = (user as { locale?: unknown } | undefined)?.locale;
   const userLocale = typeof userLocaleRaw === 'string' ? userLocaleRaw.trim() : '';
-  const audienceOverride = isAuthenticated && user && isAdmin(user) ? previewAudience : undefined;
+  const staffAccess = isAuthenticated && user ? await dbUserReadAccess(user.id) : null;
+  const audienceOverride = hasPermission(staffAccess, Permission.ADMIN) ? previewAudience : undefined;
   const { result, getLatestCitations } = await generateSupportReplyStream(messages, {
     viewer: user ?? null,
     audienceOverride,

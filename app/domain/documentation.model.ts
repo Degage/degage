@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import { documentationShortLinkSchema } from './documentation-short-link';
 import { idNameSchema } from './id-name.model';
-import { roleValues } from './role.model';
+import { betterAuthRoleValues } from './better-auth-role.model';
 
 export const documentationSourceValues = ['repository', 'manual'] as const;
 export const documentationSourceSchema = z.enum(documentationSourceValues);
@@ -11,7 +11,7 @@ export const documentationFormatValues = ['markdown', 'text'] as const;
 export const documentationFormatSchema = z.enum(documentationFormatValues);
 export type DocumentationFormat = z.infer<typeof documentationFormatSchema>;
 
-export const documentationAudienceRoleValues = [...roleValues, 'public'] as const;
+export const documentationAudienceRoleValues = [...betterAuthRoleValues, 'public'] as const;
 export const documentationAudienceRoleSchema = z.enum(documentationAudienceRoleValues);
 export type DocumentationAudienceRole = z.infer<typeof documentationAudienceRoleSchema>;
 export const documentationAudienceRolesInputSchema = z.array(documentationAudienceRoleSchema).default([]);

@@ -24,8 +24,9 @@ import { CarOnboardingInvalidInsurerStatusError } from '@/actions/car-onboarding
 import { CarOnboardingInvalidRoadAssistancePlanStatusError } from '@/actions/car-onboarding/car-onboarding-invalid-road-assistance-plan-status.error';
 import { CarOnboardingLockedError } from '@/actions/car-onboarding/car-onboarding-locked.error';
 import { CarOnboardingPreparationNotReadyError } from '@/actions/car-onboarding/car-onboarding-preparation-not-ready.error';
-import { isAdmin } from '@/domain/role.utils';
-import type { UserWithRole } from '@/domain/role.model';
+import { callerHasPermission } from '@/actions/user/caller-has-permission';
+import { Permission } from '@/domain/permission.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 
 export const isCarValueSectionComplete = (onboarding: CarOnboarding): boolean => {
   return onboarding.carValueStatus === CarOnboardingCarValueStatus.RESOLVED;
@@ -52,8 +53,8 @@ export const assertCarOnboardingNotLocked = (onboarding: CarOnboarding): void =>
   }
 };
 
-export const assertCarOnboardingNotConfirmedForOwner = (onboarding: CarOnboarding, user: UserWithRole): void => {
-  if (isAdmin(user)) return;
+export const assertCarOnboardingNotConfirmedForOwner = async (onboarding: CarOnboarding, user: UserWithRole): Promise<void> => {
+  if (await callerHasPermission(user, Permission.ADMIN)) return;
   if (isPreparationConfirmed(onboarding)) {
     throw new CarOnboardingConfirmedError();
   }
@@ -65,8 +66,8 @@ export const assertCarOnboardingPreparationReady = (onboarding: CarOnboarding): 
   }
 };
 
-export const assertCarOnboardingPartialUpdateAllowed = (onboarding: CarOnboarding, user: UserWithRole): void => {
-  if (isAdmin(user)) return;
+export const assertCarOnboardingPartialUpdateAllowed = async (onboarding: CarOnboarding, user: UserWithRole): Promise<void> => {
+  if (await callerHasPermission(user, Permission.ADMIN)) return;
   if (onboarding.owner?.id === user.id) return;
   throw new CarOnboardingForbiddenError();
 };

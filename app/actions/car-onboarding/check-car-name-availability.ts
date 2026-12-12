@@ -3,7 +3,7 @@ import { CarOnboardingCarNameTakenError } from '@/actions/car-onboarding/car-onb
 import { assertCarOnboardingNotConfirmedForOwner, assertCarOnboardingPartialUpdateAllowed } from '@/actions/car-onboarding/preparation';
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
 import { carOnboardingCarNameSchema } from '@/domain/car-onboarding.model';
-import type { UserWithRole } from '@/domain/role.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 
 export type CarOnboardingCarNameAvailabilityResult = {
   available: boolean;
@@ -15,8 +15,8 @@ export const checkCarOnboardingCarNameAvailability = async (
   user: UserWithRole,
 ): Promise<CarOnboardingCarNameAvailabilityResult> => {
   const existing = await readCarOnboarding(id);
-  assertCarOnboardingPartialUpdateAllowed(existing, user);
-  assertCarOnboardingNotConfirmedForOwner(existing, user);
+  await assertCarOnboardingPartialUpdateAllowed(existing, user);
+  await assertCarOnboardingNotConfirmedForOwner(existing, user);
 
   const validated = carOnboardingCarNameSchema.parse(carName);
 

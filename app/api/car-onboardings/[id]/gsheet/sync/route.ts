@@ -1,10 +1,11 @@
+import { Permission } from '@/domain/permission.model';
 import { type IdRouteParams, getIdFromRoute, responseFromCaughtError } from '@/api/utils';
 import { statusCodes } from '@/api/status-codes';
 import { syncCarOnboardingGsheet } from '@/actions/car-onboarding/sync-gsheet';
-import { withAdmin } from '@/api/with-context';
+import { withPermission } from '@/api/with-context';
 import { logger } from '@/lib/logger';
 
-export const PUT = withAdmin(async (_request, context, session) => {
+export const PUT = withPermission(Permission.ADMIN, async (_request, context, session) => {
   const id = await getIdFromRoute(context as IdRouteParams);
 
   try {

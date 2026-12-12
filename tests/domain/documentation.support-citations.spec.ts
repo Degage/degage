@@ -6,7 +6,10 @@ import {
   normalizeSupportChatCitationForViewer,
   toChatCitationsForSupportViewer,
 } from '@/domain/documentation.support-citations';
-import { Role } from '@/domain/role.model';
+import { Permission } from '@/domain/permission.model';
+
+const staff = { id: '1', banned: false, permissions: [Permission.ADMIN] };
+const member = { id: '1', banned: false, permissions: [] };
 
 describe('documentation.support-citations', () => {
   it('documentationFaqArticlePath encodes external id', () => {
@@ -23,7 +26,7 @@ describe('documentation.support-citations', () => {
           isPublic: false,
         },
       ],
-      { id: '1', role: Role.ADMIN },
+      staff,
     );
     expect(out).toEqual([{ title: 'A', url: '/app/admin/documentation/x' }]);
   });
@@ -38,7 +41,7 @@ describe('documentation.support-citations', () => {
           isPublic: true,
         },
       ],
-      { id: '1', role: Role.ADMIN },
+      staff,
     );
     expect(out).toEqual([{ title: 'Help', url: '/app/faq/articles/repo%3Apublic' }]);
   });
@@ -59,7 +62,7 @@ describe('documentation.support-citations', () => {
           isPublic: true,
         },
       ],
-      { id: '1', role: Role.USER },
+      member,
     );
     expect(out).toEqual([{ title: 'Help', url: '/app/faq/articles/repo%3Apublic' }]);
   });
@@ -85,7 +88,7 @@ describe('documentation.support-citations', () => {
         title: 'Help',
         url: '/app/admin/documentation/repo%3Apublic',
       },
-      { id: '1', role: Role.USER },
+      member,
     );
     expect(out).toEqual({ title: 'Help', url: '/app/faq/articles/repo%3Apublic' });
   });
@@ -96,7 +99,7 @@ describe('documentation.support-citations', () => {
         title: 'Help',
         url: '/app/admin/documentation/repo%3Apublic',
       },
-      { id: '1', role: Role.ADMIN },
+      staff,
     );
     expect(out).toEqual({ title: 'Help', url: '/app/admin/documentation/repo%3Apublic' });
   });

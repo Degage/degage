@@ -1,7 +1,8 @@
 import * as z from 'zod';
 import { uiLocales } from '@/i18n/locales';
+import { roleRefSchema } from './role.model';
 import { DEFAULT_LOCALE } from './locale.model';
-import { roleSchema } from './role.model';
+import { betterAuthRoleSchema } from './better-auth-role.model';
 
 export const userSchema = z
   .object({
@@ -11,7 +12,8 @@ export const userSchema = z
     emailVerified: z.boolean().default(false),
     image: z.string().nullable().default(null),
     locale: z.string().nullable().default(DEFAULT_LOCALE),
-    role: roleSchema.nullable().default(null),
+    role: betterAuthRoleSchema.nullable().default(null),
+    roles: z.array(roleRefSchema).default([]),
     banned: z.boolean().nullable().default(false),
     banReason: z.string().nullable().default(null),
     banExpires: z.coerce.date().nullable().default(null),

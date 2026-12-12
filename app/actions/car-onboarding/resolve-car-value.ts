@@ -1,5 +1,5 @@
 import { CarOnboardingCarValueStatus, carOnboardingCarValueResolveInputSchema } from '@/domain/car-onboarding.model';
-import type { UserWithRole } from '@/domain/role.model';
+import type { UserWithRole } from '@/domain/better-auth-role.model';
 import {
   assertCarOnboardingNotLocked,
   assertCarOnboardingPartialUpdateAllowed,
@@ -10,7 +10,7 @@ import { saveCarOnboardingWithPreparationCheck } from '@/actions/car-onboarding/
 
 export const resolveCarOnboardingCarValue = async (id: string, body: unknown, user: UserWithRole): Promise<void> => {
   const existing = await readCarOnboarding(id);
-  assertCarOnboardingPartialUpdateAllowed(existing, user);
+  await assertCarOnboardingPartialUpdateAllowed(existing, user);
   assertCarOnboardingNotLocked(existing);
   assertCarValueStatusIsProposal(existing);
   carOnboardingCarValueResolveInputSchema.parse(body);

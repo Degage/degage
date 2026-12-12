@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { ColumnDef } from '@tanstack/react-table';
-import { MoreHorizontal, Pencil } from 'lucide-react';
+import { Check, MoreHorizontal, Pencil } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/app/components/ui/avatar';
 import { Badge } from '@/app/components/ui/badge';
 import { Button } from '@/app/components/ui/button';
 import { Checkbox } from '@/app/components/ui/checkbox';
 import { DataTableColumnHeader } from '@/app/components/ui/data-table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/app/components/ui/dropdown-menu';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 import { User } from '@/domain/user.model';
 import { formatDateOrDash } from '@/domain/utils';
 import { type UILocale, localeDisplayNames } from '@/i18n/locales';
@@ -76,14 +77,28 @@ export const createColumns = (options: ColumnOptions): ColumnDef<User>[] => {
     },
     {
       accessorKey: 'role',
-      header: ({ column }) => <DataTableColumnHeader column={column} title={t('columns.role')} onSort={options.onSort} />,
+      header: ({ column }) => <DataTableColumnHeader column={column} title={t('columns.superAdmin')} onSort={options.onSort} />,
       cell: ({ row }) => {
-        const role = row.getValue('role') as string | null;
-        if (!role) return <span className="text-muted-foreground">—</span>;
+        if (row.original.role !== BetterAuthRole.ADMIN) return <span className="text-muted-foreground">—</span>;
+        return <Check className="text-primary size-4" aria-label={t('columns.superAdmin')} />;
+      },
+      enableHiding: true,
+      enableSorting: false,
+    },
+    {
+      accessorKey: 'roles',
+      header: ({ column }) => <DataTableColumnHeader column={column} title={t('columns.roles')} onSort={options.onSort} />,
+      cell: ({ row }) => {
+        const roles = row.original.roles;
+        if (roles.length === 0) return <span className="text-muted-foreground">—</span>;
         return (
-          <Badge variant={role === 'admin' ? 'default' : 'outline'} className="font-normal">
-            {role === 'admin' ? t('roleAdmin') : t('roleUser')}
-          </Badge>
+          <div className="flex flex-wrap gap-1">
+            {roles.map((role) => (
+              <Badge key={role.id} variant="outline" className="font-normal">
+                {role.name ?? role.code}
+              </Badge>
+            ))}
+          </div>
         );
       },
       enableHiding: true,

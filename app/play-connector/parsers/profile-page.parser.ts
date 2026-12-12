@@ -86,13 +86,18 @@ const buildDefinitionListMap = ($: cheerio.CheerioAPI): Map<string, string> => {
   return map;
 };
 
+const findPlayProfileName = ($: cheerio.CheerioAPI): PlayProfileName | null =>
+  $('.panel-body h3')
+    .toArray()
+    .map((heading) => parsePlayProfileName($(heading).text()))
+    .find((parsed): parsed is PlayProfileName => parsed !== null) ?? null;
+
+export const parsePlayProfileNameFromHtml = (html: string): PlayProfileName | null => findPlayProfileName(cheerio.load(html));
+
 export const parsePlayProfileBasicInfo = (html: string): PlayProfileBasicInfo | null => {
   const $ = cheerio.load(html);
 
-  const name = $('.panel-body h3')
-    .toArray()
-    .map((heading) => parsePlayProfileName($(heading).text()))
-    .find((parsed): parsed is PlayProfileName => parsed !== null);
+  const name = findPlayProfileName($);
 
   if (!name) {
     return null;

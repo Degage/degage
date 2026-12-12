@@ -1,9 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { APIError } from 'better-auth/api';
-import { Role } from '@/domain/role.model';
+import { Permission } from '@/domain/permission.model';
+import { BetterAuthRole } from '@/domain/better-auth-role.model';
 
 vi.mock('@/storage/user/user.read-auth', () => ({
   dbUserReadAuthContext: vi.fn(),
+}));
+
+vi.mock('@/storage/user/access', () => ({
+  dbUserReadAccess: vi.fn(async (id: string) => ({
+    id,
+    banned: false,
+    permissions: ['admin'],
+  })),
 }));
 
 import { dbUserReadAuthContext } from '@/storage/user/user.read-auth';
@@ -11,9 +20,9 @@ import { assertUserCanReceiveOAuthToken, canUseMcpTools, loadMcpAuthContext, mcp
 
 const baseContext = {
   userId: 'user-1',
-  role: Role.USER,
   emailVerified: true,
   banned: false,
+  permissions: [] as Permission[],
   scopes: ['mcp:user', 'openid'],
   clientId: 'client-1',
 };
@@ -49,14 +58,14 @@ describe('mcp auth context', () => {
   });
 
   it('requires admin role when requested', () => {
-    const result = canUseMcpTools({ ...baseContext, scopes: ['mcp:admin'] }, 'mcp:admin', true);
+    const result = canUseMcpTools({ ...baseContext, scopes: ['mcp:admin'] }, 'mcp:admin', Permission.ADMIN);
     expect(result).toEqual({ ok: false, reason: 'forbidden_role' });
   });
 
   it('assertUserCanReceiveOAuthToken rejects banned users', async () => {
     vi.mocked(dbUserReadAuthContext).mockResolvedValueOnce({
       id: 'user-1',
-      role: Role.USER,
+      role: BetterAuthRole.USER,
       emailVerified: true,
       banned: true,
     });
@@ -68,7 +77,7 @@ describe('mcp auth context', () => {
   it('assertUserCanReceiveOAuthToken allows non-banned users', async () => {
     vi.mocked(dbUserReadAuthContext).mockResolvedValueOnce({
       id: 'user-1',
-      role: Role.USER,
+      role: BetterAuthRole.USER,
       emailVerified: true,
       banned: false,
     });
@@ -79,16 +88,16 @@ describe('mcp auth context', () => {
   it('loadMcpAuthContext maps storage auth fields', async () => {
     vi.mocked(dbUserReadAuthContext).mockResolvedValueOnce({
       id: 'user-1',
-      role: Role.ADMIN,
+      role: BetterAuthRole.ADMIN,
       emailVerified: true,
       banned: false,
     });
 
     await expect(loadMcpAuthContext({ userId: 'user-1', scopes: 'mcp:admin openid', clientId: 'client-1' })).resolves.toEqual({
       userId: 'user-1',
-      role: Role.ADMIN,
       emailVerified: true,
       banned: false,
+      permissions: [Permission.ADMIN],
       scopes: ['mcp:admin', 'openid'],
       clientId: 'client-1',
     });

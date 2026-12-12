@@ -1,6 +1,7 @@
 {
   "language": {
     "label": "Langue",
+    "change": "Changer de langue",
     "updateFailed": "Impossible de mettre à jour la langue",
     "nonDefaultLocaleNotice": "Cette page est disponible en {language}, mais les services et la communauté Dégage sont principalement en néerlandais."
   },
@@ -10,6 +11,22 @@
     "search": "Rechercher…",
     "noResults": "Aucun résultat.",
     "loading": "Chargement…"
+  },
+  "apps": {
+    "menu": "Changer d'application",
+    "regular": {
+      "label": "Tableau de bord",
+      "description": "Accueil, aide et votre compte"
+    },
+    "volunteer": {
+      "label": "Espace bénévoles",
+      "description": "Pour les bénévoles",
+      "subtitle": "Les outils pour les bénévoles apparaîtront ici."
+    },
+    "admin": {
+      "label": "Administration",
+      "description": "Outils pour l'équipe"
+    }
   },
   "previewEnvironment": {
     "message": "Vous êtes sur l'environnement de test. Ce n'est pas le site en ligne.",
@@ -131,6 +148,7 @@
     "avatar": "Avatar",
     "avatarDescription": "Cliquez sur l'avatar pour télécharger une image personnalisée.",
     "settings": "Paramètres",
+    "profile": "Profil",
     "accountTabProfile": "Profil",
     "accountTabPassword": "Mot de passe",
     "accountTabSignIn": "Méthodes de connexion",
@@ -179,7 +197,7 @@
     "emailOtp": "Se connecter avec un code",
     "emailOtpLink": "Se connecter avec un code",
     "onboardingNoticeTitle": "Vous vous connectez à l'onboarding propriétaire",
-    "onboardingNoticeBody": "Cette application sert à inscrire votre voiture chez Dégage—pas pour réserver des voitures partagées ni gérer votre compte membre. Utilisez <degapp>Degapp</degapp> pour cela.",
+    "onboardingNoticeBody": "Déjà membre de Dégage ? Connectez-vous avec l’e-mail et le mot de passe de votre compte <degapp>Degapp</degapp>. La réservation de voitures partagées se fait toujours sur Degapp.",
     "oauthConsent": {
       "title": "Autoriser l'application",
       "description": "Une application demande l'accès à votre compte.",
@@ -189,20 +207,21 @@
       "accept": "Autoriser",
       "deny": "Refuser",
       "error": "L'autorisation a échoué. Veuillez réessayer."
-    }
+    },
+    "playEmailAlreadyLinked": "Cette adresse e-mail est déjà utilisée. Connectez-vous plutôt."
   },
   "admin": {
     "menu": "Admin",
     "sidebar": {
-      "backToApp": "Retour à l'application",
+      "backToApp": "Retour au tableau de bord",
       "administration": "Administration",
       "panel": "Panneau d'administration",
-      "underConstruction": "En construction",
       "settings": "Paramètres",
       "coreSettings": "Core",
       "carSettings": "Voiture",
       "simulation": "Simulation",
-      "geoSettings": "Geo"
+      "geoSettings": "Geo",
+      "searchHint": "Appuyez sur <kbd>{shortcut}</kbd> pour rechercher"
     },
     "command": {
       "title": "Palette de commandes",
@@ -322,7 +341,11 @@
         "simulation-results-support": "Résultats de simulation (support)",
         "simulation-manual-review-email": "Revue manuelle de simulation",
         "simulation-manual-review-support": "Revue manuelle de simulation (support)",
-        "car-onboarding-preparation-nudge-email": "Rappel de préparation d'intégration voiture"
+        "car-onboarding-preparation-nudge-email": "Rappel de préparation d'intégration voiture",
+        "car-onboarding-pink-form-uploaded-notification": "Intégration voiture formulaire rose téléversé (notification)",
+        "car-onboarding-car-value-counter-notification": "Intégration voiture contre-proposition valeur (notification)",
+        "car-onboarding-created-email": "Intégration voiture créée",
+        "car-onboarding-created-notification": "Intégration voiture créée (notification)"
       },
       "actions": {
         "openMenu": "Ouvrir le menu",
@@ -2117,7 +2140,8 @@
       "columns": {
         "name": "Nom",
         "email": "E-mail",
-        "role": "Rôle",
+        "superAdmin": "Super admin",
+        "roles": "Rôles",
         "language": "Langue",
         "verified": "Email vérifié",
         "status": "Statut",
@@ -2143,15 +2167,54 @@
         "help": {
           "name": "Nom affiché dans l'application.",
           "email": "Adresse e-mail de connexion. Elle ne peut pas être modifiée ici.",
-          "role": "Les admins accèdent à la zone d'administration. Choisissez Admin pour accorder l'accès.",
+          "role": "Les rôles déterminent si cette personne peut utiliser l'administration. Attribuer des rôles exige le droit admin.",
           "language": "Langue utilisée pour l'application et les e-mails.",
           "verified": "Indique si l'utilisateur a confirmé son adresse e-mail.",
           "status": "Les utilisateurs bannis ne peuvent pas se connecter.",
           "banReason": "Motif facultatif enregistré avec le bannissement."
-        }
+        },
+        "rolesPlaceholder": "Choisir des rôles"
       },
       "errors": {
-        "lastAdmin": "Il doit rester au moins un admin. Promouvez d'abord un autre utilisateur."
+        "lastAdmin": "Il doit rester au moins un administrateur. Attribuez d'abord le rôle administrateur à quelqu'un d'autre."
+      }
+    },
+    "roles": {
+      "title": "Rôles",
+      "searchPlaceholder": "Rechercher des rôles...",
+      "tryAgain": "Réessayer",
+      "system": "Intégré",
+      "columns": {
+        "name": "Nom",
+        "code": "Code",
+        "description": "Description",
+        "created": "Créé le",
+        "updated": "Modifié le"
+      },
+      "actions": {
+        "openMenu": "Ouvrir le menu",
+        "edit": "Modifier",
+        "delete": "Supprimer"
+      },
+      "delete": {
+        "title": "Supprimer le rôle",
+        "description": "Supprimer {name} ? Les personnes qui ont ce rôle perdent ses droits.",
+        "confirm": "Supprimer",
+        "cancel": "Annuler",
+        "success": "Rôle supprimé.",
+        "error": "Échec de la suppression du rôle."
+      },
+      "form": {
+        "name": "Nom",
+        "description": "Description",
+        "permissions": "Droits"
+      },
+      "permissions": {
+        "admin": "Admin",
+        "volunteer": "Bénévole"
+      },
+      "errors": {
+        "systemRole": "Un rôle intégré ne peut pas être supprimé et ses droits ne peuvent pas être modifiés."
       }
     },
     "documentation": {
@@ -2759,6 +2822,18 @@
     "bevestiging": {
       "title": "Votre simulation est prête",
       "body": "Laissez vos coordonnées et nous vous enverrons un résumé.",
+      "startTitle": "Prêt à commencer ?",
+      "startBody": "Votre voiture est éligible, vous pouvez donc démarrer l'onboarding. Inscrivez-vous à une séance d'info et encodez les données de votre voiture. Ce n'est pas encore une approbation définitive : Dégage examine encore votre voiture avant qu'elle rejoigne la flotte.",
+      "logInToStart": "Connectez-vous pour commencer",
+      "getStarted": "C'est parti !",
+      "confirmTitle": "Démarrer l'onboarding ?",
+      "confirmBody": "Cela démarre le vrai onboarding de cette voiture. Vous pouvez réserver une séance d'info et encoder les données de votre voiture. L'approbation définitive dépend encore de notre contrôle.",
+      "confirmStart": "C'est parti",
+      "confirmCancel": "Annuler",
+      "starting": "Démarrage…",
+      "startError": "L'onboarding n'a pas pu démarrer. Réessayez.",
+      "continueOnboarding": "Continuer votre onboarding",
+      "taken": "Un onboarding existe déjà pour cette simulation.",
       "emailLabel": "Adresse e-mail",
       "emailPlaceholder": "vous@email.be",
       "isMemberLabel": "Êtes-vous déjà membre Dégage?",
@@ -2827,22 +2902,45 @@
       "startNewCta": "Démarrer une nouvelle simulation →"
     }
   },
+  "carSharingPage": {
+    "reservations": {
+      "callOwner": "Appeler le propriétaire",
+      "emailCar": "Envoyer un e-mail à {car}",
+      "owner": "Propriétaire",
+      "remarks": "Remarques",
+      "detailsUnavailable": "Certains détails de la réservation n’ont pas pu être chargés.",
+      "previousPage": "Précédent",
+      "nextPage": "Suivant",
+      "title": "Mes réservations",
+      "next": "Prochaine réservation",
+      "pending": "En attente",
+      "accepted": "Acceptée",
+      "loading": "Chargement des réservations…",
+      "empty": "Vous n’avez aucune réservation à venir.",
+      "error": "Impossible de charger vos réservations.",
+      "retry": "Réessayer"
+    },
+    "title": "Autopartage",
+    "intro": "Choisissez une période. Vos favoris et les voitures les plus proches apparaissent ici, avec leur disponibilité pour cette période.",
+    "seats": "{count} places",
+    "doors": "{count} portes",
+    "from": "Du",
+    "until": "Au",
+    "search": "Afficher les voitures",
+    "searching": "Recherche en cours…",
+    "empty": "Aucune voiture trouvée à proximité.",
+    "error": "La recherche n'a pas abouti. Réessayez.",
+    "distance": "{distance} km",
+    "favourite": "Favori",
+    "available": "Disponible",
+    "unavailable": "Indisponible",
+    "weekLoading": "Chargement de la semaine…",
+    "weekUnavailable": "La vue semaine n'est pas encore disponible.",
+    "reserved": "Réservé",
+    "searched": "Période recherchée"
+  },
   "landing": {
     "brand": "Dégage!",
-    "header": {
-      "loginDialog": {
-        "title": "Connexion",
-        "degapp": {
-          "title": "Degapp",
-          "badge": "Le plus courant",
-          "description": "Réservez des voitures partagées, gérez vos réservations et utilisez votre compte membre en tant qu'emprunteur ou propriétaire."
-        },
-        "onboarding": {
-          "title": "Inscription nouveau propriétaire",
-          "description": "Poursuivez l'inscription de votre voiture chez Dégage. Suivez votre demande et téléchargez vos documents."
-        }
-      }
-    },
     "hero": {
       "badge": "Mobilité soutenue par la communauté",
       "title": "Partagez votre voiture, partagez les coûts",
@@ -2961,6 +3059,13 @@
         "title": "Administration",
         "description": "Gérez les utilisateurs et les données de référence.",
         "cta": "Vers l’administration →"
+      },
+      "carSharing": {
+        "title": "Autopartage",
+        "description": "C'est ici que vous chercherez une voiture partagée. La recherche n'est pas encore disponible.",
+        "cta": "Ouvrir l'autopartage →",
+        "connect": "Connecter Degapp →",
+        "loadError": "La connexion Degapp n'a pas pu être chargée."
       }
     },
     "playConnector": {
@@ -2982,6 +3087,22 @@
         "registrations": "Inscriptions",
         "host": "Hôte"
       }
+    },
+    "playNudge": {
+      "title": "Liez votre compte Degapp",
+      "description": "Connectez votre compte Degapp pour que cette application utilise vos données de membre et vous connecte avec un seul mot de passe.",
+      "cta": "Lier Degapp →"
+    },
+    "degappLegacy": {
+      "title": "Deel je auto fait quelques choses pour l’instant",
+      "description": "Votre compte Degapp est lié. Ici, vous pouvez :",
+      "canDo": {
+        "simulation": "vérifier avec une simulation si votre voiture peut rejoindre Dégage",
+        "onboarding": "inscrire votre voiture chez Dégage et suivre votre demande",
+        "help": "trouver des réponses dans le centre d’aide"
+      },
+      "elsewhere": "La réservation de voitures partagées, la gestion de vos réservations et de votre compte membre se font toujours sur Degapp.",
+      "cta": "Aller sur Degapp"
     }
   },
   "chat": {
@@ -3036,7 +3157,8 @@
     "loadFailed": "Impossible de charger le statut de la connexion Degapp.",
     "failingTitle": "Échec de connexion",
     "failingDescription": "Les dernières tentatives de connexion ont échoué. Attendez un moment, puis reconnectez avec vos identifiants Degapp.",
-    "sessionValidUntil": "Session en cache jusqu'au {date}"
+    "sessionValidUntil": "Session en cache jusqu'au {date}",
+    "emailAlreadyLinked": "Ce compte Degapp est déjà lié à un autre compte."
   },
   "carOnboardingPublic": {
     "eyebrow": "Intégration véhicule",
@@ -3370,6 +3492,35 @@
     "table": {
       "property": "Propriété",
       "description": "Description"
+    }
+  },
+  "degappConnect": {
+    "degappLabel": "Degapp",
+    "thisAppLabel": "Deel je auto",
+    "title": "Liez Degapp à cette application",
+    "intro": "Degapp est la plateforme membre de Dégage que vous utilisez déjà. En la liant, cette application fonctionne avec votre compte membre existant.",
+    "benefits": {
+      "signIn": "Connectez-vous ici avec l’e-mail et le mot de passe de Degapp.",
+      "data": "Vos données de membre et séances d’information sont récupérées automatiquement.",
+      "secure": "Votre mot de passe Degapp est stocké chiffré et n’est utilisé que pour les actions que vous lancez."
+    },
+    "formTitle": "Votre connexion Degapp",
+    "formDescription": "Saisissez l’e-mail et le mot de passe que vous utilisez sur Degapp.",
+    "failingDescription": "Votre connexion Degapp ne fonctionne plus. Saisissez votre mot de passe Degapp actuel pour la lier à nouveau.",
+    "connectedAs": "Lié à Degapp en tant que {email}",
+    "continue": "Continuer →",
+    "noAccount": "Je n’ai pas de compte Degapp",
+    "loadError": "La connexion Degapp n’a pas pu être chargée. Réessayez plus tard.",
+    "noAccountPage": {
+      "title": "Il vous faut d’abord un compte Degapp",
+      "intro": "Pour l’instant, l’adhésion à Dégage commence sur Degapp. Créez-y votre compte, puis revenez pour le lier.",
+      "steps": {
+        "signUp": "Inscrivez-vous sur degapp.be.",
+        "wait": "Terminez votre inscription sur Degapp.",
+        "comeBack": "Revenez ici et liez votre compte Degapp."
+      },
+      "signUpCta": "S’inscrire sur degapp.be",
+      "back": "J’ai un compte Degapp"
     }
   }
 }

@@ -1,10 +1,11 @@
+import { Permission } from '@/domain/permission.model';
 import { resendContract } from '@/actions/contract/resend';
 import { type IdRouteParams, getIdFromRoute, responseFromCaughtError } from '@/api/utils';
-import { withAdmin } from '@/api/with-context';
+import { withPermission } from '@/api/with-context';
 import { logger } from '@/lib/logger';
 import { statusCodes } from '@/api/status-codes';
 
-export const POST = withAdmin(async (_request, context) => {
+export const POST = withPermission(Permission.ADMIN, async (_request, context) => {
   try {
     const id = await getIdFromRoute(context as IdRouteParams);
     const contract = await resendContract(id);

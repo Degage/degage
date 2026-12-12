@@ -1,11 +1,12 @@
+import { Permission } from '@/domain/permission.model';
 import { startCarOnboardingContract } from '@/actions/car-onboarding/start-contract';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
 import { type IdRouteParams, forbiddenResponse, getIdFromRoute, responseFromCaughtError } from '@/api/utils';
-import { withAdmin } from '@/api/with-context';
+import { withPermission } from '@/api/with-context';
 import { logger } from '@/lib/logger';
 import { statusCodes } from '@/api/status-codes';
 
-export const POST = withAdmin(async (_request, context, session) => {
+export const POST = withPermission(Permission.ADMIN, async (_request, context, session) => {
   try {
     const id = await getIdFromRoute(context as IdRouteParams);
     const contract = await startCarOnboardingContract(id, session.user);
