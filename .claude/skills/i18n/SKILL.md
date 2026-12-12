@@ -1,3 +1,13 @@
+---
+name: i18n
+description: >-
+  Internationalization with next-intl (en, nl, fr): message files, server and
+  client translations, links in translated prose (InlineCopy), request locale in
+  API routes, translatable database content, and adding a language. Use when
+  adding or changing user-visible strings, messages/*.json, locale handling, or
+  translated database entities.
+---
+
 # Internationalization (i18n)
 
 This app uses `next-intl` for internationalization without URL-based locale routing.
@@ -18,6 +28,7 @@ This app uses `next-intl` for internationalization without URL-based locale rout
 ## Locale Storage
 
 Locale preference is stored in:
+
 1. **User profile** (database) for authenticated users
 2. **Cookie** for anonymous users
 
@@ -42,6 +53,7 @@ Add keys to all message files in `messages/`:
 ### Using Translations
 
 **Server Components:**
+
 ```typescript
 import { getTranslations } from 'next-intl/server';
 
@@ -52,6 +64,7 @@ export default async function Page() {
 ```
 
 **Client Components:**
+
 ```typescript
 'use client';
 import { useTranslations } from 'next-intl';
@@ -63,9 +76,10 @@ export function MyComponent() {
 ```
 
 **With interpolation:**
+
 ```typescript
 // Message: "welcome": "Hello, {name}!"
-t('welcome', { name: user.name })
+t('welcome', { name: user.name });
 ```
 
 ### Links in translated prose
@@ -176,15 +190,15 @@ When adding new auth strings, update all three message files and use them in `ap
 
 ## Key Files
 
-| File | Purpose |
-|------|---------|
-| `app/i18n/locales.ts` | Locale definitions and helpers |
-| `app/i18n/request.ts` | Server-side message loading |
-| `proxy.ts` | Locale detection from headers |
-| `messages/*.json` | Translation files |
-| `app/app/components/inline-copy.tsx` | Renders `[label](url)` links in public/owner prose |
-| `app/context/request-context.ts` | AsyncLocalStorage for API context |
-| `app/api/with-context.ts` | API route wrapper |
-| `app/api/user/locale/route.ts` | Locale update endpoint |
-| `app/app/components/language-switcher.tsx` | Language switcher UI |
-| `app/app/components/auth/` | Auth screens (`useTranslations('auth')`) |
+| File                                       | Purpose                                            |
+| ------------------------------------------ | -------------------------------------------------- |
+| `app/i18n/locales.ts`                      | Locale definitions and helpers                     |
+| `app/i18n/request.ts`                      | Server-side message loading                        |
+| `proxy.ts`                                 | Locale detection from headers                      |
+| `messages/*.json`                          | Translation files                                  |
+| `app/app/components/inline-copy.tsx`       | Renders `[label](url)` links in public/owner prose |
+| `app/context/request-context.ts`           | AsyncLocalStorage for API context                  |
+| `app/api/with-context.ts`                  | API route wrapper                                  |
+| `app/api/user/locale/route.ts`             | Locale update endpoint                             |
+| `app/app/components/language-switcher.tsx` | Language switcher UI                               |
+| `app/app/components/auth/`                 | Auth screens (`useTranslations('auth')`)           |
