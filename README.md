@@ -399,6 +399,10 @@ The webhook responds immediately with `200`, then processes the email asynchrono
 
 When `MCP_ENABLED=true`, this app exposes a documentation MCP server at `/mcp` with OAuth 2.1 (Better Auth). See [docs/en/mcp.md](docs/en/mcp.md).
 
+## AI agent instructions
+
+Coding-agent rules live in **`AGENTS.md`** (read natively by Cursor; Claude Code reads it via `CLAUDE.md`, which imports it). Task-specific skills live in **`.claude/skills/{name}/SKILL.md`**, which both Claude Code and Cursor discover. Edit these instead of adding tool-specific rule files such as `.cursor/rules/`.
+
 ## Cursor MCP
 
 Optional [Model Context Protocol](https://modelcontextprotocol.io/introduction) servers for [Cursor](https://cursor.com/) live in **`.cursor/mcp.json`** at the repo root (project scope). That file is **gitignored** (see `.cursor/.gitignore`) so API keys and tokens are not committed.

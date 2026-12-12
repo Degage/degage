@@ -1,7 +1,10 @@
 ---
-description: Domain model definitions and patterns
-globs: app/domain/**/*.ts
-alwaysApply: false
+name: domain-models
+description: >-
+  Domain model conventions for app/domain/: Zod entity schemas, filter schemas
+  for search/pagination, and IdName relations instead of flat IDs. Use when
+  creating or editing any file under app/domain/, adding a new entity, or
+  changing how an entity references another (brand, fuel type, region, etc.).
 ---
 
 # Domain Models
@@ -11,6 +14,7 @@ Domain models in `app/domain/` are shared between backend and frontend.
 ## Structure
 
 Each entity needs:
+
 - `{entity}.model.ts` — Zod schema + TypeScript type
 - `{entity}.filter.ts` — Search/pagination filter schema
 
