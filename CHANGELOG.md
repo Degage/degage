@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.11] - 2026-12-12
+
 ### Public features
 
 - Changed: the account menu is in the header and titled with your email. Profile, Change language, support chat, and sign out open from there. On small screens the language menu is no longer shown beside it.
