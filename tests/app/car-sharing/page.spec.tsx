@@ -21,10 +21,12 @@ vi.mock('@/app/lib/auth', () => ({
 vi.mock('@/app/lib/use-car-sharing-enabled', () => ({
   useCarSharingEnabled: () => 'enabled',
 }));
+vi.mock('@/app/lib/posthog', () => ({ capture: vi.fn() }));
 
 import MyReservationsPage from '@/app/car-sharing/reservations/page';
 import CarSharingPage, { CarSharingContent } from '@/app/car-sharing/page';
 import { ReservationDialog } from '@/app/car-sharing/reservation-dialog';
+import { capture } from '@/app/lib/posthog';
 
 const okJson = (body: unknown) => ({
   ok: true,
@@ -42,6 +44,7 @@ describe('CarSharingContent', () => {
   afterEach(() => {
     cleanup();
     replace.mockClear();
+    vi.mocked(capture).mockClear();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -127,11 +130,11 @@ describe('CarSharingContent', () => {
     expect(await within(attention).findByRole('img', { name: 'Milo' })).toBeTruthy();
     expect(within(attention).getByText('awaitingDetails')).toBeTruthy();
     expect(within(attention).getByText('detailsRejected')).toBeTruthy();
-    expect(
-      within(attention)
-        .getByRole('link', { name: /editInDegapp.*Milo/ })
-        .getAttribute('href'),
-    ).toBe('https://degapp.be/trip/edit?id=1');
+    const edit = within(attention).getByRole('link', { name: /editInDegapp.*Milo/ });
+    expect(edit.getAttribute('href')).toBe('https://degapp.be/trip/edit?id=1');
+    expect(capture).not.toHaveBeenCalled();
+    fireEvent.click(edit);
+    expect(capture).toHaveBeenCalledWith('car_sharing_ride_edit_clicked', { ride_status: 'awaitingDetails' });
     expect(
       within(attention)
         .getByRole('link', { name: /editInDegapp.*Pip/ })
@@ -150,11 +153,13 @@ describe('CarSharingContent', () => {
       endsAt: '2029-12-10T11:00:00Z',
     };
     let attempts = 0;
+    const searchId = '23dJ8aK62nDdAbcjvD2_a';
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
         if (url === '/api/car-sharing/search')
           return okJson({
+            searchId,
             cars: [
               { pcId: 7, name: 'Milo', distanceKm: 1, isFavourite: true },
               { pcId: 8, name: 'Pip', distanceKm: 2 },
@@ -167,6 +172,7 @@ describe('CarSharingContent', () => {
             from: '2029-12-10T10:00',
             until: '2029-12-10T12:00',
             message: 'Pickup at noon?',
+            searchId,
           });
           if (++attempts === 1) return { ok: false, json: async () => ({ code: 'rejected' }) };
           return okJson({ status: 'requested' });
@@ -182,6 +188,7 @@ describe('CarSharingContent', () => {
     const tile = book.closest('li');
     fireEvent.change(screen.getByLabelText('until'), { target: { value: '2029-12-10T18:00' } });
     fireEvent.click(book);
+    expect(capture).toHaveBeenCalledWith('car_sharing_booking_opened', { search_id: searchId });
     fireEvent.change(screen.getByLabelText('message'), { target: { value: 'Pickup at noon?' } });
     fireEvent.click(screen.getByRole('button', { name: 'send' }));
     expect((await screen.findByRole('alert')).textContent).toBe('rejected');

@@ -5,16 +5,33 @@ vi.mock('next/headers', () => ({
   headers: vi.fn().mockResolvedValue(new Headers()),
   cookies: vi.fn().mockResolvedValue({ get: () => undefined }),
 }));
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: vi.fn(),
+}));
 vi.mock('@/actions/play-connector/get-session-cookie', () => ({
   getPlaySessionCookie: vi.fn().mockResolvedValue({ cookieHeader: 'member-session' }),
 }));
+vi.mock('@/integrations/posthog', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/integrations/posthog')>()),
+  captureEvent: vi.fn(),
+  flushPostHogEvents: vi.fn().mockResolvedValue(undefined),
+}));
 
+import { after } from 'next/server';
 import { DELETE, GET, POST } from '@/api/car-sharing/reservations/route';
 import { auth } from '@/auth';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
+import { captureEvent, flushPostHogEvents } from '@/integrations/posthog';
 
-const booking = { carPcId: 7, from: '2026-12-10T10:00', until: '2026-12-10T12:00', message: 'Where can I pick up the key?' };
-const cancellation = { reservationPcId: 42, reason: 'TRIP_NO_LONGER_NECESSARY', remarks: '' };
+const booking = {
+  carPcId: 7,
+  from: '2026-12-10T10:00',
+  until: '2026-12-10T12:00',
+  message: 'Where can I pick up the key?',
+  searchId: '23dJ8aK62nDdAbcjvD2_a',
+};
+const cancellation = { reservationPcId: 42, reason: 'TRIP_NO_LONGER_NECESSARY', remarks: 'Private cancellation note' };
 
 const request = (method: 'POST' | 'DELETE', body: unknown, contentType = 'application/json') =>
   new Request('http://localhost/api/car-sharing/reservations', {
@@ -109,14 +126,27 @@ it('submits the car, Brussels-local search times and message, and verifies the r
   });
   vi.stubGlobal('fetch', upstream);
 
+  const pendingFlush = Promise.withResolvers<void>();
+  vi.mocked(flushPostHogEvents).mockReturnValueOnce(pendingFlush.promise);
   const response = await POST(request('POST', booking));
   expect(response.status).toBe(201);
   expect(await response.json()).toEqual({ status: 'requested' });
   expect(getPlaySessionCookie).toHaveBeenCalledWith('member');
+  expect(flushPostHogEvents).not.toHaveBeenCalled();
+  const flushAfterResponse = vi.mocked(after).mock.calls[0][0];
+  if (typeof flushAfterResponse !== 'function') throw new Error('Expected a scheduled telemetry flush');
+  const flushing = flushAfterResponse();
+  expect(flushPostHogEvents).toHaveBeenCalledOnce();
+  pendingFlush.resolve();
+  await flushing;
 
   // Retrying the same period reuses the visible upstream request.
   expect((await POST(request('POST', booking))).status).toBe(201);
   expect(upstream.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+  expect(vi.mocked(captureEvent).mock.calls).toEqual([
+    ['car_sharing_reservation', { search_id: booking.searchId, outcome: 'requested' }],
+    ['car_sharing_reservation', { search_id: booking.searchId, outcome: 'already_exists' }],
+  ]);
 });
 
 it.each([
@@ -143,6 +173,7 @@ it.each([
   expect(response.status).toBe(status);
   expect(await response.json()).toEqual({ code });
   expect(submittedWithSignal).toBe(deadline.signal);
+  expect(captureEvent).toHaveBeenCalledWith('car_sharing_reservation', { search_id: booking.searchId, outcome: code });
 });
 
 it.each([
@@ -166,7 +197,7 @@ it.each([
       </form>`);
       expect(Object.fromEntries(init.body as URLSearchParams)).toEqual({
         cancelReason: 'USER_EARLY_CANCEL_TRIP_NO_LONGER_NECESSARY',
-        remarks: '',
+        remarks: cancellation.remarks,
       });
       active = false;
       return new Response(null, { status: 303, headers: { Location: '/trip?id=42' } });
@@ -175,6 +206,7 @@ it.each([
   const response = await DELETE(request('DELETE', cancellation));
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ status: 'cancelled' });
+  expect(captureEvent).toHaveBeenCalledWith('car_sharing_cancellation', { reason: cancellation.reason, outcome: 'cancelled' });
 });
 
 it('does not cancel someone else’s trip or follow a redirect to a different cancellation flow', async () => {
@@ -198,6 +230,6 @@ it('requires a session, JSON, and an explanation for the Other cancellation reas
   vi.mocked(auth.api.getSession).mockResolvedValueOnce(null);
   expect((await POST(request('POST', booking))).status).toBe(401);
   expect((await POST(request('POST', booking, 'text/plain'))).status).toBe(415);
-  expect((await DELETE(request('DELETE', { ...cancellation, reason: 'OTHER' }))).status).toBe(400);
+  expect((await DELETE(request('DELETE', { ...cancellation, reason: 'OTHER', remarks: '' }))).status).toBe(400);
   expect(getPlaySessionCookie).not.toHaveBeenCalled();
 });

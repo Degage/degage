@@ -9,7 +9,9 @@ import {
 } from '@/actions/car/reservations';
 import { withAuth } from '@/api/with-context';
 import { responseFromCaughtError, safeParseRequestJson } from '@/api/utils';
+import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { reservationCancellationSchema, reservationRequestSchema } from '@/domain/ride.model';
+import { captureEvent } from '@/integrations/posthog';
 import { logger } from '@/lib/logger';
 
 const windowSchema = z
@@ -41,35 +43,72 @@ export const GET = withAuth(async (request, _context, session) => {
   }
 });
 
+type MutationResult =
+  | 'requested'
+  | 'confirmed'
+  | 'cancelled'
+  | 'unavailable'
+  | 'unverified'
+  | 'rejected'
+  | { existingStatus: 'requested' | 'confirmed' };
+
 function reservationMutation<Input>(
   schema: z.ZodType<Input>,
-  mutate: (userId: string, input: Input) => Promise<'requested' | 'confirmed' | 'cancelled' | 'unavailable' | 'unverified' | 'rejected'>,
+  mutate: (userId: string, input: Input) => Promise<MutationResult>,
   method: 'POST' | 'DELETE',
+  event: AnalyticsEvent,
+  eventProperties: (input: Input) => Record<string, string | undefined>,
 ) {
-  return withAuth(async (request, _context, session) => {
-    const contentType = request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
-    if (contentType !== 'application/json') {
-      return Response.json({ code: 'invalid_content_type' }, { status: 415 });
-    }
-    const parsed = await safeParseRequestJson(request);
-    if (parsed.errorResponse) return parsed.errorResponse;
-    const input = schema.safeParse(parsed.data);
-    if (!input.success) return Response.json({ code: 'validation_error' }, { status: 400 });
+  return withAuth(
+    async (request, _context, session) => {
+      const contentType = request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+      if (contentType !== 'application/json') {
+        return Response.json({ code: 'invalid_content_type' }, { status: 415 });
+      }
+      const parsed = await safeParseRequestJson(request);
+      if (parsed.errorResponse) return parsed.errorResponse;
+      const input = schema.safeParse(parsed.data);
+      if (!input.success) return Response.json({ code: 'validation_error' }, { status: 400 });
 
-    try {
-      const result = await mutate(session.user.id, input.data);
-      if (result === 'unavailable') return Response.json({ code: result }, { status: 409 });
-      if (result === 'rejected') return Response.json({ code: result }, { status: 422 });
-      if (result === 'unverified') return Response.json({ code: result }, { status: 502 });
-      return Response.json({ status: result }, { status: method === 'POST' ? 201 : 200 });
-    } catch (error) {
-      const mapped = responseFromCaughtError(error);
-      if (mapped) return mapped;
-      logger.exception(error, { route: `${method} /api/car-sharing/reservations` });
-      return Response.json({ code: 'reservations_unavailable' }, { status: 502 });
-    }
-  });
+      const properties = eventProperties(input.data);
+      try {
+        const result = await mutate(session.user.id, input.data);
+        if (typeof result === 'object') {
+          captureEvent(event, { ...properties, outcome: 'already_exists' });
+          return Response.json({ status: result.existingStatus }, { status: 201 });
+        }
+        captureEvent(event, { ...properties, outcome: result });
+        if (result === 'unavailable') return Response.json({ code: result }, { status: 409 });
+        if (result === 'rejected') return Response.json({ code: result }, { status: 422 });
+        if (result === 'unverified') return Response.json({ code: result }, { status: 502 });
+        return Response.json({ status: result }, { status: method === 'POST' ? 201 : 200 });
+      } catch (error) {
+        captureEvent(event, { ...properties, outcome: 'failed' });
+        const mapped = responseFromCaughtError(error);
+        if (mapped) return mapped;
+        logger.exception(error, { route: `${method} /api/car-sharing/reservations` });
+        return Response.json({ code: 'reservations_unavailable' }, { status: 502 });
+      }
+    },
+    { flushTelemetryAfterResponse: true },
+  );
 }
 
-export const POST = reservationMutation(reservationRequestSchema, requestReservation, 'POST');
-export const DELETE = reservationMutation(reservationCancellationSchema, cancelReservation, 'DELETE');
+export const POST = reservationMutation(
+  reservationRequestSchema,
+  requestReservation,
+  'POST',
+  AnalyticsEvent.CAR_SHARING_RESERVATION,
+  ({ searchId }) => ({
+    search_id: searchId,
+  }),
+);
+export const DELETE = reservationMutation(
+  reservationCancellationSchema,
+  cancelReservation,
+  'DELETE',
+  AnalyticsEvent.CAR_SHARING_CANCELLATION,
+  ({ reason }) => ({
+    reason,
+  }),
+);

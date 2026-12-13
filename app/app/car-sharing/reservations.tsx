@@ -5,6 +5,8 @@ import { CarThumbnail } from './car-thumbnail';
 import { ReservationDialog } from './reservation-dialog';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { capture } from '@/app/lib/posthog';
+import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { type AttentionRide, type UpcomingRide, attentionRideSchema, upcomingRideSchema } from '@/domain/ride.model';
 import { cn } from '@/app/lib/utils';
 import { DEGAPP_URL } from '@/app/degapp-connect/paths';
@@ -168,6 +170,10 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
                   href={`${DEGAPP_URL}trip/edit?id=${row.reservationPcId}`}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => capture(AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED, { ride_status: row.status })}
+                  onAuxClick={(event) => {
+                    if (event.button === 1) capture(AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED, { ride_status: row.status });
+                  }}
                   className="ph-no-capture mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--public-brand)] underline"
                 >
                   {t('editInDegapp')}

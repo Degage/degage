@@ -175,7 +175,7 @@ export async function requestReservation(userId: string, input: z.output<typeof 
       (ride) => ride.carPcId === input.carPcId && ride.startsAt.getTime() === from.getTime() && ride.endsAt.getTime() === until.getTime(),
     );
   const existing = await findRide();
-  if (existing) return existing.status;
+  if (existing) return { existingStatus: existing.status };
 
   const path = `/reservation/create?carId=${input.carPcId}`;
   const period = { from: toPlayPeriod(input.from), until: toPlayPeriod(input.until) };
