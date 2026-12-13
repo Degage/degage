@@ -1,0 +1,5 @@
+### Public features
+
+- Security: session replay excludes reservation API requests and responses.
+- Added: request an available car from its search result and cancel eligible pending or accepted reservations from My reservations.
+- Changed: cars you have reserved for the searched period stay visible in the calendar and are removed from the search results.
