@@ -37,11 +37,14 @@ export const rideSyncSchema = rideSchema.pick({
 
 export type RideSync = z.infer<typeof rideSyncSchema>;
 
-export const upcomingRideSchema = rideSchema.pick({ startsAt: true, endsAt: true }).extend({
-  status: rideStatusSchema.extract(['requested', 'confirmed']),
+export const reservationRowSchema = rideSchema.pick({ startsAt: true, endsAt: true }).extend({
   reservationPcId: reservationPcIdSchema,
   carName: z.string().min(1),
   carPcId: carPcIdSchema.nullable().default(null),
+});
+
+export const upcomingRideSchema = reservationRowSchema.extend({
+  status: rideStatusSchema.extract(['requested', 'confirmed']),
   canCancel: z.boolean().optional(),
   details: z
     .object({ ownerName: z.string(), ownerPhone: z.string(), remarks: z.array(z.string()) })
@@ -50,6 +53,12 @@ export const upcomingRideSchema = rideSchema.pick({ startsAt: true, endsAt: true
 });
 
 export type UpcomingRide = z.infer<typeof upcomingRideSchema>;
+
+export const attentionRideSchema = reservationRowSchema.extend({
+  status: z.enum(['awaitingDetails', 'detailsRejected']),
+});
+
+export type AttentionRide = z.infer<typeof attentionRideSchema>;
 
 export const RESERVATION_TIMEOUT_MS = 20_000;
 

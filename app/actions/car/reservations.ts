@@ -4,11 +4,12 @@ import { tz } from '@date-fns/tz';
 import type { z } from 'zod';
 import { toPlayPeriod } from '@/domain/car-search.model';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
-import type { UpcomingRide, reservationCancellationSchema, reservationRequestSchema } from '@/domain/ride.model';
+import type { AttentionRide, UpcomingRide, reservationCancellationSchema, reservationRequestSchema } from '@/domain/ride.model';
 import { RESERVATION_TIMEOUT_MS } from '@/domain/ride.model';
 import { fetchPlay, postPlayUrlEncodedForm } from '@/play-connector/client';
 import { getPlayConnectorBaseUrl } from '@/play-connector/config';
 import { PlayConnectorError } from '@/play-connector/errors';
+import { parsePlayProfileUserId } from '@/play-connector/parsers/profile-page.parser';
 import { hasReservationForm, offersCancellationReason } from '@/play-connector/parsers/reservation-forms.parser';
 import { parseReservationsPage } from '@/play-connector/parsers/reservations.parser';
 import {
@@ -20,6 +21,29 @@ import {
 import { parsePlayLocalDateTime } from '@/play-connector/play-local-time';
 
 const pageSize = 6;
+const playStatuses = {
+  requested: 'REQUEST',
+  confirmed: 'ACCEPTED',
+  awaitingDetails: 'REQUEST_DETAILS',
+  detailsRejected: 'DETAILS_REJECTED',
+} as const;
+
+async function fetchReservationPage<Status extends keyof typeof playStatuses>(
+  cookieHeader: string,
+  status: Status,
+  page: number,
+  { signal, borrowerPcId, newestFirst = false }: { signal?: AbortSignal; borrowerPcId?: string; newestFirst?: boolean } = {},
+) {
+  const query = new URLSearchParams({
+    page: String(page),
+    pageSize: '50',
+    asc: newestFirst ? '0' : '1',
+    orderBy: 'from',
+    filter: `status=${playStatuses[status]}`,
+  });
+  const { html } = await fetchPlay(`/trips/page?${query}`, cookieHeader, { signal });
+  return parseReservationsPage(html, status, borrowerPcId);
+}
 
 async function reservationRows(
   cookieHeader: string,
@@ -30,15 +54,7 @@ async function reservationRows(
     const rows: UpcomingRide[] = [];
     let pages = 1;
     for (let page = 1; page <= pages; page++) {
-      const query = new URLSearchParams({
-        page: String(page),
-        pageSize: '50',
-        asc: '1',
-        orderBy: 'from',
-        filter: `status=${status === 'requested' ? 'REQUEST' : 'ACCEPTED'}`,
-      });
-      const { html } = await fetchPlay(`/trips/page?${query}`, cookieHeader, { signal });
-      const result = parseReservationsPage(html, status);
+      const result = await fetchReservationPage(cookieHeader, status, page, { signal });
       rows.push(...result.reservations.filter((row) => row.endsAt > from && (!until || row.startsAt < until)));
       if ((nextOnly && rows.length) || (until && result.reservations.some((ride) => ride.startsAt >= until))) break;
       pages = result.pages;
@@ -54,6 +70,29 @@ async function reservationRows(
 export async function reservationsInWindow(userId: string, from: Date, until: Date) {
   const { cookieHeader } = await getPlaySessionCookie(userId);
   return reservationRows(cookieHeader, from, { until });
+}
+
+export async function reservationsNeedingAttention(userId: string, page: number, signal?: AbortSignal) {
+  const { cookieHeader } = await getPlaySessionCookie(userId);
+  const { html } = await fetchPlay('/profile', cookieHeader, { signal });
+  const borrowerPcId = parsePlayProfileUserId(html);
+  if (!borrowerPcId) throw new PlayConnectorError('fetch_failed', 'Unexpected Degapp profile page');
+  const end = page * pageSize;
+  const byStatus = async (status: AttentionRide['status']) => {
+    const rows: AttentionRide[] = [];
+    let pages = 1;
+    for (let upstreamPage = 1; upstreamPage <= pages && rows.length <= end; upstreamPage++) {
+      const result = await fetchReservationPage(cookieHeader, status, upstreamPage, { signal, borrowerPcId, newestFirst: true });
+      rows.push(...result.reservations);
+      pages = result.pages;
+    }
+    return rows;
+  };
+  const [awaiting, rejected] = await Promise.all([byStatus('awaitingDetails'), byStatus('detailsRejected')]);
+  const rows = [...new Map([...awaiting, ...rejected].map((ride) => [ride.reservationPcId, ride])).values()].sort(
+    (a, b) => b.startsAt.getTime() - a.startsAt.getTime(),
+  );
+  return { reservations: rows.slice(end - pageSize, end), hasMore: rows.length > end };
 }
 
 export async function upcomingReservations(userId: string, nextOnly: boolean, page = 1) {

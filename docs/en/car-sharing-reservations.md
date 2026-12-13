@@ -8,6 +8,9 @@ roles:
 Your next reservation appears above the date picker. Open **My reservations** to see current and upcoming reservations and whether each request
 is pending or accepted.
 
+**Needs your attention** appears above **Upcoming** and lists rides that are awaiting details or need corrections. Select **Edit ride details in
+Degapp** on a tile to open the form in a new tab.
+
 Use the phone icon to call the owner or the envelope to email the car. Select the next reservation tile to open My reservations.
 
 The search calendar shows your pending and accepted reservations on the days they overlap, including the day before and after your search. Each
