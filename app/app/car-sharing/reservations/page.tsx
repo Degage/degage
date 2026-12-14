@@ -14,7 +14,18 @@ export default function MyReservationsPage() {
           {t('title')}
         </Link>
         <h1 className="mt-4 text-[28px] font-extrabold">{t('reservations.title')}</h1>
-        <Reservations />
+        <section className="mt-6" aria-labelledby="reservations-attention">
+          <h2 id="reservations-attention" className="text-xl font-bold">
+            {t('reservations.attention')}
+          </h2>
+          <Reservations view="attention" />
+        </section>
+        <section className="mt-8" aria-labelledby="reservations-upcoming">
+          <h2 id="reservations-upcoming" className="text-xl font-bold">
+            {t('reservations.upcoming')}
+          </h2>
+          <Reservations />
+        </section>
       </PublicPage>
     </CarSharingGate>
   );

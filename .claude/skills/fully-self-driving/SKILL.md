@@ -32,7 +32,7 @@ When the tree is dirty, or the branch is already ahead, ask whether to continue 
 
 A clean feature branch is ready. Continue.
 
-Before `pnpm dev`, a Cursor worktree with `.env` and no database yet needs `pnpm db:start && pnpm db:migrate && pnpm db:seed && pnpm db:seed-dev-account`. That applies existing migrations. A new migration is the command you give the user: `pnpm db:migrate -- --name <snake_name>`.
+Before `pnpm dev`, a worktree created by your editor or agent tool (not `pnpm worktree:new`) with `.env` and no database yet needs `pnpm db:start && pnpm db:migrate && pnpm db:seed && pnpm db:seed-dev-account`. That applies existing migrations. A new migration is the command you give the user: `pnpm db:migrate -- --name <snake_name>`.
 
 ## What to build
 
@@ -52,11 +52,11 @@ When every spec is clear, implement in the same turn.
 
 ## Implement
 
-Work in the given order. Finish a ticket, write its release note, and commit it before starting the next. Conventional Commits, one line, why that ticket. Follow the surrounding code and `.cursor/rules/`. Schema changes go in `schema.prisma`.
+Work in the given order. Finish a ticket, write its release note, and commit it before starting the next. Conventional Commits, one line, why that ticket. Follow the surrounding code and `AGENTS.md`. Schema changes go in `schema.prisma`.
 
 ## Release notes
 
-Follow `.cursor/rules/release-notes.mdc`. The note belongs in that ticket's commit.
+Follow the Release notes section of `AGENTS.md`. The note belongs in that ticket's commit.
 
 ## Verify
 

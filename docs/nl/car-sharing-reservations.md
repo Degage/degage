@@ -8,8 +8,20 @@ roles:
 Je volgende reservatie staat boven de datumkiezer. Open **Mijn reservaties** voor je lopende en geplande reservaties en de status van elke
 aanvraag.
 
+Onder **Vraagt je aandacht**, boven **Geplande reservaties**, staan ritten waarvan je de ritdetails nog moet invullen of corrigeren. Kies
+**Ritdetails aanpassen in Degapp** op een tegel om het formulier in een nieuw tabblad te openen.
+
 Bel de eigenaar via het telefoonicoon of mail de auto via het envelopje. Selecteer de tegel van je volgende reservatie om Mijn reservaties te
 openen.
 
 De zoekkalender toont je aangevraagde en aanvaarde reservaties op de dagen waarmee ze overlappen, inclusief de dag vóór en na je zoekperiode.
 Elke auto heeft één rij. Je eigen reservaties staan in blauwgroen op die rij.
+
+Kies **Reservatie aanvragen** bij een beschikbare auto. Controleer de datums en uren van je zoekopdracht, voeg een bericht voor de eigenaar toe
+en verstuur je aanvraag.
+
+Zodra Degapp de aanvraag bevestigt, verdwijnt de tegel van de auto uit de zoekresultaten. Je ziet de reservatie nog in de kalender en in **Mijn
+reservaties**.
+
+Om een aanvraag of goedgekeurde reservatie te annuleren, open je **Mijn reservaties**, kies je **Reservatie annuleren** en bevestig je je reden.
+Dit kan als Degapp vroegtijdige annulering aanbiedt.

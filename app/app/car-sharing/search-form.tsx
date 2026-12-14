@@ -2,9 +2,12 @@
 
 import { FormEvent, useRef, useState } from 'react';
 import { Heart, Loader2 } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { CarThumbnail } from './car-thumbnail';
+import { degappDateTime } from './degapp-time';
+import { ReservationDialog } from './reservation-dialog';
 import { CarSharingWeekGrid } from '@/app/car-sharing/week-grid';
 import { type WeekRide, daysAroundPeriod } from '@/app/car-sharing/week';
 import { CAR_WEEK_LIMIT } from '@/domain/car-calendar.model';
@@ -39,12 +42,13 @@ type CalendarResponse = {
   rides?: Array<{ carPcId: number; status: RideStatus; startsAt: string; endsAt: string }>;
 };
 
-export function CarSharingSearchForm() {
+export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
   const t = useTranslations('carSharingPage');
   const [period, setPeriod] = useState(defaultPeriod);
   const [viewedPeriod, setViewedPeriod] = useState(period);
   const [reservations, setReservations] = useState<UpcomingRide[]>([]);
   const [reservationsFailed, setReservationsFailed] = useState(false);
+  const [bookedCars, setBookedCars] = useState<number[]>([]);
   const [cars, setCars] = useState<CarSearchResult[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -112,6 +116,7 @@ export function CarSharingSearchForm() {
     setViewedPeriod(period);
     setReservations([]);
     setReservationsFailed(false);
+    setBookedCars([]);
     setSearching(true);
     setFailed(false);
     setCars(null);
@@ -143,7 +148,21 @@ export function CarSharingSearchForm() {
 
   const isLoading = searching || (cars !== null && week === 'loading');
   const weekCars = (cars ?? []).slice(0, CAR_WEEK_LIMIT);
-  const tileCars = (cars ?? []).filter((car) => (car.isAvailable ?? true) || car.isFavourite);
+  const from = degappDateTime(viewedPeriod.from);
+  const until = degappDateTime(viewedPeriod.until);
+  const tileCars = (cars ?? []).filter(
+    (car) =>
+      ((car.isAvailable ?? true) || car.isFavourite) &&
+      !bookedCars.includes(car.pcId) &&
+      !reservations.some((ride) => ride.carPcId === car.pcId && from && until && ride.startsAt < until && ride.endsAt > from),
+  );
+
+  function bookingCompleted(carPcId: number) {
+    setBookedCars((current) => [...current, carPcId]);
+    setReservationsFailed(false);
+    void loadReservations(viewedPeriod, ++requestId.current);
+    onBooked?.();
+  }
 
   return (
     <div className="mt-8">
@@ -174,6 +193,14 @@ export function CarSharingSearchForm() {
       </form>
 
       {failed ? <p className="mt-4 text-sm text-red-700">{t('error')}</p> : null}
+      {bookedCars.length > 0 && (
+        <p role="status" className="mt-4 text-sm text-green-800">
+          {t('booking.saved')}{' '}
+          <Link className="font-medium underline" href="/app/car-sharing/reservations">
+            {t('reservations.title')}
+          </Link>
+        </p>
+      )}
 
       {isLoading ? (
         <div className="mt-10 flex items-center justify-center gap-2.5 text-sm text-stone-500" role="status" aria-live="polite">
@@ -225,7 +252,7 @@ export function CarSharingSearchForm() {
                                 isAvailable ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-100 text-amber-800'
                               }`}
                             >
-                              {isAvailable ? t('available') : t('unavailable')}
+                              {t(isAvailable ? 'available' : 'unavailable')}
                             </span>
                           </div>
                         </div>
@@ -233,6 +260,15 @@ export function CarSharingSearchForm() {
                         {facts.length > 0 ? <p className="mt-0.5 text-sm text-stone-600">{facts.join(' · ')}</p> : null}
                       </div>
                     </div>
+                    {isAvailable && from && until && from < until && from > new Date() ? (
+                      <ReservationDialog
+                        key={`${car.pcId}:${viewedPeriod.from}:${viewedPeriod.until}`}
+                        carName={car.name}
+                        range={[from, until]}
+                        booking={{ carPcId: car.pcId, from: viewedPeriod.from, until: viewedPeriod.until }}
+                        onComplete={() => bookingCompleted(car.pcId)}
+                      />
+                    ) : null}
                   </li>
                 );
               })}

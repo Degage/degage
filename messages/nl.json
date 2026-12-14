@@ -44,17 +44,17 @@
       "logoSub": "Helpcentrum"
     },
     "title": "Help & FAQ",
-    "intro": "Vind antwoorden, blader door artikelen of open de supportchat als je meer hulp nodig hebt.",
-    "searchPlaceholder": "Zoek in artikelen en vragen…",
+    "intro": "Hieronder kan je door artikelen bladeren of zoeken naar bestaande FAQ. Vind je niet meteen wat je zoekt? Onderaan vind je de 'Support Chat' voor een snel antwoord, of je kan ons via [info@degage.be](mailto:info@degage.be) contacteren.",
+    "searchPlaceholder": "Zoek hier in bestaande artikelen. Meer open vragen via 'Support Chat' onderaan.",
     "searchLoading": "Zoeken…",
-    "searchNoResults": "Geen resultaten.",
+    "searchNoResults": "Geen resultaten. Klik onderaan op 'Support Chat openen' om je vraag aan onze chatbot te stellen.",
     "searchResultsLabel": "Resultaten",
     "articlesHeading": "Artikelen",
     "articlesShowMore": "Alle artikelen",
     "faqHeading": "Veelgestelde vragen",
     "groupShowMoreCta": "Alles in {name}",
     "readArticle": "Lees",
-    "backToHelp": "Terug naar help",
+    "backToHelp": "Terug naar Help",
     "allArticlesTitle": "Alle artikelen",
     "allFaqInGroupTitle": "Alle vragen",
     "emptyArticles": "Nog geen artikelen.",
@@ -197,7 +197,7 @@
     "emailOtp": "Inloggen met een code",
     "emailOtpLink": "Inloggen met een code",
     "onboardingNoticeTitle": "Je logt in op het instapportaal voor eigenaars",
-    "onboardingNoticeBody": "Al lid van Dégage? Log in met het e-mailadres en wachtwoord van je <degapp>Degapp</degapp>-account. Een wagen reserveren doe je nog altijd op Degapp.",
+    "onboardingNoticeBody": "Op deze pagina kan je een nieuwe auto toevoegen aan de Dégage-vloot. Eerste keer hier? Maak dan via de knop 'Registreren' onderaan een account aan. \n\nOm een wagen te reserveren of je ledenaccount te beheren, ga je naar <degapp>Degapp</degapp>.",
     "oauthConsent": {
       "title": "Applicatie autoriseren",
       "description": "Een applicatie vraagt toegang tot je account.",
@@ -1800,7 +1800,7 @@
         "registrationCertificateBack": "Inschrijvingsbewijs (achterzijde)",
         "inspectionCertificate": "Keuringsbewijs",
         "pinkForm": "Roze formulier",
-        "vin": "Chassis nummer (VIN)",
+        "vin": "Chassisnummer (VIN)",
         "plate": "Nummerplaat",
         "carValue": "Waarde van de wagen",
         "depreciationCostKm": "Afschrijving per km",
@@ -1809,7 +1809,7 @@
         "carValueStatus": "Waarde-status",
         "insurer": "Verzekeraar",
         "hasInsuranceContract": "Heeft verzekeringscontract",
-        "insurerContractStartedAt": "Verzekeringscontract gestart",
+        "insurerContractStartedAt": "Start verzekeringscontract",
         "insurerAnnouncedPriceIncrease": "Verzekeraar kondigde tariefverhoging aan",
         "insurerStatus": "Verzekeringsstatus",
         "hasExistingRoadAssistancePlan": "Heeft bestaand pechverhelpingsplan",
@@ -1833,7 +1833,7 @@
         "onboardingTitle": "De instap",
         "mobileNavToggle": "{section}: {step}",
         "owner": "Eigenaar",
-        "infoSession": "Infosessie",
+        "infoSession": "Infosessie ",
         "userInfo": "Eigenaarsinfo",
         "carInfo": "Wageninfo",
         "insurer": "Verzekering",
@@ -1985,7 +1985,7 @@
           "uploading": "Uploaden…",
           "uploadSuccess": "Inschrijvingsbewijs geüpload.",
           "uploadError": "Uploaden van inschrijvingsbewijs mislukt.",
-          "notRecognizedError": "We konden het kentekenbewijs niet lezen. Upload een duidelijke foto van de voorzijde van het document, met nummerplaat en gegevens van de houder zichtbaar.",
+          "notRecognizedError": "Het bestand is geen kentekenbewijs of we konden het niet lezen. Upload een duidelijke foto van het document.",
           "download": "Downloaden",
           "downloading": "Openen…",
           "downloadError": "Inschrijvingsbewijs openen mislukt.",
@@ -2048,7 +2048,7 @@
           "carName": "Alleen letters en cijfers (3–13 tekens), geen speciale tekens of streepjes. Moet uniek zijn onder Dégage-wagens en andere onboardings.",
           "carNameTaken": "Deze naam is al in gebruik.",
           "carNameChecking": "Beschikbaarheid controleren…",
-          "carNameAvailable": "Deze naam is beschikbaar."
+          "carNameAvailable": "Joepie, deze naam is nog beschikbaar!"
         },
         "contractOwnerMissing": "Wijs eerst een eigenaar toe voor je het contract start.",
         "contractNotStarted": "Er is nog geen eigenaarscontract gestart.",
@@ -2623,7 +2623,7 @@
         "notOkTitle": "Helaas!",
         "notOkBody": "Je auto voldoet niet aan de parameters om tot het wagenpark toe te treden.",
         "unclearTitle": "Onduidelijk",
-        "unclearBody": "Je auto heeft een handmatige beoordeling nodig voordat deze tot het wagenpark kan worden toegelaten.",
+        "unclearBody": "Je auto heeft een handmatige beoordeling nodig voordat deze tot het wagenpark kan worden toegelaten. Vul hieronder je e-mailadres in om een manuele check aan te vragen.",
         "restart": "Opnieuw beginnen",
         "iHaveAQuestion": "Ik heb een vraag",
         "enrollInFleet": "Inschrijven in wagenpark",
@@ -2644,10 +2644,10 @@
     "back": "← Vorige",
     "continue": "Verdergaan →",
     "faqCollapsedTitle": "Veelgestelde vragen",
-    "newRegionWarning": "Opgelet: {town} is een nieuwe regio voor Dégage. Opstart in een nieuwe regio doen we niet automatisch, daar hebben we jou voor nodig. Meer info kan je in <link>dit startdocument</link> vinden. Zie je een dergelijk engagement zitten? Dan horen we graag van je!",
+    "newRegionWarning": "Opgelet: {town} is een nieuwe regio voor Dégage. Opstart in een nieuwe regio doen we niet automatisch, daar hebben we jou voor nodig. Meer info kan je in <link>dit startdocument</link> vinden. Zie je een dergelijk engagement zitten? [Dan horen we graag van je!](mailto:deeljeauto@degage.be)",
     "situatie": {
       "title": "Past jouw wagen bij Dégage?",
-      "body": "Ontdek of jouw wagen in aanmerking komt voor ons deelnetwerk — en wat je ermee kunt terugverdienen.",
+      "body": "Ontdek of jouw wagen in aanmerking komt voor onze vloot en wat je dankzij autodelen kan terugverdienen. \nOPGELET: deze tool is een testversie. Goedkeuringen dus onder voorbehoud. [Alle feedback welkom](mailto:deeljeauto@degage.be).",
       "tileHeeftTitle": "Mijn huidige wagen checken",
       "tileHeeftDesc": "Ik wil weten of mijn huidige wagen in aanmerking komt.",
       "tileKooptTitle": "Een wagen die ik wil kopen/net gekocht heb",
@@ -2659,7 +2659,7 @@
       "koopgidsKnockoutTitle": "Absoluut nodig",
       "koopgidsKnockout1": "Jonger dan 15 jaar",
       "koopgidsKnockout2": "Minder dan 200.000 km",
-      "koopgidsKnockout3": "Diesel? Dan euroklasse 5 of hoger",
+      "koopgidsKnockout3": "Diesel? Dan minstens euroklasse 6 ",
       "koopgidsKnockout4": "Geen bedrijfswagens of (deels) ingebracht als beroepskosten",
       "koopgidsIdealTitle": "De ideale deelwagen (minstens 2 van deze 3 criteria nodig)",
       "koopgidsIdeal1": "Ecoscore ≥ 65 (berekenen wij automatisch)",
@@ -2667,7 +2667,7 @@
       "koopgidsIdeal3": "Jonger dan 7 jaar",
       "koopgidsTipLead": "Tip:",
       "koopgidsTipBody": "Hoe meer je je wagen deelt, hoe meer je via Dégage terugverdient.",
-      "startCta": "Start de simulatie →"
+      "startCta": "Komt jouw wagen in aanmerking? →"
     },
     "wageninfo": {
       "title": "Vertel ons over je wagen",
@@ -2727,7 +2727,7 @@
       "checkAgeKm": "Leeftijd & km nagekeken",
       "checkEcoscore": "Ecoscore berekend",
       "checkCostPerKm": "Kostprijs per km",
-      "checkValue": "Waarde wagen geschat",
+      "checkValue": "Autowaarde bepaald",
       "checkedLocationSub": "Gecontroleerd voor jouw postcode.",
       "checkedAgeKmSub": "Eerste inschrijving en kilometerstand gecontroleerd.",
       "checkedEcoscoreSub": "Ecoscore voor jouw voertuig berekend.",
@@ -2737,7 +2737,7 @@
     "result": {
       "badgeEligible": "Komt in aanmerking",
       "goneMessage": "En weg! 🎉",
-      "successTitle": "Goed nieuws — jouw wagen komt in aanmerking",
+      "successTitle": "Goed nieuws — deze wagen komt in aanmerking",
       "statTariefgroep": "Tariefgroep",
       "statTariefgroepValue": "Categorie A",
       "statTariefgroepCategoryA": "Categorie A",
@@ -2757,23 +2757,23 @@
       "notOkReasonEyebrow": "Reden",
       "notOkReasonTitleFallback": "Kostprijs per kilometer te hoog",
       "notOkReasonDetail": "De combinatie van waarde, leeftijd en verbruik maakt de kostprijs per gedeelde kilometer te hoog voor ons netwerk op jouw locatie.",
-      "notOkReasonDetailMileage": "Je wagen heeft meer kilometers dan we aanvaarden. Boven die kilometerstand blijft er te weinig levensduur over om hem te delen in het wagenpark.",
-      "notOkReasonDetailAge": "Je wagen is ouder dan de maximumleeftijd die we aanvaarden. Daarboven is de kans op herstellingen te groot om hem betrouwbaar te delen.",
+      "notOkReasonDetailMileage": "Je wagen heeft al meer kilometers op de teller dan we aanvaarden. We schatten de resterende levensduur van je wagen daardoor te laag in om de wagen via ons systeem te kunnen delen. ",
+      "notOkReasonDetailAge": "Je wagen is ouder dan de maximumleeftijd die we aanvaarden. De kans op noodzakelijke herstellingen en kosten wordt daardoor te groot om de wagen betrouwbaar te delen.",
       "notOkReasonDetailPrice": "De combinatie van waarde, leeftijd en verbruik maakt de kostprijs per gedeelde kilometer te hoog voor ons netwerk op jouw locatie.",
-      "notOkReasonDetailQuality": "De combinatie van ecoscore, kilometerstand en leeftijd haalt het kwaliteitsniveau niet dat we vragen voor wagens in het wagenpark.",
+      "notOkReasonDetailQuality": "De combinatie van ecoscore, kilometerstand en leeftijd voldoet niet aan onze normen.",
       "whatNextTitle": "Wat nu?",
       "whatNextOtherCar": "Heb je een andere wagen? Doe opnieuw een simulatie.",
-      "whatNextContact": "Heb je vragen? Neem contact op met Dégage via het contactformulier.",
+      "whatNextContact": "Heb je vragen? [Neem contact op met Dégage](mailto:deeljeauto@degage.be).",
       "newSimulationCta": "Nieuwe simulatie →",
-      "unclearTitle": "We bekijken dit verder",
+      "unclearTitle": "Manuele check nodig",
       "manualReviewEmailLabel": "E-mailadres",
       "manualReviewEmailPlaceholder": "jij@voorbeeld.be",
       "manualReviewHint": "Vul je e-mailadres in om een handmatige beoordeling aan te vragen.",
       "manualReviewCta": "Handmatige beoordeling aanvragen →",
       "manualReviewSent": "We hebben je verzoek tot handmatige beoordeling ontvangen en nemen binnenkort contact op.",
-      "manualReviewError": "Er ging iets mis. Probeer opnieuw of neem contact op.",
-      "manualReviewUnavailable": "We konden dit verzoek niet versturen. Neem contact op met Dégage.",
-      "disclaimer": "Dit is een simulatie. De definitieve toelating gebeurt na een infosessie en controle door Dégage.",
+      "manualReviewError": "Er ging iets mis. Probeer opnieuw of [neem contact op](mailto:deeljeauto@degage.be).",
+      "manualReviewUnavailable": "We konden dit verzoek niet versturen. [Neem contact op met Dégage](mailto:deeljeauto@degage.be).",
+      "disclaimer": "Dit is een simulatie. De definitieve toelating gebeurt na controle door Dégage. Voor je kan instappen, moet je ook een infosessie voor eigenaars volgen.",
       "nextCta": "Bereken wat je terugverdient →"
     },
     "kosten": {
@@ -2806,7 +2806,7 @@
       "slijtageNote": "varieert per scenario",
       "opbrengstLabel": "Opbrengst via delen",
       "nettoVoordeel": "Netto voordeel",
-      "besparing": "Besparing via delen",
+      "besparing": "Besparing door autodelen",
       "kmGedeeldLabel": "Km gedeeld per jaar",
       "rittenPerYearLabel": "Ritten per jaar",
       "rittenPerYearSub": "~{km} gedeelde kilometers per jaar",
@@ -2816,7 +2816,7 @@
       "wagensReplaceBody": "Jouw auto vervangt gemiddeld {n} andere wagens in de straat.",
       "wagensMinderLabel": "wagens minder",
       "wagensMinderBody": "Jouw auto vervangt gemiddeld {n} andere wagens in de straat. Zo draag je bij aan minder parkeerdruk en meer leefbare buurten.",
-      "billingDataDisclaimer": "Schattingen op basis van gegevens van 883 auto's in de Dégage-vloot. De werkelijke opbrengst hangt af van de beschikbaarheid, de vraag in jouw buurt en jouw reactiesnelheid. De opbrengst kan niet gegarandeerd worden en zal niet elk kwartaal hetzelfde zijn. Plan je budget volgens het meest pessimistische scenario.",
+      "billingDataDisclaimer": "Schattingen op basis van gegevens van 883 auto's in de Dégage-vloot. De werkelijke opbrengst hangt af van de beschikbaarheid van je wagen, de vraag in jouw buurt en jouw reactiesnelheid. De opbrengst kan niet gegarandeerd worden en zal niet elk kwartaal hetzelfde zijn. Plan je budget volgens het meest pessimistische scenario.",
       "nextCta": "Afronden →"
     },
     "bevestiging": {
@@ -2847,15 +2847,15 @@
       "sentSubInfosessie": "We nemen snel contact op. Welkom terug!",
       "sentSubLid": "Een medewerker neemt contact op binnen 2 werkdagen. Welkom terug!",
       "sentSubNieuw": "Een medewerker neemt contact op binnen 2 werkdagen.",
-      "sentSubRegularCar": "We hebben je samenvatting verstuurd.",
+      "sentSubRegularCar": "We hebben je een samenvatting gestuurd.",
       "whatNext": "Wat gebeurt er nu?",
-      "whatNextRegularBody": "Heb je na deze simulatie nog steeds interesse om je auto via Dégage te delen? Contacteer ons dan via deeljeauto@degage.be. ",
+      "whatNextRegularBody": "Heb je na deze simulatie nog steeds interesse om je auto via Dégage te delen? Contacteer ons dan via [deeljeauto@degage.be](mailto:deeljeauto@degage.be). ",
       "nieuwMemberHintBold": "Eerst lid worden",
       "nieuwMemberHintRest": "— dat is gratis, kan online en duurt 2 minuten. Daarna kun je een eigenaars-infosessie inplannen.",
       "infosessiePlanCta": "Infosessie inplannen →",
       "infosessiePlanHref": "https://www.degage.be",
       "koopBannerTitle": "Nieuwe wagen - wij regelen je verzekering",
-      "koopBannerBody": "Omdat dit om een aan te kopen wagen gaat, geven we voorrang aan je dossier. Je mag binnen 3 werkdagen een reactie van ons verwachten.",
+      "koopBannerBody": "Omdat dit om een aan te kopen wagen gaat, geven we voorrang aan je dossier. Als je hierboven je e-mailadres invult, mag je binnen 3 werkdagen een reactie van ons verwachten.",
       "insStep1Label": "Verzekering regelen",
       "insStep1Meta": "Dégage doet dit voor jou",
       "insStep2Label": "Contract ondertekenen",
@@ -2903,6 +2903,38 @@
     }
   },
   "carSharingPage": {
+    "booking": {
+      "saved": "Reservatie opgeslagen.",
+      "request": "Reservatie aanvragen",
+      "cancel": "Reservatie annuleren",
+      "requestCar": "{car} aanvragen",
+      "cancelCar": "Je reservatie voor {car} annuleren?",
+      "reason": "Reden voor annulering",
+      "chooseReason": "Kies een reden",
+      "message": "Bericht aan de eigenaar",
+      "explanation": "Licht je reden toe",
+      "optionalRemarks": "Bijkomende opmerkingen (optioneel)",
+      "close": "Sluiten",
+      "submitting": "Bezig met verzenden…",
+      "send": "Aanvraag versturen",
+      "confirmCancel": "Annulering bevestigen",
+      "failed": "We konden dit niet naar Degapp versturen. Probeer opnieuw.",
+      "rejected": "Degapp heeft de aanvraag geweigerd. Controleer de gegevens en probeer opnieuw.",
+      "unverified": "We konden het resultaat niet verifiëren in Degapp. Controleer je reservatie voordat je het opnieuw probeert.",
+      "requestUnavailable": "Deze reservatie is niet beschikbaar. Controleer je datums of zoek opnieuw.",
+      "cancelUnavailable": "Degapp biedt voor deze reservatie geen vroegtijdige annulering aan.",
+      "checkReservations": "Open Mijn reservaties",
+      "refreshReservations": "Mijn reservaties vernieuwen",
+      "cancelled": "Reservatie geannuleerd.",
+      "reasons": {
+        "SUSTAINABLE_ALTERNATIVE": "Ik heb een duurzamer alternatief",
+        "CARPOOLING_WITH_OTHERS": "Ik kan meerijden met anderen",
+        "TRIP_NO_LONGER_NECESSARY": "De verplaatsing is niet meer nodig",
+        "RESERVED_OTHER_SHARED_CAR": "Ik heb een andere deelauto gereserveerd",
+        "AGREED_WITH_OWNER": "Ik heb met de eigenaar afgesproken om te annuleren",
+        "OTHER": "Andere reden"
+      }
+    },
     "reservations": {
       "callOwner": "Bel de eigenaar",
       "emailCar": "Mail {car}",
@@ -2912,6 +2944,12 @@
       "previousPage": "Vorige",
       "nextPage": "Volgende",
       "title": "Mijn reservaties",
+      "attention": "Vraagt je aandacht",
+      "attentionEmpty": "Er zijn geen ritten die je aandacht vragen.",
+      "upcoming": "Geplande reservaties",
+      "awaitingDetails": "Wacht op ritdetails",
+      "detailsRejected": "Ritdetails corrigeren",
+      "editInDegapp": "Ritdetails aanpassen in Degapp",
       "next": "Volgende reservatie",
       "pending": "In aanvraag",
       "accepted": "Goedgekeurd",
@@ -2946,7 +2984,7 @@
       "title": "Deel je auto, deel de kosten",
       "subtitle": "Meer dan 580 tevreden eigenaars delen hun auto al via Dégage. Geniet net als zij van alle voordelen van autodelen.",
       "intro": "Staat je auto vaak stil? Wil je een (elektrische) auto kopen, maar de hoge kosten niet alleen dragen? Dan is autodelen via Dégage misschien iets voor jou.",
-      "cta": "Controleer of je wagen in aanmerking komt",
+      "cta": "Komt jouw wagen in aanmerking? ",
       "ctaHint": "Gratis en vrijblijvend. Duurt enkele minuten."
     },
     "benefits": {
@@ -2971,7 +3009,7 @@
       "eyebrow": "Autodelen",
       "title": "Komt je auto in aanmerking om te delen?",
       "body": "Doorloop de gratis simulatie om te zien of jouw auto in onze vloot past, en ontdek wat je kan terugverdienen.",
-      "cta": "Start de simulatie →"
+      "cta": "Komt jouw wagen in aanmerking? →"
     },
     "costSharing": {
       "title": "Deel de kosten (en rij goedkoper)",
@@ -2988,7 +3026,7 @@
       "platform": "Eenvoudig platform",
       "damage": "Ondersteuning bij schade-afhandeling",
       "breakdown": "Pechhulp",
-      "access": "Toegang tot andere auto's",
+      "access": "Toegang tot de Dégage-vloot",
       "parking": "Parkeervoordelen"
     },
     "about": {
@@ -3034,11 +3072,11 @@
     "finalCta": {
       "title": "Klaar om het te ontdekken?",
       "body": "Doorloop de gratis simulatie in enkele minuten en ontdek of jouw wagen bij Dégage past.",
-      "cta": "Start de simulatie →"
+      "cta": "Komt jouw wagen in aanmerking? →"
     },
     "footer": {
       "faq": "Help & FAQ",
-      "contact": "deeljeauto@degage.be"
+      "contact": "[deeljeauto@degage.be](mailto:deeljeauto@degage.be)"
     }
   },
   "dashboard": {
@@ -3139,11 +3177,11 @@
     "audienceAdmin": "Beheerder"
   },
   "playConnector": {
-    "tabTitle": "Degapp koppeling",
-    "title": "Degapp koppeling",
-    "description": "Koppel je Degapp-account zodat deze app namens jou toegang heeft tot infosessies en andere functies.",
-    "credentialsNoticeTitle": "Dit zijn je Degapp-inloggegevens",
-    "credentialsNoticeBody": "Dit is niet het wachtwoord van deze app. Gebruik het e-mailadres en wachtwoord waarmee je inlogt op Degapp. We slaan ze versleuteld op en gebruiken ze om namens jou acties uit te voeren op Degapp.",
+    "tabTitle": "Koppeling met Degapp",
+    "title": "Koppeling met Degapp",
+    "description": " ",
+    "credentialsNoticeTitle": "Je Degapp-gegevens vergeten?",
+    "credentialsNoticeBody": "Klik op 'Wachtwoord vergeten' op degapp.be en kies een nieuw wachtwoord.",
     "email": "E-mail",
     "emailPlaceholder": "jij@voorbeeld.be",
     "password": "Wachtwoord",
@@ -3152,7 +3190,7 @@
     "connectedAs": "Gekoppeld als {email}",
     "connectSuccess": "Degapp koppeling geactiveerd.",
     "disconnectSuccess": "Degapp koppeling ontkoppeld.",
-    "connectFailed": "Degapp koppeling mislukt. Controleer je gegevens.",
+    "connectFailed": "Aanmelden op Degapp mislukt. Probeer je opnieuw, met de juiste gegevens?",
     "disconnectFailed": "Degapp koppeling ontkoppelen mislukt.",
     "loadFailed": "Status van Degapp koppeling laden mislukt.",
     "failingTitle": "Verbinding mislukt",
@@ -3166,11 +3204,11 @@
     "intro": "Stap per stap voegen we jouw wagen aan onze vloot toe.",
     "preparationTitle": "Voorbereiding",
     "journey": {
-      "eyebrow": "Zoom-out · De hele onboarding",
-      "title": "Eén reis, drie hoofdstukken",
-      "intro": "Voorbereiding is maar het eerste deel. Daarna regelen we samen de overstap, en dan ben je klaar om te delen."
+      "eyebrow": "Een overzicht van de stappen",
+      "title": "Instappen bij Dégage",
+      "intro": "We begeleiden je stap voor stap, tot je wagen klaar is om gedeeld te worden."
     },
-    "chapterLabel": "Hoofdstuk {num}",
+    "chapterLabel": "Stap {num}",
     "chapterProgress": "{done} / {total}",
     "chapterStatus": {
       "open": "Huidige fase",
@@ -3185,14 +3223,14 @@
       "preparation": {
         "short": "Voorbereiding",
         "title": "Voorbereiding",
-        "tagline": "Vrijblijvend — jij deelt je gegevens, in je eigen tempo. Veel kan parallel.",
-        "metaBody": "Vrijblijvend. Jij deelt info, veel parallel."
+        "tagline": "Doorloop deze stappen op jouw tempo.",
+        "metaBody": "We wisselen vrijblijvend informatie uit."
       },
       "transition": {
-        "short": "De overstap",
-        "title": "De overstap",
-        "tagline": "Nu wordt het echt — jij tekent, en wij regelen de overschakeling voor je.",
-        "metaBody": "Nu echt. Jij tekent, wij regelen.",
+        "short": "De instap",
+        "title": "De instap",
+        "tagline": "Vanaf hier regelen we je instap verder via e-mail. Hou je je inbox in de gaten?",
+        "metaBody": "Hier wordt het serieus. Jij tekent het contract, wij regelen de rest.",
         "steps": {
           "contract": {
             "title": "Contract",
@@ -3204,7 +3242,7 @@
           },
           "newInsurance": {
             "title": "Nieuwe verzekering",
-            "subtitle": "Wij zetten je verzekering over"
+            "subtitle": "Wij zorgen voor een nieuwe verzekering via onze vlootpolis"
           },
           "parkingCard": {
             "title": "Parkeerkaart",
@@ -3212,11 +3250,11 @@
           },
           "adminHandoff": {
             "title": "Administratieve afhandeling",
-            "subtitle": "Wij ronden je onboarding af"
+            "subtitle": "Wij ronden je instap af"
           },
           "starterKit": {
-            "title": "Startbundel",
-            "subtitle": "We sturen je boord documenten op en een starterspakket"
+            "title": "Startpakket",
+            "subtitle": "Je ontvangt post van ons: de papieren die in je wagen moeten liggen en andere nuttige zaken"
           }
         }
       },
@@ -3224,7 +3262,7 @@
         "short": "Klaar om te delen",
         "title": "Klaar om te delen",
         "tagline": "De laatste puntjes — en welkom in de buurt.",
-        "metaBody": "Afronding. Buddy, welkom.",
+        "metaBody": "Je auto is klaar voor de eerste ontleners.",
         "steps": {
           "buddy": {
             "title": "Buddy",
@@ -3248,12 +3286,12 @@
     "saveSuccess": "Succesvol opgeslagen.",
     "confirmInfo": {
       "title": "Gegevens bevestigen",
-      "subtitle": "Bevestig dat alle informatie correct is en ga akkoord met autodelen.",
+      "subtitle": "Bevestig dat alle informatie correct is en dat je verder wil gaan met de instap van je wagen.",
       "confirmedSubtitle": "Je hebt je voorbereidingsgegevens bevestigd. Ze kunnen niet meer worden gewijzigd.",
-      "button": "Gegevens bevestigen",
+      "button": "Bevestigen",
       "dialogTitle": "Voorbereiding bevestigen?",
-      "dialogDescription": "Bevestig dat alle informatie die je hebt ingevoerd correct is en dat je akkoord gaat met autodelen. Na bevestiging kunnen je voorbereidingsgegevens niet meer worden gewijzigd.",
-      "checkboxLabel": "Ik bevestig dat mijn gegevens correct zijn en ga akkoord met autodelen. Ik begrijp dat ik deze gegevens na bevestiging niet meer kan wijzigen.",
+      "dialogDescription": "Bevestig dat alle informatie die je hebt ingevoerd correct is en dat je je wagen wil delen via Dégage. Na bevestiging kan je je ingevoerde gegevens niet meer wijzigen.",
+      "checkboxLabel": "Ik bevestig dat mijn gegevens correct zijn en ga akkoord met het delen van mijn wagen via Dégage. Ik begrijp dat ik deze gegevens na bevestiging niet meer kan wijzigen.",
       "cancel": "Annuleren",
       "confirm": "Bevestigen",
       "confirming": "Bevestigen…",
@@ -3275,16 +3313,16 @@
       "playConnector": {
         "title": "Koppeling met Degapp",
         "subtitle": "Maak verbinding met je Degapp-account",
-        "info": "Verbind met het e-mailadres en wachtwoord dat je gebruikt op het legacy Dégage-platform. We hebben dit nodig om je account te synchroniseren tijdens de onboarding.",
+        "info": "Meld aan met het e-mailadres en wachtwoord dat je op Degapp gebruikt. We hebben dit nodig om je account te synchroniseren tijdens je instap.\n\n",
         "panelTitle": "Koppeling met Degapp",
-        "panelBody": "Verbind met het e-mailadres en wachtwoord dat je gebruikt op het legacy Dégage-platform (Degapp). We hebben dit nodig om je account te synchroniseren tijdens de onboarding — onder meer om je in te schrijven voor een infosessie en om je contactgegevens vooraf in te vullen.\n\nDit is niet het wachtwoord van deze app. Je Degapp-gegevens worden versleuteld opgeslagen."
+        "panelBody": "Meld aan met het e-mailadres en wachtwoord dat je op Degapp gebruikt. We hebben dit nodig om je account te synchroniseren tijdens je instap, onder meer om je in te schrijven voor een infosessie en om je contactgegevens op te halen. Je Degapp-gegevens worden versleuteld opgeslagen.\n\n"
       },
       "infoSession": {
         "title": "Infosessie",
         "subtitle": "Volg een infosessie voor eigenaars",
         "info": "Kies een komende infosessie en schrijf je in. Nadat je hebt deelgenomen, bevestigt een beheerder je aanwezigheid.",
-        "panelTitle": "Infosessie",
-        "panelBody": "Kies een komende infosessie voor eigenaars en schrijf je in. Je contactgegevens, wageninfo en bestaande verzekering kan je al invullen. Inschrijven ontgrendelt de overige voorbereidingsstappen.\n\nJe kan slechts in één sessie tegelijk ingeschreven zijn. Nadat je hebt deelgenomen, bevestigt een beheerder je aanwezigheid — pas dan is deze stap volledig afgerond.",
+        "panelTitle": "Infosessie voor eigenaars",
+        "panelBody": "Schrijf je in voor een infosessie voor eigenaars. Nadat je aan een infosessie hebt deelgenomen, bevestigt de infosessiegever je aanwezigheid. Pas daarna is deze stap volledig afgerond, maar je kan in afwachting van de infosessie de verdere voorbereiding al doorlopen als je dat wil.",
         "loading": "Infosessies laden…",
         "loadError": "Infosessies laden mislukt. Controleer je Play connector-verbinding en probeer opnieuw.",
         "tableEmpty": "Geen komende infosessies gevonden.",
@@ -3295,19 +3333,19 @@
         "enrollError": "Inschrijven voor infosessie mislukt.",
         "unenrollSuccess": "Uitgeschreven voor infosessie.",
         "unenrollError": "Uitschrijven voor infosessie mislukt.",
-        "enrolledTitle": "Jouw ingeschreven sessie",
+        "enrolledTitle": "Jouw inschrijving",
         "confirmedTitle": "Infosessie voltooid",
         "confirmed": "Je aanwezigheid is bevestigd. Je kunt verdergaan naar de volgende stap.",
-        "unenrollToSwitch": "Om je voor een andere sessie in te schrijven, schrijf je eerst uit.",
-        "waitingForConfirmation": "Wachten op bevestiging van je aanwezigheid door een beheerder.",
-        "externalEnrollmentTitle": "Al ingeschreven elders",
-        "externalEnrollmentWarning": "Je bent al ingeschreven voor een infosessie op het legacy Dégage-platform. Schrijf je eerst uit voordat je je inschrijft voor deze auto-onboarding.",
+        "unenrollToSwitch": "Toch liever een andere infosessie? Schrijf je via de knop hieronder uit, daarna kan je voor een andere infosessie inschrijven.",
+        "waitingForConfirmation": "Na de sessie, bevestigt de infosessiegever jouw aanwezigheid en is deze stap afgerond.",
+        "externalEnrollmentTitle": "Al ingeschreven",
+        "externalEnrollmentWarning": "Je bent al ingeschreven voor een infosessie. Schrijf je eerst uit als je voor een andere infosessie wil inschrijven.",
         "columns": {
           "scheduledAt": "Wanneer",
-          "district": "Regio",
+          "district": "Locatie",
           "type": "Type",
           "registrations": "Inschrijvingen",
-          "host": "Host"
+          "host": "Gastvrouw/Gastheer"
         }
       },
       "userInfo": {
@@ -3322,27 +3360,27 @@
         "subtitle": "Basisgegevens van je wagen",
         "info": "Bekijk de voertuiggegevens uit je simulatie ter referentie.",
         "panelTitle": "Voertuiggegevens",
-        "panelSubtitle": "Deze gegevens komen uit je simulatie en zijn hier niet meer aan te passen.",
+        "panelSubtitle": "Onderstaande gegevens komen uit de simulatie en kan je hier niet meer aanpassen.",
         "documentUpload": {
           "help": "JPEG of PNG. Maximaal {maxSizeMb} MB.",
-          "tipsLink": "Tips voor foto upload",
-          "tipsTitle": "Tips voor foto upload",
-          "tipsBody": "Is je foto te groot? Stuur de foto via WhatsApp naar jezelf en download hem opnieuw. WhatsApp comprimeert foto's automatisch, waardoor het bestand vaak kleiner wordt dan {maxSizeMb} MB.",
+          "tipsLink": "Tips om een foto toe te voegen",
+          "tipsTitle": "Tips om een foto toe te voegen",
+          "tipsBody": "Is je foto te groot? Neem een screenshot van je foto of stuur de foto via WhatsApp naar jezelf en download hem opnieuw. WhatsApp comprimeert foto's automatisch, waardoor het bestand vaak kleiner wordt dan {maxSizeMb} MB.",
           "fileTooLarge": "Dit bestand is te groot. Maximaal {maxSizeMb} MB toegestaan."
         },
         "registrationCertificate": {
           "panelTitle": "Kentekenbewijs (Deel 1)",
-          "vinLabel": "Chassis nummer (VIN)",
+          "vinLabel": "Chassisnummer (VIN)",
           "plateLabel": "Nummerplaat",
           "frontLabel": "Voorzijde",
-          "frontHint": "bevat nummerplaat, identificatie van de houder",
+          "frontHint": "Toont de nummerplaat en identificatie van de houder",
           "backLabel": "Achterzijde",
           "backHint": "Technische kenmerken voertuig",
           "upload": "Bestand uploaden",
           "uploading": "Uploaden…",
           "uploadSuccess": "Kentekenbewijs geüpload.",
           "uploadError": "Uploaden van kentekenbewijs mislukt.",
-          "notRecognizedError": "We konden je kentekenbewijs niet lezen. Upload een duidelijke foto van de voorzijde van het document, met nummerplaat en gegevens van de houder zichtbaar.",
+          "notRecognizedError": "Het bestand is geen kentekenbewijs of we konden het niet lezen. Upload een duidelijke foto van het document.",
           "download": "Bekijken",
           "downloading": "Openen…",
           "downloadError": "Kentekenbewijs openen mislukt.",
@@ -3352,7 +3390,7 @@
         "inspectionCertificate": {
           "panelTitle": "Keuringsbewijs",
           "label": "Keuringsbewijs",
-          "hint": "Geldig keuringsrapport van het voertuig",
+          "hint": "Geldig keuringsbewijs voor je voertuig",
           "notYetRequired": "Een keuringsbewijs is enkel verplicht voor wagens ouder dan 4 jaar. Als je je kentekenbewijs uploadt, kan de datum van eerste inschrijving worden bijgewerkt en wordt deze sectie actief.",
           "upload": "Bestand uploaden",
           "uploading": "Uploaden…",
@@ -3401,11 +3439,11 @@
         "subtitle": "Gegevens van je bestaande autoverzekering doorgeven",
         "info": "Dégage regelt altijd de verzekering voor je wagen. Heb je vandaag nog een eigen autoverzekering? Geef dan de gegevens door zodat we die kunnen opzeggen.",
         "panelTitle": "Bestaande verzekering",
-        "panelBody": "Om je auto via Dégage te delen, moet je auto via onze vlootpolis verzekerd worden. Alle auto's op onze vlootpolis, hebben volgende verzekeringen:\n- Burgerlijke aansprakelijkheid (BA): schade aan derden en lichamelijke schade van inzittenden.\n- Rechtsbijstand: juridische ondersteuning bij ongevallen.\n- Bestuurdersverzekering: die dekt lichamelijke schade van de bestuurder zelf.\n\nWij brengen die verzekering voor jou in orde, maar willen daarvoor eerst weten of je nog een lopend verzekeringscontract hebt. Indien dat het geval is, helpen we je graag met het opzeggen van dat contract. Hou er rekening mee dat dat niet altijd meteen kan. De datum waarop je naar onze vlootpolis kan overstappen, is de vroegste datum waarop je met autodelen kan starten.",
+        "panelBody": "Om je auto via Dégage te delen, moet je auto via onze vlootpolis verzekerd worden. Alle auto's op onze vlootpolis, hebben volgende verzekeringen:\n- Schade aan de auto.\n- Burgerlijke aansprakelijkheid (BA): dekt schade aan derden en lichamelijke schade van inzittenden.\n- Rechtsbijstand: biedt juridische ondersteuning bij ongevallen.\n- Bestuurdersverzekering: dekt lichamelijke schade van de bestuurder zelf.\n\nWij brengen die verzekering voor jou in orde, maar willen daarvoor eerst weten of je nog een lopend verzekeringscontract hebt. Indien dat het geval is, helpen we je graag met het opzeggen van dat contract. Hou er rekening mee dat dat niet altijd meteen kan. De datum waarop je naar onze vlootpolis kan overstappen, is de vroegste datum waarop je met autodelen kan starten.",
         "hasInsuranceContractLabel": "Ik heb nog een lopend verzekeringscontract voor deze wagen",
-        "contractStartedAtHint": "De oorspronkelijke startdatum van het contract, niet de (jaarlijkse) verlengingsdatum.",
-        "contractWarning": "Je autoverzekering is minder dan 1 jaar geleden gestart. Je kan ten vroegste naar onze vlootpolis overstappen op {date}. Daarvoor stuur je ten laatste 3 maanden op voorhand een opzegbrief naar je verzekeraar. ",
-        "contractWarningCancellable": "Je autoverzekering is langer dan 1 jaar geleden gestart. Na het eerste jaar kan je op elk moment opzeggen, met een opzegtermijn van 2 maanden. We helpen je graag met die opzegging; je kan ten vroegste naar onze vlootpolis overstappen op {date}.",
+        "contractStartedAtHint": "De startdatum van je contract, niet de jaarlijkse vervaldag. ",
+        "contractWarning": "Je autoverzekering is minder dan 1 jaar geleden gestart. Je kan ten vroegste op {date} naar onze vlootpolis overstappen. Daarvoor stuur je ten laatste 3 maanden op voorhand een opzegbrief naar je verzekeraar. [Contacteer ons](mailto:deeljeauto@degage.be) als je hiervoor een modelbrief wil.",
+        "contractWarningCancellable": "Je autoverzekering is langer dan 1 jaar geleden gestart. Na het eerste jaar kan je op elk moment opzeggen, met een opzegtermijn van 2 maanden. Indien je dat wil, kunnen we je een modelbrief bezorgen om je opzeg te geven. Je kan ten vroegste op {date} naar onze vlootpolis overstappen.",
         "insurerAnnouncedPriceIncreaseLabel": "Heeft je verzekeraar een tariefverhoging aangekondigd?",
         "insurerAnnouncedPriceIncreaseCheckbox": "Ja, er werd een tariefverhoging aangekondigd.",
         "insurerAnnouncedPriceIncreaseHint": "Bij een aangekondigde tariefverhoging kan je je contract sneller opzeggen. Betaal de nieuwe - hogere - premie niet, want dat geldt als instemming met de tariefverhoging.",
@@ -3416,29 +3454,29 @@
         "title": "Naam & startdatum",
         "subtitle": "Kies een unieke naam voor je wagen en wanneer autodelen start",
         "panelTitle": "Naam van de wagen en startdatum",
-        "panelBody": "Kies een unieke naam voor je wagen. Een autonaam telt tussen de 3 en de 13 karakters, en bevat geen speciale tekens of streepjes. Punten voor creativiteit. Autodelen start altijd op de eerste van de maand—kies wanneer je wagen beschikbaar wordt voor leden.",
+        "panelBody": "Kies een unieke naam voor je wagen. Een autonaam telt tussen de 3 en de 13 karakters, en bevat geen speciale tekens of streepjes. Punten voor creativiteit. Autodelen start altijd op de eerste werkdag van de maand. Kies wanneer je wagen beschikbaar mag worden voor leden.",
         "carNameLabel": "Naam van de wagen",
         "carNameHint": "Tussen 3 en 13 tekens, geen speciale tekens of streepjes.",
         "carNameInvalid": "Gebruik alleen letters en cijfers (3–13 tekens).",
-        "carNameTaken": "Deze naam is al in gebruik. Kies een andere.",
+        "carNameTaken": "Deze naam is al in gebruik. Kies je een andere naam?",
         "carNameChecking": "Beschikbaarheid controleren…",
-        "carNameAvailable": "Deze naam is beschikbaar.",
+        "carNameAvailable": "Joepie, deze naam is nog beschikbaar!",
         "shareStartDateLabel": "Startdatum autodelen",
         "legendLocked": "◄ Vergrendeld (verzekering)",
         "legendAvailable": "Beschikbaar ►",
         "earliestBadge": "Vroegst",
-        "helperWithInsurance": "Op basis van je verzekering kan autodelen starten vanaf {date}.",
+        "helperWithInsurance": "Op basis van je verzekering kan autodelen starten op de eerste werkdag vanaf {date}.",
         "helperWithoutInsurance": "Zonder bestaand verzekeringscontract is de vroegste startdatum {date}.",
-        "selectedHint": "Voorlopig — bevestigd zodra alle stappen in orde zijn."
+        "selectedHint": "Nieuwe wagens starten telkens op de eerste werkdag van de nieuwe maand. We leggen deze startdatum onder voorbehoud vast. Samen zorgen we ervoor dat alles tijdig klaar geraakt."
       },
       "roadAssistancePlan": {
         "title": "Pechverhelpingsplan",
         "subtitle": "Je pechverhelping",
         "info": "Geef aan of je wagen al pechverhelping heeft.",
         "panelTitle": "Pechhulp",
-        "panelBody": "Pechhulp wordt door Dégage gratis aan elke eigenaar aangeboden. Standaard is dit VAB Benelux.\n\nWil je als eigenaar VAB-pechbijstand in Europa, dan kan je dit 7 dagen vóór vertrek aanvragen. Deze dekking blijft geldig tot het einde van het kalenderjaar. Ook deze aanvraag wordt betaald door Dégage.",
+        "panelBody": "Pechhulp wordt door Dégage gratis aan elke eigenaar aangeboden. Standaard is dit VAB Benelux.\n\nWil je een uitbreiding naar VAB Europa? Dan kan je dit tot 7 dagen voor vertrek [aanvragen](https://docs.google.com/forms/u/3/d/e/1FAIpQLSftuB-pMsOH3S2wd2u3gIh5z94GvEH14NspaJ2N28YJ7B3YhA/viewform?usp=header). Deze dekking blijft geldig tot het einde van het kalenderjaar. Ook deze aanvraag wordt door Dégage betaald.",
         "existingPanelTitle": "Bestaande pechverhelping",
-        "existingPanelBody": "Nieuwe wagens genieten soms automatisch van pechverhelping de eerste jaren na aankoop.",
+        "existingPanelBody": "Bij een nieuwe wagen is pechverhelping vaak tijdelijk inbegrepen via het automerk zelf.",
         "hasExistingFieldLabel": "Bestaande Pechverhelping?",
         "hasExistingPlaceholder": "Kies een optie",
         "hasExistingOption": "Ik heb pechverhelping voor deze wagen.",
@@ -3456,7 +3494,7 @@
         "subtitle": "Afspraak over waardevermindering per gedeelde km",
         "info": "Bekijk de voorgestelde waarde en afschrijving. Ga akkoord of dien een tegenvoorstel in.",
         "panelTitle": "Waarde van je wagen",
-        "panelBody": "De waarde van je wagen wordt gebruikt om de hoogte van de verzekeringspremie vast te leggen. We schatten die waarde in op basis van de gegevens die je tijdens de simulatie invoerde.\n\nOp basis van die waarde bepalen we ook de afschrijving per gedeelde kilometer. Voor een bestaande wagen stellen we een waarde voor; jij kan akkoord gaan of een tegenvoorstel indienen met je argumentatie. Voor een aangekochte wagen gebruiken we de aankoopprijs.",
+        "panelBody": "De waarde van je wagen wordt gebruikt om de hoogte van de verzekeringspremie vast te leggen en om de afschrijving per gedeelde kilometer te bepalen. \n\nVoor een pas aangekochte wagen gebruiken we de aankoopprijs. Voor een wagen die je al langer hebt, schatten we de waarde van de wagen in op basis van de gegevens die je tijdens de simulatie invoerde. Ben je het niet eens met ons voorstel, dan kan je een tegenvoorstel indienen. ",
         "chartTitle": "Waardevermindering per gedeelde km",
         "chartBody": "Op basis van {mileage} km is de afschrijving ongeveer €{depreciation} per gedeelde kilometer.",
         "waitingForProposal": "Wachten op een waarde-voorstel van de admin.",

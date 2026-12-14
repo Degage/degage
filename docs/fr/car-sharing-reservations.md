@@ -8,8 +8,20 @@ roles:
 Votre prochaine réservation apparaît au-dessus du sélecteur de dates. Ouvrez **Mes réservations** pour consulter vos réservations en cours et à
 venir ainsi que le statut de chaque demande.
 
+La section **À traiter**, au-dessus de **À venir**, présente les trajets dont vous devez renseigner ou corriger les détails. Sélectionnez
+**Modifier les détails dans Degapp** sur une vignette pour ouvrir le formulaire dans un nouvel onglet.
+
 L’icône de téléphone permet d’appeler le propriétaire et l’enveloppe d’écrire à l’adresse de la voiture. Sélectionnez la prochaine réservation
 pour ouvrir Mes réservations.
 
 Le calendrier de recherche affiche vos réservations en attente et acceptées aux dates concernées, y compris la veille et le lendemain de la
 période recherchée. Chaque voiture a sa propre ligne. Vos réservations y apparaissent en bleu-vert.
+
+Sélectionnez **Demander une réservation** sur une voiture disponible. Vérifiez les dates et heures de votre recherche, ajoutez un message au
+propriétaire et envoyez la demande.
+
+Une fois la demande confirmée par Degapp, la voiture disparaît des résultats de recherche. La réservation reste visible dans le calendrier et
+dans **Mes réservations**.
+
+Pour annuler une demande ou une réservation acceptée, ouvrez **Mes réservations**, choisissez **Annuler la réservation** et confirmez le motif.
+Cette option est disponible si Degapp propose une annulation anticipée.

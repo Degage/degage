@@ -1,6 +1,9 @@
 ---
-description: Write Dutch Discord release announcements from CHANGELOG.md for admins
-alwaysApply: false
+name: release-announcements
+description: >-
+  Write a Dutch Discord release announcement for admins from CHANGELOG.md. Use
+  when asked for a release announcement, Discord post, or "release note" for
+  admins.
 ---
 
 # Release announcements

@@ -3,7 +3,7 @@ import { tz } from '@date-fns/tz';
 import { isValid, parse } from 'date-fns';
 import { enGB, fr, nl } from 'date-fns/locale';
 
-import { type UpcomingRide, upcomingRideSchema } from '@/domain/ride.model';
+import { type AttentionRide, type UpcomingRide, reservationRowSchema } from '@/domain/ride.model';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 import { PlayConnectorError } from '@/play-connector/errors';
 
@@ -23,32 +23,43 @@ function tripDate(text: string): Date {
   throw invalidPage();
 }
 
-export function parseReservationsPage(html: string, status: UpcomingRide['status']) {
+export function parseReservationsPage<Status extends UpcomingRide['status'] | AttentionRide['status']>(
+  html: string,
+  status: Status,
+  borrowerPcId?: string,
+) {
   const $ = load(html);
   const table = $('#dataTables-trips tbody');
   const pagination = /^(\d+),(\d+)$/.exec($('#pagination').attr('name') ?? '');
   if (!table.length || !pagination) throw invalidPage();
-  const reservations: UpcomingRide[] = [];
-  for (const row of table.children('tr').toArray()) {
-    const cells = $(row).children('td');
-    if (cells.first().hasClass('empty-row')) continue;
-    const href = $(row).find('a[href^="/trip?id="]').first().attr('href');
-    const id = /^\/trip\?id=(\d+)$/.exec(href ?? '')?.[1];
-    const carLink = cells.first().find('a[href^="/cars/view?"]').first();
-    const car = carLink.text().trim();
-    const carQuery = carLink.attr('href')?.split('?')[1];
-    const carId = new URLSearchParams(carQuery).get('id');
-    if (!id || !car) throw invalidPage();
-    reservations.push(
-      upcomingRideSchema.parse({
-        reservationPcId: Number(id),
-        carName: car,
-        carPcId: carId && /^[1-9]\d*$/.test(carId) ? Number(carId) : null,
-        startsAt: tripDate(cells.eq(1).text()),
-        endsAt: tripDate(cells.eq(2).text()),
+  const reservations = table
+    .children('tr')
+    .not(':has(td.empty-row)')
+    .filter((_, row) => {
+      if (!borrowerPcId) return true;
+      const borrowerLink = $(row).children('td').eq(3).find('a[href^="/profile/byid?"]').first().attr('href');
+      return borrowerLink === `/profile/byid?userId=${borrowerPcId}`;
+    })
+    .toArray()
+    .map((row) => {
+      const cells = $(row).children('td');
+      const href = $(row).find('a[href^="/trip?id="]').first().attr('href');
+      const id = /^\/trip\?id=(\d+)$/.exec(href ?? '')?.[1];
+      const carLink = cells.first().find('a[href^="/cars/view?"]').first();
+      const car = carLink.text().trim();
+      const carQuery = carLink.attr('href')?.split('?')[1];
+      const carId = new URLSearchParams(carQuery).get('id');
+      if (!id || !car) throw invalidPage();
+      return {
+        ...reservationRowSchema.parse({
+          reservationPcId: Number(id),
+          carName: car,
+          carPcId: carId && /^[1-9]\d*$/.test(carId) ? Number(carId) : null,
+          startsAt: tripDate(cells.eq(1).text()),
+          endsAt: tripDate(cells.eq(2).text()),
+        }),
         status,
-      }),
-    );
-  }
+      };
+    });
   return { reservations, pages: Number(pagination[2]) };
 }

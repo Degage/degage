@@ -37,11 +37,15 @@ export const rideSyncSchema = rideSchema.pick({
 
 export type RideSync = z.infer<typeof rideSyncSchema>;
 
-export const upcomingRideSchema = rideSchema.pick({ startsAt: true, endsAt: true }).extend({
-  status: rideStatusSchema.extract(['requested', 'confirmed']),
+export const reservationRowSchema = rideSchema.pick({ startsAt: true, endsAt: true }).extend({
   reservationPcId: reservationPcIdSchema,
   carName: z.string().min(1),
   carPcId: carPcIdSchema.nullable().default(null),
+});
+
+export const upcomingRideSchema = reservationRowSchema.extend({
+  status: rideStatusSchema.extract(['requested', 'confirmed']),
+  canCancel: z.boolean().optional(),
   details: z
     .object({ ownerName: z.string(), ownerPhone: z.string(), remarks: z.array(z.string()) })
     .nullable()
@@ -49,3 +53,39 @@ export const upcomingRideSchema = rideSchema.pick({ startsAt: true, endsAt: true
 });
 
 export type UpcomingRide = z.infer<typeof upcomingRideSchema>;
+
+export const attentionRideSchema = reservationRowSchema.extend({
+  status: z.enum(['awaitingDetails', 'detailsRejected']),
+});
+
+export type AttentionRide = z.infer<typeof attentionRideSchema>;
+
+export const RESERVATION_TIMEOUT_MS = 20_000;
+
+export const cancellationReasons = [
+  'SUSTAINABLE_ALTERNATIVE',
+  'CARPOOLING_WITH_OTHERS',
+  'TRIP_NO_LONGER_NECESSARY',
+  'RESERVED_OTHER_SHARED_CAR',
+  'AGREED_WITH_OWNER',
+  'OTHER',
+] as const;
+
+const bookingTime = z.iso.datetime({ local: true, precision: -1 }).regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+
+export const reservationRequestSchema = z
+  .object({
+    carPcId: z.number().int().positive(),
+    from: bookingTime,
+    until: bookingTime,
+    message: z.string().trim().min(1),
+  })
+  .refine(({ from, until }) => from < until);
+
+export const reservationCancellationSchema = z
+  .object({
+    reservationPcId: reservationPcIdSchema,
+    reason: z.enum(cancellationReasons),
+    remarks: z.string().trim(),
+  })
+  .refine(({ reason, remarks }) => reason !== 'OTHER' || remarks.length > 0);
