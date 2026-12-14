@@ -53,11 +53,11 @@ export const simulationMessages: Record<SimulationLocale, SimulationMessages> = 
   nl: {
     situationHeading: 'Past jouw wagen bij Dégage?',
     carInfoHeading: 'Vertel ons over je wagen',
-    successResultHeading: 'Goed nieuws — jouw wagen komt in aanmerking',
+    successResultHeading: 'Goed nieuws — deze wagen komt in aanmerking',
     notOkResultHeading: 'Deze wagen komt niet in aanmerking',
     existingCarTile: 'Mijn huidige wagen checken',
     newCarTile: 'Een wagen die ik wil kopen/net gekocht heb',
-    startSimulationCta: 'Start de simulatie →',
+    startSimulationCta: 'Komt jouw wagen in aanmerking? →',
     submitSimulationCta: 'Simuleer mijn wagen →',
     searchPlaceholder: 'Zoeken…',
     townLabel: 'Gemeente',
