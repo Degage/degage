@@ -3079,7 +3079,21 @@
     },
     "footer": {
       "faq": "Aide & FAQ",
-      "contact": "deeljeauto@degage.be"
+      "contact": "deeljeauto@degage.be",
+      "organisation": "Dégage! asbl",
+      "about": "Dégage est une organisation de membres pour le partage de voitures et de vélos à frais partagés entre particuliers en Flandre et à Bruxelles. L’asbl ne poursuit pas de but lucratif et repose sur des bénévoles.",
+      "visitTitle": "Adresse",
+      "contactTitle": "Contact",
+      "emails": {
+        "owners": "Partager votre voiture",
+        "general": "Questions générales",
+        "privacy": "Vie privée"
+      },
+      "linksTitle": "Liens utiles",
+      "simulation": "Simulation gratuite",
+      "aboutLink": "À propos de Dégage",
+      "privacyLink": "Déclaration de confidentialité",
+      "copyright": "© {year} Dégage! asbl"
     },
     "helpLink": "Besoin d'aide ?",
     "voice": {

@@ -3079,7 +3079,21 @@
     },
     "footer": {
       "faq": "Help & FAQ",
-      "contact": "deeljeauto@degage.be"
+      "contact": "deeljeauto@degage.be",
+      "organisation": "Dégage! vzw",
+      "about": "Dégage is a member organisation for cost-sharing car and bike sharing between private owners in Flanders and Brussels. The non-profit is run by volunteers.",
+      "visitTitle": "Address",
+      "contactTitle": "Contact",
+      "emails": {
+        "owners": "Sharing your car",
+        "general": "General questions",
+        "privacy": "Privacy"
+      },
+      "linksTitle": "Useful links",
+      "simulation": "Free simulation",
+      "aboutLink": "About Dégage",
+      "privacyLink": "Privacy statement",
+      "copyright": "© {year} Dégage! vzw"
     },
     "helpLink": "Need help?",
     "voice": {

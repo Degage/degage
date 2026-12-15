@@ -3079,7 +3079,21 @@
     },
     "footer": {
       "faq": "Help & FAQ",
-      "contact": "[deeljeauto@degage.be](mailto:deeljeauto@degage.be)"
+      "contact": "[deeljeauto@degage.be](mailto:deeljeauto@degage.be)",
+      "organisation": "Dégage! vzw",
+      "about": "Dégage is een ledenorganisatie voor kostendelend auto- en fietsdelen tussen particulieren in Vlaanderen en Brussel. De vzw streeft geen winst na en wordt gedragen door vrijwilligers.",
+      "visitTitle": "Adres",
+      "contactTitle": "Contact",
+      "emails": {
+        "owners": "Je auto delen",
+        "general": "Algemene vragen",
+        "privacy": "Privacy"
+      },
+      "linksTitle": "Handig",
+      "simulation": "Gratis simulatie",
+      "aboutLink": "Over Dégage",
+      "privacyLink": "Privacyverklaring",
+      "copyright": "© {year} Dégage! vzw"
     },
     "helpLink": "Hulp nodig?",
     "voice": {

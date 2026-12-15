@@ -12,6 +12,7 @@ import { LandingHeader } from '@/app/components/landing/landing-header';
 import { CommunityFaces } from '@/app/components/landing/community-faces';
 import { CommunityVoice } from '@/app/components/landing/community-voice';
 import { landingContainer } from '@/app/components/landing/landing-layout';
+import { SiteFooter } from '@/app/components/public/site-footer';
 import styles from '@/app/components/public/public-theme.module.css';
 import { cn } from '@/app/lib/utils';
 
@@ -311,6 +312,7 @@ export function LandingPage() {
         </section>
       </main>
 
+      <SiteFooter />
     </div>
   );
 }
