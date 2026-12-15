@@ -3088,22 +3088,12 @@
   },
   "dashboard": {
     "title": "Welkom terug, {name}",
-    "intro": "Dit kun je doen met je account.",
+    "intro": "Het is hier rustig.",
     "cards": {
-      "simulation": {
-        "title": "Nieuwe simulatie",
-        "description": "Controleer of een auto kan instappen in het deelsysteem met jouw situatie en autogegevens.",
-        "cta": "Simulatie starten →"
-      },
       "faq": {
         "title": "Help & FAQ",
         "description": "Lees artikels en antwoorden over Dégage en het toelatingsproces.",
         "cta": "Help openen →"
-      },
-      "admin": {
-        "title": "Beheer",
-        "description": "Beheer gebruikers en referentiedata voor Dégage medewerkers.",
-        "cta": "Naar beheer →"
       },
       "carSharing": {
         "title": "Autodelen",
@@ -3148,6 +3138,13 @@
       },
       "elsewhere": "Wagens reserveren, je reservaties en je ledenaccount beheren doe je nog altijd op Degapp.",
       "cta": "Naar Degapp"
+    },
+    "nextStep": "Je volgende stap",
+    "onboarding": {
+      "title": "Ga verder met je instap",
+      "progress": "{done} van {total} stappen klaar",
+      "next": "Volgende stap: {step}",
+      "cta": "Verder met je instap →"
     }
   },
   "chat": {

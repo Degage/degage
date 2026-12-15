@@ -3088,22 +3088,12 @@
   },
   "dashboard": {
     "title": "Bon retour, {name}",
-    "intro": "Voici ce que vous pouvez faire avec votre compte.",
+    "intro": "C'est calme ici.",
     "cards": {
-      "simulation": {
-        "title": "Nouvelle simulation",
-        "description": "Vérifiez si une voiture peut rejoindre le système de partage avec votre situation et les détails du véhicule.",
-        "cta": "Lancer la simulation →"
-      },
       "faq": {
         "title": "Aide & FAQ",
         "description": "Parcourez les articles et réponses sur Dégage et le processus d’admission.",
         "cta": "Ouvrir l’aide →"
-      },
-      "admin": {
-        "title": "Administration",
-        "description": "Gérez les utilisateurs et les données de référence.",
-        "cta": "Vers l’administration →"
       },
       "carSharing": {
         "title": "Autopartage",
@@ -3148,6 +3138,13 @@
       },
       "elsewhere": "La réservation de voitures partagées, la gestion de vos réservations et de votre compte membre se font toujours sur Degapp.",
       "cta": "Aller sur Degapp"
+    },
+    "nextStep": "Votre prochaine étape",
+    "onboarding": {
+      "title": "Poursuivez votre intégration",
+      "progress": "{done} étapes sur {total} terminées",
+      "next": "Prochaine étape : {step}",
+      "cta": "Poursuivre l'intégration →"
     }
   },
   "chat": {
