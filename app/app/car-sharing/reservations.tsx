@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ExternalLink, Mail, Phone } from 'lucide-react';
 import { CarThumbnail } from './car-thumbnail';
 import { ReservationDialog } from './reservation-dialog';
+import { ReservationDecisionDialog } from './reservation-decision-dialog';
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { capture } from '@/app/lib/posthog';
@@ -67,19 +68,22 @@ function ReservationContacts({ ride }: { ride: UpcomingRide }) {
 export function Reservations({
   view = 'upcoming',
   refreshKey = 0,
+  onDecision,
 }: {
   view?: 'upcoming' | 'next' | 'attention' | 'incoming';
   refreshKey?: number;
+  onDecision?: () => void;
 }) {
   const t = useTranslations('carSharingPage.reservations');
   const booking = useTranslations('carSharingPage.booking');
+  const decision = useTranslations('carSharingPage.decision');
   const locale = useLocale();
   const [rows, setRows] = useState<(UpcomingRide | AttentionRide | IncomingRide)[] | null>(null);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [cancelled, setCancelled] = useState(false);
+  const [completed, setCompleted] = useState<'cancelled' | 'accepted' | 'declined' | null>(null);
   const nextOnly = view === 'next';
   const needsAttention = view === 'attention';
   const incoming = view === 'incoming';
@@ -119,8 +123,8 @@ export function Reservations({
     setFailed(false);
     setPage(number);
   }
-  function cancellationCompleted(reservationPcId: number) {
-    setCancelled(true);
+  function reservationCompleted(reservationPcId: number, status: NonNullable<typeof completed>) {
+    setCompleted(status);
     setRows((current) => current?.filter((ride) => ride.reservationPcId !== reservationPcId) ?? null);
     setPage(1);
     setAttempt((number) => number + 1);
@@ -150,9 +154,9 @@ export function Reservations({
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: PLAY_TIME_ZONE });
   return (
     <div className="mt-5">
-      {cancelled && (
+      {completed && (
         <p role="status" className="mb-3 text-sm text-[var(--ui-success-ink)]">
-          {booking('cancelled')}
+          {completed === 'cancelled' ? booking('cancelled') : decision(completed)}
         </p>
       )}
       {!rows.length && page === 1 && <p>{t(incoming ? 'incomingEmpty' : needsAttention ? 'attentionEmpty' : 'empty')}</p>}
@@ -189,24 +193,30 @@ export function Reservations({
                   )}
                 </div>
               </div>
-              {(needsAttention || incomingRide) && (
+              {needsAttention && (
                 <a
-                  href={`${DEGAPP_URL}${incomingRide ? 'reservation/aor' : 'trip/edit'}?id=${row.reservationPcId}`}
+                  href={`${DEGAPP_URL}trip/edit?id=${row.reservationPcId}`}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => needsAttention && capture(AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED, { ride_status: row.status })}
+                  onClick={() => capture(AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED, { ride_status: row.status })}
                   onAuxClick={(event) => {
-                    if (needsAttention && event.button === 1) capture(AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED, { ride_status: row.status });
+                    if (event.button === 1) capture(AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED, { ride_status: row.status });
                   }}
-                  className={cn(
-                    'ph-no-capture mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--public-brand)] underline',
-                    incomingRide && 'ph-block',
-                  )}
+                  className="ph-no-capture mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--public-brand)] underline"
                 >
-                  {t(incomingRide ? 'reviewInDegapp' : 'editInDegapp')}
+                  {t('editInDegapp')}
                   <span className="sr-only"> — {row.carName}</span>
                   <ExternalLink className="size-3.5" aria-hidden="true" />
                 </a>
+              )}
+              {incomingRide && (
+                <ReservationDecisionDialog
+                  ride={incomingRide}
+                  onComplete={(status) => {
+                    reservationCompleted(row.reservationPcId, status);
+                    onDecision?.();
+                  }}
+                />
               )}
               {upcoming && <ReservationContacts ride={upcoming} />}
               {Boolean(upcoming?.details?.remarks.length) && (
@@ -227,7 +237,7 @@ export function Reservations({
                   carName={row.carName}
                   range={[row.startsAt, row.endsAt]}
                   reservationPcId={row.reservationPcId}
-                  onComplete={() => cancellationCompleted(row.reservationPcId)}
+                  onComplete={() => reservationCompleted(row.reservationPcId, 'cancelled')}
                 />
               )}
             </li>

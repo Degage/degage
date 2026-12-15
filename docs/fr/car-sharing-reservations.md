@@ -31,5 +31,5 @@ sur **Mes voitures** et les emprunteurs sur **Autopartage** pour lancer une rech
 voiture à la fois, avec vos propres réservations, les demandes reçues et les réservations confirmées. Si vous avez plusieurs voitures,
 sélectionnez celle dont vous voulez consulter le calendrier.
 
-Au-dessus du calendrier, **Demandes reçues** liste les demandes en attente pour toutes vos voitures. Choisissez **Examiner la demande dans
-Degapp** pour accepter ou refuser une demande.
+Au-dessus du calendrier, **Demandes reçues** liste les demandes en attente pour toutes vos voitures. Choisissez **Examiner la demande** pour
+accepter ou refuser dans l’application. En cas de refus, indiquez un motif. Vous pouvez aussi envoyer un message à l’emprunteur.

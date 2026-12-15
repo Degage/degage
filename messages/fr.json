@@ -2903,6 +2903,31 @@
     }
   },
   "carSharingPage": {
+    "decision": {
+      "review": "Examiner la demande",
+      "title": "Examiner la demande pour {car}",
+      "decision": "Décision",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "reason": "Motif du refus",
+      "optionalMessage": "Message à l’emprunteur (facultatif)",
+      "confirmAccept": "Confirmer l’acceptation",
+      "confirmDecline": "Confirmer le refus",
+      "accepted": "Demande acceptée.",
+      "declined": "Demande refusée.",
+      "unavailable": "Cette demande ne peut plus être examinée.",
+      "refreshRequests": "Actualiser les demandes reçues",
+      "reasons": {
+        "OWNER_REFUSED_CAR_FAILURE": "La voiture a un problème technique",
+        "OWNER_REFUSED_RESERVATION_TOO_FAR_IN_TIME": "La réservation est trop éloignée dans le temps",
+        "OWNER_REFUSED_RESERVATION_TOO_LONG": "La réservation est trop longue",
+        "OWNER_REFUSED_CAR_KEY_NOT_DELIVERABLE": "La remise de la clé ne peut pas être organisée à temps",
+        "OWNER_REFUSED_CAR_ALREADY_PROMISED_TO_OTHER": "La voiture est déjà promise à un autre emprunteur",
+        "OWNER_REFUSED_CAR_USER_HAS_PROVISIONAL_DRIVING_LICENCE": "L’emprunteur a un permis de conduire provisoire",
+        "OWNER_REFUSED_CAR_OWNER_NEEDS_CAR_UNEXPECTEDLY": "J’ai besoin de la voiture de façon imprévue",
+        "OWNER_REFUSED_OTHER": "Autre motif"
+      }
+    },
     "myCars": {
       "title": "Mes voitures",
       "search": "Rechercher",
@@ -2964,7 +2989,6 @@
       "attention": "À traiter",
       "incoming": "Demandes reçues",
       "incomingEmpty": "Aucune demande de trajet reçue.",
-      "reviewInDegapp": "Examiner la demande dans Degapp",
       "attentionEmpty": "Aucun trajet à traiter.",
       "upcoming": "À venir",
       "awaitingDetails": "En attente des détails du trajet",

@@ -97,3 +97,26 @@ export const reservationCancellationSchema = z
     remarks: z.string().trim(),
   })
   .refine(({ reason, remarks }) => reason !== 'OTHER' || remarks.length > 0);
+
+export const reservationDeclineReasons = [
+  'OWNER_REFUSED_CAR_FAILURE',
+  'OWNER_REFUSED_RESERVATION_TOO_FAR_IN_TIME',
+  'OWNER_REFUSED_RESERVATION_TOO_LONG',
+  'OWNER_REFUSED_CAR_KEY_NOT_DELIVERABLE',
+  'OWNER_REFUSED_CAR_ALREADY_PROMISED_TO_OTHER',
+  'OWNER_REFUSED_CAR_USER_HAS_PROVISIONAL_DRIVING_LICENCE',
+  'OWNER_REFUSED_CAR_OWNER_NEEDS_CAR_UNEXPECTEDLY',
+  'OWNER_REFUSED_OTHER',
+] as const;
+
+const reservationDecisionFields = {
+  reservationPcId: reservationPcIdSchema,
+  remarks: z.string().trim(),
+};
+
+export const reservationDecisionSchema = z
+  .discriminatedUnion('decision', [
+    z.strictObject({ ...reservationDecisionFields, decision: z.literal('accepted') }),
+    z.strictObject({ ...reservationDecisionFields, decision: z.literal('declined'), reason: z.enum(reservationDeclineReasons) }),
+  ])
+  .refine((input) => input.decision === 'accepted' || input.reason !== 'OWNER_REFUSED_OTHER' || input.remarks.length > 0);

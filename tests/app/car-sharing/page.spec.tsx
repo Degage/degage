@@ -344,8 +344,7 @@ describe('CarSharingContent', () => {
 
     expect(await screen.findByRole('button', { name: 'ownConfirmed · 7:00–9:00' })).toBeTruthy();
     const inbox = await screen.findByRole('region', { name: 'reservations.incoming' });
-    const review = await within(inbox).findByRole('link', { name: /reviewInDegapp/ });
-    expect(review.getAttribute('href')).toBe('https://degapp.be/reservation/aor?id=847734');
+    const review = await within(inbox).findByRole('button', { name: /review.*Pip/ });
     expect(within(inbox).getByText('Test borrower')).toBeTruthy();
     expect(
       inbox.compareDocumentPosition(screen.getByRole('region', { name: 'myCars.calendar' })) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -366,7 +365,57 @@ describe('CarSharingContent', () => {
     );
     expect(await screen.findByText('myCars.calendarError')).toBeTruthy();
     expect((chooser as HTMLSelectElement).value).toBe('8');
-    expect(within(inbox).getByRole('link', { name: /reviewInDegapp/ })).toBe(review);
+    expect(within(inbox).getByRole('button', { name: /review.*Pip/ })).toBe(review);
+  });
+
+  it('lets the owner decline in the app, keeps the request on failure and removes it after confirmation', async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === '/api/play-connector') return okJson({ status: 'success' });
+        if (url.startsWith('/api/car-sharing/my-cars')) return okJson({ cars: [] });
+        if (init?.method === 'PATCH') {
+          expect(JSON.parse(String(init.body))).toEqual({
+            reservationPcId: 42,
+            decision: 'declined',
+            reason: 'OWNER_REFUSED_CAR_FAILURE',
+            remarks: 'The car is at the garage.',
+          });
+          if (++calls === 1) return { ok: false, json: async () => ({ code: 'rejected' }) };
+          return okJson({ status: 'declined' });
+        }
+        return okJson({
+          reservations:
+            calls === 2
+              ? []
+              : [
+                  {
+                    reservationPcId: 42,
+                    carPcId: 7,
+                    carName: 'Milo',
+                    borrowerName: 'Borrower',
+                    status: 'requested',
+                    startsAt: '2026-12-10T09:00:00.000Z',
+                    endsAt: '2026-12-10T11:00:00.000Z',
+                  },
+                ],
+        });
+      }),
+    );
+    render(<MyCarsPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /review.*Milo/ }));
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.click(dialog.getByRole('radio', { name: 'decline' }));
+    expect((dialog.getByRole('button', { name: 'confirmDecline' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(dialog.getByRole('combobox'), { target: { value: 'OWNER_REFUSED_CAR_FAILURE' } });
+    fireEvent.change(dialog.getByRole('textbox'), { target: { value: 'The car is at the garage.' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'confirmDecline' }));
+    expect((await dialog.findByRole('alert')).textContent).toBe('rejected');
+    expect((dialog.getByRole('textbox') as HTMLTextAreaElement).value).toBe('The car is at the garage.');
+    fireEvent.click(dialog.getByRole('button', { name: 'confirmDecline' }));
+    expect(await screen.findByText('declined')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /review.*Milo/ })).toBeNull();
   });
 
   it.each([

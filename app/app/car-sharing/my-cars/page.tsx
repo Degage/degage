@@ -123,7 +123,7 @@ function MyCarsContent() {
         <h2 id="incoming-requests" className="text-xl font-bold">
           {t('reservations.incoming')}
         </h2>
-        <Reservations view="incoming" />
+        <Reservations view="incoming" onDecision={() => setAttempt((value) => value + 1)} />
       </section>
       <section className="mt-8" aria-label={t('myCars.calendar')}>
         {car && (

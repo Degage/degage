@@ -15,3 +15,16 @@ export function offersCancellationReason(html: string, action: string, reason: s
     .toArray()
     .some((option) => option.attribs.value === reason);
 }
+
+export function offersReservationDecision(html: string, action: string, status: 'ACCEPTED' | 'REFUSED', reason: string) {
+  const form = reservationForm(html, action);
+  return (
+    form.length === 1 &&
+    form.find(`button[type="submit"][name="status"][value="${status}"]:not([disabled])`).length === 1 &&
+    (status === 'ACCEPTED' ||
+      form
+        .find('select[name="rejectReason"] option:not([disabled])')
+        .toArray()
+        .some((option) => option.attribs.value === reason))
+  );
+}

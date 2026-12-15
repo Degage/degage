@@ -5,19 +5,28 @@ import { tz } from '@date-fns/tz';
 import type { z } from 'zod';
 import { toPlayPeriod } from '@/domain/car-search.model';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
-import type { AttentionRide, IncomingRide, UpcomingRide, reservationCancellationSchema, reservationRequestSchema } from '@/domain/ride.model';
+import type {
+  AttentionRide,
+  IncomingRide,
+  UpcomingRide,
+  reservationCancellationSchema,
+  reservationDecisionSchema,
+  reservationRequestSchema,
+} from '@/domain/ride.model';
 import { RESERVATION_TIMEOUT_MS, incomingRideSchema } from '@/domain/ride.model';
 import { fetchPlay, postPlayUrlEncodedForm } from '@/play-connector/client';
 import { getPlayConnectorBaseUrl } from '@/play-connector/config';
 import { PlayConnectorError } from '@/play-connector/errors';
 import { parsePlayProfileUserId } from '@/play-connector/parsers/profile-page.parser';
-import { hasReservationForm, offersCancellationReason } from '@/play-connector/parsers/reservation-forms.parser';
+import { hasReservationForm, offersCancellationReason, offersReservationDecision } from '@/play-connector/parsers/reservation-forms.parser';
 import { parseReservationsPage } from '@/play-connector/parsers/reservations.parser';
 import {
   parseReservationCarDetails,
   parseTripDetails,
+  tripHasDecision,
   tripIsCancelled,
   tripOffersCancellation,
+  tripOffersDecision,
 } from '@/play-connector/parsers/trip-details.parser';
 import { parsePlayLocalDateTime } from '@/play-connector/play-local-time';
 
@@ -246,6 +255,48 @@ export async function cancelReservation(userId: string, input: z.output<typeof r
   try {
     const updated = await fetchPlay(tripPath, cookieHeader, { signal });
     return tripIsCancelled(updated.html) ? 'cancelled' : 'unverified';
+  } catch {
+    return 'unverified';
+  }
+}
+
+export async function decideReservation(userId: string, input: z.output<typeof reservationDecisionSchema>) {
+  const signal = AbortSignal.timeout(RESERVATION_TIMEOUT_MS);
+  const { cookieHeader } = await getPlaySessionCookie(userId);
+  const cars = await fetchOwnedCars(cookieHeader, signal);
+  if (!cars.length) return 'unavailable';
+
+  const tripPath = `/trip?id=${input.reservationPcId}`;
+  const formPath = `/reservation/aor?id=${input.reservationPcId}`;
+  const status = input.decision === 'accepted' ? 'ACCEPTED' : 'REFUSED';
+  const rejectReason = input.decision === 'declined' ? input.reason : '';
+  try {
+    const { html } = await fetchPlay(tripPath, cookieHeader, { redirect: 'manual', signal });
+    const { carPath } = parseTripDetails(html);
+    if (!cars.some(({ pcId }) => carPath === `/cars/view?id=${pcId}`)) return 'unavailable';
+    if (tripHasDecision(html, input.decision)) return input.decision;
+    if (!tripOffersDecision(html, input.reservationPcId)) return 'unavailable';
+
+    const { html: form } = await fetchPlay(formPath, cookieHeader, { redirect: 'manual', signal });
+    if (!offersReservationDecision(form, formPath, status, rejectReason)) return 'unavailable';
+  } catch (error) {
+    if (error instanceof PlayConnectorError && error.status && error.status >= 300 && error.status < 500) return 'unavailable';
+    throw error;
+  }
+
+  signal.throwIfAborted();
+  try {
+    const result = await postPlayUrlEncodedForm(formPath, cookieHeader, { status, rejectReason, remarks: input.remarks }, signal);
+    if (result.status === 400 || result.status === 422) return 'rejected';
+  } catch {
+    // The write may have reached Degapp even when the response did not come back.
+  }
+
+  try {
+    const { html } = await fetchPlay(tripPath, cookieHeader, { redirect: 'manual', signal });
+    if (tripHasDecision(html, input.decision)) return input.decision;
+    const opposite = input.decision === 'accepted' ? 'declined' : 'accepted';
+    return tripHasDecision(html, opposite) ? 'unavailable' : 'unverified';
   } catch {
     return 'unverified';
   }

@@ -27,5 +27,5 @@ The **Car sharing**, **My reservations**, and **My cars** tabs are available on 
 borrowers start on **Car sharing** to search. **My cars** shows a weekly calendar for one car at a time, with your own reservations, incoming
 requests and confirmed bookings. If you have several cars, select one to see its calendar.
 
-**Incoming requests**, above the calendar, lists pending requests for all your cars. Choose **Review request in Degapp** to approve or decline a
-request there.
+**Incoming requests**, above the calendar, lists pending requests for all your cars. Choose **Review request** to accept or decline in the app.
+When declining, choose a reason. You can also send a message to the borrower.
