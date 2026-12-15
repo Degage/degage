@@ -13,7 +13,6 @@
     "loading": "Loading…"
   },
   "apps": {
-    "menu": "Switch app",
     "regular": {
       "label": "Dashboard",
       "description": "Home, help and your account"
@@ -2667,7 +2666,8 @@
       "koopgidsIdeal3": "Younger than 7 years",
       "koopgidsTipLead": "Tip:",
       "koopgidsTipBody": "The more your car is shared, the more you earn back through Dégage.",
-      "startCta": "Start the simulation →"
+      "startCta": "Start the simulation →",
+      "chooseFirst": "Choose an option first."
     },
     "wageninfo": {
       "title": "Tell us about your car",
@@ -2985,7 +2985,9 @@
       "subtitle": "More than 580 happy owners already share their car. Enjoy all the benefits of Dégage.",
       "intro": "Is your car often parked but giving it up feels like a step too far? Want to buy an electric car but don't want to carry the costs alone? Car sharing through Dégage could be right for you.",
       "cta": "Check if your car qualifies",
-      "ctaHint": "Free eligibility check. Takes a few minutes."
+      "ctaHint": "Free eligibility check. Takes a few minutes.",
+      "proof": "More than 580 neighbours already share their car",
+      "photoAlt": "Dégage members together by a shared red car"
     },
     "benefits": {
       "cheaper": {
@@ -3003,7 +3005,8 @@
       "community": {
         "title": "Social, livable neighborhood",
         "desc": "Sharing brings people in your area closer together, for mobility with a human touch."
-      }
+      },
+      "title": "What does sharing bring you?"
     },
     "eligibility": {
       "eyebrow": "Car sharing",
@@ -3038,7 +3041,7 @@
       "paragraph3": "By sharing cars and bikes with each other, Dégage brings people back in touch with one another. We have been doing this for more than 25 years, independent and self-sufficient. And we are proud of that.",
       "stats": {
         "owners": {
-          "value": "550+",
+          "value": "580+",
           "label": "owners"
         },
         "members": {
@@ -3077,6 +3080,10 @@
     "footer": {
       "faq": "Help & FAQ",
       "contact": "deeljeauto@degage.be"
+    },
+    "helpLink": "Need help?",
+    "voice": {
+      "label": "How Dégage works"
     }
   },
   "dashboard": {

@@ -10,7 +10,7 @@ export default function CarOnboardingLayout({ children, params }: { children: Re
   const { id } = use(params);
 
   return (
-    <PublicShell heroGlow>
+    <PublicShell>
       <PublicPage narrow>
         <CarOnboardingProvider id={id}>{children}</CarOnboardingProvider>
       </PublicPage>

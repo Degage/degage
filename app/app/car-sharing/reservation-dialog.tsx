@@ -116,7 +116,7 @@ export function ReservationDialog(props: Props) {
             <Textarea value={note} onChange={(event) => setNote(event.target.value)} required={booking || reason === 'OTHER'} />
           </label>
           {error && (
-            <div role="alert" className="space-y-1 text-sm text-red-700">
+            <div role="alert" className="text-destructive space-y-1 text-sm">
               <p>{t(error === 'unavailable' ? (booking ? 'requestUnavailable' : 'cancelUnavailable') : error)}</p>
               {error === 'unverified' &&
                 (booking ? (

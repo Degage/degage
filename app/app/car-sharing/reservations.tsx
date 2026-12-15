@@ -11,15 +11,15 @@ import { DEGAPP_URL } from '@/app/degapp-connect/paths';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 
 const contactClass = cn(
-  'ph-no-capture relative z-10 inline-flex size-10 items-center justify-center rounded-full text-stone-600',
-  'hover:bg-stone-100 focus-visible:outline-2',
+  'ph-no-capture relative z-10 inline-flex size-10 items-center justify-center rounded-full text-muted-foreground',
+  'hover:bg-secondary focus-visible:outline-2',
 );
 
 const statusBadges = {
-  requested: { label: 'pending', color: 'bg-amber-100 text-amber-800' },
-  confirmed: { label: 'accepted', color: 'bg-emerald-50 text-emerald-700' },
-  awaitingDetails: { label: 'awaitingDetails', color: 'bg-amber-100 text-amber-800' },
-  detailsRejected: { label: 'detailsRejected', color: 'bg-red-50 text-red-800' },
+  requested: { label: 'pending', color: 'bg-[var(--ui-warning-bg)] text-[var(--ui-warning-ink)]' },
+  confirmed: { label: 'accepted', color: 'bg-[var(--ui-success-bg)] text-[var(--ui-success-ink)]' },
+  awaitingDetails: { label: 'awaitingDetails', color: 'bg-[var(--ui-warning-bg)] text-[var(--ui-warning-ink)]' },
+  detailsRejected: { label: 'detailsRejected', color: 'bg-[var(--ui-danger-bg)] text-[var(--ui-danger-ink)]' },
 } as const;
 
 function ReservationContacts({ ride }: { ride: UpcomingRide }) {
@@ -30,7 +30,7 @@ function ReservationContacts({ ride }: { ride: UpcomingRide }) {
   const canCall = phone && /^\+?\d+$/.test(phone);
   if (!ride.details?.ownerName && !canCall && !canEmail) return null;
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-1 text-sm text-stone-700">
+    <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-1 text-sm">
       {ride.details?.ownerName && (
         <span className="mr-1">
           <strong>{t('owner')}</strong> {ride.details.ownerName}
@@ -120,7 +120,7 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
     );
   if (!rows)
     return (
-      <p role="status" className="mt-4 text-sm text-stone-600">
+      <p role="status" className="text-muted-foreground mt-4 text-sm">
         {t('loading')}
       </p>
     );
@@ -129,7 +129,7 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
   return (
     <div className="mt-5">
       {cancelled && (
-        <p role="status" className="mb-3 text-sm text-green-800">
+        <p role="status" className="mb-3 text-sm text-[var(--ui-success-ink)]">
           {booking('cancelled')}
         </p>
       )}
@@ -139,13 +139,13 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
           const upcoming = row.status === 'requested' || row.status === 'confirmed' ? row : null;
           const badge = statusBadges[row.status];
           return (
-            <li key={row.reservationPcId} className="relative min-w-0 rounded-2xl border border-stone-200 bg-white p-4">
+            <li key={row.reservationPcId} className="border-border relative min-w-0 rounded-2xl border bg-white p-4">
               {nextOnly && <h2 className="mb-3 font-semibold">{t('next')}</h2>}
               <div className="flex items-start gap-3">
                 {row.carPcId && <CarThumbnail pcId={row.carPcId} name={row.carName} />}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
-                    <p className="font-semibold break-words text-stone-900">
+                    <p className="text-foreground font-semibold break-words">
                       {nextOnly ? (
                         <Link
                           href="/app/car-sharing/reservations"
@@ -160,7 +160,7 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
                     </p>
                     <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', badge.color)}>{t(badge.label)}</span>
                   </div>
-                  <p className="mt-1 text-sm text-stone-600">{dates.formatRange(row.startsAt, row.endsAt)}</p>
+                  <p className="text-muted-foreground mt-1 text-sm">{dates.formatRange(row.startsAt, row.endsAt)}</p>
                 </div>
               </div>
               {needsAttention && (
@@ -177,7 +177,7 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
               )}
               {upcoming && <ReservationContacts ride={upcoming} />}
               {Boolean(upcoming?.details?.remarks.length) && (
-                <div className="mt-3 text-sm text-stone-700">
+                <div className="text-muted-foreground mt-3 text-sm">
                   <p className="font-semibold">{t('remarks')}</p>
                   <ul className="list-disc space-y-1 pl-5">
                     {upcoming?.details?.remarks.map((note, index) => (
@@ -188,7 +188,7 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
                   </ul>
                 </div>
               )}
-              {upcoming?.details === null && <p className="mt-3 text-sm text-stone-600">{t('detailsUnavailable')}</p>}
+              {upcoming?.details === null && <p className="text-muted-foreground mt-3 text-sm">{t('detailsUnavailable')}</p>}
               {!nextOnly && upcoming?.canCancel && row.startsAt > new Date() && (
                 <ReservationDialog
                   carName={row.carName}

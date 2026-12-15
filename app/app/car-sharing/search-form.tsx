@@ -30,7 +30,7 @@ const defaultPeriod = (): { from: string; until: string } => {
 };
 
 const fieldClassName =
-  'mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-[var(--public-brand)]';
+  'mt-1 w-full rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground outline-none focus:border-[var(--public-brand)]';
 
 const buttonClassName = [
   'rounded-full bg-[var(--public-brand)] px-5 py-2 text-sm font-semibold text-white',
@@ -167,7 +167,7 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
   return (
     <div className="mt-8">
       <form className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end" onSubmit={onSubmit}>
-        <label className="text-sm font-medium text-stone-700">
+        <label className="text-muted-foreground text-sm font-medium">
           {t('from')}
           <input
             className={fieldClassName}
@@ -177,7 +177,7 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
             required
           />
         </label>
-        <label className="text-sm font-medium text-stone-700">
+        <label className="text-muted-foreground text-sm font-medium">
           {t('until')}
           <input
             className={fieldClassName}
@@ -203,7 +203,7 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
       )}
 
       {isLoading ? (
-        <div className="mt-10 flex items-center justify-center gap-2.5 text-sm text-stone-500" role="status" aria-live="polite">
+        <div className="text-muted-foreground mt-10 flex items-center justify-center gap-2.5 text-sm" role="status" aria-live="polite">
           <Loader2 className="h-5 w-5 animate-spin text-[var(--public-brand)]" />
           <span>{t('searching')}</span>
         </div>
@@ -212,7 +212,7 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
       {!isLoading && cars ? (
         <div className="animate-in fade-in-0 slide-in-from-bottom-2 duration-300">
           {tileCars.length === 0 ? (
-            <p className="mt-6 text-sm text-stone-600">{t('empty')}</p>
+            <p className="text-muted-foreground mt-6 text-sm">{t('empty')}</p>
           ) : (
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">
               {tileCars.map((car) => {
@@ -226,14 +226,14 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
                 return (
                   <li
                     key={car.pcId}
-                    className={`rounded-2xl border p-4 ${isAvailable ? 'border-stone-200 bg-white' : 'border-stone-200/80 bg-stone-50/70'}`}
+                    className={`rounded-2xl border p-4 ${isAvailable ? 'border-border bg-white' : 'border-border bg-secondary/70'}`}
                   >
                     <div className="flex items-start gap-3">
                       <CarThumbnail pcId={car.pcId} name={car.name} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="flex items-center gap-1.5 font-semibold text-stone-900">
+                            <p className="text-foreground flex items-center gap-1.5 font-semibold">
                               {car.isFavourite ? (
                                 <Heart
                                   className="h-4 w-4 shrink-0 fill-[var(--public-brand)] text-[var(--public-brand)]"
@@ -241,23 +241,23 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
                                 />
                               ) : null}
                               <span className="truncate">{car.name}</span>
-                              {car.category ? <span className="text-xs font-medium text-stone-400">{car.category}</span> : null}
+                              {car.category ? <span className="text-muted-foreground text-xs font-medium">{car.category}</span> : null}
                             </p>
-                            {car.brandModel ? <p className="truncate text-sm text-stone-500">{car.brandModel}</p> : null}
+                            {car.brandModel ? <p className="text-muted-foreground truncate text-sm">{car.brandModel}</p> : null}
                           </div>
                           <div className="shrink-0 text-right">
-                            <p className="text-sm font-medium text-stone-700">{t('distance', { distance: car.distanceKm })}</p>
+                            <p className="text-muted-foreground text-sm font-medium">{t('distance', { distance: car.distanceKm })}</p>
                             <span
                               className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-                                isAvailable ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-100 text-amber-800'
+                                isAvailable ? 'text-foreground bg-[var(--ui-success-bg)]' : 'text-muted-foreground bg-[var(--ui-band)]'
                               }`}
                             >
                               {t(isAvailable ? 'available' : 'unavailable')}
                             </span>
                           </div>
                         </div>
-                        {car.vehicleKind ? <p className="mt-2 text-sm text-stone-600">{car.vehicleKind}</p> : null}
-                        {facts.length > 0 ? <p className="mt-0.5 text-sm text-stone-600">{facts.join(' · ')}</p> : null}
+                        {car.vehicleKind ? <p className="text-muted-foreground mt-2 text-sm">{car.vehicleKind}</p> : null}
+                        {facts.length > 0 ? <p className="text-muted-foreground mt-0.5 text-sm">{facts.join(' · ')}</p> : null}
                       </div>
                     </div>
                     {isAvailable && from && until && from < until && from > new Date() ? (
@@ -275,8 +275,8 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
             </ul>
           )}
 
-          {week === 'unavailable' ? <p className="mt-4 text-sm text-stone-600">{t('weekUnavailable')}</p> : null}
-          {reservationsFailed ? <p className="mt-4 text-sm text-stone-600">{t('reservations.error')}</p> : null}
+          {week === 'unavailable' ? <p className="text-muted-foreground mt-4 text-sm">{t('weekUnavailable')}</p> : null}
+          {reservationsFailed ? <p className="text-muted-foreground mt-4 text-sm">{t('reservations.error')}</p> : null}
           {week === 'ready' || reservations.length > 0 ? (
             <CarSharingWeekGrid cars={week === 'ready' ? weekCars : []} rides={weekRides} period={viewedPeriod} reservations={reservations} />
           ) : null}

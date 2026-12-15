@@ -13,7 +13,6 @@
     "loading": "Laden…"
   },
   "apps": {
-    "menu": "Wissel van app",
     "regular": {
       "label": "Dashboard",
       "description": "Start, hulp en je account"
@@ -2667,7 +2666,8 @@
       "koopgidsIdeal3": "Jonger dan 7 jaar",
       "koopgidsTipLead": "Tip:",
       "koopgidsTipBody": "Hoe meer je je wagen deelt, hoe meer je via Dégage terugverdient.",
-      "startCta": "Komt jouw wagen in aanmerking? →"
+      "startCta": "Komt jouw wagen in aanmerking? →",
+      "chooseFirst": "Kies eerst een optie."
     },
     "wageninfo": {
       "title": "Vertel ons over je wagen",
@@ -2985,7 +2985,9 @@
       "subtitle": "Meer dan 580 tevreden eigenaars delen hun auto al via Dégage. Geniet net als zij van alle voordelen van autodelen.",
       "intro": "Staat je auto vaak stil? Wil je een (elektrische) auto kopen, maar de hoge kosten niet alleen dragen? Dan is autodelen via Dégage misschien iets voor jou.",
       "cta": "Komt jouw wagen in aanmerking? ",
-      "ctaHint": "Gratis en vrijblijvend. Duurt enkele minuten."
+      "ctaHint": "Gratis en vrijblijvend. Duurt enkele minuten.",
+      "proof": "Meer dan 580 buren delen hun auto al",
+      "photoAlt": "Leden van Dégage samen bij een gedeelde rode auto"
     },
     "benefits": {
       "cheaper": {
@@ -3003,7 +3005,8 @@
       "community": {
         "title": "Sociale en leefbare buurt",
         "desc": "Delen brengt mensen in je buurt dichter bij elkaar, voor mobiliteit met een menselijk gezicht."
-      }
+      },
+      "title": "Wat levert delen je op?"
     },
     "eligibility": {
       "eyebrow": "Autodelen",
@@ -3038,7 +3041,7 @@
       "paragraph3": "Door auto's en fietsen onderling te delen wil Dégage mensen terug met elkaar in contact brengen. Dit doen we al meer dan 25 jaar, onafhankelijk en zelfvoorzienend. En daar zijn we fier op!",
       "stats": {
         "owners": {
-          "value": "550+",
+          "value": "580+",
           "label": "eigenaars"
         },
         "members": {
@@ -3077,6 +3080,10 @@
     "footer": {
       "faq": "Help & FAQ",
       "contact": "[deeljeauto@degage.be](mailto:deeljeauto@degage.be)"
+    },
+    "helpLink": "Hulp nodig?",
+    "voice": {
+      "label": "Zo werkt Dégage"
     }
   },
   "dashboard": {

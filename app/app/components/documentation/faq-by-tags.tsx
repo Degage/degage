@@ -16,10 +16,7 @@ import { DocumentationMarkdown } from '@/app/components/documentation/documentat
 import { useSupportChat } from '@/app/components/support-chat-provider';
 import { Button } from '@/app/components/ui/button';
 
-const faqCardClass = [
-  'overflow-hidden border transition-shadow hover:shadow-sm',
-  '[[data-state=open]_&]:shadow-sm [[data-state=open]_&]:ring-1 [[data-state=open]_&]:ring-emerald-500/20',
-].join(' ');
+const faqCardClass = ['overflow-hidden', '[[data-state=open]_&]:ring-1 [[data-state=open]_&]:ring-primary/20'].join(' ');
 
 const faqTriggerClass = [
   'focus-visible:ring-ring hover:bg-muted/40 flex w-full items-center gap-3 px-5 py-4',

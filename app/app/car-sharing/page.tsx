@@ -13,12 +13,12 @@ export function CarSharingContent() {
   return (
     <PublicPage narrow>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-stone-900">{t('title')}</h1>
+        <h1 className="text-foreground text-[28px] leading-tight font-bold tracking-tight">{t('title')}</h1>
         <Link className="font-semibold text-[var(--public-brand)] underline" href="/app/car-sharing/reservations">
           {t('reservations.title')}
         </Link>
       </div>
-      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-stone-600">{t('intro')}</p>
+      <p className="text-muted-foreground mt-4 max-w-2xl text-[15px] leading-relaxed">{t('intro')}</p>
       <Reservations view="next" refreshKey={refreshKey} />
       <CarSharingSearchForm onBooked={() => setRefreshKey((key) => key + 1)} />
     </PublicPage>

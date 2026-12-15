@@ -73,9 +73,8 @@ export function SignUpForm({ redirectTo, search }: SignUpFormProps) {
   const callbackURL = typeof window !== 'undefined' ? `${window.location.origin}${redirectTo}` : redirectTo;
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4">
-      <AuthOnboardingNotice />
-      <AuthCard title={t('signUp')} description={t('signUpDescription')}>
+    <div className="flex w-full max-w-md flex-col gap-4">
+      <AuthCard title={t('signUp')} description={t('signUpDescription')} notice={<AuthOnboardingNotice />}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
           <div className="space-y-2">
             <Label htmlFor="name">{t('name')}</Label>

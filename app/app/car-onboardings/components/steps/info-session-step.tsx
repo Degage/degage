@@ -27,31 +27,31 @@ type PlayInfosessionListResponse = {
 
 function EnrolledSessionDetails({ session, t, locale }: { session: PlayInfosession; t: ReturnType<typeof useTranslations>; locale: string }) {
   return (
-    <dl className="mt-3 space-y-2 text-sm text-stone-600">
+    <dl className="text-muted-foreground mt-3 space-y-2 text-sm">
       <div>
-        <dt className="font-medium text-stone-900">{t('steps.infoSession.columns.scheduledAt')}</dt>
+        <dt className="text-foreground font-medium">{t('steps.infoSession.columns.scheduledAt')}</dt>
         <dd>{formatInfosessionScheduledAt(session.scheduledAt, locale)}</dd>
       </div>
       {session.district ? (
         <div>
-          <dt className="font-medium text-stone-900">{t('steps.infoSession.columns.district')}</dt>
+          <dt className="text-foreground font-medium">{t('steps.infoSession.columns.district')}</dt>
           <dd>{session.district}</dd>
         </div>
       ) : null}
       {session.type ? (
         <div>
-          <dt className="font-medium text-stone-900">{t('steps.infoSession.columns.type')}</dt>
+          <dt className="text-foreground font-medium">{t('steps.infoSession.columns.type')}</dt>
           <dd>{session.type}</dd>
         </div>
       ) : null}
       {session.host ? (
         <div>
-          <dt className="font-medium text-stone-900">{t('steps.infoSession.columns.host')}</dt>
+          <dt className="text-foreground font-medium">{t('steps.infoSession.columns.host')}</dt>
           <dd>{session.host}</dd>
         </div>
       ) : null}
       <div>
-        <dt className="font-medium text-stone-900">{t('steps.infoSession.columns.registrations')}</dt>
+        <dt className="text-foreground font-medium">{t('steps.infoSession.columns.registrations')}</dt>
         <dd>{formatInfosessionRegistrations(session, t('steps.infoSession.registrationsFull'))}</dd>
       </div>
     </dl>
@@ -182,8 +182,8 @@ export function InfoSessionStep() {
 
       {hasExternalPlayEnrollment && chosenInfosession ? (
         <div className={`${styles.enrollmentStatusCard} mb-6 border-amber-200 bg-amber-50`}>
-          <p className="text-sm font-medium text-stone-900">{t('steps.infoSession.externalEnrollmentTitle')}</p>
-          <p className="mt-2 text-sm text-stone-600">
+          <p className="text-foreground text-sm font-medium">{t('steps.infoSession.externalEnrollmentTitle')}</p>
+          <p className="text-muted-foreground mt-2 text-sm">
             <InlineCopy>{t('steps.infoSession.externalEnrollmentWarning')}</InlineCopy>
           </p>
           <EnrolledSessionDetails session={chosenInfosession} t={t} locale={locale} />
@@ -202,25 +202,25 @@ export function InfoSessionStep() {
 
       {isEnrolled || isDone ? (
         <div className={`${styles.enrollmentStatusCard}${isDone ? ` ${styles.enrollmentStatusCardDone}` : ''}`}>
-          <p className="text-sm font-medium text-stone-900">
+          <p className="text-foreground text-sm font-medium">
             {isDone ? t('steps.infoSession.confirmedTitle') : t('steps.infoSession.enrolledTitle')}
           </p>
           {enrolledSession ? (
             <EnrolledSessionDetails session={enrolledSession} t={t} locale={locale} />
           ) : carOnboarding.infoSessionDate ? (
-            <p className="mt-1 text-sm text-stone-600">{formatInfosessionScheduledAt(carOnboarding.infoSessionDate, locale)}</p>
+            <p className="text-muted-foreground mt-1 text-sm">{formatInfosessionScheduledAt(carOnboarding.infoSessionDate, locale)}</p>
           ) : loadingInfosessions ? (
-            <div className="mt-2 flex items-center gap-2 text-sm text-stone-600">
+            <div className="text-muted-foreground mt-2 flex items-center gap-2 text-sm">
               <Loader2 className="size-4 animate-spin" />
               {t('steps.infoSession.loading')}
             </div>
           ) : null}
           {isEnrolled ? (
             <>
-              <p className="mt-2 text-sm text-stone-600">
+              <p className="text-muted-foreground mt-2 text-sm">
                 <InlineCopy>{t('steps.infoSession.waitingForConfirmation')}</InlineCopy>
               </p>
-              <p className="mt-2 text-sm text-stone-600">
+              <p className="text-muted-foreground mt-2 text-sm">
                 <InlineCopy>{t('steps.infoSession.unenrollToSwitch')}</InlineCopy>
               </p>
               <Button
@@ -235,7 +235,7 @@ export function InfoSessionStep() {
               </Button>
             </>
           ) : (
-            <p className="mt-2 text-sm text-stone-600">
+            <p className="text-muted-foreground mt-2 text-sm">
               <InlineCopy>{t('steps.infoSession.confirmed')}</InlineCopy>
             </p>
           )}
@@ -243,19 +243,19 @@ export function InfoSessionStep() {
       ) : null}
 
       {canPickSession && loadingInfosessions ? (
-        <div className="flex items-center gap-2 text-sm text-stone-600">
+        <div className="text-muted-foreground flex items-center gap-2 text-sm">
           <Loader2 className="size-4 animate-spin" />
           {t('steps.infoSession.loading')}
         </div>
       ) : canPickSession && infosessionsError ? (
-        <p className="text-sm text-stone-600">
+        <p className="text-muted-foreground text-sm">
           <InlineCopy>{t('steps.infoSession.loadError')}</InlineCopy>
         </p>
       ) : canPickSession ? (
-        <div className="overflow-x-auto rounded-lg border border-stone-200">
+        <div className="border-border overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader>
-              <TableRow className="bg-stone-50 hover:bg-stone-50">
+              <TableRow className="bg-secondary hover:bg-secondary">
                 <TableHead className="w-[7rem]" />
                 <TableHead>{t('steps.infoSession.columns.scheduledAt')}</TableHead>
                 <TableHead>{t('steps.infoSession.columns.district')}</TableHead>

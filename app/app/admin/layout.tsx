@@ -296,18 +296,18 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
           </SidebarContent>
           <SidebarRail />
         </Sidebar>
-        <SidebarInset>
+        <SidebarInset className="bg-card">
           <header
             className={
-              'bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-(--preview-banner-offset) z-50 ' +
-              'flex h-14 shrink-0 items-center gap-2 border-b px-4 backdrop-blur'
+              'bg-card/95 supports-[backdrop-filter]:bg-card/80 sticky top-(--preview-banner-offset) z-50 ' +
+              'flex h-16 shrink-0 items-center gap-2 border-b px-4 backdrop-blur'
             }
           >
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4" />
             {pageTitle && (
               <span className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate text-sm font-semibold">{pageTitle}</span>
+                <h1 className="ui-display truncate text-xl font-bold">{pageTitle}</h1>
                 {docHelpExternalId && (
                   <Link
                     href={`/app/admin/documentation/${encodeURIComponent(docHelpExternalId)}`}
@@ -327,7 +327,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
               size="sm"
               showMenuIndicator
               showAppSwitcher
-              triggerClassName="ml-auto border bg-background"
+              triggerClassName="ml-auto bg-card shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge)]"
             />
           </header>
           <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">

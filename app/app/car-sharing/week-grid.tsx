@@ -21,9 +21,9 @@ const TICKS = [25, 50, 75];
 
 function Track({ children }: { children: ReactNode }) {
   return (
-    <div className="relative h-5 rounded-sm bg-stone-100">
+    <div className="bg-secondary relative h-5 rounded-sm">
       {TICKS.map((position) => (
-        <span key={position} className="pointer-events-none absolute inset-y-0 w-px bg-stone-300/80" style={{ left: `${position}%` }} />
+        <span key={position} className="bg-secondary/80 pointer-events-none absolute inset-y-0 w-px" style={{ left: `${position}%` }} />
       ))}
       {children}
     </div>
@@ -73,10 +73,10 @@ export function CarSharingWeekGrid({ cars, rides, period, reservations = [] }: C
   }
 
   return (
-    <div className="mt-6 overflow-x-auto rounded-2xl border border-stone-200 bg-white">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-stone-200 px-3 py-2 text-xs text-stone-600">
+    <div className="border-border mt-6 overflow-x-auto rounded-2xl border bg-white">
+      <div className="border-border text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2 text-xs">
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-block h-2.5 w-4 rounded-sm bg-stone-900" />
+          <span className="bg-foreground inline-block h-2.5 w-4 rounded-sm" />
           {t('reserved')}
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -89,12 +89,12 @@ export function CarSharingWeekGrid({ cars, rides, period, reservations = [] }: C
             {t('reservations.title')}
           </span>
         )}
-        <span className="text-stone-400">7:00–23:00</span>
+        <span className="text-muted-foreground">7:00–23:00</span>
       </div>
       <TooltipProvider>
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-stone-200 text-stone-500">
+            <tr className="border-border text-muted-foreground border-b">
               <th className="w-36 px-3 py-2 font-medium" />
               {days.map((day) => (
                 <th key={day.key} className="min-w-[6.5rem] px-1.5 py-2 font-medium">
@@ -105,8 +105,8 @@ export function CarSharingWeekGrid({ cars, rides, period, reservations = [] }: C
           </thead>
           <tbody>
             {Array.from(rows, ([key, car]) => (
-              <tr key={key} className="border-b border-stone-100 last:border-b-0">
-                <th scope="row" className="w-36 px-3 py-2 font-medium whitespace-nowrap text-stone-900">
+              <tr key={key} className="border-border border-b last:border-b-0">
+                <th scope="row" className="text-foreground w-36 px-3 py-2 font-medium whitespace-nowrap">
                   <span className="inline-flex items-center gap-1.5">
                     {car.isFavourite ? (
                       <Heart
@@ -128,7 +128,7 @@ export function CarSharingWeekGrid({ cars, rides, period, reservations = [] }: C
                       blocks.push(
                         <Block
                           key={interval}
-                          className={ride.label ? 'z-30 bg-teal-700' : 'z-20 bg-stone-900'}
+                          className={ride.label ? 'z-30 bg-teal-700' : 'bg-foreground z-20'}
                           block={ride.label ? { ...block, label: `${ride.label} · ${block.label}` } : block}
                         />,
                       );

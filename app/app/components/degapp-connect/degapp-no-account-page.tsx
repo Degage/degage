@@ -21,12 +21,12 @@ export function DegappNoAccountPage() {
     <PublicPage narrow>
       <div className="mx-auto max-w-xl">
         <DegappConnectionVisual />
-        <h1 className="mt-8 text-center text-[28px] leading-tight font-extrabold tracking-tight text-stone-900">{t('title')}</h1>
-        <p className="mt-4 text-center text-[15px] leading-relaxed text-stone-600">
+        <h1 className="text-foreground mt-8 text-center text-[28px] leading-tight font-bold tracking-tight">{t('title')}</h1>
+        <p className="text-muted-foreground mt-4 text-center text-[15px] leading-relaxed">
           <InlineCopy>{t('intro')}</InlineCopy>
         </p>
 
-        <ol className="mt-8 space-y-3 rounded-xl border border-stone-200/80 bg-white p-6 text-[15px] leading-relaxed text-stone-700">
+        <ol className="border-border text-muted-foreground mt-8 space-y-3 rounded-xl border bg-white p-6 text-[15px] leading-relaxed">
           <li>1. {t('steps.signUp')}</li>
           <li>2. {t('steps.wait')}</li>
           <li>3. {t('steps.comeBack')}</li>
@@ -39,7 +39,7 @@ export function DegappNoAccountPage() {
               <ExternalLink className="size-4" aria-hidden />
             </a>
           </Button>
-          <Button variant="outline" className="h-11 flex-1 rounded-lg border-stone-300 text-stone-700 hover:bg-stone-50" asChild>
+          <Button variant="outline" className="border-border text-muted-foreground hover:bg-secondary h-11 flex-1 rounded-lg" asChild>
             <Link href={degappConnectHref(returnPath)}>{t('back')}</Link>
           </Button>
         </div>

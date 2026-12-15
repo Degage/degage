@@ -45,13 +45,7 @@ export function GithubSignInButton({ callbackURL, disabled }: GithubSignInButton
   };
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      disabled={disabled || loading}
-      onClick={handleClick}
-      className={cn('border-border bg-card text-foreground hover:bg-muted h-10 w-full rounded-full')}
-    >
+    <Button type="button" variant="outline" disabled={disabled || loading} onClick={handleClick} className={cn('h-12 w-full text-base')}>
       {loading ? (
         <Loader2 className="size-4 animate-spin" aria-hidden />
       ) : (

@@ -145,8 +145,9 @@ function DefaultUserMenu({
             'group relative rounded-full',
             showSwitcher ? 'max-w-[min(100%,20rem)]' : 'max-w-[min(100%,12rem)]',
             buttonSize,
-            profileImage && !showSwitcher ? 'gap-2 px-2' : 'px-3',
-            showMenuIndicator && 'gap-1.5 pr-2',
+            // The shared button adds px-3 when it holds an icon; the leading avatar needs the same inset on every side.
+            showSwitcher ? 'gap-2 pl-1 has-[>svg]:pl-1' : profileImage ? 'gap-2 px-2' : 'px-3',
+            showMenuIndicator && 'pr-2.5 has-[>svg]:pr-2.5',
             triggerClassName,
           )}
         >

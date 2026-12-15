@@ -111,7 +111,7 @@ export default function FaqGroupPage() {
   return (
     <PublicPage>
       <FaqBackToHelpLink />
-      <h1 className="text-foreground mb-8 text-[28px] font-extrabold tracking-tight">{title}</h1>
+      <h1 className="text-foreground mb-8 text-[36px] font-bold tracking-tight sm:text-[40px]">{title}</h1>
 
       {error && <p className="text-muted-foreground text-sm">{t('errorLoad')}</p>}
 

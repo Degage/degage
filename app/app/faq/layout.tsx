@@ -6,7 +6,7 @@ import { FaqSupportFab } from './components/faq-support-fab';
 
 export default function FaqLayout({ children }: { children: React.ReactNode }) {
   return (
-    <PublicShell heroGlow>
+    <PublicShell>
       {children}
       <FaqSupportFab />
     </PublicShell>

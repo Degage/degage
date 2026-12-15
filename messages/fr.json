@@ -13,7 +13,6 @@
     "loading": "Chargement…"
   },
   "apps": {
-    "menu": "Changer d'application",
     "regular": {
       "label": "Tableau de bord",
       "description": "Accueil, aide et votre compte"
@@ -2667,7 +2666,8 @@
       "koopgidsIdeal3": "Moins de 7 ans",
       "koopgidsTipLead": "Astuce :",
       "koopgidsTipBody": "Plus votre voiture est partagée, plus vous récupérez via Dégage.",
-      "startCta": "Lancer la simulation →"
+      "startCta": "Lancer la simulation →",
+      "chooseFirst": "Choisissez d'abord une option."
     },
     "wageninfo": {
       "title": "Parlez-nous de votre voiture",
@@ -2985,7 +2985,9 @@
       "subtitle": "Plus de 580 propriétaires satisfaits partagent déjà leur voiture. Profitez de tous les avantages Dégage.",
       "intro": "Votre voiture est souvent à l'arrêt, mais vous ne voulez pas vous en séparer ? Vous envisagez une voiture électrique mais ne voulez pas porter seul les coûts ? Le partage via Dégage pourrait être fait pour vous.",
       "cta": "Vérifiez si votre voiture est éligible",
-      "ctaHint": "Vérification gratuite. Quelques minutes suffisent."
+      "ctaHint": "Vérification gratuite. Quelques minutes suffisent.",
+      "proof": "Plus de 580 voisins partagent déjà leur voiture",
+      "photoAlt": "Des membres de Dégage réunis autour d’une voiture partagée rouge"
     },
     "benefits": {
       "cheaper": {
@@ -3003,7 +3005,8 @@
       "community": {
         "title": "Quartier social et agréable",
         "desc": "Le partage rapproche les habitants du quartier, pour une mobilité avec une dimension humaine."
-      }
+      },
+      "title": "Que vous apporte le partage ?"
     },
     "eligibility": {
       "eyebrow": "Autopartage",
@@ -3038,7 +3041,7 @@
       "paragraph3": "En partageant voitures et vélos entre membres, Dégage recrée du lien entre les habitants. Nous le faisons depuis plus de 25 ans, de manière indépendante et autonome. Et nous en sommes fiers.",
       "stats": {
         "owners": {
-          "value": "550+",
+          "value": "580+",
           "label": "propriétaires"
         },
         "members": {
@@ -3077,6 +3080,10 @@
     "footer": {
       "faq": "Aide & FAQ",
       "contact": "deeljeauto@degage.be"
+    },
+    "helpLink": "Besoin d'aide ?",
+    "voice": {
+      "label": "Comment fonctionne Dégage"
     }
   },
   "dashboard": {

@@ -9,8 +9,8 @@ export default function VolunteerPage() {
 
   return (
     <PublicPage>
-      <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-stone-900">{t('label')}</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">{t('subtitle')}</p>
+      <h1 className="text-foreground text-[36px] leading-tight font-bold tracking-tight sm:text-[40px]">{t('label')}</h1>
+      <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-relaxed">{t('subtitle')}</p>
     </PublicPage>
   );
 }
