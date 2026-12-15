@@ -19,6 +19,11 @@ import { cn } from '@/app/lib/utils';
 const KNOCKOUT_KEYS = ['koopgidsKnockout1', 'koopgidsKnockout2', 'koopgidsKnockout3', 'koopgidsKnockout4'] as const;
 const IDEAL_KEYS = ['koopgidsIdeal1', 'koopgidsIdeal2', 'koopgidsIdeal3'] as const;
 const BENEFIT_KEYS = ['cheaper', 'flexible', 'environment', 'community'] as const;
+// Below lg the hero stacks: a wide, capped strip under the text instead of a tall 5:4 photo.
+const heroPhotoClassName = cn(
+  'relative hidden w-full overflow-hidden rounded-[24px] bg-[var(--ui-band)] md:block',
+  'aspect-[16/9] max-h-[420px] lg:aspect-[5/4] lg:max-h-none',
+);
 const criteriaPanelClassName = 'rounded-2xl border p-7 sm:p-8';
 const criteriaRequiredPanelClassName = cn(
   criteriaPanelClassName,
@@ -124,7 +129,7 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="relative hidden aspect-[16/9] max-h-[420px] w-full overflow-hidden rounded-[24px] bg-[var(--ui-band)] md:block lg:aspect-[5/4] lg:max-h-none">
+            <div className={heroPhotoClassName}>
               <Image
                 src="/landing/community.jpg"
                 alt={t('hero.photoAlt')}
