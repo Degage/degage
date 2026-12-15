@@ -102,7 +102,7 @@ export function LandingPage() {
       <main>
         <section className={cn(landingContainer, 'pt-24 pb-16 sm:pt-28 lg:pt-32 lg:pb-24')}>
           <div className="grid items-center gap-10 lg:grid-cols-[45fr_55fr] lg:gap-14">
-            <div className="order-2 lg:order-1">
+            <div>
               <h1 className={cn(styles.display, 'text-[44px] leading-[1.02] font-bold sm:text-[56px] lg:text-[64px]')}>{t('hero.title')}</h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-[var(--ui-ink)] sm:text-xl">
                 <InlineCopy>{t('hero.intro')}</InlineCopy>
@@ -124,7 +124,7 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="relative order-1 hidden aspect-[5/4] w-full overflow-hidden rounded-[24px] bg-[var(--ui-band)] md:block lg:order-2">
+            <div className="relative hidden aspect-[16/9] max-h-[420px] w-full overflow-hidden rounded-[24px] bg-[var(--ui-band)] md:block lg:aspect-[5/4] lg:max-h-none">
               <Image
                 src="/landing/community.jpg"
                 alt={t('hero.photoAlt')}
