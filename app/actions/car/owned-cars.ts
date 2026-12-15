@@ -9,14 +9,18 @@ export type OwnedCar = {
   week?: OwnerWeekBlock[][] | null;
 };
 
+export async function fetchOwnedCars(cookieHeader: string, signal = AbortSignal.timeout(10_000)) {
+  const { html } = await fetchPlay('/cars', cookieHeader, { signal });
+  return parseOwnedCars(html);
+}
+
 export async function readOwnedCars(userId: string, monday?: string): Promise<OwnedCar[]> {
   const { cookieHeader } = await getPlaySessionCookie(userId);
-  const { html } = await fetchPlay('/cars', cookieHeader, { signal: AbortSignal.timeout(10_000) });
-  const cars = parseOwnedCars(html);
+  const cars = await fetchOwnedCars(cookieHeader);
+  if (!monday) return cars;
 
   return Promise.all(
     cars.map(async (car) => {
-      if (!monday) return car;
       try {
         const query = new URLSearchParams({ id: String(car.pcId), date: monday });
         const { html } = await fetchPlay(`/calendar/car/availablility?${query}`, cookieHeader, { signal: AbortSignal.timeout(10_000) });

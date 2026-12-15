@@ -1,11 +1,12 @@
+import { fetchOwnedCars } from '@/actions/car/owned-cars';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 import { format } from 'date-fns';
 import { tz } from '@date-fns/tz';
 import type { z } from 'zod';
 import { toPlayPeriod } from '@/domain/car-search.model';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
-import type { AttentionRide, UpcomingRide, reservationCancellationSchema, reservationRequestSchema } from '@/domain/ride.model';
-import { RESERVATION_TIMEOUT_MS } from '@/domain/ride.model';
+import type { AttentionRide, IncomingRide, UpcomingRide, reservationCancellationSchema, reservationRequestSchema } from '@/domain/ride.model';
+import { RESERVATION_TIMEOUT_MS, incomingRideSchema } from '@/domain/ride.model';
 import { fetchPlay, postPlayUrlEncodedForm } from '@/play-connector/client';
 import { getPlayConnectorBaseUrl } from '@/play-connector/config';
 import { PlayConnectorError } from '@/play-connector/errors';
@@ -32,7 +33,17 @@ async function fetchReservationPage<Status extends keyof typeof playStatuses>(
   cookieHeader: string,
   status: Status,
   page: number,
-  { signal, borrowerPcId, newestFirst = false }: { signal?: AbortSignal; borrowerPcId?: string; newestFirst?: boolean } = {},
+  {
+    signal,
+    borrowerPcId,
+    reviewableCarIds,
+    newestFirst = false,
+  }: {
+    signal?: AbortSignal;
+    borrowerPcId?: string;
+    reviewableCarIds?: ReadonlySet<number>;
+    newestFirst?: boolean;
+  } = {},
 ) {
   const query = new URLSearchParams({
     page: String(page),
@@ -42,7 +53,7 @@ async function fetchReservationPage<Status extends keyof typeof playStatuses>(
     filter: `status=${playStatuses[status]}`,
   });
   const { html } = await fetchPlay(`/trips/page?${query}`, cookieHeader, { signal });
-  return parseReservationsPage(html, status, borrowerPcId);
+  return parseReservationsPage(html, status, { borrowerPcId, reviewableCarIds });
 }
 
 async function reservationRows(
@@ -93,6 +104,22 @@ export async function reservationsNeedingAttention(userId: string, page: number,
     (a, b) => b.startsAt.getTime() - a.startsAt.getTime(),
   );
   return { reservations: rows.slice(end - pageSize, end), hasMore: rows.length > end };
+}
+
+export async function incomingReservations(userId: string, page: number, requestSignal: AbortSignal) {
+  const { cookieHeader } = await getPlaySessionCookie(userId);
+  const signal = AbortSignal.any([requestSignal, AbortSignal.timeout(RESERVATION_TIMEOUT_MS)]);
+  const cars = await fetchOwnedCars(cookieHeader, signal);
+  const reviewableCarIds = new Set(cars.map((car) => car.pcId));
+  const end = page * pageSize;
+  const rows = new Map<number, IncomingRide>();
+  let pages = reviewableCarIds.size ? 1 : 0;
+  for (let upstreamPage = 1; upstreamPage <= pages && rows.size <= end; upstreamPage++) {
+    const result = await fetchReservationPage(cookieHeader, 'requested', upstreamPage, { signal, reviewableCarIds });
+    for (const row of result.reservations) rows.set(row.reservationPcId, incomingRideSchema.parse(row));
+    pages = result.pages;
+  }
+  return { reservations: [...rows.values()].slice(end - pageSize, end), hasMore: rows.size > end };
 }
 
 export async function upcomingReservations(userId: string, nextOnly: boolean, page = 1) {

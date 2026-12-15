@@ -14,6 +14,7 @@ import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 import { CAR_SHARING_MY_CARS_PATH } from '../access';
 import CarSharingGate from '../gate';
 import { CarSharingPageFrame } from '../car-sharing-page-frame';
+import { Reservations } from '../reservations';
 import { addCivilDays } from '../week';
 import { Block, Track } from '../week-grid';
 import { OwnedCarsFeedback } from './feedback';
@@ -118,7 +119,13 @@ function MyCarsContent() {
   return (
     <CarSharingPageFrame active={CAR_SHARING_MY_CARS_PATH}>
       <h1 className="text-foreground text-[28px] leading-tight font-bold tracking-tight">{t('myCars.title')}</h1>
-      <section className="mt-6" aria-label={t('myCars.calendar')}>
+      <section className="mt-6" aria-labelledby="incoming-requests">
+        <h2 id="incoming-requests" className="text-xl font-bold">
+          {t('reservations.incoming')}
+        </h2>
+        <Reservations view="incoming" />
+      </section>
+      <section className="mt-8" aria-label={t('myCars.calendar')}>
         {car && (
           <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

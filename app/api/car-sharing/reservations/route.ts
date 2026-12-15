@@ -2,6 +2,7 @@ import * as z from 'zod';
 
 import {
   cancelReservation,
+  incomingReservations,
   requestReservation,
   reservationsInWindow,
   reservationsNeedingAttention,
@@ -30,10 +31,15 @@ export const GET = withAuth(async (request, _context, session) => {
     }
     const page = Number(query.get('page') ?? 1);
     if (!Number.isSafeInteger(page) || page < 1) return Response.json({ code: 'validation_error' }, { status: 400 });
+    const view = query.get('view');
+    if (view === 'incoming') {
+      const result = await incomingReservations(session.user.id, page, request.signal);
+      return Response.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
     const result =
-      query.get('view') === 'attention'
+      view === 'attention'
         ? await reservationsNeedingAttention(session.user.id, page, request.signal)
-        : await upcomingReservations(session.user.id, query.get('view') === 'next', page);
+        : await upcomingReservations(session.user.id, view === 'next', page);
     return Response.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     const mapped = responseFromCaughtError(error);

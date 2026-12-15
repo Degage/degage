@@ -101,6 +101,47 @@ it('lists the member’s rides awaiting details or corrections, newest first, ac
   });
 });
 
+it('lists only reviewable pending requests on owned cars, even after an upstream page of outgoing requests', async () => {
+  const ride = (id: number, carId: number, action: string) =>
+    `<tr><td><a href="/cars/view?id=${carId}">Milo</a></td><td>do 10 dec 2026 10:00</td>
+      <td>do 10 dec 2026 12:00</td><td><a href="/profile/byid?userId=123">Borrower</a></td>
+      <td><a href="/trip?id=${id}">Trip</a><a href="${action}">Action</a></td></tr>`;
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const { pathname, searchParams } = new URL(url);
+    expect(new Headers(init?.headers).get('cookie')).toBe('member-session');
+    if (pathname === '/cars') {
+      return new Response(`<div id="resultsTable"><table id="dataTables-cars"><tbody><tr>
+        <td><a href="/dashboard/mijn_auto/7">Dashboard</a></td><td><a href="/cars/view?id=7">Milo</a></td>
+      </tr></tbody></table></div>`);
+    }
+    expect(pathname).toBe('/trips/page');
+    expect(searchParams.get('filter')).toBe('status=REQUEST');
+    const rows =
+      searchParams.get('page') === '1'
+        ? ride(99, 8, '/reservation/aor?id=99') + ride(98, 7, '/reservation/reminder?id=98')
+        : ride(97, 7, '/reservation/aor?id=96') + ride(42, 7, '/reservation/aor?id=42');
+    return new Response(`<table id="dataTables-trips"><tbody>${rows}</tbody></table><p id="pagination" name="4,2"></p>`);
+  });
+
+  const response = await GET(new Request('http://localhost/api/car-sharing/reservations?view=incoming') as Parameters<typeof GET>[0]);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+  expect(await response.json()).toEqual({
+    reservations: [
+      {
+        reservationPcId: 42,
+        carPcId: 7,
+        carName: 'Milo',
+        borrowerName: 'Borrower',
+        status: 'requested',
+        startsAt: '2026-12-10T09:00:00.000Z',
+        endsAt: '2026-12-10T11:00:00.000Z',
+      },
+    ],
+    hasMore: false,
+  });
+});
+
 it('submits the car, Brussels-local search times and message, and verifies the request in the member’s trips', async () => {
   let requested = false;
   const upstream = vi.fn(async (url: string, init?: RequestInit) => {

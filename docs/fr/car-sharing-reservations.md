@@ -30,3 +30,6 @@ Les onglets **Autopartage**, **Mes réservations** et **Mes voitures** sont disp
 sur **Mes voitures** et les emprunteurs sur **Autopartage** pour lancer une recherche. **Mes voitures** affiche le calendrier hebdomadaire d’une
 voiture à la fois, avec vos propres réservations, les demandes reçues et les réservations confirmées. Si vous avez plusieurs voitures,
 sélectionnez celle dont vous voulez consulter le calendrier.
+
+Au-dessus du calendrier, **Demandes reçues** liste les demandes en attente pour toutes vos voitures. Choisissez **Examiner la demande dans
+Degapp** pour accepter ou refuser une demande.

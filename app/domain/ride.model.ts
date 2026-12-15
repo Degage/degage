@@ -54,6 +54,13 @@ export const upcomingRideSchema = reservationRowSchema.extend({
 
 export type UpcomingRide = z.infer<typeof upcomingRideSchema>;
 
+export const incomingRideSchema = reservationRowSchema.extend({
+  status: z.literal('requested'),
+  borrowerName: z.string(),
+});
+
+export type IncomingRide = z.infer<typeof incomingRideSchema>;
+
 export const attentionRideSchema = reservationRowSchema.extend({
   status: z.enum(['awaitingDetails', 'detailsRejected']),
 });

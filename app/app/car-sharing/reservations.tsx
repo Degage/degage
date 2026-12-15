@@ -7,7 +7,14 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { capture } from '@/app/lib/posthog';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
-import { type AttentionRide, type UpcomingRide, attentionRideSchema, upcomingRideSchema } from '@/domain/ride.model';
+import {
+  type AttentionRide,
+  type IncomingRide,
+  type UpcomingRide,
+  attentionRideSchema,
+  incomingRideSchema,
+  upcomingRideSchema,
+} from '@/domain/ride.model';
 import { cn } from '@/app/lib/utils';
 import { DEGAPP_URL } from '@/app/degapp-connect/paths';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
@@ -57,11 +64,17 @@ function ReservationContacts({ ride }: { ride: UpcomingRide }) {
   );
 }
 
-export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'upcoming' | 'next' | 'attention'; refreshKey?: number }) {
+export function Reservations({
+  view = 'upcoming',
+  refreshKey = 0,
+}: {
+  view?: 'upcoming' | 'next' | 'attention' | 'incoming';
+  refreshKey?: number;
+}) {
   const t = useTranslations('carSharingPage.reservations');
   const booking = useTranslations('carSharingPage.booking');
   const locale = useLocale();
-  const [rows, setRows] = useState<(UpcomingRide | AttentionRide)[] | null>(null);
+  const [rows, setRows] = useState<(UpcomingRide | AttentionRide | IncomingRide)[] | null>(null);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -69,6 +82,13 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
   const [cancelled, setCancelled] = useState(false);
   const nextOnly = view === 'next';
   const needsAttention = view === 'attention';
+  const incoming = view === 'incoming';
+  useEffect(() => {
+    if (!incoming) return;
+    const refresh = () => setAttempt((number) => number + 1);
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [incoming]);
   useEffect(() => {
     const controller = new AbortController();
     async function read() {
@@ -82,7 +102,7 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
         if (!response.ok) throw new Error('Reservations unavailable');
         const { reservations, hasMore: more } = await response.json();
         if (!controller.signal.aborted) {
-          const schema = view === 'attention' ? attentionRideSchema : upcomingRideSchema;
+          const schema = incoming ? incomingRideSchema : needsAttention ? attentionRideSchema : upcomingRideSchema;
           setRows(schema.array().parse(reservations));
           setHasMore(Boolean(more));
           setFailed(false);
@@ -93,7 +113,7 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
     }
     void read();
     return () => controller.abort();
-  }, [view, attempt, page, refreshKey]);
+  }, [view, incoming, needsAttention, attempt, page, refreshKey]);
   function changePage(number: number) {
     setRows(null);
     setFailed(false);
@@ -135,10 +155,11 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
           {booking('cancelled')}
         </p>
       )}
-      {!rows.length && page === 1 && <p>{t(needsAttention ? 'attentionEmpty' : 'empty')}</p>}
+      {!rows.length && page === 1 && <p>{t(incoming ? 'incomingEmpty' : needsAttention ? 'attentionEmpty' : 'empty')}</p>}
       <ul className={nextOnly ? 'grid gap-4' : 'grid gap-4 sm:grid-cols-2'}>
         {rows.map((row) => {
-          const upcoming = row.status === 'requested' || row.status === 'confirmed' ? row : null;
+          const incomingRide = 'borrowerName' in row ? row : null;
+          const upcoming = !('borrowerName' in row) && (row.status === 'requested' || row.status === 'confirmed') ? row : null;
           const badge = statusBadges[row.status];
           return (
             <li key={row.reservationPcId} className="border-border relative min-w-0 rounded-2xl border bg-white p-4">
@@ -163,20 +184,26 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
                     <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', badge.color)}>{t(badge.label)}</span>
                   </div>
                   <p className="text-muted-foreground mt-1 text-sm">{dates.formatRange(row.startsAt, row.endsAt)}</p>
+                  {incomingRide?.borrowerName && (
+                    <p className="ph-mask ph-no-capture text-muted-foreground mt-1 text-sm">{incomingRide.borrowerName}</p>
+                  )}
                 </div>
               </div>
-              {needsAttention && (
+              {(needsAttention || incomingRide) && (
                 <a
-                  href={`${DEGAPP_URL}trip/edit?id=${row.reservationPcId}`}
+                  href={`${DEGAPP_URL}${incomingRide ? 'reservation/aor' : 'trip/edit'}?id=${row.reservationPcId}`}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => capture(AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED, { ride_status: row.status })}
+                  onClick={() => needsAttention && capture(AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED, { ride_status: row.status })}
                   onAuxClick={(event) => {
-                    if (event.button === 1) capture(AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED, { ride_status: row.status });
+                    if (needsAttention && event.button === 1) capture(AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED, { ride_status: row.status });
                   }}
-                  className="ph-no-capture mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--public-brand)] underline"
+                  className={cn(
+                    'ph-no-capture mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--public-brand)] underline',
+                    incomingRide && 'ph-block',
+                  )}
                 >
-                  {t('editInDegapp')}
+                  {t(incomingRide ? 'reviewInDegapp' : 'editInDegapp')}
                   <span className="sr-only"> — {row.carName}</span>
                   <ExternalLink className="size-3.5" aria-hidden="true" />
                 </a>
@@ -208,7 +235,7 @@ export function Reservations({ view = 'upcoming', refreshKey = 0 }: { view?: 'up
         })}
       </ul>
       {(page > 1 || hasMore) && (
-        <nav aria-label={t(needsAttention ? 'attention' : 'upcoming')} className="mt-4 flex gap-4">
+        <nav aria-label={t(incoming ? 'incoming' : needsAttention ? 'attention' : 'upcoming')} className="mt-4 flex gap-4">
           {page > 1 && (
             <button className="underline" onClick={() => changePage(page - 1)}>
               {t('previousPage')}

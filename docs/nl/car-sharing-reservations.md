@@ -29,3 +29,6 @@ Dit kan als Degapp vroegtijdige annulering aanbiedt.
 Via de tabbladen **Autodelen**, **Mijn reservaties** en **Mijn auto’s** wissel je tussen de pagina’s. Eigenaars starten op **Mijn auto’s** en
 ontleners kunnen meteen zoeken via **Autodelen**. **Mijn auto’s** toont per auto je eigen reservaties, inkomende aanvragen en bevestigde
 reservaties. Heb je meerdere auto’s, kies dan de auto waarvan je de weekkalender wilt bekijken.
+
+Boven de kalender staan bij **Inkomende aanvragen** de openstaande aanvragen voor al je auto’s. Kies **Aanvraag bekijken in Degapp** om een
+aanvraag daar goed te keuren of te weigeren.

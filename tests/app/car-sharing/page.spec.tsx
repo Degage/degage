@@ -318,6 +318,20 @@ describe('CarSharingContent', () => {
   it('shows one car at a time and keeps the selected car when changing weeks', async () => {
     const fetchMock = vi.fn(async (url: string) => {
       if (url === '/api/play-connector') return okJson({ status: 'success' });
+      if (url === '/api/car-sharing/reservations?view=incoming')
+        return okJson({
+          reservations: [
+            {
+              reservationPcId: 847734,
+              carPcId: 8,
+              carName: 'Pip',
+              borrowerName: 'Test borrower',
+              startsAt: '2026-12-10T09:00:00.000Z',
+              endsAt: '2026-12-10T11:00:00.000Z',
+              status: 'requested',
+            },
+          ],
+        });
       return okJson({
         cars: [
           { pcId: 7, name: 'Milo', week: [[{ status: 'ownConfirmed', startSlot: 0, endSlot: 8 }], [], [], [], [], [], []] },
@@ -329,6 +343,14 @@ describe('CarSharingContent', () => {
     render(<MyCarsPage />);
 
     expect(await screen.findByRole('button', { name: 'ownConfirmed · 7:00–9:00' })).toBeTruthy();
+    const inbox = await screen.findByRole('region', { name: 'reservations.incoming' });
+    const review = await within(inbox).findByRole('link', { name: /reviewInDegapp/ });
+    expect(review.getAttribute('href')).toBe('https://degapp.be/reservation/aor?id=847734');
+    expect(within(inbox).getByText('Test borrower')).toBeTruthy();
+    expect(
+      inbox.compareDocumentPosition(screen.getByRole('region', { name: 'myCars.calendar' })) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(within(inbox).queryByRole('button', { name: /cancel/ })).toBeNull();
     const chooser = screen.getByRole('combobox', { name: 'myCars.car' });
     expect(screen.queryByText('myCars.calendarError')).toBeNull();
     fireEvent.change(chooser, { target: { value: '8' } });
@@ -344,6 +366,7 @@ describe('CarSharingContent', () => {
     );
     expect(await screen.findByText('myCars.calendarError')).toBeTruthy();
     expect((chooser as HTMLSelectElement).value).toBe('8');
+    expect(within(inbox).getByRole('link', { name: /reviewInDegapp/ })).toBe(review);
   });
 
   it.each([
