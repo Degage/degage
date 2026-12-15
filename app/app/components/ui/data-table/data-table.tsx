@@ -16,7 +16,7 @@ export function DataTable<TData, TValue>({ table, columns }: DataTableProps<TDat
     <Table containerClassName="overflow-x-visible">
       <TableHeader>
         {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id} className="bg-muted/50 hover:bg-muted/50">
+          <TableRow key={headerGroup.id} className="bg-card hover:bg-card">
             {headerGroup.headers.map((header) => {
               return (
                 <TableHead key={header.id}>

@@ -1,208 +1,118 @@
-/* Palette aligned with Dégage logo: mint (#99cc99), grass (#4caf50), forest (#2e7d32) */
+/* Public pages read the global design tokens (app/app/globals.css). */
 .publicTheme {
-  --public-brand: #388e3c;
-  --public-brand-hover: #2e7d32;
-  --public-accent: #43a047;
-  --public-accent-strong: #2e7d32;
-  --public-accent-deep: #1b5e20;
-  --public-surface: #f0f7f0;
-  --public-surface-muted: #e3f1e4;
-  --public-border: #c5e3c6;
-  --public-icon-bg: #e8f5e9;
-  --public-on-brand-muted: #e8f5e9;
-  --public-glow: 76 175 80;
-  --public-glow-mint: 153 204 153;
+  --public-brand: var(--ui-primary);
+  --public-brand-hover: var(--ui-primary-hover);
+  --public-brand-edge: var(--ui-primary-edge);
+  --public-accent: var(--ui-primary);
+  --public-accent-strong: var(--ui-primary);
+  --public-accent-deep: var(--ui-primary-edge);
+  --public-surface: var(--ui-surface-2);
+  --public-surface-muted: var(--ui-surface-2);
+  --public-border: var(--ui-border);
+  --public-butter: var(--ui-butter);
+  --public-peach: var(--ui-peach);
 
-  --public-page-bg: #fafaf9;
-  --public-page-fg: #1c1917;
-  --public-header-border: rgb(231 229 228 / 0.8);
-  --public-header-bg: rgb(250 250 249 / 0.9);
-  --public-header-bg-blur: rgb(250 250 249 / 0.75);
-  --public-section-border: rgb(231 229 228 / 0.8);
-  --public-elevated-bg: #ffffff;
-  --public-muted-section-bg: #fafaf9;
-  --public-card-border: rgb(231 229 228 / 0.8);
-  --public-card-bg: #ffffff;
-  --public-text-muted: #57534e;
-  --public-text-subtle: #78716c;
-  --public-text-heading: #1c1917;
-  --public-text-body: #44403c;
-  --public-text-footer: #78716c;
-  --public-text-footer-strong: #292524;
-  --public-image-border: #e7e5e4;
-  --public-image-bg: #f5f5f4;
-  --public-pill-bg: #f5f5f4;
-  --public-pill-fg: #44403c;
-  --public-advantage-border: #f5f5f4;
-  --public-advantage-bg: rgb(250 250 249 / 0.5);
-  --public-lang-fg: #57534e;
-  --public-lang-hover-bg: rgb(245 245 244 / 0.8);
-  --public-lang-hover-fg: #1c1917;
-}
+  --public-page-bg: var(--ui-bg);
+  --public-page-fg: var(--ui-ink);
+  --public-card-bg: var(--ui-surface);
+  --public-text-muted: var(--ui-ink-muted);
+  --public-text-subtle: var(--ui-ink-muted);
+  --public-text-heading: var(--ui-ink);
+  --public-text-body: var(--ui-ink);
+  --public-text-footer: var(--ui-ink-muted);
+  --public-text-footer-strong: var(--ui-ink);
+  --public-image-border: var(--ui-border);
+  --public-image-bg: var(--ui-surface-2);
 
-.heroGlow {
-  background: radial-gradient(ellipse 80% 60% at 50% -10%, rgb(var(--public-glow) / 0.14), transparent);
+  font-family: var(--ui-font-body);
 }
 
 .pageSurface {
   background-color: var(--public-page-bg);
   color: var(--public-page-fg);
+  overflow-x: clip;
+}
+
+.band {
+  background-color: var(--ui-band);
+  border-top: 1px solid var(--ui-hairline);
+  border-bottom: 1px solid var(--ui-hairline);
+}
+
+.highlightBand {
+  background-color: var(--ui-butter);
 }
 
 .headerScrolled {
-  border-bottom: 1px solid var(--public-header-border);
-  background-color: var(--public-header-bg);
-  backdrop-filter: blur(12px);
+  background-color: color-mix(in srgb, var(--ui-bg) 96%, transparent);
+  box-shadow: 0 1px 0 var(--ui-hairline);
 }
 
 @supports (backdrop-filter: blur(0)) {
   .headerScrolled {
-    background-color: var(--public-header-bg-blur);
+    background-color: color-mix(in srgb, var(--ui-bg) 85%, transparent);
+    backdrop-filter: blur(12px);
   }
 }
 
-.sectionBorderTop {
-  border-top: 1px solid var(--public-section-border);
-}
-
-.sectionElevated {
-  border-top: 1px solid var(--public-section-border);
-  background-color: var(--public-elevated-bg);
-}
-
-.sectionMuted {
-  border-top: 1px solid var(--public-section-border);
-  background-color: var(--public-muted-section-bg);
-}
-
-.sectionMutedY {
-  border-top: 1px solid var(--public-section-border);
-  border-bottom: 1px solid var(--public-section-border);
-  background-color: var(--public-muted-section-bg);
-}
-
-.benefitCard {
-  border: 1px solid var(--public-card-border);
-  background-color: var(--public-card-bg);
+.panel {
+  background-color: var(--ui-surface);
+  border-radius: var(--ui-radius-panel);
+  box-shadow: var(--ui-shadow-panel);
 }
 
 .textMuted {
   color: var(--public-text-muted);
 }
 
-.textSubtle {
-  color: var(--public-text-subtle);
-}
-
 .textHeading {
   color: var(--public-text-heading);
-}
-
-.textBody {
-  color: var(--public-text-body);
 }
 
 .textFooter {
   color: var(--public-text-footer);
 }
 
-.textFooterStrong {
-  color: var(--public-text-footer-strong);
-}
-
-.imageFrame {
-  border: 1px solid var(--public-image-border);
-  background-color: var(--public-image-bg);
-}
-
-.pillBadge {
-  background-color: var(--public-pill-bg);
-  color: var(--public-pill-fg);
-}
-
-.advantageItem {
-  border: 1px solid var(--public-advantage-border);
-  background-color: var(--public-advantage-bg);
-}
-
-.videoCard {
-  border: 1px solid var(--public-image-border);
-  background-color: var(--public-card-bg);
+.display {
+  font-family: var(--ui-font-display);
+  letter-spacing: -0.02em;
+  color: var(--ui-ink);
 }
 
 .langTrigger {
-  color: var(--public-lang-fg);
+  color: var(--ui-ink);
+  font-weight: 600;
 }
 
 .langTrigger:hover {
-  background-color: var(--public-lang-hover-bg);
-  color: var(--public-lang-hover-fg);
+  background-color: var(--ui-surface-2);
+  color: var(--ui-ink);
+}
+
+.helpLink {
+  color: var(--ui-ink);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: rgb(47 36 51 / 0.3);
+  text-underline-offset: 4px;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.helpLink:hover {
+  text-decoration-color: currentColor;
 }
 
 .accountTrigger {
-  border: 1px solid var(--public-header-border);
-  background-color: rgb(255 255 255 / 0.72);
-  color: var(--public-text-heading);
+  border: 0;
+  background-color: var(--ui-surface);
+  color: var(--ui-ink);
+  box-shadow: inset 0 0 0 1.5px var(--ui-secondary-edge);
 }
 
 .accountTrigger:hover,
 .accountTrigger[data-state='open'] {
   background-color: #ffffff;
-  color: var(--public-text-heading);
-}
-
-.shinyCard {
-  position: relative;
-  overflow: hidden;
-  border-radius: 0.75rem;
-  padding: 3px;
-  background-color: #fff;
-}
-
-/* The gradient is larger than the card and spins behind it, so only the padding ring is visible. */
-.shinyCard::before {
-  content: '';
-  position: absolute;
-  z-index: 0;
-  top: 50%;
-  left: 50%;
-  width: 250%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  background: conic-gradient(
-    from 0deg,
-    #1b5e20 0deg,
-    #388e3c 24deg,
-    #b9f6ca 42deg,
-    #fff 54deg,
-    #e8fff1 68deg,
-    #69f0ae 86deg,
-    #2e7d32 124deg,
-    #c8e6c9 158deg,
-    #fff 176deg,
-    #43a047 210deg,
-    #1b5e20 248deg,
-    #d9f5dc 286deg,
-    #fff 304deg,
-    #4caf50 334deg,
-    #1b5e20 360deg
-  );
-  animation: shiny-card-spin 2.8s linear infinite;
-}
-
-.shinyCard > * {
-  position: relative;
-  z-index: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shinyCard::before {
-    animation: none;
-  }
-}
-
-@keyframes shiny-card-spin {
-  to {
-    transform: rotate(1turn);
-  }
+  color: var(--ui-ink);
 }

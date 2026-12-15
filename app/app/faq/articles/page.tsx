@@ -65,7 +65,7 @@ export default function FaqAllArticlesPage() {
   return (
     <PublicPage>
       <FaqBackToHelpLink />
-      <h1 className="text-foreground mb-8 text-[28px] font-extrabold tracking-tight">{t('allArticlesTitle')}</h1>
+      <h1 className="text-foreground mb-8 text-[36px] font-bold tracking-tight sm:text-[40px]">{t('allArticlesTitle')}</h1>
 
       {error && <p className="text-muted-foreground text-sm">{t('errorLoad')}</p>}
 

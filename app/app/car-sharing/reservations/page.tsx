@@ -13,7 +13,7 @@ export default function MyReservationsPage() {
         <Link href="/app/car-sharing" className="text-sm font-semibold text-[var(--public-brand)] underline">
           {t('title')}
         </Link>
-        <h1 className="mt-4 text-[28px] font-extrabold">{t('reservations.title')}</h1>
+        <h1 className="mt-4 text-[28px] font-bold">{t('reservations.title')}</h1>
         <section className="mt-6" aria-labelledby="reservations-attention">
           <h2 id="reservations-attention" className="text-xl font-bold">
             {t('reservations.attention')}

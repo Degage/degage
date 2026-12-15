@@ -13,7 +13,6 @@
     "loading": "Chargement…"
   },
   "apps": {
-    "menu": "Changer d'application",
     "regular": {
       "label": "Tableau de bord",
       "description": "Accueil, aide et votre compte"
@@ -2667,7 +2666,8 @@
       "koopgidsIdeal3": "Moins de 7 ans",
       "koopgidsTipLead": "Astuce :",
       "koopgidsTipBody": "Plus votre voiture est partagée, plus vous récupérez via Dégage.",
-      "startCta": "Lancer la simulation →"
+      "startCta": "Lancer la simulation →",
+      "chooseFirst": "Choisissez d'abord une option."
     },
     "wageninfo": {
       "title": "Parlez-nous de votre voiture",
@@ -2985,7 +2985,9 @@
       "subtitle": "Plus de 580 propriétaires satisfaits partagent déjà leur voiture. Profitez de tous les avantages Dégage.",
       "intro": "Votre voiture est souvent à l'arrêt, mais vous ne voulez pas vous en séparer ? Vous envisagez une voiture électrique mais ne voulez pas porter seul les coûts ? Le partage via Dégage pourrait être fait pour vous.",
       "cta": "Vérifiez si votre voiture est éligible",
-      "ctaHint": "Vérification gratuite. Quelques minutes suffisent."
+      "ctaHint": "Vérification gratuite. Quelques minutes suffisent.",
+      "proof": "Plus de 580 voisins partagent déjà leur voiture",
+      "photoAlt": "Des membres de Dégage réunis autour d’une voiture partagée rouge"
     },
     "benefits": {
       "cheaper": {
@@ -3003,7 +3005,8 @@
       "community": {
         "title": "Quartier social et agréable",
         "desc": "Le partage rapproche les habitants du quartier, pour une mobilité avec une dimension humaine."
-      }
+      },
+      "title": "Que vous apporte le partage ?"
     },
     "eligibility": {
       "eyebrow": "Autopartage",
@@ -3038,7 +3041,7 @@
       "paragraph3": "En partageant voitures et vélos entre membres, Dégage recrée du lien entre les habitants. Nous le faisons depuis plus de 25 ans, de manière indépendante et autonome. Et nous en sommes fiers.",
       "stats": {
         "owners": {
-          "value": "550+",
+          "value": "580+",
           "label": "propriétaires"
         },
         "members": {
@@ -3076,27 +3079,35 @@
     },
     "footer": {
       "faq": "Aide & FAQ",
-      "contact": "deeljeauto@degage.be"
+      "contact": "deeljeauto@degage.be",
+      "organisation": "Dégage! asbl",
+      "about": "Dégage est une organisation de membres pour le partage de voitures et de vélos à frais partagés entre particuliers en Flandre et à Bruxelles. L’asbl ne poursuit pas de but lucratif et repose sur des bénévoles.",
+      "visitTitle": "Adresse",
+      "contactTitle": "Contact",
+      "emails": {
+        "owners": "Partager votre voiture",
+        "general": "Questions générales",
+        "privacy": "Vie privée"
+      },
+      "linksTitle": "Liens utiles",
+      "simulation": "Simulation gratuite",
+      "aboutLink": "À propos de Dégage",
+      "privacyLink": "Déclaration de confidentialité",
+      "copyright": "© {year} Dégage! asbl"
+    },
+    "helpLink": "Besoin d'aide ?",
+    "voice": {
+      "label": "Comment fonctionne Dégage"
     }
   },
   "dashboard": {
     "title": "Bon retour, {name}",
-    "intro": "Voici ce que vous pouvez faire avec votre compte.",
+    "intro": "C'est calme ici.",
     "cards": {
-      "simulation": {
-        "title": "Nouvelle simulation",
-        "description": "Vérifiez si une voiture peut rejoindre le système de partage avec votre situation et les détails du véhicule.",
-        "cta": "Lancer la simulation →"
-      },
       "faq": {
         "title": "Aide & FAQ",
         "description": "Parcourez les articles et réponses sur Dégage et le processus d’admission.",
         "cta": "Ouvrir l’aide →"
-      },
-      "admin": {
-        "title": "Administration",
-        "description": "Gérez les utilisateurs et les données de référence.",
-        "cta": "Vers l’administration →"
       },
       "carSharing": {
         "title": "Autopartage",
@@ -3141,6 +3152,13 @@
       },
       "elsewhere": "La réservation de voitures partagées, la gestion de vos réservations et de votre compte membre se font toujours sur Degapp.",
       "cta": "Aller sur Degapp"
+    },
+    "nextStep": "Votre prochaine étape",
+    "onboarding": {
+      "title": "Poursuivez votre intégration",
+      "progress": "{done} étapes sur {total} terminées",
+      "next": "Prochaine étape : {step}",
+      "cta": "Poursuivre l'intégration →"
     }
   },
   "chat": {
@@ -3533,32 +3551,42 @@
     }
   },
   "degappConnect": {
-    "degappLabel": "Degapp",
-    "thisAppLabel": "Deel je auto",
-    "title": "Liez Degapp à cette application",
-    "intro": "Degapp est la plateforme membre de Dégage que vous utilisez déjà. En la liant, cette application fonctionne avec votre compte membre existant.",
+    "title": "Apportez votre compte Degapp",
+    "intro": "Vous utilisez déjà Degapp pour votre adhésion à Dégage. Liez-le ici une seule fois et cette application sait tout de suite qui vous êtes.",
     "benefits": {
-      "signIn": "Connectez-vous ici avec l’e-mail et le mot de passe de Degapp.",
-      "data": "Vos données de membre et séances d’information sont récupérées automatiquement.",
-      "secure": "Votre mot de passe Degapp est stocké chiffré et n’est utilisé que pour les actions que vous lancez."
+      "recognized": {
+        "title": "Reconnu tout de suite",
+        "description": "Vos données de membre suivent automatiquement : rien à remplir à nouveau."
+      },
+      "infoSessions": {
+        "title": "Vos séances d’information incluses",
+        "description": "Vos séances d’information Degapp sont récupérées automatiquement."
+      },
+      "secure": {
+        "title": "Conservé en sécurité",
+        "description": "Votre mot de passe Degapp est stocké chiffré et n’est utilisé que pour les actions que vous lancez."
+      }
     },
-    "formTitle": "Votre connexion Degapp",
-    "formDescription": "Saisissez l’e-mail et le mot de passe que vous utilisez sur Degapp.",
+    "formTitle": "Associez votre connexion Degapp",
+    "formDescription": "Connectez-vous avec l’e-mail et le mot de passe que vous utilisez aussi sur Degapp.",
     "failingDescription": "Votre connexion Degapp ne fonctionne plus. Saisissez votre mot de passe Degapp actuel pour la lier à nouveau.",
     "connectedAs": "Lié à Degapp en tant que {email}",
     "continue": "Continuer →",
-    "noAccount": "Je n’ai pas de compte Degapp",
+    "noAccount": "Pas encore de compte Degapp ?",
     "loadError": "La connexion Degapp n’a pas pu être chargée. Réessayez plus tard.",
     "noAccountPage": {
-      "title": "Il vous faut d’abord un compte Degapp",
-      "intro": "Pour l’instant, l’adhésion à Dégage commence sur Degapp. Créez-y votre compte, puis revenez pour le lier.",
+      "title": "D’abord, un petit passage par Degapp",
+      "intro": "Pour l’instant, votre adhésion à Dégage commence sur Degapp. Créez-y votre compte, puis liez-le ici en un clin d’œil.",
+      "stepsTitle": "Comment faire",
       "steps": {
-        "signUp": "Inscrivez-vous sur degapp.be.",
+        "signUp": "Créez votre compte sur degapp.be.",
         "wait": "Terminez votre inscription sur Degapp.",
         "comeBack": "Revenez ici et liez votre compte Degapp."
       },
       "signUpCta": "S’inscrire sur degapp.be",
-      "back": "J’ai un compte Degapp"
-    }
+      "backPrompt": "Vous avez déjà un compte Degapp ?",
+      "backLink": "Liez-le ici"
+    },
+    "noAccountLink": "Voici comment en créer un"
   }
 }

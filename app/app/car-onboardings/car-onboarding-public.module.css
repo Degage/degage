@@ -1,44 +1,42 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&display=swap');
-
 .root {
-  --demo-brand: var(--public-brand, #388e3c);
-  --demo-brand-mid: var(--public-accent-strong, #2e7d32);
-  --demo-brand-light: var(--public-surface, #f0f7f0);
-  --demo-brand-border: var(--public-border, #c5e3c6);
-  --demo-bg: #fafaf9;
-  --demo-surface: #ffffff;
-  --demo-sand: #ede7dc;
-  --demo-border: #ddd6cb;
-  --demo-ink: #181510;
-  --demo-mid: #5a5248;
-  --demo-light: #9c9489;
-  --demo-blue: #1d548a;
-  --demo-blue-bg: #eaf1fa;
-  --demo-blue-border: #b5cde5;
-  --demo-amber: #c4860a;
-  --demo-amber-bg: #fdf3e0;
-  --demo-amber-border: #deca80;
-  --demo-green: #2a7a48;
-  --demo-green-bg: #e8f5ee;
-  --demo-red: #b83232;
-  --demo-red-bg: #faeaea;
+  --demo-brand: var(--ui-primary);
+  --demo-brand-mid: var(--ui-primary);
+  --demo-brand-light: var(--ui-select-bg);
+  --demo-brand-border: var(--ui-border);
+  --demo-bg: var(--ui-bg);
+  --demo-surface: var(--ui-surface);
+  --demo-sand: var(--ui-surface-2);
+  --demo-border: var(--ui-border);
+  --demo-ink: var(--ui-ink);
+  --demo-mid: var(--ui-ink-muted);
+  --demo-light: var(--ui-ink-muted);
+  --demo-blue: var(--ui-info-ink);
+  --demo-blue-bg: var(--ui-info-bg);
+  --demo-blue-border: var(--ui-info-border);
+  --demo-amber: var(--ui-warning-ink);
+  --demo-amber-bg: var(--ui-warning-bg);
+  --demo-amber-border: var(--ui-warning-border);
+  --demo-green: var(--ui-success);
+  --demo-green-bg: var(--ui-success-bg);
+  --demo-red: var(--ui-danger-ink);
+  --demo-red-bg: var(--ui-danger-bg);
   --demo-s8: 8px;
   --demo-s16: 16px;
   --demo-s24: 24px;
   --demo-s32: 32px;
   --demo-s48: 48px;
-  --demo-r8: 8px;
-  --demo-r12: 12px;
-  --demo-r20: 20px;
-  --demo-serif: 'Fraunces', Georgia, serif;
-  --demo-sans: 'DM Sans', system-ui, sans-serif;
+  --demo-r8: var(--ui-radius-control);
+  --demo-r12: var(--ui-radius-panel);
+  --demo-r20: 999px;
+  --demo-serif: var(--ui-font-display);
+  --demo-sans: var(--ui-font-body);
 
   font-family: var(--demo-sans);
 }
 
 .pageTitle {
   font-family: var(--demo-serif);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 28px;
   color: var(--demo-ink);
   line-height: 1.2;
@@ -54,11 +52,9 @@
 }
 
 .eyebrow {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--demo-brand-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .sectionTitle {
@@ -85,15 +81,15 @@
 }
 
 .journeyMetaCardGreen {
-  border-left-color: #6b9a4b;
+  border-left-color: var(--ui-primary);
 }
 
 .journeyMetaCardAmber {
-  border-left-color: #c17a2b;
+  border-left-color: var(--ui-primary);
 }
 
 .journeyMetaCardPurple {
-  border-left-color: #7a6ad0;
+  border-left-color: var(--ui-primary);
 }
 
 .journeyMetaLabel {
@@ -136,7 +132,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--chapter-accent, #6b9a4b);
+  background: var(--chapter-accent, var(--ui-primary));
   box-shadow: 0 0 0 4px var(--demo-bg);
 }
 
@@ -154,15 +150,15 @@
 }
 
 .chapterBlockGreen {
-  --chapter-accent: #6b9a4b;
+  --chapter-accent: var(--ui-primary);
 }
 
 .chapterBlockAmber {
-  --chapter-accent: #c17a2b;
+  --chapter-accent: var(--ui-primary);
 }
 
 .chapterBlockPurple {
-  --chapter-accent: #7a6ad0;
+  --chapter-accent: var(--ui-primary);
 }
 
 .chapterContent {
@@ -176,11 +172,9 @@
 
 .chapterLabel {
   margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--chapter-accent, #6b9a4b);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--chapter-accent, var(--ui-primary));
 }
 
 .chapterTagline {
@@ -198,12 +192,6 @@
   gap: var(--demo-s16);
   margin-bottom: var(--demo-s16);
   flex-wrap: wrap;
-}
-
-.stageDivider {
-  height: 1px;
-  background: var(--demo-border);
-  margin: var(--demo-s24) 0;
 }
 
 .stageCards {
@@ -225,21 +213,21 @@
 }
 
 .chapterStatusOpen {
-  background: #fbe4cf;
-  color: #a6631b;
-  border-color: #f0d0a8;
+  background: var(--ui-butter);
+  color: var(--ui-ink);
+  border-color: transparent;
 }
 
 .chapterStatusReady {
-  background: #eef4e6;
-  color: #3f5a2a;
-  border-color: #cfe0bc;
+  background: var(--ui-success-bg);
+  color: var(--ui-success-ink);
+  border-color: transparent;
 }
 
 .chapterStatusLocked {
-  background: #eeeaf8;
-  color: #5a4d8a;
-  border-color: #d7d0ec;
+  background: var(--ui-band);
+  color: var(--ui-ink-muted);
+  border-color: var(--ui-hairline);
 }
 
 .subflowCard {
@@ -313,9 +301,9 @@
 }
 
 .actorTagDegage {
-  background: #eef1fb;
-  color: #4a5bd0;
-  border-color: #dfe4fb;
+  background: var(--ui-info-bg);
+  color: var(--ui-info-ink);
+  border-color: transparent;
 }
 
 .subflowCard:hover:not(.subflowCardDisabled) {
@@ -362,7 +350,7 @@
 
 .confirmCardReady {
   border-style: solid;
-  border-color: var(--demo-brand-border, #8fbf88);
+  border-color: var(--demo-brand-border, var(--ui-hairline));
   background: #f0f7ed;
   box-shadow: 0 1px 0 rgba(56, 142, 60, 0.08);
 }
@@ -472,9 +460,9 @@
 }
 
 .stepMarkDone {
-  background: #eef4e6;
-  border-color: #bcd6a3;
-  color: #4f7a33;
+  background: var(--ui-success-bg);
+  border-color: transparent;
+  color: var(--ui-success-ink);
 }
 
 .stepMarkPending {
@@ -635,13 +623,11 @@
 }
 
 .fieldLabel {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--demo-mid);
   display: block;
   margin-bottom: var(--demo-s8);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .fieldHint {
@@ -825,24 +811,11 @@
   margin-bottom: var(--demo-s24);
 }
 
-.bannerInfo {
-  background: var(--demo-blue-bg);
-  border: 1px solid var(--demo-blue-border);
-  border-radius: var(--demo-r12);
-  padding: var(--demo-s16) var(--demo-s24);
-  color: var(--demo-blue);
-  font-size: 14px;
-  line-height: 1.5;
-  margin-bottom: var(--demo-s24);
-}
-
 .shareStartLegend {
   display: flex;
   justify-content: space-between;
   gap: var(--demo-s16);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 14px;
   color: var(--demo-light);
   margin-bottom: var(--demo-s16);
 }
@@ -904,12 +877,10 @@
   background: var(--demo-brand);
   color: #fff;
   font-size: 9px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   padding: 2px 6px;
   border-radius: 6px;
   white-space: nowrap;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .shareStartMonthLabel {
@@ -1030,111 +1001,6 @@
   color: var(--demo-ink);
 }
 
-.checklist {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--demo-s8);
-}
-
-.checklistItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--demo-s16);
-  padding: var(--demo-s16);
-  border: 1px solid var(--demo-border);
-  border-radius: var(--demo-r8);
-  background: var(--demo-surface);
-}
-
-.checklistItemDone {
-  border-color: var(--demo-brand-border);
-  background: var(--demo-brand-light);
-}
-
-.checklistItemMain {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--demo-s16);
-  flex: 1;
-  min-width: 0;
-}
-
-.checklistIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: 700;
-  flex-shrink: 0;
-  background: var(--demo-surface);
-  border: 1.5px solid var(--demo-border);
-  color: var(--demo-mid);
-}
-
-.checklistItemDone .checklistIcon {
-  background: var(--demo-green-bg);
-  border-color: transparent;
-  color: var(--demo-green);
-}
-
-.checklistLabel {
-  font-size: 15px;
-  color: var(--demo-ink);
-  line-height: 1.45;
-  margin: 0;
-}
-
-.checklistLink {
-  display: inline-block;
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--demo-brand);
-  text-decoration: none;
-}
-
-.checklistLink:hover {
-  text-decoration: underline;
-}
-
-.checklistDoneTag {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--demo-green);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  flex-shrink: 0;
-}
-
-.sessionList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--demo-s8);
-}
-
-.sessionItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--demo-s16);
-  padding: var(--demo-s16);
-  border: 1px solid var(--demo-border);
-  border-radius: var(--demo-r8);
-  background: var(--demo-surface);
-}
-
-.sessionItemEnrolled {
-  border-color: var(--demo-brand-border);
-  background: var(--demo-brand-light);
-}
-
 .enrollmentStatusCard {
   background: var(--demo-brand-light);
   border: 1.5px solid var(--demo-brand-border);
@@ -1147,108 +1013,11 @@
   background: var(--demo-green-bg);
 }
 
-.sessionMeta {
-  font-size: 13px;
-  color: var(--demo-mid);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--demo-s16);
-  margin-top: var(--demo-s32);
-}
-
-.variantGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--demo-s24);
-  margin-top: var(--demo-s32);
-}
-
-.variantCard {
-  display: block;
-  padding: var(--demo-s32);
-  border: 2px solid var(--demo-border);
-  border-radius: var(--demo-r12);
-  background: var(--demo-surface);
-  text-decoration: none;
-  color: inherit;
-  transition: all 0.15s;
-}
-
-.variantCard:hover {
-  border-color: var(--demo-brand);
-  background: var(--demo-brand-light);
-}
-
-.variantCardTitle {
-  font-family: var(--demo-serif);
-  font-weight: 700;
-  font-size: 22px;
-  color: var(--demo-ink);
-  margin-bottom: var(--demo-s8);
-}
-
-.variantCardDesc {
-  font-size: 15px;
-  color: var(--demo-mid);
-  line-height: 1.55;
-}
-
-.stageIndicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--demo-brand-mid);
-  background: var(--demo-brand-light);
-  border: 1px solid var(--demo-brand-border);
-  border-radius: var(--demo-r20);
-  padding: 4px 12px;
-}
-
 .stickerGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--demo-s16);
   margin-bottom: var(--demo-s24);
-}
-
-.stickerOption {
-  aspect-ratio: 4/3;
-  border: 2px solid var(--demo-border);
-  border-radius: var(--demo-r12);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--demo-mid);
-  transition: all 0.15s;
-}
-
-.stickerGray {
-  background: #9ca3af;
-  color: #fff;
-}
-
-.stickerBlack {
-  background: #1c1917;
-  color: #fff;
-}
-
-.stickerWhite {
-  background: #fafaf9;
-  color: var(--demo-ink);
-  border-color: var(--demo-border);
-}
-
-.stickerSelected {
-  outline: 3px solid var(--demo-brand);
-  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {

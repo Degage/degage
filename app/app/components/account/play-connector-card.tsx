@@ -106,7 +106,7 @@ export function PlayConnectorCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="rounded-lg border border-amber-300/80 bg-amber-50 px-4 py-3 text-sm text-stone-800" role="note">
+        <div className="text-foreground rounded-lg border border-amber-300/80 bg-amber-50 px-4 py-3 text-sm" role="note">
           <div className="flex gap-3">
             <TriangleAlertIcon className="mt-0.5 size-5 shrink-0 text-amber-600" aria-hidden />
             <div>

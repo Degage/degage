@@ -167,7 +167,7 @@ export default function TranslationOverridesPage() {
                 <td className="px-4 py-3 align-top">
                   <Link
                     href={`/app/admin/translation-overrides/${encodeURIComponent(entry.key)}`}
-                    className="text-primary font-medium hover:underline"
+                    className="text-foreground font-medium hover:underline"
                   >
                     {formatTranslationKeyPath(entry.segments)}
                   </Link>

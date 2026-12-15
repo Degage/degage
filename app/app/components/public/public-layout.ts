@@ -5,7 +5,7 @@ export const publicContainer = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
 export const publicSectionPad = 'py-20 sm:py-24';
 
 /** Clears fixed header; use on first content block below the header. */
-export const publicMainPadTop = 'pt-14 sm:pt-16';
+export const publicMainPadTop = 'pt-16 sm:pt-20';
 
 /** Hero: slightly more top air on marketing pages. */
 export const publicHeroPad = 'pt-20 pb-16 sm:pt-24 sm:pb-20';
@@ -22,4 +22,4 @@ export const publicGridGap = 'gap-10 sm:gap-12';
 /** Narrow content column for wizards and help-center article lists (DESIGN.md: 880px). */
 export const publicContainerNarrow = 'mx-auto w-full max-w-[880px] px-4 sm:px-6 lg:px-8';
 
-export const publicPagePad = 'py-8 sm:py-12 pb-24 sm:pb-32';
+export const publicPagePad = 'py-8 sm:py-12 pb-12 sm:pb-16';

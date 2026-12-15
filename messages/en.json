@@ -13,7 +13,6 @@
     "loading": "Loading…"
   },
   "apps": {
-    "menu": "Switch app",
     "regular": {
       "label": "Dashboard",
       "description": "Home, help and your account"
@@ -2667,7 +2666,8 @@
       "koopgidsIdeal3": "Younger than 7 years",
       "koopgidsTipLead": "Tip:",
       "koopgidsTipBody": "The more your car is shared, the more you earn back through Dégage.",
-      "startCta": "Start the simulation →"
+      "startCta": "Start the simulation →",
+      "chooseFirst": "Choose an option first."
     },
     "wageninfo": {
       "title": "Tell us about your car",
@@ -2985,7 +2985,9 @@
       "subtitle": "More than 580 happy owners already share their car. Enjoy all the benefits of Dégage.",
       "intro": "Is your car often parked but giving it up feels like a step too far? Want to buy an electric car but don't want to carry the costs alone? Car sharing through Dégage could be right for you.",
       "cta": "Check if your car qualifies",
-      "ctaHint": "Free eligibility check. Takes a few minutes."
+      "ctaHint": "Free eligibility check. Takes a few minutes.",
+      "proof": "More than 580 neighbours already share their car",
+      "photoAlt": "Dégage members together by a shared red car"
     },
     "benefits": {
       "cheaper": {
@@ -3003,7 +3005,8 @@
       "community": {
         "title": "Social, livable neighborhood",
         "desc": "Sharing brings people in your area closer together, for mobility with a human touch."
-      }
+      },
+      "title": "What does sharing bring you?"
     },
     "eligibility": {
       "eyebrow": "Car sharing",
@@ -3038,7 +3041,7 @@
       "paragraph3": "By sharing cars and bikes with each other, Dégage brings people back in touch with one another. We have been doing this for more than 25 years, independent and self-sufficient. And we are proud of that.",
       "stats": {
         "owners": {
-          "value": "550+",
+          "value": "580+",
           "label": "owners"
         },
         "members": {
@@ -3076,27 +3079,35 @@
     },
     "footer": {
       "faq": "Help & FAQ",
-      "contact": "deeljeauto@degage.be"
+      "contact": "deeljeauto@degage.be",
+      "organisation": "Dégage! vzw",
+      "about": "Dégage is a member organisation for cost-sharing car and bike sharing between private owners in Flanders and Brussels. The non-profit is run by volunteers.",
+      "visitTitle": "Address",
+      "contactTitle": "Contact",
+      "emails": {
+        "owners": "Sharing your car",
+        "general": "General questions",
+        "privacy": "Privacy"
+      },
+      "linksTitle": "Useful links",
+      "simulation": "Free simulation",
+      "aboutLink": "About Dégage",
+      "privacyLink": "Privacy statement",
+      "copyright": "© {year} Dégage! vzw"
+    },
+    "helpLink": "Need help?",
+    "voice": {
+      "label": "How Dégage works"
     }
   },
   "dashboard": {
     "title": "Welcome back, {name}",
-    "intro": "Here's what you can do with your account.",
+    "intro": "It's quiet here.",
     "cards": {
-      "simulation": {
-        "title": "New simulation",
-        "description": "Check whether a car can join the sharing system with your situation and vehicle details.",
-        "cta": "Start simulation →"
-      },
       "faq": {
         "title": "Help & FAQ",
         "description": "Browse articles and answers about Dégage and the admission process.",
         "cta": "Open help →"
-      },
-      "admin": {
-        "title": "Admin",
-        "description": "Manage users and reference data.",
-        "cta": "Go to admin →"
       },
       "carSharing": {
         "title": "Car sharing",
@@ -3141,6 +3152,13 @@
       },
       "elsewhere": "Booking shared cars, managing reservations and your member account still happen on Degapp.",
       "cta": "Go to Degapp"
+    },
+    "nextStep": "Your next step",
+    "onboarding": {
+      "title": "Continue your onboarding",
+      "progress": "{done} of {total} steps done",
+      "next": "Next step: {step}",
+      "cta": "Continue onboarding →"
     }
   },
   "chat": {
@@ -3533,32 +3551,42 @@
     }
   },
   "degappConnect": {
-    "degappLabel": "Degapp",
-    "thisAppLabel": "Deel je auto",
-    "title": "Link Degapp to this app",
-    "intro": "Degapp is the Dégage member platform you already use. Linking it lets this app work with your existing member account.",
+    "title": "Bring your Degapp account along",
+    "intro": "You already use Degapp for your Dégage membership. Link it here once and this app knows right away who you are.",
     "benefits": {
-      "signIn": "Sign in here with your Degapp email and password.",
-      "data": "Your member details and infosessions are picked up automatically.",
-      "secure": "Your Degapp password is stored encrypted and only used for actions you start."
+      "recognized": {
+        "title": "Recognised straight away",
+        "description": "Your member details come along automatically, so there is nothing to fill in again."
+      },
+      "infoSessions": {
+        "title": "Your infosessions included",
+        "description": "Your Degapp infosessions are picked up automatically."
+      },
+      "secure": {
+        "title": "Stored safely",
+        "description": "Your Degapp password is stored encrypted and only used for actions you start."
+      }
     },
-    "formTitle": "Your Degapp login",
-    "formDescription": "Enter the email and password you use on Degapp.",
+    "formTitle": "Link your Degapp login",
+    "formDescription": "Sign in with the email and password you also use on Degapp.",
     "failingDescription": "Your Degapp connection stopped working. Enter your current Degapp password to link it again.",
     "connectedAs": "Linked to Degapp as {email}",
     "continue": "Continue →",
-    "noAccount": "I don't have a Degapp account",
+    "noAccount": "Don't have a Degapp account yet?",
     "loadError": "The Degapp connection could not be loaded. Try again later.",
     "noAccountPage": {
-      "title": "You need a Degapp account first",
-      "intro": "For now, Dégage memberships start on Degapp. Create your account there, then come back to link it.",
+      "title": "First, a quick stop at Degapp",
+      "intro": "For now, your Dégage membership starts on Degapp. Create your account there, then link it here in no time.",
+      "stepsTitle": "How it works",
       "steps": {
-        "signUp": "Sign up on degapp.be.",
+        "signUp": "Create your account on degapp.be.",
         "wait": "Complete your Degapp registration.",
         "comeBack": "Come back here and link your Degapp account."
       },
       "signUpCta": "Sign up on degapp.be",
-      "back": "I have a Degapp account"
-    }
+      "backPrompt": "Already have a Degapp account?",
+      "backLink": "Link it here"
+    },
+    "noAccountLink": "Here is how to create one"
   }
 }

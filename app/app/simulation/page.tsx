@@ -16,6 +16,7 @@ import { NUMBERED_STEP_TOTAL, SIMULATION_FAQ_TAGS, SIM_FAQ_PANEL } from './simul
 import { CAR_TYPE_OTHER, isSimulationCarInfoComplete, visibleSimulationCarInfoFieldErrors } from './simulation-car-info-validation';
 import { simulationLoadingVehicleName } from './simulation-loading-title';
 import styles from './simulation.module.css';
+import { CarSilhouette } from './components/car-silhouette';
 
 const STEP_SITUATION = 1;
 const STEP_CAR_INFO = 2;
@@ -248,13 +249,11 @@ export default function SimulationPage() {
             {[
               {
                 id: 'existing' as CarChoice,
-                icon: '🚗',
                 titleKey: 'situatie.tileHeeftTitle' as const,
                 descKey: 'situatie.tileHeeftDesc' as const,
               },
               {
                 id: 'newCar' as CarChoice,
-                icon: '🔍',
                 titleKey: 'situatie.tileKooptTitle' as const,
                 descKey: 'situatie.tileKooptDesc' as const,
               },
@@ -266,11 +265,12 @@ export default function SimulationPage() {
                   type="button"
                   onClick={() => setCarChoice(tile.id)}
                   className={`${styles.tile} ${selected ? styles.tileSelected : ''}`}
+                  aria-pressed={selected}
                 >
                   <div className={`${styles.tileRadio} ${selected ? styles.tileRadioSelected : ''}`} aria-hidden>
                     {selected && '✓'}
                   </div>
-                  <div className={styles.tileIcon}>{tile.icon}</div>
+                  <CarSilhouette variant={tile.id} className={styles.tileIcon} />
                   <div className={styles.tileTitle}>{t(tile.titleKey)}</div>
                   <div className={styles.tileDesc}>{t(tile.descKey)}</div>
                 </button>
@@ -278,26 +278,36 @@ export default function SimulationPage() {
             })}
           </div>
           {carChoice === 'newCar' && (
-            <div className={styles.amberBanner}>
-              <p className={styles.amberBannerText}>
+            <div className={styles.infoBanner}>
+              <p className={styles.infoBannerText}>
                 <InlineCopy>{t('situatie.kooptBanner')}</InlineCopy>
               </p>
             </div>
           )}
           <div className={styles.buttonRow}>
-            <button type="button" onClick={goNext} disabled={!carChoice} className={`${styles.btn} ${styles.btnPrimary}`}>
+            <button
+              type="button"
+              onClick={goNext}
+              disabled={!carChoice}
+              aria-describedby={!carChoice ? 'sim-choose-first' : undefined}
+              className={`${styles.btn} ${styles.btnPrimary}`}
+            >
               {t('situatie.startCta')}
             </button>
+            {!carChoice ? (
+              <p id="sim-choose-first" className={styles.disabledHint}>
+                {t('situatie.chooseFirst')}
+              </p>
+            ) : null}
           </div>
 
-          <section className={styles.koopgidsSection} aria-label={t('situatie.koopgidsEyebrow')}>
-            <p className={styles.koopgidsEyebrow}>{t('situatie.koopgidsEyebrow')}</p>
+          <section className={`ui-band ${styles.koopgidsSection}`} aria-label={t('situatie.koopgidsEyebrow')}>
             <h2 className={styles.koopgidsTitle}>{t('situatie.koopgidsTitle')}</h2>
             <p className={`${styles.body} ${styles.koopgidsBody}`}>
               <InlineCopy>{t('situatie.koopgidsBody')}</InlineCopy>
             </p>
 
-            <div className={styles.koopgidsCard}>
+            <div className={`${styles.koopgidsCard} ${styles.koopgidsGroupRequired}`}>
               <div className={styles.koopgidsCardTitleKnockout}>{t('situatie.koopgidsKnockoutTitle')}</div>
               {(
                 [
@@ -308,9 +318,7 @@ export default function SimulationPage() {
                 ] as const
               ).map((key) => (
                 <div key={key} className={styles.koopgidsCriterionRow}>
-                  <span className={styles.koopgidsIconKnockout} aria-hidden>
-                    !
-                  </span>
+                  <span className={styles.koopgidsIconKnockout} aria-hidden />
                   <span className={styles.koopgidsCriterionText}>
                     <InlineCopy>{t(key)}</InlineCopy>
                   </span>
@@ -318,7 +326,7 @@ export default function SimulationPage() {
               ))}
             </div>
 
-            <div className={styles.koopgidsCard}>
+            <div className={`${styles.koopgidsCard} ${styles.koopgidsGroupIdeal}`}>
               <div className={styles.koopgidsCardTitleIdeal}>{t('situatie.koopgidsIdealTitle')}</div>
               {(['situatie.koopgidsIdeal1', 'situatie.koopgidsIdeal2', 'situatie.koopgidsIdeal3'] as const).map((key) => (
                 <div key={key} className={styles.koopgidsCriterionRow}>
@@ -332,8 +340,8 @@ export default function SimulationPage() {
               ))}
             </div>
 
-            <div className={styles.koopgidsTip}>
-              <p className={styles.koopgidsTipText}>
+            <div className={`${styles.infoBanner} ${styles.marginBottom0}`}>
+              <p className={styles.infoBannerText}>
                 <strong>{t('situatie.koopgidsTipLead')}</strong> <InlineCopy>{t('situatie.koopgidsTipBody')}</InlineCopy>
               </p>
             </div>
@@ -692,7 +700,7 @@ export default function SimulationPage() {
             </button>
           </div>
 
-          <div className={styles.marginTop32}>
+          <div className={`ui-section-rule ${styles.marginTop32} pt-10`}>
             <FaqByTags tags={SIMULATION_FAQ_TAGS.step1} heading={t('faqCollapsedTitle')} classNames={SIM_FAQ_PANEL} />
           </div>
         </div>
@@ -749,10 +757,10 @@ export default function SimulationPage() {
               </div>
               <div className={styles.loadingCard}>
                 {[
-                  { icon: '📍', labelKey: 'loading.checkingLocation' as const },
-                  { icon: '📅', labelKey: 'loading.checkingAgeKm' as const },
-                  { icon: '🌱', labelKey: 'loading.checkingEcoscore' as const },
-                  { icon: '💶', labelKey: 'loading.checkingCostPerKm' as const },
+                  { icon: '1', labelKey: 'loading.checkingLocation' as const },
+                  { icon: '2', labelKey: 'loading.checkingAgeKm' as const },
+                  { icon: '3', labelKey: 'loading.checkingEcoscore' as const },
+                  { icon: '4', labelKey: 'loading.checkingCostPerKm' as const },
                 ].map((row) => (
                   <div key={row.labelKey} className={styles.loadingRow}>
                     <div className={`${styles.loadingCircle} ${styles.loadingCirclePending}`}>{row.icon}</div>
@@ -765,7 +773,7 @@ export default function SimulationPage() {
             </>
           )}
 
-          <div className={styles.marginTop32}>
+          <div className={`ui-section-rule ${styles.marginTop32} pt-10`}>
             <FaqByTags tags={SIMULATION_FAQ_TAGS.step1} heading={t('faqCollapsedTitle')} classNames={SIM_FAQ_PANEL} />
           </div>
         </div>
