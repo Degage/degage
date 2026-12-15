@@ -22,3 +22,7 @@ Once Degapp confirms the request, the car’s tile disappears from the search re
 **My reservations**.
 
 To cancel an eligible pending or accepted reservation, open **My reservations**, choose **Cancel reservation**, and confirm your reason.
+
+The **Car sharing**, **My reservations**, and **My cars** tabs are available on every car-sharing page. Owners start on **My cars** and
+borrowers start on **Car sharing** to search. **My cars** shows a weekly calendar for one car at a time, with your own reservations, incoming
+requests and confirmed bookings. If you have several cars, select one to see its calendar.

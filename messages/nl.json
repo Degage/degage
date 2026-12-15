@@ -2903,6 +2903,23 @@
     }
   },
   "carSharingPage": {
+    "myCars": {
+      "title": "Mijn auto’s",
+      "search": "Zoeken",
+      "openInDegapp": "Open kalender in Degapp",
+      "calendar": "Autokalender",
+      "car": "Auto",
+      "loading": "Je auto’s in Degapp worden opgezocht…",
+      "loadError": "Je auto’s konden niet worden geladen uit Degapp.",
+      "empty": "Dit Degapp-account heeft geen auto’s.",
+      "calendarError": "Kalender niet beschikbaar in Degapp.",
+      "previousWeek": "Vorige week",
+      "nextWeek": "Volgende week",
+      "pending": "Inkomende aanvraag",
+      "confirmed": "Bevestigde reservatie",
+      "ownPending": "Mijn aanvraag",
+      "ownConfirmed": "Mijn bevestigde reservatie"
+    },
     "booking": {
       "saved": "Reservatie opgeslagen.",
       "request": "Reservatie aanvragen",

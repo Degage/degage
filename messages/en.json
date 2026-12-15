@@ -2903,6 +2903,23 @@
     }
   },
   "carSharingPage": {
+    "myCars": {
+      "title": "My cars",
+      "search": "Search",
+      "openInDegapp": "Open calendar in Degapp",
+      "calendar": "Car calendar",
+      "car": "Car",
+      "loading": "Checking your Degapp cars…",
+      "loadError": "We couldn’t load your cars from Degapp.",
+      "empty": "This Degapp account has no cars.",
+      "calendarError": "Calendar unavailable in Degapp.",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "pending": "Incoming request",
+      "confirmed": "Confirmed booking",
+      "ownPending": "My pending reservation",
+      "ownConfirmed": "My confirmed reservation"
+    },
     "booking": {
       "saved": "Reservation saved.",
       "request": "Request reservation",

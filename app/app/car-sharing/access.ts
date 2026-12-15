@@ -1,6 +1,9 @@
 import { degappConnectHref } from '@/app/degapp-connect/paths';
 
 export const CAR_SHARING_PATH = '/app/car-sharing';
+export const CAR_SHARING_SEARCH_PATH = `${CAR_SHARING_PATH}/search`;
+export const CAR_SHARING_RESERVATIONS_PATH = `${CAR_SHARING_PATH}/reservations`;
+export const CAR_SHARING_MY_CARS_PATH = `${CAR_SHARING_PATH}/my-cars`;
 export const CAR_SHARING_HOME_PATH = '/app';
 
 export type CarSharingFlag = 'loading' | 'enabled' | 'disabled';

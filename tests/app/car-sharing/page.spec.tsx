@@ -24,7 +24,10 @@ vi.mock('@/app/lib/use-car-sharing-enabled', () => ({
 vi.mock('@/app/lib/posthog', () => ({ capture: vi.fn() }));
 
 import MyReservationsPage from '@/app/car-sharing/reservations/page';
-import CarSharingPage, { CarSharingContent } from '@/app/car-sharing/page';
+import CarSharingPage from '@/app/car-sharing/page';
+import { CarSharingContent } from '@/app/car-sharing/search-content';
+import CarSharingSearchPage from '@/app/car-sharing/search/page';
+import MyCarsPage from '@/app/car-sharing/my-cars/page';
 import { ReservationDialog } from '@/app/car-sharing/reservation-dialog';
 import { capture } from '@/app/lib/posthog';
 
@@ -37,6 +40,7 @@ const mockFetchRoutes = (routes: Record<string, unknown>) =>
   vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<unknown>>(async (input) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
     if (url in routes) return okJson(routes[url]);
+    if (url === '/api/car-sharing/my-cars') return okJson({ cars: [] });
     return okJson({ reservations: [] });
   });
 
@@ -276,6 +280,88 @@ describe('CarSharingContent', () => {
     expect(await screen.findByText('cancelled')).toBeTruthy();
     expect(screen.queryByText('Pip')).toBeNull();
     expect(screen.getByText('Milo')).toBeTruthy();
+  });
+
+  it('lands owned-car accounts on My cars and lets owners open search directly', async () => {
+    const fetchMock = mockFetchRoutes({
+      '/api/play-connector': { status: 'success' },
+      '/api/car-sharing/my-cars': { cars: [{ pcId: 7, name: 'Milo' }] },
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const landing = render(<CarSharingPage />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app/car-sharing/my-cars'));
+    expect(screen.queryByRole('button', { name: 'search' })).toBeNull();
+
+    landing.unmount();
+    fetchMock.mockClear();
+    replace.mockClear();
+    render(<CarSharingSearchPage />);
+    expect(await screen.findByRole('button', { name: 'search' })).toBeTruthy();
+    expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain('/api/car-sharing/my-cars');
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('lets the user retry a failed ownership check instead of assuming they are a borrower', async () => {
+    const fetchMock = mockFetchRoutes({ '/api/play-connector': { status: 'success' } });
+    fetchMock.mockImplementationOnce(async () => okJson({ status: 'success' }));
+    fetchMock.mockImplementationOnce(async () => ({ ok: false }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<CarSharingPage />);
+    expect((await screen.findByRole('alert')).textContent).toBe('loadError');
+    expect(screen.queryByRole('button', { name: 'search' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'retry' }));
+    expect(await screen.findByRole('button', { name: 'search' })).toBeTruthy();
+  });
+
+  it('shows one car at a time and keeps the selected car when changing weeks', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/api/play-connector') return okJson({ status: 'success' });
+      return okJson({
+        cars: [
+          { pcId: 7, name: 'Milo', week: [[{ status: 'ownConfirmed', startSlot: 0, endSlot: 8 }], [], [], [], [], [], []] },
+          { pcId: 8, name: 'Pip', week: null },
+        ],
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<MyCarsPage />);
+
+    expect(await screen.findByRole('button', { name: 'ownConfirmed · 7:00–9:00' })).toBeTruthy();
+    const chooser = screen.getByRole('combobox', { name: 'myCars.car' });
+    expect(screen.queryByText('myCars.calendarError')).toBeNull();
+    fireEvent.change(chooser, { target: { value: '8' } });
+    expect(screen.getByText('myCars.calendarError')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'ownConfirmed · 7:00–9:00' })).toBeNull();
+    const first = fetchMock.mock.calls.find(([url]) => url.includes('?week='))?.[0].split('=')[1];
+    expect(first).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'myCars.nextWeek' }));
+    const next = new Date(`${first}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 7);
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(`/api/car-sharing/my-cars?week=${next.toISOString().slice(0, 10)}`, expect.any(Object)),
+    );
+    expect(await screen.findByText('myCars.calendarError')).toBeTruthy();
+    expect((chooser as HTMLSelectElement).value).toBe('8');
+  });
+
+  it.each([
+    ['title', CarSharingSearchPage],
+    ['reservations.title', MyReservationsPage],
+    ['myCars.title', MyCarsPage],
+  ])('shows the same navigation with %s marked current', async (active, Page) => {
+    vi.stubGlobal('fetch', mockFetchRoutes({ '/api/play-connector': { status: 'success' } }));
+    render(<Page />);
+
+    const nav = await screen.findByRole('navigation', { name: 'title' });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/app/car-sharing/search',
+      '/app/car-sharing/reservations',
+      '/app/car-sharing/my-cars',
+    ]);
+    expect(links.filter((link) => link.getAttribute('aria-current') === 'page')).toEqual([within(nav).getByRole('link', { name: active })]);
   });
 
   it('sends a visitor without a working Degapp connection back to the dashboard', async () => {

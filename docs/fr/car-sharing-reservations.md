@@ -25,3 +25,8 @@ dans **Mes réservations**.
 
 Pour annuler une demande ou une réservation acceptée, ouvrez **Mes réservations**, choisissez **Annuler la réservation** et confirmez le motif.
 Cette option est disponible si Degapp propose une annulation anticipée.
+
+Les onglets **Autopartage**, **Mes réservations** et **Mes voitures** sont disponibles sur chaque page d’autopartage. Les propriétaires arrivent
+sur **Mes voitures** et les emprunteurs sur **Autopartage** pour lancer une recherche. **Mes voitures** affiche le calendrier hebdomadaire d’une
+voiture à la fois, avec vos propres réservations, les demandes reçues et les réservations confirmées. Si vous avez plusieurs voitures,
+sélectionnez celle dont vous voulez consulter le calendrier.
