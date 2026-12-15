@@ -3551,32 +3551,42 @@
     }
   },
   "degappConnect": {
-    "degappLabel": "Degapp",
-    "thisAppLabel": "Deel je auto",
-    "title": "Liez Degapp à cette application",
-    "intro": "Degapp est la plateforme membre de Dégage que vous utilisez déjà. En la liant, cette application fonctionne avec votre compte membre existant.",
+    "title": "Apportez votre compte Degapp",
+    "intro": "Vous utilisez déjà Degapp pour votre adhésion à Dégage. Liez-le ici une seule fois et cette application sait tout de suite qui vous êtes.",
     "benefits": {
-      "signIn": "Connectez-vous ici avec l’e-mail et le mot de passe de Degapp.",
-      "data": "Vos données de membre et séances d’information sont récupérées automatiquement.",
-      "secure": "Votre mot de passe Degapp est stocké chiffré et n’est utilisé que pour les actions que vous lancez."
+      "recognized": {
+        "title": "Reconnu tout de suite",
+        "description": "Vos données de membre suivent automatiquement : rien à remplir à nouveau."
+      },
+      "infoSessions": {
+        "title": "Vos séances d’information incluses",
+        "description": "Vos séances d’information Degapp sont récupérées automatiquement."
+      },
+      "secure": {
+        "title": "Conservé en sécurité",
+        "description": "Votre mot de passe Degapp est stocké chiffré et n’est utilisé que pour les actions que vous lancez."
+      }
     },
-    "formTitle": "Votre connexion Degapp",
-    "formDescription": "Saisissez l’e-mail et le mot de passe que vous utilisez sur Degapp.",
+    "formTitle": "Associez votre connexion Degapp",
+    "formDescription": "Connectez-vous avec l’e-mail et le mot de passe que vous utilisez aussi sur Degapp.",
     "failingDescription": "Votre connexion Degapp ne fonctionne plus. Saisissez votre mot de passe Degapp actuel pour la lier à nouveau.",
     "connectedAs": "Lié à Degapp en tant que {email}",
     "continue": "Continuer →",
-    "noAccount": "Je n’ai pas de compte Degapp",
+    "noAccount": "Pas encore de compte Degapp ?",
     "loadError": "La connexion Degapp n’a pas pu être chargée. Réessayez plus tard.",
     "noAccountPage": {
-      "title": "Il vous faut d’abord un compte Degapp",
-      "intro": "Pour l’instant, l’adhésion à Dégage commence sur Degapp. Créez-y votre compte, puis revenez pour le lier.",
+      "title": "D’abord, un petit passage par Degapp",
+      "intro": "Pour l’instant, votre adhésion à Dégage commence sur Degapp. Créez-y votre compte, puis liez-le ici en un clin d’œil.",
+      "stepsTitle": "Comment faire",
       "steps": {
-        "signUp": "Inscrivez-vous sur degapp.be.",
+        "signUp": "Créez votre compte sur degapp.be.",
         "wait": "Terminez votre inscription sur Degapp.",
         "comeBack": "Revenez ici et liez votre compte Degapp."
       },
       "signUpCta": "S’inscrire sur degapp.be",
-      "back": "J’ai un compte Degapp"
-    }
+      "backPrompt": "Vous avez déjà un compte Degapp ?",
+      "backLink": "Liez-le ici"
+    },
+    "noAccountLink": "Voici comment en créer un"
   }
 }

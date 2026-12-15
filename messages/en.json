@@ -3551,32 +3551,42 @@
     }
   },
   "degappConnect": {
-    "degappLabel": "Degapp",
-    "thisAppLabel": "Deel je auto",
-    "title": "Link Degapp to this app",
-    "intro": "Degapp is the Dégage member platform you already use. Linking it lets this app work with your existing member account.",
+    "title": "Bring your Degapp account along",
+    "intro": "You already use Degapp for your Dégage membership. Link it here once and this app knows right away who you are.",
     "benefits": {
-      "signIn": "Sign in here with your Degapp email and password.",
-      "data": "Your member details and infosessions are picked up automatically.",
-      "secure": "Your Degapp password is stored encrypted and only used for actions you start."
+      "recognized": {
+        "title": "Recognised straight away",
+        "description": "Your member details come along automatically, so there is nothing to fill in again."
+      },
+      "infoSessions": {
+        "title": "Your infosessions included",
+        "description": "Your Degapp infosessions are picked up automatically."
+      },
+      "secure": {
+        "title": "Stored safely",
+        "description": "Your Degapp password is stored encrypted and only used for actions you start."
+      }
     },
-    "formTitle": "Your Degapp login",
-    "formDescription": "Enter the email and password you use on Degapp.",
+    "formTitle": "Link your Degapp login",
+    "formDescription": "Sign in with the email and password you also use on Degapp.",
     "failingDescription": "Your Degapp connection stopped working. Enter your current Degapp password to link it again.",
     "connectedAs": "Linked to Degapp as {email}",
     "continue": "Continue →",
-    "noAccount": "I don't have a Degapp account",
+    "noAccount": "Don't have a Degapp account yet?",
     "loadError": "The Degapp connection could not be loaded. Try again later.",
     "noAccountPage": {
-      "title": "You need a Degapp account first",
-      "intro": "For now, Dégage memberships start on Degapp. Create your account there, then come back to link it.",
+      "title": "First, a quick stop at Degapp",
+      "intro": "For now, your Dégage membership starts on Degapp. Create your account there, then link it here in no time.",
+      "stepsTitle": "How it works",
       "steps": {
-        "signUp": "Sign up on degapp.be.",
+        "signUp": "Create your account on degapp.be.",
         "wait": "Complete your Degapp registration.",
         "comeBack": "Come back here and link your Degapp account."
       },
       "signUpCta": "Sign up on degapp.be",
-      "back": "I have a Degapp account"
-    }
+      "backPrompt": "Already have a Degapp account?",
+      "backLink": "Link it here"
+    },
+    "noAccountLink": "Here is how to create one"
   }
 }

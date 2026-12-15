@@ -3551,32 +3551,42 @@
     }
   },
   "degappConnect": {
-    "degappLabel": "Degapp",
-    "thisAppLabel": "Deel je auto",
-    "title": "Koppel Degapp aan deze app",
-    "intro": "Degapp is het Dégage-ledenplatform dat je al gebruikt. Door het te koppelen werkt deze app met je bestaande ledenaccount.",
+    "title": "Breng je Degapp-account mee",
+    "intro": "Je gebruikt Degapp al voor je Dégage-lidmaatschap. Koppel het hier één keer, dan weet deze app meteen wie je bent.",
     "benefits": {
-      "signIn": "Log hier in met je Degapp-e-mailadres en -wachtwoord.",
-      "data": "Je ledengegevens en infosessies worden automatisch opgehaald.",
-      "secure": "Je Degapp-wachtwoord wordt versleuteld bewaard en enkel gebruikt voor acties die je zelf start."
+      "recognized": {
+        "title": "Meteen herkend",
+        "description": "Je ledengegevens komen vanzelf mee. Je hoeft niets opnieuw in te vullen."
+      },
+      "infoSessions": {
+        "title": "Je infosessies erbij",
+        "description": "De infosessies van Degapp worden automatisch opgehaald."
+      },
+      "secure": {
+        "title": "Veilig bewaard",
+        "description": "Je Degapp-wachtwoord wordt versleuteld bewaard en enkel gebruikt voor acties die je zelf start."
+      }
     },
-    "formTitle": "Je Degapp-login",
-    "formDescription": "Vul het e-mailadres en wachtwoord in waarmee je inlogt op Degapp.",
+    "formTitle": "Koppel je Degapp-login",
+    "formDescription": "Log in met het e-mailadres en wachtwoord dat je ook op Degapp gebruikt.",
     "failingDescription": "Je Degapp-koppeling werkt niet meer. Vul je huidige Degapp-wachtwoord in om opnieuw te koppelen.",
     "connectedAs": "Gekoppeld aan Degapp als {email}",
     "continue": "Verder →",
-    "noAccount": "Ik heb geen Degapp-account",
+    "noAccount": "Nog geen Degapp-account?",
     "loadError": "De Degapp-koppeling kon niet geladen worden. Probeer later opnieuw.",
     "noAccountPage": {
-      "title": "Je hebt eerst een Degapp-account nodig",
-      "intro": "Voorlopig start een Dégage-lidmaatschap op Degapp. Maak daar je account aan en kom dan terug om het te koppelen.",
+      "title": "Eerst even langs Degapp",
+      "intro": "Je Dégage-lidmaatschap start voorlopig op Degapp. Maak daar je account aan, daarna koppel je het hier in een handomdraai.",
+      "stepsTitle": "Zo ga je te werk",
       "steps": {
-        "signUp": "Registreer je op degapp.be.",
+        "signUp": "Maak je account aan op degapp.be.",
         "wait": "Rond je registratie op Degapp af.",
         "comeBack": "Kom hier terug en koppel je Degapp-account."
       },
       "signUpCta": "Registreren op degapp.be",
-      "back": "Ik heb een Degapp-account"
-    }
+      "backPrompt": "Heb je al een Degapp-account?",
+      "backLink": "Koppel het hier"
+    },
+    "noAccountLink": "Zo maak je er een aan"
   }
 }

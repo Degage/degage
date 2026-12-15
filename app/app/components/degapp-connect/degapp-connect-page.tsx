@@ -2,35 +2,21 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CheckCircle2, Link2 } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, ShieldCheck, UserRoundCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { degappNoAccountHref } from '@/app/degapp-connect/paths';
 import { PlayConnectorLinkForm } from '@/app/components/account/play-connector-link-form';
 import { InlineCopy } from '@/app/components/inline-copy';
 import { PublicPage } from '@/app/components/public/public-shell';
-import { Button } from '@/app/components/ui/button';
 import { playConnectorReturnPath } from '@/app/lib/play-connector-return-path';
 import { usePlayConnectorStatus } from '@/app/lib/use-play-connector-status';
 
-const primaryButtonClassName = 'h-11 rounded-lg bg-[var(--public-brand)] px-6 text-white hover:bg-[var(--public-brand-hover)]';
-const outlineButtonClassName = 'h-11 rounded-lg border-border text-muted-foreground hover:bg-secondary';
-const appTileClassName =
-  'flex h-16 min-w-28 items-center justify-center rounded-xl border border-border bg-white px-4 text-base font-bold text-foreground';
-
-export function DegappConnectionVisual() {
-  const t = useTranslations('degappConnect');
-
-  return (
-    <div className="flex items-center justify-center gap-3 sm:gap-5" aria-hidden>
-      <span className={appTileClassName}>{t('degappLabel')}</span>
-      <span className="flex size-11 items-center justify-center rounded-full bg-[var(--public-icon-bg)] text-[var(--public-accent-strong)]">
-        <Link2 className="size-5" />
-      </span>
-      <span className={appTileClassName}>{t('thisAppLabel')}</span>
-    </div>
-  );
-}
+const BENEFITS = [
+  { key: 'recognized', icon: UserRoundCheck },
+  { key: 'infoSessions', icon: CalendarCheck },
+  { key: 'secure', icon: ShieldCheck },
+] as const;
 
 export function DegappConnectPage() {
   const t = useTranslations('degappConnect');
@@ -40,50 +26,60 @@ export function DegappConnectPage() {
   const continueHref = returnPath ?? '/app/dashboard';
 
   return (
-    <PublicPage narrow>
-      <div className="mx-auto max-w-xl">
-        <DegappConnectionVisual />
-        <h1 className="text-foreground mt-8 text-center text-[28px] leading-tight font-bold tracking-tight">{t('title')}</h1>
-        <p className="text-muted-foreground mt-4 text-center text-[15px] leading-relaxed">
-          <InlineCopy>{t('intro')}</InlineCopy>
-        </p>
-        <ul className="text-muted-foreground mt-6 space-y-2 text-[15px] leading-relaxed">
-          <li>• {t('benefits.signIn')}</li>
-          <li>• {t('benefits.data')}</li>
-          <li>• {t('benefits.secure')}</li>
-        </ul>
+    <PublicPage>
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-16">
+        <div className="max-w-xl lg:pt-4">
+          <h1 className="ui-display text-[32px] leading-tight font-bold sm:text-[40px]">{t('title')}</h1>
+          <p className="mt-4 text-lg leading-relaxed text-[var(--ui-ink)]">
+            <InlineCopy>{t('intro')}</InlineCopy>
+          </p>
+          <ul className="mt-8 space-y-6">
+            {BENEFITS.map(({ key, icon: Icon }) => (
+              <li key={key} className="flex gap-4">
+                <Icon className="mt-0.5 size-6 shrink-0 text-[var(--ui-primary)]" strokeWidth={2} aria-hidden />
+                <div>
+                  <p className="font-bold text-[var(--ui-ink)]">{t(`benefits.${key}.title`)}</p>
+                  <p className="mt-1 text-[15px] leading-relaxed text-[var(--ui-ink-muted)]">{t(`benefits.${key}.description`)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-        <div className="border-border mt-8 rounded-xl border bg-white p-6">
-          {state === 'loading' ? <div className="bg-secondary h-40 animate-pulse rounded-lg" /> : null}
+        <div className="ui-panel p-7 sm:p-8">
+          {state === 'loading' ? <div className="h-56 animate-pulse rounded-[10px] bg-[var(--ui-band)]" /> : null}
 
-          {state === 'error' ? <p className="text-muted-foreground text-[15px]">{t('loadError')}</p> : null}
+          {state === 'error' ? <p className="text-[15px] text-[var(--ui-ink-muted)]">{t('loadError')}</p> : null}
 
           {state === 'ready' && status.status === 'success' ? (
-            <div className="flex flex-col items-center gap-4 text-center">
-              <CheckCircle2 className="size-10 text-[var(--public-accent-strong)]" aria-hidden />
-              <p className="text-muted-foreground text-[15px]">{t('connectedAs', { email: status.email ?? '' })}</p>
-              <Button className={primaryButtonClassName} asChild>
-                <Link href={continueHref}>{t('continue')}</Link>
-              </Button>
+            <div className="flex flex-col items-center gap-4 py-4 text-center">
+              <CheckCircle2 className="size-10 text-[var(--ui-primary)]" aria-hidden />
+              <p className="text-[15px] text-[var(--ui-ink-muted)]">{t('connectedAs', { email: status.email ?? '' })}</p>
+              <Link href={continueHref} className="ui-btn ui-btn-primary">
+                {t('continue')}
+              </Link>
             </div>
           ) : null}
 
           {state === 'ready' && status.status !== 'success' ? (
-            <div className="space-y-4">
-              <h2 className="text-foreground text-lg font-bold">{t('formTitle')}</h2>
-              <p className="text-muted-foreground text-[15px] leading-relaxed">
+            <div>
+              <h2 className="ui-display text-[22px] leading-tight font-bold">{t('formTitle')}</h2>
+              <p className="mt-2 mb-6 text-[15px] leading-relaxed text-[var(--ui-ink-muted)]">
                 <InlineCopy>{status.status === 'failing' ? t('failingDescription') : t('formDescription')}</InlineCopy>
               </p>
               <PlayConnectorLinkForm
                 initialEmail={status.email}
                 returnPath={returnPath}
                 onLinked={setStatus}
-                submitSize="default"
-                submitClassName={`w-full ${primaryButtonClassName}`}
+                submitSize="lg"
+                submitClassName="w-full"
               />
-              <Button variant="outline" className={`w-full ${outlineButtonClassName}`} asChild>
-                <Link href={degappNoAccountHref(returnPath)}>{t('noAccount')}</Link>
-              </Button>
+              <p className="mt-6 border-t border-[var(--ui-hairline)] pt-5 text-[15px] text-[var(--ui-ink-muted)]">
+                {t('noAccount')}{' '}
+                <Link href={degappNoAccountHref(returnPath)} className="ui-link font-semibold">
+                  {t('noAccountLink')}
+                </Link>
+              </p>
             </div>
           ) : null}
         </div>
