@@ -49,7 +49,7 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
   const [reservations, setReservations] = useState<UpcomingRide[]>([]);
   const [reservationsFailed, setReservationsFailed] = useState(false);
   const [bookedCars, setBookedCars] = useState<number[]>([]);
-  const [cars, setCars] = useState<CarSearchResult[] | null>(null);
+  const [results, setResults] = useState<{ cars: CarSearchResult[]; searchId?: string } | null>(null);
   const [searching, setSearching] = useState(false);
   const [failed, setFailed] = useState(false);
   const [week, setWeek] = useState<'hidden' | 'loading' | 'ready' | 'unavailable'>('hidden');
@@ -119,7 +119,7 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
     setBookedCars([]);
     setSearching(true);
     setFailed(false);
-    setCars(null);
+    setResults(null);
     setWeek('hidden');
     setWeekRides([]);
 
@@ -130,15 +130,15 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
         body: JSON.stringify(period),
       });
       if (!response.ok) throw new Error('search failed');
-      const data = (await response.json()) as { cars?: CarSearchResult[] };
+      const data = (await response.json()) as { cars?: CarSearchResult[]; searchId?: string };
       const found = data.cars ?? [];
       if (id !== requestId.current) return;
-      setCars(found);
+      setResults({ cars: found, searchId: data.searchId });
       void loadReservations(period, id);
       void loadWeek(found.slice(0, CAR_WEEK_LIMIT), id);
     } catch {
       if (id !== requestId.current) return;
-      setCars(null);
+      setResults(null);
       setFailed(true);
       setWeek('hidden');
     } finally {
@@ -146,6 +146,7 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
     }
   };
 
+  const cars = results?.cars ?? null;
   const isLoading = searching || (cars !== null && week === 'loading');
   const weekCars = (cars ?? []).slice(0, CAR_WEEK_LIMIT);
   const from = degappDateTime(viewedPeriod.from);
@@ -265,7 +266,7 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
                         key={`${car.pcId}:${viewedPeriod.from}:${viewedPeriod.until}`}
                         carName={car.name}
                         range={[from, until]}
-                        booking={{ carPcId: car.pcId, from: viewedPeriod.from, until: viewedPeriod.until }}
+                        booking={{ carPcId: car.pcId, from: viewedPeriod.from, until: viewedPeriod.until, searchId: results?.searchId }}
                         onComplete={() => bookingCompleted(car.pcId)}
                       />
                     ) : null}

@@ -79,6 +79,7 @@ export const reservationRequestSchema = z
     from: bookingTime,
     until: bookingTime,
     message: z.string().trim().min(1),
+    searchId: z.nanoid().optional(),
   })
   .refine(({ from, until }) => from < until);
 

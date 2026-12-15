@@ -20,7 +20,11 @@ export const getPostHogClient = (): PostHog => {
 
 export const flushPostHogEvents = async (): Promise<void> => {
   if (!posthogClient) return;
-  await posthogClient.flush();
+  try {
+    await posthogClient.flush();
+  } catch {
+    console.error('Error flushing PostHog events');
+  }
 };
 
 function getServerDistinctId(): string {

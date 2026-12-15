@@ -15,6 +15,8 @@ import {
   DialogTrigger,
 } from '@/app/components/ui/dialog';
 import { Textarea } from '@/app/components/ui/textarea';
+import { capture } from '@/app/lib/posthog';
+import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 import { RESERVATION_TIMEOUT_MS, cancellationReasons } from '@/domain/ride.model';
 
@@ -22,7 +24,7 @@ type Props = {
   carName: string;
   range: [Date, Date];
   onComplete: () => void;
-} & ({ booking: { carPcId: number; from: string; until: string } } | { reservationPcId: number });
+} & ({ booking: { carPcId: number; from: string; until: string; searchId?: string } } | { reservationPcId: number });
 
 export function ReservationDialog(props: Props) {
   const t = useTranslations('carSharingPage.booking');
@@ -39,6 +41,9 @@ export function ReservationDialog(props: Props) {
   function changeOpen(nextOpen: boolean) {
     if (inFlight.current) return;
     setOpen(nextOpen);
+    if (nextOpen && booking) {
+      capture(AnalyticsEvent.CAR_SHARING_BOOKING_OPENED, { search_id: props.booking.searchId ?? null });
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
