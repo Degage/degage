@@ -10,6 +10,16 @@ const WHITE = '#FFFFFF';
 // behind the next vehicle is left out so it doesn't peek out underneath.
 const outline = { stroke: WHITE, strokeWidth: 3, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const };
 
+const CAR_BODY = [
+  'M8 30c0-4 2-6.5 6-7.5l9-2.5 9.5-8.5c1.6-1.4 3.6-2 5.7-2H55c2.3 0 4.5 1 6 2.7l7 7.8 8.5 1.8',
+  'c3.3.7 5.5 3.6 5.5 7V32a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2Z',
+].join('');
+
+const ELECTRIC_CAR_BODY = [
+  'M8 31c0-3.5 2-5.5 5.5-6.5l7-2L30 13c1.5-1.4 3.5-2.2 5.6-2.2H52c2.4 0 4.6 1.1 6.1 3L66 23l8 1.6',
+  'c3.5.7 6 3.7 6 7.3V32a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-1Z',
+].join('');
+
 function Wheels({ front, back, hideFront }: { front: number; back: number; hideFront?: boolean }) {
   return (
     <>
@@ -26,11 +36,7 @@ function Wheels({ front, back, hideFront }: { front: number; back: number; hideF
 function Car({ color, hideFront }: { color: string; hideFront?: boolean }) {
   return (
     <>
-      <path
-        d="M8 30c0-4 2-6.5 6-7.5l9-2.5 9.5-8.5c1.6-1.4 3.6-2 5.7-2H55c2.3 0 4.5 1 6 2.7l7 7.8 8.5 1.8c3.3.7 5.5 3.6 5.5 7V32a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2Z"
-        fill={color}
-        {...outline}
-      />
+      <path d={CAR_BODY} fill={color} {...outline} />
       <path d="M27 21.5 35 14.6c1-.9 2.3-1.4 3.6-1.4H47v8.3H27Z" fill={WHITE} />
       <path d="M50.5 13.2H55c1.4 0 2.7.6 3.6 1.6l6 6.7H50.5v-8.3Z" fill={WHITE} />
       <Wheels back={24} front={66} hideFront={hideFront} />
@@ -56,11 +62,7 @@ function Van({ hideFront }: { hideFront?: boolean }) {
 function ElectricCar({ color }: { color: string }) {
   return (
     <>
-      <path
-        d="M8 31c0-3.5 2-5.5 5.5-6.5l7-2L30 13c1.5-1.4 3.5-2.2 5.6-2.2H52c2.4 0 4.6 1.1 6.1 3L66 23l8 1.6c3.5.7 6 3.7 6 7.3V32a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-1Z"
-        fill={color}
-        {...outline}
-      />
+      <path d={ELECTRIC_CAR_BODY} fill={color} {...outline} />
       <path d="M24.5 22.5 32 15.4c.9-.8 2.1-1.2 3.3-1.2H44v8.3H24.5Z" fill={WHITE} />
       <path d="M47 14.2h5c1.4 0 2.7.6 3.6 1.6l5.4 6.7H47v-8.3Z" fill={WHITE} />
       <path d="M45 24.6 40.6 30h3.2l-1.6 4.6 5.2-6.2h-3.2l1.8-3.8Z" fill={WHITE} />

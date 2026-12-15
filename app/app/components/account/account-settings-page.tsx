@@ -21,7 +21,7 @@ export function AccountSettingsPage() {
   return (
     <div className="mx-auto w-full max-w-3xl">
       <h1 className="mb-8 text-[32px] font-bold">{t('settings')}</h1>
-      <Tabs defaultValue={initialTab} orientation="vertical" className="ui-band flex flex-col gap-6 py-10 sm:flex-row sm:items-start sm:gap-8">
+      <Tabs defaultValue={initialTab} orientation="vertical" className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
         <TabsList variant="line" className="h-fit w-full shrink-0 sm:w-48">
           <TabsTrigger value="profile">{t('accountTabProfile')}</TabsTrigger>
           <TabsTrigger value="password">{t('accountTabPassword')}</TabsTrigger>

@@ -19,6 +19,16 @@ import { cn } from '@/app/lib/utils';
 const KNOCKOUT_KEYS = ['koopgidsKnockout1', 'koopgidsKnockout2', 'koopgidsKnockout3', 'koopgidsKnockout4'] as const;
 const IDEAL_KEYS = ['koopgidsIdeal1', 'koopgidsIdeal2', 'koopgidsIdeal3'] as const;
 const BENEFIT_KEYS = ['cheaper', 'flexible', 'environment', 'community'] as const;
+const criteriaPanelClassName = 'rounded-2xl border p-7 sm:p-8';
+const criteriaRequiredPanelClassName = cn(
+  criteriaPanelClassName,
+  'border-[color-mix(in_srgb,var(--ui-warning-border)_35%,transparent)] bg-[var(--ui-warning-bg)]',
+);
+const criteriaIdealPanelClassName = cn(
+  criteriaPanelClassName,
+  'border-[color-mix(in_srgb,var(--ui-primary)_22%,transparent)] bg-[var(--ui-success-bg)]',
+);
+const criteriaMarkerClassName = 'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--ui-surface)]';
 const BENEFIT_ICONS = { cheaper: Wallet, flexible: Car, environment: Leaf, community: Users } as const;
 const ADVANTAGE_KEYS = ['billing', 'insurance', 'platform', 'damage', 'breakdown', 'access', 'parking'] as const;
 const ABOUT_STATS = ['owners', 'members', 'years'] as const;
@@ -201,15 +211,12 @@ export function LandingPage() {
               </div>
 
               <div className="mt-10 grid gap-5 md:grid-cols-2">
-                <div className="rounded-2xl border border-[color-mix(in_srgb,var(--ui-warning-border)_35%,transparent)] bg-[var(--ui-warning-bg)] p-7 sm:p-8">
+                <div className={criteriaRequiredPanelClassName}>
                   <h3 className="ui-display text-2xl font-bold text-[var(--ui-warning-ink)]">{tSim('koopgidsKnockoutTitle')}</h3>
                   <ul className="mt-5 space-y-3">
                     {KNOCKOUT_KEYS.map((key) => (
                       <li key={key} className="flex gap-3 text-base leading-relaxed text-[var(--ui-ink)]">
-                        <span
-                          className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--ui-surface)] text-sm font-bold text-[var(--ui-warning-ink)]"
-                          aria-hidden
-                        >
+                        <span className={cn(criteriaMarkerClassName, 'text-sm font-bold text-[var(--ui-warning-ink)]')} aria-hidden>
                           !
                         </span>
                         <InlineCopy>{tSim(key)}</InlineCopy>
@@ -217,15 +224,12 @@ export function LandingPage() {
                     ))}
                   </ul>
                 </div>
-                <div className="rounded-2xl border border-[color-mix(in_srgb,var(--ui-primary)_22%,transparent)] bg-[var(--ui-success-bg)] p-7 sm:p-8">
+                <div className={criteriaIdealPanelClassName}>
                   <h3 className="ui-display text-2xl font-bold text-[var(--ui-success-ink)]">{tSim('koopgidsIdealTitle')}</h3>
                   <ul className="mt-5 space-y-3">
                     {IDEAL_KEYS.map((key) => (
                       <li key={key} className="flex gap-3 text-base leading-relaxed text-[var(--ui-ink)]">
-                        <span
-                          className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--ui-surface)] text-[var(--ui-primary)]"
-                          aria-hidden
-                        >
+                        <span className={cn(criteriaMarkerClassName, 'text-[var(--ui-primary)]')} aria-hidden>
                           <Check className="size-4" strokeWidth={3} />
                         </span>
                         <InlineCopy>{tSim(key)}</InlineCopy>
