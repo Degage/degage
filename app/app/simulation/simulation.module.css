@@ -556,6 +556,23 @@
   margin-bottom: var(--sim-s32);
 }
 
+.bevestigingIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--sim-s16);
+  border-radius: 50%;
+  background: var(--ui-success-bg);
+  color: var(--ui-primary);
+}
+
+.bevestigingIcon svg {
+  width: 26px;
+  height: 26px;
+}
+
 .bevestigingFormCard {
   background: var(--sim-surface);
   box-shadow: var(--ui-shadow-panel);
@@ -850,8 +867,7 @@
 }
 
 .kostenDetailBlock {
-  padding: var(--sim-s32) 0;
-  margin: var(--sim-s32) 0;
+  margin-bottom: var(--sim-s24);
 }
 
 .kostenToggleChevron {
@@ -1882,18 +1898,25 @@
 }
 
 .checkList {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sim-s16) var(--sim-s24);
-  margin: 0 0 var(--sim-s48);
+  margin: 0 0 var(--sim-s24);
   padding: 0;
   list-style: none;
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-panel);
+  box-shadow: var(--ui-shadow-panel);
+  overflow: hidden;
 }
 
 .checkListItem {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: flex-start;
+  padding: var(--sim-s16) 20px;
+  border-top: 1px solid var(--ui-hairline);
+}
+
+.checkListItem:first-child {
+  border-top: 0;
 }
 
 .checkListMark {
@@ -1924,63 +1947,6 @@
   color: var(--sim-mid);
 }
 
-.whatNow {
-  padding: var(--sim-s48) 0;
-  margin: var(--sim-s48) 0;
-}
-
-.whatNowTitle {
-  margin: 0;
-  font-family: var(--sim-serif);
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--sim-ink);
-}
-
-.whatNowSteps {
-  margin: var(--sim-s24) 0 var(--sim-s32);
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--sim-s16);
-}
-
-.whatNowStep {
-  display: flex;
-  gap: var(--sim-s16);
-  align-items: flex-start;
-}
-
-.whatNowStepNum {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--ui-butter);
-  color: var(--sim-ink);
-  font-family: var(--sim-serif);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.whatNowStepLabel {
-  display: block;
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--sim-ink);
-  line-height: 1.3;
-}
-
-.whatNowStepMeta {
-  display: block;
-  font-size: 15px;
-  color: var(--sim-mid);
-}
-
 .scenarioBar {
   display: inline-block;
   width: 8px;
@@ -1999,8 +1965,7 @@
     padding: var(--sim-s24);
   }
 
-  .goodNewsStats,
-  .checkList {
+  .goodNewsStats {
     grid-template-columns: 1fr;
   }
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { capture } from '@/app/lib/posthog';
 import { apiPost } from '@/app/lib/api-client';
 import { FaqByTags } from '@/app/components/documentation/faq-by-tags';
@@ -241,37 +242,15 @@ export function SimulationResultView({ simulation }: Props) {
             </ul>
           )}
 
+          {showNewRegionWarning && <NewRegionWarning town={townDisplayName} />}
+
           {displaySuccess && (
-            <section className={`ui-band ${styles.whatNow}`}>
-              <h2 className={styles.whatNowTitle}>{t('result.whatNextTitle')}</h2>
-              <ol className={styles.whatNowSteps}>
-                {(
-                  [
-                    ['bevestiging.newStep2Label', 'bevestiging.newStep2Meta'],
-                    ['bevestiging.newStep3Label', 'bevestiging.newStep3Meta'],
-                    ['bevestiging.newStep4Label', 'bevestiging.newStep4Meta'],
-                    ['bevestiging.newStep5Label', 'bevestiging.newStep5Meta'],
-                    ['bevestiging.newStep6Label', 'bevestiging.newStep6Meta'],
-                  ] as const
-                ).map(([labelKey, metaKey], index) => (
-                  <li key={labelKey} className={styles.whatNowStep}>
-                    <span className={styles.whatNowStepNum} aria-hidden>
-                      {index + 1}
-                    </span>
-                    <span>
-                      <span className={styles.whatNowStepLabel}>{t(labelKey)}</span>
-                      <span className={styles.whatNowStepMeta}>{t(metaKey)}</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
+            <div className={styles.buttonRow}>
               <button type="button" onClick={goNext} className={`${styles.btn} ${styles.btnPrimary}`}>
                 {t('result.nextCta')}
               </button>
-            </section>
+            </div>
           )}
-
-          {showNewRegionWarning && <NewRegionWarning town={townDisplayName} />}
 
           {displayNotOk && (
             <>
@@ -498,7 +477,7 @@ export function SimulationResultView({ simulation }: Props) {
               </div>
 
               {hasCosts && (
-                <div className={`ui-band ${styles.kostenDetailGrid} ${styles.kostenDetailBlock}`}>
+                <div className={`${styles.kostenDetailGrid} ${styles.kostenDetailBlock}`}>
                   <div className={styles.kostenDetailCard}>
                     <div className={styles.kostenDetailSection}>
                       <div className={styles.kostenDetailLabel}>{t('kosten.burenBetalingLabel')}</div>
@@ -623,6 +602,9 @@ export function SimulationResultView({ simulation }: Props) {
       {screen === STEP_CONFIRMATION && (
         <div className={styles.page}>
           <div className={styles.bevestigingHeader}>
+            <div className={styles.bevestigingIcon} aria-hidden>
+              <Check strokeWidth={3} />
+            </div>
             <h1 className={styles.title}>{t('bevestiging.title')}</h1>
             <p className={styles.body}>
               <InlineCopy>{t('bevestiging.body')}</InlineCopy>
