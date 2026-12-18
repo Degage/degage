@@ -2903,6 +2903,48 @@
     }
   },
   "carSharingPage": {
+    "decision": {
+      "review": "Aanvraag bekijken",
+      "title": "Aanvraag voor {car} bekijken",
+      "decision": "Beslissing",
+      "accept": "Goedkeuren",
+      "decline": "Weigeren",
+      "reason": "Reden voor weigering",
+      "optionalMessage": "Bericht aan de ontlener (optioneel)",
+      "confirmAccept": "Goedkeuring bevestigen",
+      "confirmDecline": "Weigering bevestigen",
+      "accepted": "Aanvraag goedgekeurd.",
+      "declined": "Aanvraag geweigerd.",
+      "unavailable": "Deze aanvraag kan niet meer worden beoordeeld.",
+      "refreshRequests": "Inkomende aanvragen vernieuwen",
+      "reasons": {
+        "OWNER_REFUSED_CAR_FAILURE": "De auto heeft technische panne",
+        "OWNER_REFUSED_RESERVATION_TOO_FAR_IN_TIME": "De reservatie ligt te ver in de tijd",
+        "OWNER_REFUSED_RESERVATION_TOO_LONG": "De reservatie is te lang",
+        "OWNER_REFUSED_CAR_KEY_NOT_DELIVERABLE": "De sleutel kan niet meer tijdig worden geregeld",
+        "OWNER_REFUSED_CAR_ALREADY_PROMISED_TO_OTHER": "De auto is reeds beloofd aan een andere lener",
+        "OWNER_REFUSED_CAR_USER_HAS_PROVISIONAL_DRIVING_LICENCE": "De ontlener heeft enkel een voorlopig rijbewijs",
+        "OWNER_REFUSED_CAR_OWNER_NEEDS_CAR_UNEXPECTEDLY": "Ik heb de auto onverwacht zelf nodig",
+        "OWNER_REFUSED_OTHER": "Andere reden"
+      }
+    },
+    "myCars": {
+      "title": "Mijn auto’s",
+      "search": "Zoeken",
+      "openInDegapp": "Open kalender in Degapp",
+      "calendar": "Autokalender",
+      "car": "Auto",
+      "loading": "Je auto’s in Degapp worden opgezocht…",
+      "loadError": "Je auto’s konden niet worden geladen uit Degapp.",
+      "empty": "Dit Degapp-account heeft geen auto’s.",
+      "calendarError": "Kalender niet beschikbaar in Degapp.",
+      "previousWeek": "Vorige week",
+      "nextWeek": "Volgende week",
+      "pending": "Inkomende aanvraag",
+      "confirmed": "Bevestigde reservatie",
+      "ownPending": "Mijn aanvraag",
+      "ownConfirmed": "Mijn bevestigde reservatie"
+    },
     "booking": {
       "saved": "Reservatie opgeslagen.",
       "request": "Reservatie aanvragen",
@@ -2945,6 +2987,8 @@
       "nextPage": "Volgende",
       "title": "Mijn reservaties",
       "attention": "Vraagt je aandacht",
+      "incoming": "Inkomende aanvragen",
+      "incomingEmpty": "Er zijn geen inkomende ritaanvragen.",
       "attentionEmpty": "Er zijn geen ritten die je aandacht vragen.",
       "upcoming": "Geplande reservaties",
       "awaitingDetails": "Wacht op ritdetails",

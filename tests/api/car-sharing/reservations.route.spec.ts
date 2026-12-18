@@ -19,7 +19,7 @@ vi.mock('@/integrations/posthog', async (importOriginal) => ({
 }));
 
 import { after } from 'next/server';
-import { DELETE, GET, POST } from '@/api/car-sharing/reservations/route';
+import { DELETE, GET, PATCH, POST } from '@/api/car-sharing/reservations/route';
 import { auth } from '@/auth';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 import { captureEvent, flushPostHogEvents } from '@/integrations/posthog';
@@ -33,7 +33,7 @@ const booking = {
 };
 const cancellation = { reservationPcId: 42, reason: 'TRIP_NO_LONGER_NECESSARY', remarks: 'Private cancellation note' };
 
-const request = (method: 'POST' | 'DELETE', body: unknown, contentType = 'application/json') =>
+const request = (method: 'POST' | 'DELETE' | 'PATCH', body: unknown, contentType = 'application/json') =>
   new Request('http://localhost/api/car-sharing/reservations', {
     method,
     headers: { 'Content-Type': contentType },
@@ -100,6 +100,115 @@ it('lists the member’s rides awaiting details or corrections, newest first, ac
     hasMore: false,
   });
 });
+
+it('lists only reviewable pending requests on owned cars, even after an upstream page of outgoing requests', async () => {
+  const ride = (id: number, carId: number, action: string) =>
+    `<tr><td><a href="/cars/view?id=${carId}">Milo</a></td><td>do 10 dec 2026 10:00</td>
+      <td>do 10 dec 2026 12:00</td><td><a href="/profile/byid?userId=123">Borrower</a></td>
+      <td><a href="/trip?id=${id}">Trip</a><a href="${action}">Action</a></td></tr>`;
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const { pathname, searchParams } = new URL(url);
+    expect(new Headers(init?.headers).get('cookie')).toBe('member-session');
+    if (pathname === '/cars') {
+      return new Response(`<div id="resultsTable"><table id="dataTables-cars"><tbody><tr>
+        <td><a href="/dashboard/mijn_auto/7">Dashboard</a></td><td><a href="/cars/view?id=7">Milo</a></td>
+      </tr></tbody></table></div>`);
+    }
+    expect(pathname).toBe('/trips/page');
+    expect(searchParams.get('filter')).toBe('status=REQUEST');
+    const rows =
+      searchParams.get('page') === '1'
+        ? ride(99, 8, '/reservation/aor?id=99') + ride(98, 7, '/reservation/reminder?id=98')
+        : ride(97, 7, '/reservation/aor?id=96') + ride(42, 7, '/reservation/aor?id=42');
+    return new Response(`<table id="dataTables-trips"><tbody>${rows}</tbody></table><p id="pagination" name="4,2"></p>`);
+  });
+
+  const response = await GET(new Request('http://localhost/api/car-sharing/reservations?view=incoming') as Parameters<typeof GET>[0]);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('Cache-Control')).toBe('private, no-store');
+  expect(await response.json()).toEqual({
+    reservations: [
+      {
+        reservationPcId: 42,
+        carPcId: 7,
+        carName: 'Milo',
+        borrowerName: 'Borrower',
+        status: 'requested',
+        startsAt: '2026-12-10T09:00:00.000Z',
+        endsAt: '2026-12-10T11:00:00.000Z',
+      },
+    ],
+    hasMore: false,
+  });
+});
+
+const decisionForm = `<form method="POST" action="/reservation/aor?id=42">
+  <select name="rejectReason"><option value=""></option>
+    <option value="OWNER_REFUSED_CAR_FAILURE">Mechanical problem</option>
+  </select><textarea name="remarks"></textarea>
+  <button type="submit" name="status" value="ACCEPTED">Accept</button>
+  <button type="submit" name="status" value="REFUSED">Decline</button>
+</form>`;
+
+it.each([
+  { decision: 'accepted', upstreamStatus: 'ACCEPTED', reason: '', resultLabel: 'Aanvraag goedgekeurd' },
+  { decision: 'declined', upstreamStatus: 'REFUSED', reason: 'OWNER_REFUSED_CAR_FAILURE', resultLabel: 'Aanvraag geweigerd' },
+])(
+  'submits and verifies a request that was $decision, and handles a repeated decision',
+  async ({ decision, upstreamStatus, reason, resultLabel }) => {
+    let reviewed = false;
+    const upstream = vi.fn(async (url: string, init?: RequestInit) => {
+      const { pathname, searchParams } = new URL(url);
+      expect(new Headers(init?.headers).get('cookie')).toBe('member-session');
+      if (pathname === '/cars') return ownedCarsResponse(7);
+      expect(searchParams.get('id')).toBe('42');
+      if (pathname === '/trip') {
+        return decisionTripResponse(reviewed ? resultLabel : 'Wachten op goedkeuring', !reviewed);
+      }
+      expect(pathname).toBe('/reservation/aor');
+      if (init?.method !== 'POST') return new Response(decisionForm);
+      expect(Object.fromEntries(init.body as URLSearchParams)).toEqual({ status: upstreamStatus, rejectReason: reason, remarks: 'Message' });
+      reviewed = true;
+      return new Response(null, { status: 303, headers: { Location: '/trips' } });
+    });
+    vi.stubGlobal('fetch', upstream);
+    const input = { reservationPcId: 42, decision, remarks: 'Message', ...(reason && { reason }) };
+    const response = await PATCH(request('PATCH', input));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: decision });
+    expect((await PATCH(request('PATCH', input))).status).toBe(200);
+    expect(upstream.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+  },
+);
+
+it.each([
+  { ownedCar: 8, expected: 409, code: 'unavailable', submits: false },
+  { ownedCar: 7, expected: 502, code: 'unverified', submits: true },
+])('checks ownership and requires status confirmation ($code)', async ({ ownedCar, expected, code, submits }) => {
+  const upstream = vi.fn(async (url: string, init?: RequestInit) => {
+    const { pathname } = new URL(url);
+    if (pathname === '/cars') return ownedCarsResponse(ownedCar);
+    if (pathname === '/trip') return decisionTripResponse('Wachten op goedkeuring', true);
+    expect(pathname).toBe('/reservation/aor');
+    return init?.method === 'POST' ? new Response(null, { status: 303 }) : new Response(decisionForm);
+  });
+  vi.stubGlobal('fetch', upstream);
+  const response = await PATCH(request('PATCH', { reservationPcId: 42, decision: 'accepted', remarks: '' }));
+  expect(response.status).toBe(expected);
+  expect(await response.json()).toEqual({ code });
+  expect(upstream.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(submits);
+});
+
+function ownedCarsResponse(id: number) {
+  return new Response(`<div id="resultsTable"><table id="dataTables-cars"><tbody><tr>
+    <td><a href="/dashboard/mijn_auto/${id}">Dashboard</a></td><td><a href="/cars/view?id=${id}">Milo</a></td>
+  </tr></tbody></table></div>`);
+}
+
+function decisionTripResponse(status: string, pending: boolean) {
+  return new Response(`<h4>Eigenaar</h4><dl><dt>Auto</dt><dd><a href="/cars/view?id=7">Milo</a></dd>
+    <dt>Status</dt><dd>${status}</dd></dl>${pending ? '<a href="/reservation/aor?id=42">Review</a>' : ''}`);
+}
 
 it('submits the car, Brussels-local search times and message, and verifies the request in the member’s trips', async () => {
   let requested = false;

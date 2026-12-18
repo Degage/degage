@@ -2,6 +2,8 @@ import * as z from 'zod';
 
 import {
   cancelReservation,
+  decideReservation,
+  incomingReservations,
   requestReservation,
   reservationsInWindow,
   reservationsNeedingAttention,
@@ -10,7 +12,7 @@ import {
 import { withAuth } from '@/api/with-context';
 import { responseFromCaughtError, safeParseRequestJson } from '@/api/utils';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
-import { reservationCancellationSchema, reservationRequestSchema } from '@/domain/ride.model';
+import { reservationCancellationSchema, reservationDecisionSchema, reservationRequestSchema } from '@/domain/ride.model';
 import { captureEvent } from '@/integrations/posthog';
 import { logger } from '@/lib/logger';
 
@@ -30,10 +32,15 @@ export const GET = withAuth(async (request, _context, session) => {
     }
     const page = Number(query.get('page') ?? 1);
     if (!Number.isSafeInteger(page) || page < 1) return Response.json({ code: 'validation_error' }, { status: 400 });
+    const view = query.get('view');
+    if (view === 'incoming') {
+      const result = await incomingReservations(session.user.id, page, request.signal);
+      return Response.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
     const result =
-      query.get('view') === 'attention'
+      view === 'attention'
         ? await reservationsNeedingAttention(session.user.id, page, request.signal)
-        : await upcomingReservations(session.user.id, query.get('view') === 'next', page);
+        : await upcomingReservations(session.user.id, view === 'next', page);
     return Response.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     const mapped = responseFromCaughtError(error);
@@ -47,6 +54,8 @@ type MutationResult =
   | 'requested'
   | 'confirmed'
   | 'cancelled'
+  | 'accepted'
+  | 'declined'
   | 'unavailable'
   | 'unverified'
   | 'rejected'
@@ -55,9 +64,9 @@ type MutationResult =
 function reservationMutation<Input>(
   schema: z.ZodType<Input>,
   mutate: (userId: string, input: Input) => Promise<MutationResult>,
-  method: 'POST' | 'DELETE',
-  event: AnalyticsEvent,
-  eventProperties: (input: Input) => Record<string, string | undefined>,
+  method: 'POST' | 'DELETE' | 'PATCH',
+  event?: AnalyticsEvent,
+  eventProperties?: (input: Input) => Record<string, string | undefined>,
 ) {
   return withAuth(
     async (request, _context, session) => {
@@ -70,20 +79,23 @@ function reservationMutation<Input>(
       const input = schema.safeParse(parsed.data);
       if (!input.success) return Response.json({ code: 'validation_error' }, { status: 400 });
 
-      const properties = eventProperties(input.data);
+      const properties = eventProperties?.(input.data);
+      const trackOutcome = (outcome: string) => {
+        if (event) captureEvent(event, { ...properties, outcome });
+      };
       try {
         const result = await mutate(session.user.id, input.data);
         if (typeof result === 'object') {
-          captureEvent(event, { ...properties, outcome: 'already_exists' });
+          trackOutcome('already_exists');
           return Response.json({ status: result.existingStatus }, { status: 201 });
         }
-        captureEvent(event, { ...properties, outcome: result });
+        trackOutcome(result);
         if (result === 'unavailable') return Response.json({ code: result }, { status: 409 });
         if (result === 'rejected') return Response.json({ code: result }, { status: 422 });
         if (result === 'unverified') return Response.json({ code: result }, { status: 502 });
         return Response.json({ status: result }, { status: method === 'POST' ? 201 : 200 });
       } catch (error) {
-        captureEvent(event, { ...properties, outcome: 'failed' });
+        trackOutcome('failed');
         const mapped = responseFromCaughtError(error);
         if (mapped) return mapped;
         logger.exception(error, { route: `${method} /api/car-sharing/reservations` });
@@ -112,3 +124,5 @@ export const DELETE = reservationMutation(
     reason,
   }),
 );
+
+export const PATCH = reservationMutation(reservationDecisionSchema, decideReservation, 'PATCH');

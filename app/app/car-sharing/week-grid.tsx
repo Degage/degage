@@ -19,7 +19,7 @@ type CarSharingWeekGridProps = {
 
 const TICKS = [25, 50, 75];
 
-function Track({ children }: { children: ReactNode }) {
+export function Track({ children }: { children: ReactNode }) {
   return (
     <div className="bg-secondary relative h-5 rounded-sm">
       {TICKS.map((position) => (
@@ -30,7 +30,7 @@ function Track({ children }: { children: ReactNode }) {
   );
 }
 
-function Block({ block, className }: { block: TrackBlock; className: string }) {
+export function Block({ block, className }: { block: TrackBlock; className: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
