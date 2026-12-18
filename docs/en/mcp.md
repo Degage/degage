@@ -7,7 +7,7 @@ roles:
 # MCP endpoints
 
 The optional [Model Context Protocol](https://modelcontextprotocol.io/) server exposes documentation, simulation and car-sharing tools to
-external clients such as ChatGPT and Claude Desktop. The server is **disabled by default**.
+compatible clients. The server is **disabled by default**.
 
 ## Enable
 
@@ -49,31 +49,28 @@ as `YYYY-MM-DDTHH:mm` in Europe/Brussels. The app remains the place to see picku
 The `car-sharing` feature flag that controls access to the webapp’s car-sharing pages also controls these MCP tools and cards. MCP checks the
 flag on each request. When the flag is off, car-sharing tools and cards are unavailable, including actions from cards already open in chat.
 
-The four read tools attach an MCP Apps view for inline car and reservation cards in English, Dutch, or French. If the client supports calls from
+The two read tools attach an MCP Apps view for inline car and reservation cards in English, Dutch, or French. If the client supports calls from
 MCP Apps and the connection has the write scope, cards can request, cancel, approve or decline a reservation. The card shows the car and period
 before confirmation and asks for a reason where required. It displays the outcome and asks the user to check Degage before trying again if the
 outcome could not be verified. Clients without MCP Apps support retain the conversational tools. Refresh the connector to pick up the updated
 card resource and test it in a new chat.
 
-The cards share the webapp’s brand stylesheet. The resource bundles the Latin subsets of Dégage’s two fonts for use inside the chat iframe.
+The cards use the same stylesheet and bundled typefaces as the webapp.
 
-| Tool                                 | OAuth scope             | Description                                                    |
-| ------------------------------------ | ----------------------- | -------------------------------------------------------------- |
-| `search_available_cars`              | `mcp:car-sharing:read`  | Find available cars and return a search ID to use when booking |
-| `list_my_reservations`               | `mcp:car-sharing:read`  | List your current and upcoming reservations as a borrower      |
-| `list_my_cars`                       | `mcp:car-sharing:read`  | List cars you own                                              |
-| `list_incoming_reservation_requests` | `mcp:car-sharing:read`  | List pending requests for your own cars                        |
-| `request_car_reservation`            | `mcp:car-sharing:write` | Request a car for a time period with a message for its owner   |
-| `cancel_car_reservation`             | `mcp:car-sharing:write` | Cancel an eligible upcoming reservation with a reason          |
-| `approve_reservation_request`        | `mcp:car-sharing:write` | Approve a pending request for a car you own                    |
-| `decline_reservation_request`        | `mcp:car-sharing:write` | Decline a pending request for a car you own, with a reason     |
+| Tool                         | OAuth scope             | Description                                                             |
+| ---------------------------- | ----------------------- | ----------------------------------------------------------------------- |
+| `search_available_cars`      | `mcp:car-sharing:read`  | Find available cars for a time period                                   |
+| `list_car_sharing`           | `mcp:car-sharing:read`  | Get upcoming reservations, owned cars or incoming requests using `view` |
+| `request_car_reservation`    | `mcp:car-sharing:write` | Request a car with a message for its owner                              |
+| `cancel_car_reservation`     | `mcp:car-sharing:write` | Cancel an eligible upcoming reservation with a reason                   |
+| `review_reservation_request` | `mcp:car-sharing:write` | Approve or decline a request for a car you own using `decision`         |
 
-### Test with ChatGPT
+### Test car sharing
 
-1. On a test deployment over HTTPS, enable MCP and set `BETTER_AUTH_URL` to the deployment’s public origin. Verify that OAuth discovery and the
-   `/mcp` endpoint are reachable. A local alternative is the [Secure MCP Tunnel](https://developers.openai.com/plugins/deploy/connect-chatgpt).
-2. In [ChatGPT Plugins](https://developers.openai.com/plugins/deploy/connect-chatgpt), add a custom MCP server using the deployment’s `/mcp` URL
-   and OAuth. Reconnect if the OAuth client was registered before the car-sharing scopes were added.
+1. On a test deployment over HTTPS, enable MCP and the `car-sharing` flag. Set `BETTER_AUTH_URL` to the deployment’s public origin and verify
+   that OAuth discovery and the `/mcp` endpoint are reachable.
+2. Connect an MCP client using the deployment’s `/mcp` URL and OAuth. Reconnect if the OAuth client was registered before the car-sharing scopes
+   were added. Use a client with MCP Apps support to test the cards.
 3. Use a test borrower account linked to Degapp. Ask for available cars for a specific future period, choose a result, and check the car, period
    and message in the write confirmation. Verify that the reservation is pending or confirmed in **My reservations**.
 4. Open a separate conversation connected as the test owner. List the incoming requests, then approve the selected request. Verify the confirmed
@@ -99,7 +96,7 @@ Optional prompt argument `situation`: `existing` or `purchase` to skip the initi
 
 When `MCP_ENABLED=true`, Better Auth loads the [OAuth 2.1 Provider](https://better-auth.com/docs/plugins/oauth-provider) plugin with:
 
-- Dynamic public client registration (for Claude-class clients)
+- Dynamic public client registration
 - PKCE (S256)
 - Scopes: `openid`, `profile`, `email`, `offline_access`, `mcp:user`, `mcp:admin`, `mcp:car-sharing:read`, `mcp:car-sharing:write`
 - Consent UI at `/app/auth/consent`
@@ -112,10 +109,10 @@ Discovery:
 
 Protected resource metadata lists the Better Auth issuer (`{BETTER_AUTH_URL}/api/auth`) in `authorization_servers`.
 
-## Claude Desktop setup
+## Connect an MCP client
 
-1. Add remote MCP server URL .../mcp.
-2. Complete browser OAuth (sign-up via social OAuth is smoothest).
+1. Add the remote MCP server URL ending in `/mcp`.
+2. Sign in with OAuth in the browser.
 3. Email/password sign-up may complete OAuth, but tools return an error until the email is verified.
 
 ## Authorization rules

@@ -92,23 +92,23 @@ it.each([
   {
     view: 'incoming',
     button: 'Goedkeuren',
-    name: 'approve_reservation_request',
+    name: 'review_reservation_request',
     message: '',
-    args: { reservationPcId: 21, remarks: '' },
+    args: { reservationPcId: 21, decision: 'accepted', remarks: '' },
     status: 'accepted',
     feedback: 'Aanvraag goedgekeurd.',
   },
   {
     view: 'incoming',
     button: 'Weigeren',
-    name: 'decline_reservation_request',
+    name: 'review_reservation_request',
     reason: 'OWNER_REFUSED_OTHER',
     message: 'Auto niet beschikbaar',
-    args: { reservationPcId: 21, reason: 'OWNER_REFUSED_OTHER', remarks: 'Auto niet beschikbaar' },
+    args: { reservationPcId: 21, decision: 'declined', reason: 'OWNER_REFUSED_OTHER', remarks: 'Auto niet beschikbaar' },
     status: 'declined',
     feedback: 'Aanvraag geweigerd.',
   },
-] as const)('calls $name only after confirming the shown card', async (scenario) => {
+] as const)('submits $button only after confirming the shown card', async (scenario) => {
   const ui = await mountCards(scenario.view);
   ui.document.querySelector<HTMLButtonElement>(`[aria-label="${scenario.button} — Demo-auto"]`)!.click();
   expect(ui.writes()).toHaveLength(0);

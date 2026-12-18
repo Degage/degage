@@ -6,19 +6,19 @@ import en from '../../../messages/en.json';
 import fr from '../../../messages/fr.json';
 import nl from '../../../messages/nl.json';
 
-export const carSharingCardsUri = 'ui://degage/car-sharing-cards-v3.html';
+export const carSharingCardsUri = 'ui://degage/car-sharing-cards-v4.html';
 
 const mimeType = 'text/html;profile=mcp-app';
 const fonts = [
   {
     family: 'Bricolage Grotesque',
     weight: '600 700',
-    base64: readFileSync(join(process.cwd(), 'app/mcp/ui/fonts/bricolage-grotesque-latin.woff2'), 'base64'),
+    base64: readFileSync(join(process.cwd(), 'app/fonts/bricolage-grotesque.woff2'), 'base64'),
   },
   {
     family: 'Nunito Sans',
     weight: '400 700',
-    base64: readFileSync(join(process.cwd(), 'app/mcp/ui/fonts/nunito-sans-latin.woff2'), 'base64'),
+    base64: readFileSync(join(process.cwd(), 'app/fonts/nunito-sans.woff2'), 'base64'),
   },
 ];
 const messages = Object.fromEntries(
@@ -214,23 +214,23 @@ const html = (brandCss: string) => `<!doctype html>
       if (data.view === 'incoming' && row.status === 'requested' && row.reservationPcId) {
         return [
           {
-            name: 'approve_reservation_request',
+            name: 'review_reservation_request',
             label: decision.accept,
             confirm: decision.confirmAccept,
             messageLabel: decision.optionalMessage,
             range: row,
-            args: reservationArgs,
+            args: { ...reservationArgs, decision: 'accepted' },
             successes: { accepted: decision.accepted },
             unavailable: decision.unavailable,
           },
           {
-            name: 'decline_reservation_request',
+            name: 'review_reservation_request',
             label: decision.decline,
             confirm: decision.confirmDecline,
             messageLabel: decision.optionalMessage,
             reason: { label: decision.reason, values: declineReasons, labels: decision.reasons, other: 'OWNER_REFUSED_OTHER' },
             range: row,
-            args: reservationArgs,
+            args: { ...reservationArgs, decision: 'declined' },
             successes: { declined: decision.declined },
             unavailable: decision.unavailable,
             destructive: true,

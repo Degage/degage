@@ -195,26 +195,31 @@ it('takes a ride from search to request, owner approval and borrower cancellatio
     alreadyExists: true,
   });
 
-  expect((await client.call('owner', 'list_my_cars')).structuredContent).toEqual({ view: 'owned', cars: [{ pcId: 3, name: 'Demo-auto' }] });
-  expect((await client.call('owner', 'list_my_reservations')).structuredContent).toMatchObject({ reservations: [] });
-  expect((await client.call('borrower', 'list_incoming_reservation_requests')).structuredContent).toMatchObject({ reservations: [] });
-  expect((await client.call('owner', 'list_incoming_reservation_requests')).structuredContent).toMatchObject({
+  expect((await client.call('owner', 'list_car_sharing', { view: 'owned' })).structuredContent).toEqual({
+    view: 'owned',
+    cars: [{ pcId: 3, name: 'Demo-auto' }],
+  });
+  expect((await client.call('owner', 'list_car_sharing', { view: 'upcoming' })).structuredContent).toMatchObject({ reservations: [] });
+  expect((await client.call('borrower', 'list_car_sharing', { view: 'incoming' })).structuredContent).toMatchObject({ reservations: [] });
+  expect((await client.call('owner', 'list_car_sharing', { view: 'incoming' })).structuredContent).toMatchObject({
     reservations: [{ reservationPcId: 21, ...period, borrowerName: 'Voorbeeldontlener' }],
   });
-  expect((await client.call('borrower', 'approve_reservation_request', { reservationPcId: 21 })).structuredContent).toMatchObject({
+  expect(
+    (await client.call('borrower', 'review_reservation_request', { reservationPcId: 21, decision: 'accepted' })).structuredContent,
+  ).toMatchObject({
     code: 'unavailable',
   });
   const cancellation = { reservationPcId: 21, reason: cancelReason, remarks: '' };
   expect((await client.call('owner', 'cancel_car_reservation', cancellation)).structuredContent).toMatchObject({ code: 'unavailable' });
 
-  expect((await client.call('owner', 'approve_reservation_request', { reservationPcId: 21 })).structuredContent).toEqual({
+  expect((await client.call('owner', 'review_reservation_request', { reservationPcId: 21, decision: 'accepted' })).structuredContent).toEqual({
     status: 'accepted',
   });
-  const reservations = await client.call('borrower', 'list_my_reservations');
+  const reservations = await client.call('borrower', 'list_car_sharing', { view: 'upcoming' });
   expect(reservations.structuredContent).toMatchObject({ reservations: [{ reservationPcId: 21, status: 'confirmed', canCancel: true }] });
   expect(JSON.stringify(reservations)).not.toMatch(/Private pickup note|0123456789/);
   expect((await client.call('borrower', 'cancel_car_reservation', cancellation)).structuredContent).toEqual({ status: 'cancelled' });
-  expect((await client.call('borrower', 'list_my_reservations')).structuredContent).toMatchObject({ reservations: [] });
+  expect((await client.call('borrower', 'list_car_sharing', { view: 'upcoming' })).structuredContent).toMatchObject({ reservations: [] });
 
   expect(captureEvent).toHaveBeenCalledWith(
     'car_sharing_reservation',
@@ -232,7 +237,7 @@ it('declines by the owner and blocks writes without write consent', async () => 
   expect(guest.status).toBe(401);
   expect(guest.headers.get('www-authenticate')).toContain('oauth-protected-resource/mcp');
   const readOnlyTools = await client.list('read-only');
-  expect(readOnlyTools).toHaveLength(4);
+  expect(readOnlyTools.map(({ name }) => name).sort()).toEqual(['list_car_sharing', 'search_available_cars']);
   expect(readOnlyTools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
   const cards = carSharingCardsUri;
   expect(readOnlyTools.every((tool) => (tool._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri === cards)).toBe(true);
@@ -241,7 +246,7 @@ it('declines by the owner and blocks writes without write consent', async () => 
     { uri: cards, mimeType: 'text/html;profile=mcp-app', text: expect.any(String), _meta: expect.any(Object) },
   ]);
   expect((await client.rpc('legacy', 'resources/read', { uri: cards })).error).toBeDefined();
-  const writeTool = (await client.list('owner')).find((tool) => tool.name === 'approve_reservation_request');
+  const writeTool = (await client.list('owner')).find((tool) => tool.name === 'review_reservation_request');
   expect(writeTool?._meta?.ui).toBeUndefined();
   expect((await client.list('legacy')).some((tool) => tool.name === 'search_available_cars')).toBe(false);
 
@@ -252,14 +257,19 @@ it('declines by the owner and blocks writes without write consent', async () => 
   expect(forbidden.error).toBeDefined();
   expect(postPlayUrlEncodedForm).not.toHaveBeenCalled();
   await client.call('borrower', 'request_car_reservation', request);
-  const missingExplanation = await client.call('owner', 'decline_reservation_request', { reservationPcId: 21, reason: 'OWNER_REFUSED_OTHER' });
+  const missingExplanation = await client.call('owner', 'review_reservation_request', {
+    reservationPcId: 21,
+    decision: 'declined',
+    reason: 'OWNER_REFUSED_OTHER',
+  });
   expect(missingExplanation.structuredContent).toMatchObject({ code: 'validation_error' });
-  expect((await client.call('owner', 'decline_reservation_request', { reservationPcId: 21, reason: declineReason })).structuredContent).toEqual(
-    {
-      status: 'declined',
-    },
-  );
-  expect((await client.call('owner', 'list_incoming_reservation_requests')).structuredContent).toMatchObject({ reservations: [] });
+  expect(
+    (await client.call('owner', 'review_reservation_request', { reservationPcId: 21, decision: 'declined', reason: declineReason }))
+      .structuredContent,
+  ).toEqual({
+    status: 'declined',
+  });
+  expect((await client.call('owner', 'list_car_sharing', { view: 'incoming' })).structuredContent).toMatchObject({ reservations: [] });
   expect(postPlayUrlEncodedForm).toHaveBeenCalledTimes(2);
 });
 

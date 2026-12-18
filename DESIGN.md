@@ -70,7 +70,8 @@ No gradients, glows or icon-in-tinted-square wells.
 
 ## Typography
 
-Both fonts load through `next/font/google` in `app/layout.tsx` and are exposed as `--font-display` and `--font-sans` in Tailwind.
+Both fonts are shared assets in `app/fonts/`. The webapp loads them through `next/font/local` and exposes them as `--font-display` and
+`--font-sans` in Tailwind. MCP cards use the same files.
 
 | Role    | Font                          | Use                                                       |
 | ------- | ----------------------------- | --------------------------------------------------------- |

@@ -13,11 +13,9 @@ import {
   upcomingReservations,
 } from '@/actions/car/reservations';
 import { searchAvailableCars } from '@/actions/car/search';
-import { isFeatureFlagEnabled } from '@/actions/feature-flag/read';
 import { DEGAPP_CONNECT_PATH } from '@/app/degapp-connect/paths';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { carSearchPeriodSchema } from '@/domain/car-search.model';
-import { CAR_SHARING_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { PlayConnectorActionError } from '@/domain/play-connector.errors';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 import {
@@ -29,19 +27,23 @@ import {
 } from '@/domain/ride.model';
 import { captureEvent } from '@/integrations/posthog';
 import { logger } from '@/lib/logger';
-import { canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
-import { betterAuthBaseUrl, carSharingReadScope, carSharingWriteScope } from '@/mcp/config';
-import { getMcpAuthContext } from '@/mcp/request-context';
+import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
+import { betterAuthBaseUrl } from '@/mcp/config';
 import { carSharingCardsUri, registerCarSharingCards } from '@/mcp/ui/car-sharing-cards';
 import { parsePlayLocalDateTime } from '@/play-connector/play-local-time';
 
 const zone = tz(PLAY_TIME_ZONE);
 const localTime = (date: Date) => format(date, "yyyy-MM-dd'T'HH:mm", { in: zone });
-const pageSchema = z.strictObject({ page: z.number().int().positive().default(1) });
-const ownerDecisionFields = {
+const carSharingListSchema = z.strictObject({
+  view: z.enum(['upcoming', 'owned', 'incoming']),
+  page: z.number().int().positive().default(1),
+});
+const ownerDecisionInputSchema = z.strictObject({
   reservationPcId: reservationCancellationSchema.shape.reservationPcId,
+  decision: z.enum(['accepted', 'declined']),
+  reason: z.enum(reservationDeclineReasons).optional(),
   remarks: z.string().trim().default(''),
-};
+});
 
 const result = (data: Record<string, unknown>, isError = false): CallToolResult => ({
   content: [{ type: 'text', text: JSON.stringify(data) }],
@@ -72,19 +74,9 @@ function rideSummary(ride: Pick<UpcomingRide, 'reservationPcId' | 'carName' | 'c
   return { reservationPcId, carName, carPcId, from: localTime(startsAt), until: localTime(endsAt), status };
 }
 
-export async function registerCarSharingTools(server: McpServer) {
-  const context = getMcpAuthContext();
-  if (!context) return;
-  const canRead = canUseMcpTools(context, carSharingReadScope).ok;
-  const canWrite = canUseMcpTools(context, carSharingWriteScope).ok;
-  if (!canRead && !canWrite) return;
-
-  const enabled = await isFeatureFlagEnabled(CAR_SHARING_FEATURE_FLAG).catch(() => {
-    logger.error('[mcp] car-sharing feature flag lookup failed');
-    return false;
-  });
-  if (!enabled) return;
-  if (canRead) registerCarSharingCards(server);
+export function registerCarSharingTools(server: McpServer, getContext: () => McpAuthContext | null, scopes: { read?: string; write?: string }) {
+  const canWrite = Boolean(scopes.write);
+  if (scopes.read) registerCarSharingCards(server);
 
   function register<Input>(
     name: string,
@@ -94,8 +86,8 @@ export async function registerCarSharingTools(server: McpServer) {
     options: { readOnly: boolean; destructive?: boolean },
     run: (userId: string, input: Input, signal: AbortSignal) => Promise<CallToolResult>,
   ) {
-    const requiredScope = options.readOnly ? carSharingReadScope : carSharingWriteScope;
-    if (!(options.readOnly ? canRead : canWrite)) return;
+    const requiredScope = options.readOnly ? scopes.read : scopes.write;
+    if (!requiredScope) return;
 
     server.registerTool(
       name,
@@ -113,11 +105,11 @@ export async function registerCarSharingTools(server: McpServer) {
         },
         _meta: {
           securitySchemes: [{ type: 'oauth2', scopes: [requiredScope] }],
-          ...(options.readOnly && { ui: { resourceUri: carSharingCardsUri }, 'openai/outputTemplate': carSharingCardsUri }),
+          ...(options.readOnly && { ui: { resourceUri: carSharingCardsUri } }),
         },
       },
       async (input, extra) => {
-        const ctx = getMcpAuthContext();
+        const ctx = getContext();
         if (!ctx) return toolError('unauthorized', 'Sign in to Degage to continue.');
         const gate = canUseMcpTools(ctx, requiredScope);
         if (!gate.ok) return toolError(gate.reason, mcpToolGateErrorMessage(gate.reason));
@@ -179,48 +171,28 @@ export async function registerCarSharingTools(server: McpServer) {
   );
 
   register(
-    'list_my_reservations',
-    'List my reservations',
-    'List your current and upcoming reservations as a borrower. ' +
-      'Use the returned reservation ID to identify a specific ride before cancellation.',
-    pageSchema,
+    'list_car_sharing',
+    'List cars or reservations',
+    'Use view upcoming for your current and upcoming reservations as a borrower, owned for your cars, ' +
+      'or incoming for pending requests on your cars. ' +
+      'Pass a page number for reservations if more are available. Use a returned reservation ID to act on a specific ride.',
+    carSharingListSchema,
     { readOnly: true },
-    async (userId, { page }) => {
-      const { reservations, hasMore } = await upcomingReservations(userId, false, page);
-      return result({
-        view: 'upcoming',
-        canWrite,
-        reservations: reservations.map((ride) => ({ ...rideSummary(ride), canCancel: ride.canCancel ?? null })),
-        page,
-        hasMore,
-        timeZone: PLAY_TIME_ZONE,
-      });
-    },
-  );
+    async (userId, { view, page }, signal) => {
+      if (view === 'owned') {
+        return result({ view, cars: (await readOwnedCars(userId)).map(({ pcId, name }) => ({ pcId, name })) });
+      }
 
-  register(
-    'list_my_cars',
-    'List my cars',
-    'List cars owned by the linked Degapp account.',
-    z.strictObject({}),
-    { readOnly: true },
-    async (userId) => result({ view: 'owned', cars: (await readOwnedCars(userId)).map(({ pcId, name }) => ({ pcId, name })) }),
-  );
-
-  register(
-    'list_incoming_reservation_requests',
-    'List incoming reservation requests',
-    'List pending reservation requests for your own cars. Use the returned reservation ID to approve or decline a specific request.',
-    pageSchema,
-    { readOnly: true },
-    async (userId, { page }, signal) => {
-      const { reservations, hasMore } = await incomingReservations(userId, page, signal);
+      const list = view === 'incoming' ? await incomingReservations(userId, page, signal) : await upcomingReservations(userId, false, page);
       return result({
-        view: 'incoming',
+        view,
         canWrite,
-        reservations: reservations.map((ride) => ({ ...rideSummary(ride), borrowerName: ride.borrowerName })),
+        reservations: list.reservations.map((ride) => ({
+          ...rideSummary(ride),
+          ...('borrowerName' in ride ? { borrowerName: ride.borrowerName } : { canCancel: ride.canCancel ?? null }),
+        })),
         page,
-        hasMore,
+        hasMore: list.hasMore,
         timeZone: PLAY_TIME_ZONE,
       });
     },
@@ -251,7 +223,8 @@ export async function registerCarSharingTools(server: McpServer) {
   register(
     'cancel_car_reservation',
     'Cancel my car reservation',
-    'Cancel an upcoming reservation from list_my_reservations. Confirm the car, period, and cancellation reason with the borrower. ' +
+    'Cancel an upcoming reservation from list_car_sharing with view upcoming. ' +
+      'Confirm the car, period, and cancellation reason with the borrower. ' +
       'Use empty remarks if the borrower has nothing to add. OTHER requires their explanation.',
     reservationCancellationSchema,
     { readOnly: false, destructive: true },
@@ -269,25 +242,18 @@ export async function registerCarSharingTools(server: McpServer) {
   );
 
   register(
-    'approve_reservation_request',
-    'Approve an incoming reservation request',
-    'Approve a pending request from list_incoming_reservation_requests. ' +
-      'Confirm the car, period, borrower, and any message with the owner before submitting.',
-    z.strictObject(ownerDecisionFields),
-    { readOnly: false },
-    async (userId, input) => mutationResult(await decideReservation(userId, { ...input, decision: 'accepted' })),
-  );
-
-  register(
-    'decline_reservation_request',
-    'Decline an incoming reservation request',
-    'Decline a pending request from list_incoming_reservation_requests. Confirm the car, period, borrower, and reason with the owner. ' +
-      'OWNER_REFUSED_OTHER requires their explanation in remarks.',
-    z.strictObject({ ...ownerDecisionFields, reason: z.enum(reservationDeclineReasons) }),
+    'review_reservation_request',
+    'Approve or decline an incoming reservation request',
+    'Set decision to accepted or declined for a pending request from list_car_sharing with view incoming. ' +
+      'Confirm the car, period, borrower, decision, and any reason or message with the owner before submitting. ' +
+      'Declining requires a reason. OWNER_REFUSED_OTHER requires an explanation in remarks.',
+    ownerDecisionInputSchema,
     { readOnly: false, destructive: true },
     async (userId, input) => {
-      const decision = reservationDecisionSchema.safeParse({ ...input, decision: 'declined' });
-      if (!decision.success) return toolError('validation_error', 'Enter an explanation when declining for OWNER_REFUSED_OTHER.');
+      const decision = reservationDecisionSchema.safeParse(input);
+      if (!decision.success) {
+        return toolError('validation_error', 'Supply a reason only when declining. OWNER_REFUSED_OTHER also requires an explanation.');
+      }
       return mutationResult(await decideReservation(userId, decision.data));
     },
   );
