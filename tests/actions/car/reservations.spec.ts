@@ -16,6 +16,7 @@ it('finds the earliest current or upcoming trip across both statuses and reads l
   vi.mocked(getPlaySessionCookie).mockResolvedValue({ cookieHeader: 'member-session' });
   vi.mocked(fetchPlay).mockImplementation(async (path, cookie) => {
     expect(cookie).toBe('member-session');
+    if (path === '/profile') return { html: '<a href="/profile/edit?userId=42">Edit profile</a>', status: 200 };
     if (path.startsWith('/trip?')) {
       const note = path === '/trip?id=12' ? 'Pickup for this trip' : '';
       return { html: `<dl><dt>Auto</dt><dd><a href="/cars/view?id=3">Milo</a></dd><dt>Opmerkingen</dt><dd>${note}</dd></dl>`, status: 200 };
@@ -32,7 +33,8 @@ it('finds the earliest current or upcoming trip across both statuses and reads l
     const id = pending ? '1' : String(10 + page);
     const html = `<table id="dataTables-trips"><tbody><tr>
       <td><a href="/cars/view?id=3">Milo</a></td><td>do ${day} mrt 2026 12:00</td><td>do ${day} mrt 2026 18:00</td>
-      <td><a href="/trip?id=${id}">Trip</a></td></tr></tbody></table><p id="pagination" name="${pending ? '1,1' : '101,3'}"></p>`;
+      <td><a href="/profile/byid?userId=42">Borrower</a><a href="/trip?id=${id}">Trip</a></td></tr></tbody></table>
+      <p id="pagination" name="${pending ? '1,1' : '101,3'}"></p>`;
     return { html, status: 200 };
   });
   const next = await upcomingReservations('member', true);
@@ -46,6 +48,7 @@ it('finds the earliest current or upcoming trip across both statuses and reads l
 it('includes rides spanning the window and excludes rides touching either boundary', async () => {
   vi.mocked(getPlaySessionCookie).mockResolvedValue({ cookieHeader: 'member-session' });
   vi.mocked(fetchPlay).mockImplementation(async (path) => {
+    if (path === '/profile') return { html: '<a href="/profile/edit?userId=42">Edit profile</a>', status: 200 };
     const pending = new URL(path, 'https://example.test').searchParams.get('filter') === 'status=REQUEST';
     const rows = [
       ['01', '02'],
@@ -56,11 +59,11 @@ it('includes rides spanning the window and excludes rides touching either bounda
       ([from, until], i) =>
         `<tr><td><a href="/cars/view?id=3">Milo</a></td>
            <td>di ${from} mrt 2026 12:00</td><td>di ${until} mrt 2026 12:00</td>
-           <td><a href="/trip?id=${(pending ? 10 : 20) + i}">Trip</a></td></tr>`,
+           <td><a href="/profile/byid?userId=42">Borrower</a><a href="/trip?id=${(pending ? 10 : 20) + i}">Trip</a></td></tr>`,
     );
     return { html: `<table id="dataTables-trips"><tbody>${rows.join('')}</tbody></table><p id="pagination" name="101,3"></p>`, status: 200 };
   });
   const rides = await reservationsInWindow('member', new Date('2026-03-02T11:00:00Z'), new Date('2026-03-04T11:00:00Z'));
   expect(rides.map((ride) => ride.reservationPcId).sort()).toEqual([11, 12, 21, 22]);
-  expect(fetchPlay).toHaveBeenCalledTimes(2);
+  expect(fetchPlay).toHaveBeenCalledTimes(3);
 });

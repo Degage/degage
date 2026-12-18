@@ -6,8 +6,8 @@ roles:
 
 # MCP endpoints
 
-Optional [Model Context Protocol](https://modelcontextprotocol.io/) server exposes documentation tools to external AI clients (e.g. Claude
-Desktop). The feature is **disabled by default**.
+The optional [Model Context Protocol](https://modelcontextprotocol.io/) server exposes documentation, simulation and car-sharing tools to
+external clients such as ChatGPT and Claude Desktop. The server is **disabled by default**.
 
 ## Enable
 
@@ -41,6 +41,49 @@ URL: `/mcp`
 
 MCP is a peer interface to REST (`/api/*`), not nested under it.
 
+### Car-sharing tools
+
+These tools use the Degapp account linked to the signed-in Degage account. Search uses the location configured in Degapp. Enter dates and times
+as `YYYY-MM-DDTHH:mm` in Europe/Brussels. The app remains the place to see pickup notes and owner contact details.
+
+The four read tools attach an MCP Apps view for inline car and reservation cards in English, Dutch, or French. If the client supports calls from
+MCP Apps and the connection has the write scope, cards can request, cancel, approve or decline a reservation. The card shows the car and period
+before confirmation and asks for a reason where required. It displays the outcome and asks the user to check Degage before trying again if the
+outcome could not be verified. Clients without MCP Apps support retain the conversational tools. Refresh the connector to pick up the updated
+card resource and test it in a new chat.
+
+The cards share the webapp’s brand stylesheet. The resource bundles the Latin subsets of Dégage’s two fonts for use inside the chat iframe.
+
+| Tool                                 | OAuth scope             | Description                                                    |
+| ------------------------------------ | ----------------------- | -------------------------------------------------------------- |
+| `search_available_cars`              | `mcp:car-sharing:read`  | Find available cars and return a search ID to use when booking |
+| `list_my_reservations`               | `mcp:car-sharing:read`  | List your current and upcoming reservations as a borrower      |
+| `list_my_cars`                       | `mcp:car-sharing:read`  | List cars you own                                              |
+| `list_incoming_reservation_requests` | `mcp:car-sharing:read`  | List pending requests for your own cars                        |
+| `request_car_reservation`            | `mcp:car-sharing:write` | Request a car for a time period with a message for its owner   |
+| `cancel_car_reservation`             | `mcp:car-sharing:write` | Cancel an eligible upcoming reservation with a reason          |
+| `approve_reservation_request`        | `mcp:car-sharing:write` | Approve a pending request for a car you own                    |
+| `decline_reservation_request`        | `mcp:car-sharing:write` | Decline a pending request for a car you own, with a reason     |
+
+### Test with ChatGPT
+
+1. On a test deployment over HTTPS, enable MCP and set `BETTER_AUTH_URL` to the deployment’s public origin. Verify that OAuth discovery and the
+   `/mcp` endpoint are reachable. A local alternative is the [Secure MCP Tunnel](https://developers.openai.com/plugins/deploy/connect-chatgpt).
+2. In [ChatGPT Plugins](https://developers.openai.com/plugins/deploy/connect-chatgpt), add a custom MCP server using the deployment’s `/mcp` URL
+   and OAuth. Reconnect if the OAuth client was registered before the car-sharing scopes were added.
+3. Use a test borrower account linked to Degapp. Ask for available cars for a specific future period, choose a result, and check the car, period
+   and message in the write confirmation. Verify that the reservation is pending or confirmed in **My reservations**.
+4. Open a separate conversation connected as the test owner. List the incoming requests, then approve the selected request. Verify the confirmed
+   status as the borrower. Cancel the reservation from that account while early cancellation is available. To test refusal, make a second
+   request and decline it as the owner with a reason.
+
+A request can be pending or immediately confirmed. If Degapp may have made a change but its status could not be verified, check the app before
+retrying. The local protocol test exercises both accounts without talking to Degapp:
+
+```bash
+pnpm exec vitest --no-watch tests/mcp/car-sharing-flow.spec.ts
+```
+
 ## Prompts
 
 | Prompt              | Description                                                                                                                                  |
@@ -55,7 +98,7 @@ When `MCP_ENABLED=true`, Better Auth loads the [OAuth 2.1 Provider](https://bett
 
 - Dynamic public client registration (for Claude-class clients)
 - PKCE (S256)
-- Scopes: `openid`, `profile`, `email`, `offline_access`, `mcp:user`, `mcp:admin`
+- Scopes: `openid`, `profile`, `email`, `offline_access`, `mcp:user`, `mcp:admin`, `mcp:car-sharing:read`, `mcp:car-sharing:write`
 - Consent UI at `/app/auth/consent`
 
 Discovery:
@@ -88,8 +131,10 @@ Protected resource metadata lists the Better Auth issuer (`{BETTER_AUTH_URL}/api
 ## Analytics
 
 When PostHog is configured (`NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` + `NEXT_PUBLIC_POSTHOG_HOST`), the MCP server is wrapped with
-[`@posthog/mcp`](https://posthog.com/docs/mcp-analytics/installation) (`instrument` in `app/mcp/create-route.ts`). Events are attributed to the
-OAuth user (`distinct_id` = user id) and flushed at the end of each request.
+[`@posthog/mcp`](https://posthog.com/docs/mcp-analytics/installation) (`instrument` in `app/mcp/create-route.ts`). Connections with car-sharing
+scopes use explicit car-sharing events for search, booking, and cancellation, tagged with `source: mcp`. A search ID links a booking request to
+the search. These events omit tool messages, notes and results containing personal information. Events are attributed to the OAuth user and
+flushed at the end of each request.
 
 ## Code layout
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { filterGrantableScopes, grantableMcpScopesForPermissions, mcpOidcScopes } from '@/mcp/config';
+import { filterGrantableScopes } from '@/mcp/config';
 
 const parseSignedQuery = (search: string): string | undefined => {
   const params = new URLSearchParams(search);
@@ -40,16 +40,7 @@ export const hasOAuthQueryInUrl = (): boolean => {
 
 export const filterConsentScopes = (scopeParam: string | null, permissions: readonly string[] | null | undefined): string => {
   const requested = scopeParam?.split(/\s+/).filter(Boolean) ?? [];
-  const oidc = [...mcpOidcScopes];
-  const mcpScopes = filterGrantableScopes(requested, permissions);
-  const merged = [...new Set([...oidc, ...mcpScopes.filter((scope) => requested.includes(scope))])];
-  const grantableMcp = grantableMcpScopesForPermissions(permissions);
-  for (const scope of requested) {
-    if (scope.startsWith('mcp:') && grantableMcp.includes(scope) && !merged.includes(scope)) {
-      merged.push(scope);
-    }
-  }
-  return merged.join(' ');
+  return [...new Set(filterGrantableScopes(requested, permissions))].join(' ');
 };
 
 type OAuthRedirectResponse = {
@@ -58,7 +49,7 @@ type OAuthRedirectResponse = {
 };
 
 export const submitOAuthConsent = async (accept: boolean, scope: string): Promise<OAuthRedirectResponse> => {
-  return oauthPost<OAuthRedirectResponse>('/oauth2/consent', { accept, scope });
+  return oauthPost<OAuthRedirectResponse>('/oauth2/consent', accept ? { accept, scope } : { accept });
 };
 
 export const continueOAuthFlow = async (options?: { created?: boolean; selected?: boolean }): Promise<OAuthRedirectResponse> => {

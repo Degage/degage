@@ -33,3 +33,10 @@ sélectionnez celle dont vous voulez consulter le calendrier.
 
 Au-dessus du calendrier, **Demandes reçues** liste les demandes en attente pour toutes vos voitures. Choisissez **Examiner la demande** pour
 accepter ou refuser dans l’application. En cas de refus, indiquez un motif. Vous pouvez aussi envoyer un message à l’emprunteur.
+
+Si votre espace de travail propose la connexion Degage dans ChatGPT, connectez-vous avec un compte Degage associé à Degapp. Vous pouvez
+rechercher les voitures disponibles pour une période, consulter vos réservations, demander une voiture ou annuler une réservation admissible.
+Les propriétaires peuvent aussi consulter, accepter ou refuser les demandes reçues. Vérifiez la voiture, les dates et le message ou le motif
+avant de confirmer une modification.
+
+Si votre client de chat prend en charge les cartes, lancez ces actions depuis la carte. Vérifiez la voiture et les dates avant de confirmer.

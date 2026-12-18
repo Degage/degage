@@ -1,4 +1,4 @@
-import { betterAuthIssuer, mcpAudience } from '@/mcp/config';
+import { betterAuthIssuer, carSharingScopes, mcpAudience, mcpRoleScope } from '@/mcp/config';
 
 const jsonHeaders = {
   'Content-Type': 'application/json',
@@ -12,9 +12,10 @@ const corsHeaders = {
   'Access-Control-Max-Age': '86400',
 } as const;
 
-export const mcpProtectedResourceMetadata = (): { resource: string; authorization_servers: string[] } => ({
+export const mcpProtectedResourceMetadata = () => ({
   resource: mcpAudience(),
   authorization_servers: [betterAuthIssuer()],
+  scopes_supported: [mcpRoleScope('user'), ...carSharingScopes],
 });
 
 export const mcpProtectedResourceGetResponse = (): Response =>

@@ -17,6 +17,7 @@ import { registerSearchTownsTool } from '@/mcp/tools/search-towns';
 import { registerUpdateDocumentationGroupTool } from '@/mcp/tools/update-documentation-group';
 import { registerUpdateDocumentationTool } from '@/mcp/tools/update-documentation';
 import { registerSearchDocumentationTool } from '@/mcp/tools/search-documentation';
+import { registerCarSharingTools } from '@/mcp/tools/car-sharing';
 
 export const registerMcpTools = (server: McpServer): void => {
   const ctx = getMcpAuthContext();
@@ -24,6 +25,8 @@ export const registerMcpTools = (server: McpServer): void => {
 
   const userScope = mcpRoleScope('user');
   const adminScope = mcpRoleScope('admin');
+
+  registerCarSharingTools(server);
 
   if (canUseMcpTools(ctx, userScope).ok) {
     registerSearchDocumentationTool(server, getMcpAuthContext, userScope);

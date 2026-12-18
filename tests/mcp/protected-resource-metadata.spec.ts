@@ -13,6 +13,7 @@ describe('mcpProtectedResourceMetadata', () => {
     expect(mcpProtectedResourceMetadata()).toEqual({
       resource: 'http://localhost:3000/mcp',
       authorization_servers: ['http://localhost:3000/api/auth'],
+      scopes_supported: ['mcp:user', 'mcp:car-sharing:read', 'mcp:car-sharing:write'],
     });
   });
 });

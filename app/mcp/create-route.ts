@@ -3,7 +3,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { instrument } from '@posthog/mcp';
 import { flushPostHogEvents, getPostHogClient, isPostHogEnabled } from '@/integrations/posthog';
 import { verifyMcpAccessToken } from '@/mcp/verify-token';
-import { betterAuthBaseUrl, isMcpEnabled, mcpAudience, mcpResourceMetadataPath, mcpServerName } from '@/mcp/config';
+import { betterAuthBaseUrl, carSharingScopes, isMcpEnabled, mcpAudience, mcpResourceMetadataPath, mcpServerName } from '@/mcp/config';
 import { getMcpAuthContext, mcpContextFromAuthExtra, runWithMcpAuthContext } from '@/mcp/request-context';
 import { registerMcpTools } from '@/mcp/tools/register-tools';
 
@@ -26,7 +26,8 @@ export const createMcpRouteHandlers = (): RouteHandlers => {
 
   const baseHandler = createMcpHandler(
     (server: McpServer) => {
-      if (isPostHogEnabled) {
+      const ctx = getMcpAuthContext();
+      if (isPostHogEnabled && !carSharingScopes.some((scope) => ctx?.scopes.includes(scope))) {
         instrument(server, getPostHogClient(), {
           identify: async () => {
             const ctx = getMcpAuthContext();

@@ -32,3 +32,11 @@ reservaties. Heb je meerdere auto’s, kies dan de auto waarvan je de weekkalend
 
 Boven de kalender staan bij **Inkomende aanvragen** de openstaande aanvragen voor al je auto’s. Kies **Aanvraag bekijken** om de aanvraag goed
 te keuren of te weigeren. Kies bij een weigering een reden. Je kunt ook een bericht aan de ontlener toevoegen.
+
+Als je werkruimte de Degage-koppeling in ChatGPT aanbiedt, meld je dan aan met een Degage-account dat aan Degapp is gekoppeld. Vraag ChatGPT om
+beschikbare auto’s te zoeken voor een periode, je reservaties te bekijken, een auto aan te vragen of een reservatie te annuleren zolang dat kan.
+Als eigenaar kun je ook inkomende aanvragen bekijken, goedkeuren of weigeren. Controleer de auto, de periode en je bericht of reden vóór je een
+wijziging bevestigt.
+
+Als je chat de kaarten ondersteunt, kun je deze acties rechtstreeks op de kaart starten. Controleer de auto en periode in de bevestiging voordat
+je die verstuurt.

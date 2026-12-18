@@ -38,6 +38,13 @@ const playStatuses = {
   detailsRejected: 'DETAILS_REJECTED',
 } as const;
 
+async function fetchBorrowerPcId(cookieHeader: string, signal?: AbortSignal) {
+  const { html } = await fetchPlay('/profile', cookieHeader, { signal });
+  const borrowerPcId = parsePlayProfileUserId(html);
+  if (!borrowerPcId) throw new PlayConnectorError('fetch_failed', 'Unexpected Degapp profile page');
+  return borrowerPcId;
+}
+
 async function fetchReservationPage<Status extends keyof typeof playStatuses>(
   cookieHeader: string,
   status: Status,
@@ -68,13 +75,14 @@ async function fetchReservationPage<Status extends keyof typeof playStatuses>(
 async function reservationRows(
   cookieHeader: string,
   from: Date,
-  { until, nextOnly, signal }: { until?: Date; nextOnly?: boolean; signal?: AbortSignal } = {},
+  { until, nextOnly, signal, borrowerPcId }: { until?: Date; nextOnly?: boolean; signal?: AbortSignal; borrowerPcId?: string } = {},
 ) {
+  const memberPcId = borrowerPcId ?? (await fetchBorrowerPcId(cookieHeader, signal));
   async function byStatus(status: UpcomingRide['status']) {
     const rows: UpcomingRide[] = [];
     let pages = 1;
     for (let page = 1; page <= pages; page++) {
-      const result = await fetchReservationPage(cookieHeader, status, page, { signal });
+      const result = await fetchReservationPage(cookieHeader, status, page, { signal, borrowerPcId: memberPcId });
       rows.push(...result.reservations.filter((row) => row.endsAt > from && (!until || row.startsAt < until)));
       if ((nextOnly && rows.length) || (until && result.reservations.some((ride) => ride.startsAt >= until))) break;
       pages = result.pages;
@@ -94,9 +102,7 @@ export async function reservationsInWindow(userId: string, from: Date, until: Da
 
 export async function reservationsNeedingAttention(userId: string, page: number, signal?: AbortSignal) {
   const { cookieHeader } = await getPlaySessionCookie(userId);
-  const { html } = await fetchPlay('/profile', cookieHeader, { signal });
-  const borrowerPcId = parsePlayProfileUserId(html);
-  if (!borrowerPcId) throw new PlayConnectorError('fetch_failed', 'Unexpected Degapp profile page');
+  const borrowerPcId = await fetchBorrowerPcId(cookieHeader, signal);
   const end = page * pageSize;
   const byStatus = async (status: AttentionRide['status']) => {
     const rows: AttentionRide[] = [];
@@ -206,8 +212,9 @@ export async function requestReservation(userId: string, input: z.output<typeof 
 
   const signal = AbortSignal.timeout(RESERVATION_TIMEOUT_MS);
   const { cookieHeader } = await getPlaySessionCookie(userId);
+  const borrowerPcId = await fetchBorrowerPcId(cookieHeader, signal);
   const findRide = async () =>
-    (await reservationRows(cookieHeader, from, { until, signal })).find(
+    (await reservationRows(cookieHeader, from, { until, signal, borrowerPcId })).find(
       (ride) => ride.carPcId === input.carPcId && ride.startsAt.getTime() === from.getTime() && ride.endsAt.getTime() === until.getTime(),
     );
   const existing = await findRide();
