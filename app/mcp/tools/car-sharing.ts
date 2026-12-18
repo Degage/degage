@@ -13,9 +13,11 @@ import {
   upcomingReservations,
 } from '@/actions/car/reservations';
 import { searchAvailableCars } from '@/actions/car/search';
+import { isFeatureFlagEnabled } from '@/actions/feature-flag/read';
 import { DEGAPP_CONNECT_PATH } from '@/app/degapp-connect/paths';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { carSearchPeriodSchema } from '@/domain/car-search.model';
+import { CAR_SHARING_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { PlayConnectorActionError } from '@/domain/play-connector.errors';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 import {
@@ -70,11 +72,18 @@ function rideSummary(ride: Pick<UpcomingRide, 'reservationPcId' | 'carName' | 'c
   return { reservationPcId, carName, carPcId, from: localTime(startsAt), until: localTime(endsAt), status };
 }
 
-export function registerCarSharingTools(server: McpServer) {
+export async function registerCarSharingTools(server: McpServer) {
   const context = getMcpAuthContext();
   if (!context) return;
   const canRead = canUseMcpTools(context, carSharingReadScope).ok;
   const canWrite = canUseMcpTools(context, carSharingWriteScope).ok;
+  if (!canRead && !canWrite) return;
+
+  const enabled = await isFeatureFlagEnabled(CAR_SHARING_FEATURE_FLAG).catch(() => {
+    logger.error('[mcp] car-sharing feature flag lookup failed');
+    return false;
+  });
+  if (!enabled) return;
   if (canRead) registerCarSharingCards(server);
 
   function register<Input>(

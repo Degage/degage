@@ -3,6 +3,7 @@ import type { CallToolResult, Tool } from '@modelcontextprotocol/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 vi.mock('@/mcp/verify-token', () => ({ verifyMcpAccessToken: vi.fn() }));
+vi.mock('@/actions/feature-flag/read', () => ({ isFeatureFlagEnabled: vi.fn() }));
 vi.mock('@/actions/play-connector/get-session-cookie', () => ({ getPlaySessionCookie: vi.fn() }));
 vi.mock('@/play-connector/client', () => ({ fetchPlay: vi.fn(), postPlayUrlEncodedForm: vi.fn() }));
 vi.mock('@/integrations/posthog', () => ({
@@ -11,10 +12,13 @@ vi.mock('@/integrations/posthog', () => ({
   isPostHogEnabled: false,
 }));
 
+import { isFeatureFlagEnabled } from '@/actions/feature-flag/read';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
+import { CAR_SHARING_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { captureEvent } from '@/integrations/posthog';
 import { carSharingReadScope, carSharingWriteScope } from '@/mcp/config';
 import { createMcpRouteHandlers } from '@/mcp/create-route';
+import { carSharingCardsUri } from '@/mcp/ui/car-sharing-cards';
 import { verifyMcpAccessToken } from '@/mcp/verify-token';
 import { fetchPlay, postPlayUrlEncodedForm } from '@/play-connector/client';
 
@@ -33,6 +37,7 @@ beforeEach(() => {
   vi.mocked(verifyMcpAccessToken).mockImplementation(async (token) => {
     if (!token || !['owner', 'borrower', 'read-only', 'legacy'].includes(token)) return undefined;
     const scopes = token === 'legacy' ? ['mcp:user'] : [carSharingReadScope, ...(token === 'read-only' ? [] : [carSharingWriteScope])];
+    if (token === 'borrower') scopes.push('mcp:user');
     return {
       token,
       clientId: 'test-client',
@@ -42,6 +47,7 @@ beforeEach(() => {
       },
     };
   });
+  vi.mocked(isFeatureFlagEnabled).mockResolvedValue(true);
   vi.mocked(getPlaySessionCookie).mockImplementation(async (userId) => ({ cookieHeader: userId }));
 });
 
@@ -228,7 +234,7 @@ it('declines by the owner and blocks writes without write consent', async () => 
   const readOnlyTools = await client.list('read-only');
   expect(readOnlyTools).toHaveLength(4);
   expect(readOnlyTools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true);
-  const cards = 'ui://degage/car-sharing-cards-v3.html';
+  const cards = carSharingCardsUri;
   expect(readOnlyTools.every((tool) => (tool._meta?.ui as { resourceUri?: string } | undefined)?.resourceUri === cards)).toBe(true);
   const { result: resource } = await client.rpc('read-only', 'resources/read', { uri: cards });
   expect(resource.contents).toEqual([
@@ -255,4 +261,37 @@ it('declines by the owner and blocks writes without write consent', async () => 
   );
   expect((await client.call('owner', 'list_incoming_reservation_requests')).structuredContent).toMatchObject({ reservations: [] });
   expect(postPlayUrlEncodedForm).toHaveBeenCalledTimes(2);
+});
+
+it('blocks cached MCP cards and tool calls when the webapp car-sharing feature flag turns off', async () => {
+  const client = mcpClient();
+  const enabledTools = await client.list('borrower');
+  expect(enabledTools.map(({ name }) => name)).toContain('request_car_reservation');
+  expect(vi.mocked(isFeatureFlagEnabled)).toHaveBeenCalledWith(CAR_SHARING_FEATURE_FLAG);
+
+  vi.mocked(isFeatureFlagEnabled).mockResolvedValue(false);
+  const remainingTools = await client.list('borrower');
+  expect(remainingTools.map(({ name }) => name)).toContain('search_documentation');
+  expect(remainingTools.map(({ name }) => name)).not.toContain('search_available_cars');
+  expect(remainingTools.map(({ name }) => name)).not.toContain('request_car_reservation');
+
+  expect((await client.rpc('borrower', 'resources/read', { uri: carSharingCardsUri })).error).toBeDefined();
+  expect((await client.rpc('borrower', 'tools/call', { name: 'search_available_cars', arguments: period })).error).toBeDefined();
+  const write = await client.rpc('borrower', 'tools/call', {
+    name: 'request_car_reservation',
+    arguments: { ...period, carPcId: 3, message: 'Test trip' },
+  });
+  expect(write.error).toBeDefined();
+  expect(getPlaySessionCookie).not.toHaveBeenCalled();
+
+  vi.mocked(isFeatureFlagEnabled).mockResolvedValue(true);
+  expect((await client.list('borrower')).map(({ name }) => name)).toContain('request_car_reservation');
+});
+
+it('keeps the rest of MCP available when the car-sharing feature flag cannot be read', async () => {
+  vi.mocked(isFeatureFlagEnabled).mockRejectedValue(new Error('Flag lookup failed'));
+  const client = mcpClient();
+  const tools = await client.list('borrower');
+  expect(tools.map(({ name }) => name)).toContain('search_documentation');
+  expect(tools.map(({ name }) => name)).not.toContain('search_available_cars');
 });

@@ -25,7 +25,7 @@ export const createMcpRouteHandlers = (): RouteHandlers => {
   }
 
   const baseHandler = createMcpHandler(
-    (server: McpServer) => {
+    async (server: McpServer) => {
       const ctx = getMcpAuthContext();
       if (isPostHogEnabled && !carSharingScopes.some((scope) => ctx?.scopes.includes(scope))) {
         instrument(server, getPostHogClient(), {
@@ -35,7 +35,7 @@ export const createMcpRouteHandlers = (): RouteHandlers => {
           },
         });
       }
-      registerMcpTools(server);
+      await registerMcpTools(server);
     },
     {
       serverInfo: {

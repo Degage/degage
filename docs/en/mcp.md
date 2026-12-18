@@ -46,6 +46,9 @@ MCP is a peer interface to REST (`/api/*`), not nested under it.
 These tools use the Degapp account linked to the signed-in Degage account. Search uses the location configured in Degapp. Enter dates and times
 as `YYYY-MM-DDTHH:mm` in Europe/Brussels. The app remains the place to see pickup notes and owner contact details.
 
+The `car-sharing` feature flag that controls access to the webapp’s car-sharing pages also controls these MCP tools and cards. MCP checks the
+flag on each request. When the flag is off, car-sharing tools and cards are unavailable, including actions from cards already open in chat.
+
 The four read tools attach an MCP Apps view for inline car and reservation cards in English, Dutch, or French. If the client supports calls from
 MCP Apps and the connection has the write scope, cards can request, cancel, approve or decline a reservation. The card shows the car and period
 before confirmation and asks for a reason where required. It displays the outcome and asks the user to check Degage before trying again if the

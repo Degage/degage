@@ -19,14 +19,12 @@ import { registerUpdateDocumentationTool } from '@/mcp/tools/update-documentatio
 import { registerSearchDocumentationTool } from '@/mcp/tools/search-documentation';
 import { registerCarSharingTools } from '@/mcp/tools/car-sharing';
 
-export const registerMcpTools = (server: McpServer): void => {
+export const registerMcpTools = async (server: McpServer): Promise<void> => {
   const ctx = getMcpAuthContext();
   if (!ctx) return;
 
   const userScope = mcpRoleScope('user');
   const adminScope = mcpRoleScope('admin');
-
-  registerCarSharingTools(server);
 
   if (canUseMcpTools(ctx, userScope).ok) {
     registerSearchDocumentationTool(server, getMcpAuthContext, userScope);
@@ -50,4 +48,6 @@ export const registerMcpTools = (server: McpServer): void => {
   if (canUseMcpTools(ctx, adminScope, Permission.ADMIN).ok) {
     registerSearchChatConversationsTool(server, getMcpAuthContext, adminScope);
   }
+
+  await registerCarSharingTools(server);
 };
