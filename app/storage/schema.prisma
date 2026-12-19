@@ -518,6 +518,7 @@ model User {
   banned        Boolean?           @default(false)
   banReason     String?
   banExpires    DateTime?
+  pcId          Int?               @unique
   sessions      Session[]
   accounts      Account[]
   conversations ChatConversation[]

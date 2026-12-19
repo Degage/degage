@@ -29,6 +29,7 @@ export const dbUserToDomain = (user: DbUserWithRoles): User => {
     banned: user.banned,
     banReason: user.banReason,
     banExpires: user.banExpires,
+    pcId: user.pcId,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
