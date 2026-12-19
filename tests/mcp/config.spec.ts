@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Permission } from '@/domain/permission.model';
+import { filterConsentScopes } from '@/app/components/auth/lib/oauth-flow';
 import {
   betterAuthIssuer,
+  carSharingReadScope,
+  carSharingWriteScope,
   filterGrantableScopes,
   grantableMcpScopesForPermissions,
   isMcpEnabled,
@@ -45,8 +48,19 @@ describe('mcp config', () => {
   });
 
   it('filters grantable scopes by permission', () => {
-    expect(grantableMcpScopesForPermissions([Permission.ADMIN])).toEqual(['mcp:user', 'mcp:admin']);
-    expect(grantableMcpScopesForPermissions([])).toEqual(['mcp:user']);
-    expect(filterGrantableScopes(['openid', 'mcp:user', 'mcp:admin'], [])).toEqual(['openid', 'mcp:user']);
+    expect(grantableMcpScopesForPermissions([Permission.ADMIN])).toEqual(['mcp:user', 'mcp:admin', carSharingReadScope, carSharingWriteScope]);
+    expect(grantableMcpScopesForPermissions([])).toEqual(['mcp:user', carSharingReadScope, carSharingWriteScope]);
+    expect(filterGrantableScopes(['openid', 'mcp:user', 'mcp:admin', carSharingReadScope], [])).toEqual([
+      'openid',
+      'mcp:user',
+      carSharingReadScope,
+    ]);
+  });
+
+  it('only submits scopes actually requested by the OAuth client', () => {
+    expect(filterConsentScopes(`${carSharingReadScope} mcp:admin`, [])).toBe(carSharingReadScope);
+    expect(filterConsentScopes(`openid ${carSharingReadScope} ${carSharingWriteScope}`, [])).toBe(
+      `openid ${carSharingReadScope} ${carSharingWriteScope}`,
+    );
   });
 });

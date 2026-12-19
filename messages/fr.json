@@ -1,4 +1,22 @@
 {
+  "mcpCarSharingCards": {
+    "available": "Voitures disponibles",
+    "owned": "Mes voitures",
+    "upcoming": "Mes réservations",
+    "incoming": "Demandes reçues",
+    "noAvailable": "Aucune voiture n’est disponible pour cette période.",
+    "noOwned": "Aucune voiture n’est liée à ce compte.",
+    "noUpcoming": "Vous n’avez aucune réservation à venir.",
+    "noIncoming": "Aucune demande en attente pour vos voitures.",
+    "loading": "Chargement des résultats…",
+    "failed": "Impossible d’afficher les résultats.",
+    "requiredMessage": "Saisissez un message ou une explication.",
+    "alreadyExists": "Cette réservation existe déjà.",
+    "seats": "{count} places",
+    "requested": "En attente d’approbation",
+    "confirmed": "Confirmée",
+    "more": "D’autres réservations sont disponibles."
+  },
   "language": {
     "label": "Langue",
     "change": "Changer de langue",
@@ -203,6 +221,8 @@
       "client": "Application",
       "scopesTitle": "Autorisations demandées",
       "scopeMcp": "Accès MCP ({role})",
+      "scopeCarSharingRead": "Rechercher des voitures disponibles et consulter vos réservations, vos voitures et les demandes reçues",
+      "scopeCarSharingWrite": "Demander ou annuler vos réservations, et accepter ou refuser les demandes pour vos voitures",
       "accept": "Autoriser",
       "deny": "Refuser",
       "error": "L'autorisation a échoué. Veuillez réessayer."

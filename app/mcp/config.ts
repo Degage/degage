@@ -21,14 +21,17 @@ export const mcpRoleScopes = betterAuthRoleValues.map(mcpRoleScope);
 
 export const mcpOidcScopes = ['openid', 'profile', 'email', 'offline_access'] as const;
 
-export const oauthProviderScopes = [...mcpOidcScopes, ...mcpRoleScopes];
+export const carSharingReadScope = 'mcp:car-sharing:read';
+export const carSharingWriteScope = 'mcp:car-sharing:write';
+export const carSharingScopes = [carSharingReadScope, carSharingWriteScope] as const;
+export const oauthProviderScopes = [...mcpOidcScopes, ...mcpRoleScopes, ...carSharingScopes];
 
 export const grantableMcpScopesForPermissions = (permissions: readonly string[] | null | undefined): string[] => {
   const scopes = [mcpRoleScope('user')];
   if (permissions?.includes(Permission.ADMIN)) {
     scopes.push(mcpRoleScope('admin'));
   }
-  return scopes;
+  return [...scopes, ...carSharingScopes];
 };
 
 export const filterGrantableScopes = (requestedScopes: string[], permissions: readonly string[] | null | undefined): string[] => {

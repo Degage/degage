@@ -22,7 +22,7 @@ The product should feel like neighbours explaining it over coffee, not an insura
 
 ## Tokens
 
-One token set in `app/app/globals.css` (`--ui-*`). The shadcn variables (`--background`, `--primary`, `--border`, `--ring`, `--sidebar-*`, …) and the per-area sets (`--public-*` in `public-theme.module.css`, `--sim-*` in `simulation.module.css`, the FAQ and car-onboarding modules) all point at these tokens. Do not add hex values in components; use a token or a shadcn utility (`bg-card`, `text-muted-foreground`, …).
+The shared `--ui-*` tokens live in `app/app/degage-brand.css`. The webapp imports them through `globals.css`. The shadcn and per-area variables point to those tokens. MCP cards use the same stylesheet inside the chat iframe. Use a token or a shadcn utility such as `bg-card` or `text-muted-foreground` in components.
 
 ### Surfaces and ink
 
@@ -70,7 +70,8 @@ No gradients, glows or icon-in-tinted-square wells.
 
 ## Typography
 
-Both fonts load through `next/font/google` in `app/layout.tsx` and are exposed as `--font-display` and `--font-sans` in Tailwind.
+Both fonts are shared assets in `app/fonts/`. The webapp loads them through `next/font/local` and exposes them as `--font-display` and
+`--font-sans` in Tailwind. MCP cards use the same files.
 
 | Role    | Font                          | Use                                                       |
 | ------- | ----------------------------- | --------------------------------------------------------- |
@@ -119,7 +120,8 @@ Pages read as distinct blocks at a glance. Full-bleed sections alternate between
 
 ## Components
 
-Shared classes in `globals.css`: `.ui-btn` (+ `-primary`, `-secondary`, `-sm`), `.ui-link`, `.ui-ghost`, `.ui-panel`, `.ui-display`, `.ui-avatar`, `.ui-band`, `.ui-section-rule`. The shadcn `Button`, `Badge`, `Input`, `Card`, `Table`, `Tabs` and `Avatar` are styled to match.
+The webapp and MCP cards share `.ui-btn` (with `-primary`, `-secondary` and `-sm`), `.ui-panel` and `.ui-display` through `degage-brand.css`.
+The other webapp classes live in `globals.css`. The shadcn `Button`, `Badge`, `Input`, `Card`, `Table`, `Tabs` and `Avatar` are styled to match.
 
 ### Buttons
 

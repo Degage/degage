@@ -1,7 +1,10 @@
 import type { McpServer } from '@modelcontextprotocol/server';
+import { isFeatureFlagEnabled } from '@/actions/feature-flag/read';
+import { CAR_SHARING_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { Permission } from '@/domain/permission.model';
 import { canUseMcpTools } from '@/mcp/auth-context';
-import { mcpRoleScope } from '@/mcp/config';
+import { logger } from '@/lib/logger';
+import { carSharingReadScope, carSharingWriteScope, mcpRoleScope } from '@/mcp/config';
 import { getMcpAuthContext } from '@/mcp/request-context';
 import { registerCreateSimulationPrompt } from '@/mcp/prompts/create-simulation';
 import { registerCreateDocumentationTool } from '@/mcp/tools/create-documentation';
@@ -17,8 +20,9 @@ import { registerSearchTownsTool } from '@/mcp/tools/search-towns';
 import { registerUpdateDocumentationGroupTool } from '@/mcp/tools/update-documentation-group';
 import { registerUpdateDocumentationTool } from '@/mcp/tools/update-documentation';
 import { registerSearchDocumentationTool } from '@/mcp/tools/search-documentation';
+import { registerCarSharingTools } from '@/mcp/tools/car-sharing';
 
-export const registerMcpTools = (server: McpServer): void => {
+export const registerMcpTools = async (server: McpServer): Promise<void> => {
   const ctx = getMcpAuthContext();
   if (!ctx) return;
 
@@ -47,4 +51,14 @@ export const registerMcpTools = (server: McpServer): void => {
   if (canUseMcpTools(ctx, adminScope, Permission.ADMIN).ok) {
     registerSearchChatConversationsTool(server, getMcpAuthContext, adminScope);
   }
+
+  const read = canUseMcpTools(ctx, carSharingReadScope).ok ? carSharingReadScope : undefined;
+  const write = canUseMcpTools(ctx, carSharingWriteScope).ok ? carSharingWriteScope : undefined;
+  if (!read && !write) return;
+
+  const enabled = await isFeatureFlagEnabled(CAR_SHARING_FEATURE_FLAG).catch(() => {
+    logger.error('[mcp] car-sharing feature flag lookup failed');
+    return false;
+  });
+  if (enabled) registerCarSharingTools(server, getMcpAuthContext, { read, write });
 };

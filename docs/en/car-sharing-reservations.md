@@ -29,3 +29,9 @@ requests and confirmed bookings. If you have several cars, select one to see its
 
 **Incoming requests**, above the calendar, lists pending requests for all your cars. Choose **Review request** to accept or decline in the app.
 When declining, choose a reason. You can also send a message to the borrower.
+
+In a compatible chat with the Dégage connection, sign in with a Dégage account linked to Degapp. Ask to search for cars for a period, view your
+reservations, request a car or cancel an eligible reservation. Owners can also view, approve or decline incoming requests. Review the car, dates
+and any message or reason before confirming a change.
+
+On supported clients, start these actions directly from a card. Check the car and period in the confirmation before submitting.
