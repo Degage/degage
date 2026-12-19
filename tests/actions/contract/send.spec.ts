@@ -63,6 +63,7 @@ describe('sendContract', () => {
       banned: false,
       banReason: null,
       banExpires: null,
+      pcId: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     });
