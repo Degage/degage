@@ -218,6 +218,7 @@ it('takes a ride from search to request, owner approval and borrower cancellatio
   const reservations = await client.call('borrower', 'list_car_sharing', { view: 'upcoming' });
   expect(reservations.structuredContent).toMatchObject({ reservations: [{ reservationPcId: 21, status: 'confirmed', canCancel: true }] });
   expect(JSON.stringify(reservations)).not.toMatch(/Private pickup note|0123456789/);
+  expect(vi.mocked(fetchPlay).mock.calls.some(([path]) => path.startsWith('/cars/view'))).toBe(false);
   expect((await client.call('borrower', 'cancel_car_reservation', cancellation)).structuredContent).toEqual({ status: 'cancelled' });
   expect((await client.call('borrower', 'list_car_sharing', { view: 'upcoming' })).structuredContent).toMatchObject({ reservations: [] });
 

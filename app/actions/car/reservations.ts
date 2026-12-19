@@ -137,7 +137,7 @@ export async function incomingReservations(userId: string, page: number, request
   return { reservations: [...rows.values()].slice(end - pageSize, end), hasMore: rows.size > end };
 }
 
-export async function upcomingReservations(userId: string, nextOnly: boolean, page = 1) {
+export async function upcomingReservations(userId: string, nextOnly: boolean, page = 1, { includeDetails = true } = {}) {
   const { cookieHeader } = await getPlaySessionCookie(userId);
   const rows = await reservationRows(cookieHeader, new Date(), { nextOnly });
   const start = nextOnly ? 0 : (page - 1) * pageSize;
@@ -156,6 +156,8 @@ export async function upcomingReservations(userId: string, nextOnly: boolean, pa
     rows.slice(start, end).map(async (ride) => {
       try {
         const { html } = await fetchPlay(`/trip?id=${ride.reservationPcId}`, cookieHeader);
+        const summary = { ...ride, canCancel: tripOffersCancellation(html, ride.reservationPcId) };
+        if (!includeDetails) return { ...summary, details: null };
         const { carPath, ownerName, ownerPhone, remarks } = parseTripDetails(html);
         const car = carPath && (!ownerName || !ownerPhone) ? await carDetails(carPath) : null;
         const details = {
@@ -164,8 +166,7 @@ export async function upcomingReservations(userId: string, nextOnly: boolean, pa
           remarks,
         };
         return {
-          ...ride,
-          canCancel: tripOffersCancellation(html, ride.reservationPcId),
+          ...summary,
           details: details.ownerName || details.ownerPhone || details.remarks.length ? details : null,
         };
       } catch {

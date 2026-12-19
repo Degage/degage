@@ -1,8 +1,7 @@
 // @vitest-environment node
 import { createRequire } from 'node:module';
 import { afterEach, expect, it, vi } from 'vitest';
-import { McpServer } from '@modelcontextprotocol/server';
-import { carSharingCardsUri, registerCarSharingCards } from '@/mcp/ui/car-sharing-cards';
+import { renderCarSharingCards } from '@/mcp/ui/car-sharing-cards';
 
 const period = { from: '2027-01-05T10:00', until: '2027-01-05T11:00' };
 const car = { pcId: 3, name: 'Demo-auto' };
@@ -29,15 +28,7 @@ afterEach(() => {
 
 async function mountCards(view: keyof typeof results, { canWrite = true, canCall = true } = {}) {
   const mockHost = vi.fn();
-  const server = new McpServer({ name: 'cards-test', version: '1' });
-  const register = vi.spyOn(server, 'registerResource');
-  registerCarSharingCards(server);
-  const [, , , read] = register.mock.calls[0];
-  const resource = await read(new URL(carSharingCardsUri), {} as never, {} as never);
-  const content = Array.isArray(resource.contents) ? resource.contents[0] : undefined;
-  if (typeof content?.text !== 'string') throw new Error('Expected the cards HTML resource');
-
-  const dom = new JSDOM(content.text, {
+  const dom = new JSDOM(renderCarSharingCards(), {
     runScripts: 'dangerously',
     beforeParse(window: Window) {
       Object.defineProperty(window, 'ResizeObserver', {
@@ -114,6 +105,7 @@ it.each([
   expect(ui.writes()).toHaveLength(0);
 
   const form = ui.document.querySelector('form')!;
+  const confirm = form.querySelector<HTMLButtonElement>('button')!;
   expect(form.textContent).toContain('Demo-auto');
   expect(form.textContent).toContain('10:00–11:00');
   if (scenario.view === 'incoming') expect(form.textContent).toContain('Voorbeeldontlener');
@@ -121,12 +113,14 @@ it.each([
     const reason = form.querySelector('select')!;
     reason.value = scenario.reason;
     reason.dispatchEvent(new ui.Event('change'));
-    form.requestSubmit();
+    confirm.click();
     expect(ui.writes()).toHaveLength(0);
   }
-  form.querySelector('textarea')!.value = scenario.message;
-  form.requestSubmit();
-  form.requestSubmit();
+  const message = form.querySelector('textarea')!;
+  message.value = scenario.message;
+  message.dispatchEvent(new ui.Event('input'));
+  confirm.click();
+  confirm.click();
 
   const [write] = ui.writes();
   expect(ui.writes()).toHaveLength(1);
@@ -148,12 +142,13 @@ it('keeps the form visible and prevents another submission after an unverified o
   const ui = await mountCards('incoming');
   ui.document.querySelector<HTMLButtonElement>('[aria-label="Goedkeuren — Demo-auto"]')!.click();
   const form = ui.document.querySelector('form')!;
-  form.requestSubmit();
+  const confirm = form.querySelector<HTMLButtonElement>('button')!;
+  confirm.click();
   const [write] = ui.writes();
   ui.postToCards({ id: write.id, result: { isError: true, structuredContent: { code: 'unverified' } } });
 
   expect(ui.document.querySelector('[role="alert"]')?.textContent).toContain('Controleer je reservatie');
-  expect(form.querySelector<HTMLButtonElement>('[type="submit"]')?.disabled).toBe(true);
-  form.requestSubmit();
+  expect(confirm.disabled).toBe(true);
+  confirm.click();
   expect(ui.writes()).toHaveLength(1);
 });

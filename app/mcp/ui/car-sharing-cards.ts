@@ -6,7 +6,7 @@ import en from '../../../messages/en.json';
 import fr from '../../../messages/fr.json';
 import nl from '../../../messages/nl.json';
 
-export const carSharingCardsUri = 'ui://degage/car-sharing-cards-v4.html';
+export const carSharingCardsUri = 'ui://degage/car-sharing-cards-v5.html';
 
 const mimeType = 'text/html;profile=mcp-app';
 const fonts = [
@@ -163,9 +163,9 @@ const html = (brandCss: string) => `<!doctype html>
         : day(from) + ', ' + time(from) + ' – ' + day(until) + ', ' + time(until);
     }
 
-    function button(label, type = 'button', variant = 'secondary') {
+    function button(label, variant = 'secondary') {
       const control = element('button', label, 'ui-btn ui-btn-sm ui-btn-' + variant);
-      control.type = type;
+      control.type = 'button';
       return control;
     }
 
@@ -288,7 +288,7 @@ const html = (brandCss: string) => `<!doctype html>
       const feedback = element('p', '');
       feedback.setAttribute('role', 'alert');
       feedback.hidden = true;
-      const confirm = button(action.confirm, 'submit', action.destructive ? 'danger' : 'primary');
+      const confirm = button(action.confirm, action.destructive ? 'danger' : 'primary');
       const close = button(booking.close);
       const buttons = element('div', '', 'actions');
       buttons.append(confirm, close);
@@ -312,8 +312,8 @@ const html = (brandCss: string) => `<!doctype html>
         trigger.focus();
       });
 
-      form.addEventListener('submit', event => {
-        event.preventDefault();
+      form.addEventListener('submit', event => event.preventDefault());
+      confirm.addEventListener('click', () => {
         if (waiting || locked) return;
         const remarks = message.value.trim();
         if (message.required && !remarks) {
@@ -413,7 +413,7 @@ const html = (brandCss: string) => `<!doctype html>
           if (options.length) {
             const controls = element('div', '', 'actions');
             for (const action of options) {
-                const trigger = button(action.label, 'button', action.destructive ? 'secondary' : 'primary');
+                const trigger = button(action.label, action.destructive ? 'secondary' : 'primary');
               trigger.setAttribute('aria-label', action.label + ' — ' + (row.carName || row.name));
               trigger.addEventListener('click', () => confirmation(card, controls, trigger, row, action, text));
               controls.append(trigger);
@@ -503,10 +503,13 @@ const html = (brandCss: string) => `<!doctype html>
 </body>
 </html>`;
 
+export function renderCarSharingCards() {
+  return html(readFileSync(join(process.cwd(), 'app/app/degage-brand.css'), 'utf8'));
+}
+
 export function registerCarSharingCards(server: McpServer) {
   const metadata = { mimeType, _meta: { ui: { prefersBorder: false } } };
-  server.registerResource('degage-car-sharing-cards', carSharingCardsUri, metadata, () => {
-    const brandCss = readFileSync(join(process.cwd(), 'app/app/degage-brand.css'), 'utf8');
-    return { contents: [{ uri: carSharingCardsUri, text: html(brandCss), ...metadata }] };
-  });
+  server.registerResource('degage-car-sharing-cards', carSharingCardsUri, metadata, () => ({
+    contents: [{ uri: carSharingCardsUri, text: renderCarSharingCards(), ...metadata }],
+  }));
 }

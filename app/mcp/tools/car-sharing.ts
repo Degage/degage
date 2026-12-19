@@ -32,6 +32,16 @@ import { betterAuthBaseUrl } from '@/mcp/config';
 import { carSharingCardsUri, registerCarSharingCards } from '@/mcp/ui/car-sharing-cards';
 import { parsePlayLocalDateTime } from '@/play-connector/play-local-time';
 
+const toolNames = {
+  search: 'search_available_cars',
+  list: 'list_car_sharing',
+  request: 'request_car_reservation',
+  cancel: 'cancel_car_reservation',
+  review: 'review_reservation_request',
+};
+const carSharingToolNames = new Set<string>(Object.values(toolNames));
+export const isCarSharingTool = (name: unknown): boolean => typeof name === 'string' && carSharingToolNames.has(name);
+
 const zone = tz(PLAY_TIME_ZONE);
 const localTime = (date: Date) => format(date, "yyyy-MM-dd'T'HH:mm", { in: zone });
 const carSharingListSchema = z.strictObject({
@@ -129,7 +139,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
   }
 
   register(
-    'search_available_cars',
+    toolNames.search,
     'Search available cars',
     'Find available cars near the location configured in the linked Degapp account. Use YYYY-MM-DDTHH:mm in Europe/Brussels. ' +
       'Ask for missing dates or times. Distances are approximate. Return the car ID and search ID for a later reservation.',
@@ -171,7 +181,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
   );
 
   register(
-    'list_car_sharing',
+    toolNames.list,
     'List cars or reservations',
     'Use view upcoming for your current and upcoming reservations as a borrower, owned for your cars, ' +
       'or incoming for pending requests on your cars. ' +
@@ -183,7 +193,10 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
         return result({ view, cars: (await readOwnedCars(userId)).map(({ pcId, name }) => ({ pcId, name })) });
       }
 
-      const list = view === 'incoming' ? await incomingReservations(userId, page, signal) : await upcomingReservations(userId, false, page);
+      const list =
+        view === 'incoming'
+          ? await incomingReservations(userId, page, signal)
+          : await upcomingReservations(userId, false, page, { includeDetails: false });
       return result({
         view,
         canWrite,
@@ -199,7 +212,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
   );
 
   register(
-    'request_car_reservation',
+    toolNames.request,
     'Request a car reservation',
     'Submit a real reservation request for a selected car. Use the car ID, dates, and search ID from search_available_cars. ' +
       'Before submitting, show the user the car, period, and message to the owner and get their approval. ' +
@@ -221,7 +234,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
   );
 
   register(
-    'cancel_car_reservation',
+    toolNames.cancel,
     'Cancel my car reservation',
     'Cancel an upcoming reservation from list_car_sharing with view upcoming. ' +
       'Confirm the car, period, and cancellation reason with the borrower. ' +
@@ -242,7 +255,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
   );
 
   register(
-    'review_reservation_request',
+    toolNames.review,
     'Approve or decline an incoming reservation request',
     'Set decision to accepted or declined for a pending request from list_car_sharing with view incoming. ' +
       'Confirm the car, period, borrower, decision, and any reason or message with the owner before submitting. ' +
