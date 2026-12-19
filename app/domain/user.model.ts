@@ -17,6 +17,7 @@ export const userSchema = z
     banned: z.boolean().nullable().default(false),
     banReason: z.string().nullable().default(null),
     banExpires: z.coerce.date().nullable().default(null),
+    pcId: z.number().int().positive().nullable().default(null),
     createdAt: z.coerce.date(),
     updatedAt: z.coerce.date(),
   })

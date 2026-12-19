@@ -14,6 +14,7 @@ export const user = (data: Partial<User> = {}): User => {
     banned: data.banned ?? false,
     banReason: data.banReason ?? null,
     banExpires: data.banExpires ?? null,
+    pcId: data.pcId ?? null,
     createdAt: data.createdAt ?? new Date('2025-01-01T00:00:00Z'),
     updatedAt: data.updatedAt ?? new Date('2025-01-01T00:00:00Z'),
   };
