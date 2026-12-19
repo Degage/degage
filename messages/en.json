@@ -2903,6 +2903,48 @@
     }
   },
   "carSharingPage": {
+    "decision": {
+      "review": "Review request",
+      "title": "Review request for {car}",
+      "decision": "Decision",
+      "accept": "Accept",
+      "decline": "Decline",
+      "reason": "Reason for declining",
+      "optionalMessage": "Message to the borrower (optional)",
+      "confirmAccept": "Confirm acceptance",
+      "confirmDecline": "Confirm decline",
+      "accepted": "Request accepted.",
+      "declined": "Request declined.",
+      "unavailable": "This request is no longer available for review.",
+      "refreshRequests": "Refresh incoming requests",
+      "reasons": {
+        "OWNER_REFUSED_CAR_FAILURE": "The car has a mechanical problem",
+        "OWNER_REFUSED_RESERVATION_TOO_FAR_IN_TIME": "The reservation is too far in advance",
+        "OWNER_REFUSED_RESERVATION_TOO_LONG": "The reservation is too long",
+        "OWNER_REFUSED_CAR_KEY_NOT_DELIVERABLE": "The key cannot be arranged in time",
+        "OWNER_REFUSED_CAR_ALREADY_PROMISED_TO_OTHER": "The car has already been promised to another borrower",
+        "OWNER_REFUSED_CAR_USER_HAS_PROVISIONAL_DRIVING_LICENCE": "The borrower has a provisional driving licence",
+        "OWNER_REFUSED_CAR_OWNER_NEEDS_CAR_UNEXPECTEDLY": "I unexpectedly need the car",
+        "OWNER_REFUSED_OTHER": "Other reason"
+      }
+    },
+    "myCars": {
+      "title": "My cars",
+      "search": "Search",
+      "openInDegapp": "Open calendar in Degapp",
+      "calendar": "Car calendar",
+      "car": "Car",
+      "loading": "Checking your Degapp cars…",
+      "loadError": "We couldn’t load your cars from Degapp.",
+      "empty": "This Degapp account has no cars.",
+      "calendarError": "Calendar unavailable in Degapp.",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "pending": "Incoming request",
+      "confirmed": "Confirmed booking",
+      "ownPending": "My pending reservation",
+      "ownConfirmed": "My confirmed reservation"
+    },
     "booking": {
       "saved": "Reservation saved.",
       "request": "Request reservation",
@@ -2945,6 +2987,8 @@
       "nextPage": "Next",
       "title": "My reservations",
       "attention": "Needs your attention",
+      "incoming": "Incoming requests",
+      "incomingEmpty": "No incoming ride requests.",
       "attentionEmpty": "No rides need your attention.",
       "upcoming": "Upcoming",
       "awaitingDetails": "Awaiting ride details",

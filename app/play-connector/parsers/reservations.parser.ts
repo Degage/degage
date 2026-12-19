@@ -26,7 +26,7 @@ function tripDate(text: string): Date {
 export function parseReservationsPage<Status extends UpcomingRide['status'] | AttentionRide['status']>(
   html: string,
   status: Status,
-  borrowerPcId?: string,
+  { borrowerPcId, reviewableCarIds }: { borrowerPcId?: string; reviewableCarIds?: ReadonlySet<number> } = {},
 ) {
   const $ = load(html);
   const table = $('#dataTables-trips tbody');
@@ -41,7 +41,7 @@ export function parseReservationsPage<Status extends UpcomingRide['status'] | At
       return borrowerLink === `/profile/byid?userId=${borrowerPcId}`;
     })
     .toArray()
-    .map((row) => {
+    .flatMap((row) => {
       const cells = $(row).children('td');
       const href = $(row).find('a[href^="/trip?id="]').first().attr('href');
       const id = /^\/trip\?id=(\d+)$/.exec(href ?? '')?.[1];
@@ -49,17 +49,23 @@ export function parseReservationsPage<Status extends UpcomingRide['status'] | At
       const car = carLink.text().trim();
       const carQuery = carLink.attr('href')?.split('?')[1];
       const carId = new URLSearchParams(carQuery).get('id');
+      const carPcId = carId && /^[1-9]\d*$/.test(carId) ? Number(carId) : null;
+      if (reviewableCarIds && (!carPcId || !reviewableCarIds.has(carPcId) || !id || !$(row).find(`a[href="/reservation/aor?id=${id}"]`).length))
+        return [];
       if (!id || !car) throw invalidPage();
-      return {
-        ...reservationRowSchema.parse({
-          reservationPcId: Number(id),
-          carName: car,
-          carPcId: carId && /^[1-9]\d*$/.test(carId) ? Number(carId) : null,
-          startsAt: tripDate(cells.eq(1).text()),
-          endsAt: tripDate(cells.eq(2).text()),
-        }),
-        status,
-      };
+      return [
+        {
+          ...reservationRowSchema.parse({
+            reservationPcId: Number(id),
+            carName: car,
+            carPcId,
+            startsAt: tripDate(cells.eq(1).text()),
+            endsAt: tripDate(cells.eq(2).text()),
+          }),
+          status,
+          ...(reviewableCarIds && { borrowerName: cells.eq(3).find('a[href^="/profile/byid?"]').first().text().trim() }),
+        },
+      ];
     });
   return { reservations, pages: Number(pagination[2]) };
 }
