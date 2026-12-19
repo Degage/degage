@@ -1,6 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/actions/play-connector/assert-play-user-matches-pc-id', () => ({
+  assertPlayUserMatchesPcId: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock('@/play-connector/login', () => ({
   loginToPlay: vi.fn(),
 }));
@@ -17,7 +21,9 @@ vi.mock('@/storage/user/user.read', () => ({
   dbUserReadIdByEmail: vi.fn().mockResolvedValue(null),
 }));
 
+import { assertPlayUserMatchesPcId } from '@/actions/play-connector/assert-play-user-matches-pc-id';
 import { linkPlayConnector } from '@/actions/play-connector/link';
+import { PlayConnectorActionError } from '@/domain/play-connector.errors';
 import { loginToPlay } from '@/play-connector/login';
 import { PlayConnectorError } from '@/play-connector/errors';
 import { dbPlayConnectorReadByEmail } from '@/storage/play-connector/play-connector.read-by-email';
@@ -64,6 +70,18 @@ describe('linkPlayConnector', () => {
       }),
     );
     expect(status.status).toBe('success');
+  });
+
+  it('refuses a Play account that does not match the user pcId', async () => {
+    vi.mocked(loginToPlay).mockResolvedValueOnce({ cookieHeader: 'PLAY_SESSION=abc', expiresAt: null });
+    vi.mocked(assertPlayUserMatchesPcId).mockRejectedValueOnce(new PlayConnectorActionError('pc_id_mismatch', 'mismatch'));
+
+    await expect(linkPlayConnector('user-1', { email: 'user@example.com', password: 'secret' })).rejects.toMatchObject({
+      code: 'pc_id_mismatch',
+    });
+
+    expect(assertPlayUserMatchesPcId).toHaveBeenCalledWith('user-1', 'PLAY_SESSION=abc');
+    expect(dbPlayConnectorUpsert).not.toHaveBeenCalled();
   });
 
   it('does not store credentials when login fails', async () => {

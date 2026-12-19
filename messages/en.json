@@ -3214,7 +3214,8 @@
     "failingTitle": "Connection failing",
     "failingDescription": "Recent login attempts failed. Wait a moment, then reconnect with your Degapp credentials.",
     "sessionValidUntil": "Session cached until {date}",
-    "emailAlreadyLinked": "This Degapp account is already linked to another account."
+    "emailAlreadyLinked": "This Degapp account is already linked to another account.",
+    "playAccountMismatch": "This Degapp account does not belong to you. Sign in with your own Degapp account."
   },
   "carOnboardingPublic": {
     "eyebrow": "Car onboarding",

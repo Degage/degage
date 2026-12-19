@@ -30,6 +30,7 @@ import { auth } from '@/auth';
 import { disconnectPlayConnector } from '@/actions/play-connector/disconnect';
 import { linkPlayConnector } from '@/actions/play-connector/link';
 import { readPlayConnectorStatus } from '@/actions/play-connector/read-status';
+import { PlayConnectorActionError } from '@/domain/play-connector.errors';
 
 describe('API Route - /api/play-connector', () => {
   afterEach(() => {
@@ -86,6 +87,21 @@ describe('API Route - /api/play-connector', () => {
 
     expect(response.status).toBe(200);
     expect(json.status).toBe('success');
+  });
+
+  it('PUT returns 409 when the Play account does not match the user pcId', async () => {
+    vi.mocked(auth.api.getSession).mockResolvedValueOnce({ user: mockUser } as any);
+    vi.mocked(linkPlayConnector).mockRejectedValueOnce(new PlayConnectorActionError('pc_id_mismatch', 'mismatch'));
+
+    const request = {
+      json: async () => ({ email: 'user@example.com', password: 'secret' }),
+    } as any;
+
+    const response = await PUT(request);
+    const json = await response.json();
+
+    expect(response.status).toBe(409);
+    expect(json.code).toBe('pc_id_mismatch');
   });
 
   it('DELETE disconnects and returns missing status', async () => {

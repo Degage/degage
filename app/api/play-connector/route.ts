@@ -32,7 +32,10 @@ export const PUT = withAuth(async (request: NextRequest, _context, session) => {
     if (error instanceof ZodError) {
       return Response.json({ code: 'validation_error', errors: error.issues }, { status: statusCodes.BAD_REQUEST });
     }
-    if (error instanceof PlayConnectorActionError && error.code === playConnectorActionErrorCodes.playEmailAlreadyLinked) {
+    if (
+      error instanceof PlayConnectorActionError &&
+      (error.code === playConnectorActionErrorCodes.playEmailAlreadyLinked || error.code === playConnectorActionErrorCodes.pcIdMismatch)
+    ) {
       return Response.json({ code: error.code, errors: [{ message: error.message }] }, { status: statusCodes.CONFLICT });
     }
     if (error instanceof PlayConnectorActionError) {
