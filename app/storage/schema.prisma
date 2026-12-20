@@ -377,8 +377,26 @@ model Hub {
   simAcceptedElectricDepreciationCostKm Decimal  @default(0.33)
   simMinDepreciationCostKm              Decimal  @default(0.05)
   towns                                 Town[]
+  districts                             District[]
   createdAt                             DateTime @default(now())
   updatedAt                             DateTime @updatedAt
+}
+
+model District {
+  id          String   @id @default(uuid())
+  pcId        Int?     @unique
+  name        String
+  description String?
+  email       String?
+  hubId       String?
+  hub         Hub?     @relation(fields: [hubId], references: [id], onDelete: SetNull)
+  antennaId   String?
+  antenna     User?    @relation("DistrictAntenna", fields: [antennaId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([hubId])
+  @@index([antennaId])
 }
 
 model Insurer {
@@ -533,6 +551,7 @@ model User {
   contractTypesAsDefaultSignee ContractType[] @relation("ContractTypeDefaultSignee")
   contractTypeViewers ContractTypeViewer[]
   userRoles          UserRole[]
+  districtsAsAntenna District[]   @relation("DistrictAntenna")
 
   @@unique([email])
   @@map("user")
