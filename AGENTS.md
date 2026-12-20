@@ -72,10 +72,10 @@ Follow this order:
    - **Prisma migrations**: Never manually create or edit migration SQL files — Prisma generates them from `schema.prisma`.
      - **Cloud / background agent** (remote container, e.g. Cursor Cloud Agents or Claude Code on the web): After updating `schema.prisma`, you **must** run the migration yourself, commit the generated files, and verify the database is up to date:
        ```bash
-       pnpm db:migrate -- --name {migration_name}
+       pnpm db:migrate --name {migration_name}
        ```
        Use a short, descriptive snake_case name (e.g. `add_car_trim`). If migration fails (missing DB, env, or Docker), fix the environment and retry before finishing the task.
-     - **Local agent** (on a developer's machine, e.g. Cursor desktop or the Claude Code CLI): Only change `schema.prisma`, then prompt the developer to run `pnpm db:migrate -- --name {migration_name}` manually. Do not run migrations in this mode.
+     - **Local agent** (on a developer's machine, e.g. Cursor desktop or the Claude Code CLI): Only change `schema.prisma`, then prompt the developer to run `pnpm db:migrate --name {migration_name}` manually. Do not run migrations in this mode.
 
 3. **Actions** (`app/actions/`)
    - Create `{entity}/` folder with business logic functions
