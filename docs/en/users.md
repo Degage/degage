@@ -22,5 +22,7 @@ they have.
 | Created        | When the account was created.                                                                                                               |
 | Updated        | When the account was last changed.                                                                                                          |
 
+When a user is linked to their account in the old app, the edit page shows a **Degapp** button that opens their profile there.
+
 There is no create or delete action here. People create their own accounts by signing up. At least one person must keep the **Administrator**
 role: you cannot remove that role from the last remaining holder, or ban them. Changing roles requires the admin permission.

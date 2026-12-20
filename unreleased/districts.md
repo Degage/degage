@@ -1,6 +1,7 @@
 ### Admin features
 
 - Added: admins can manage districts (wijken), each with an optional hub and district antenna, and open an imported district in Degapp.
+- Added: a **Degapp** button on the user edit page opens the user's profile in the old app when it is known.
 
 ### Technical
 

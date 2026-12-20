@@ -2213,6 +2213,7 @@
     },
     "users": {
       "title": "Utilisateurs",
+      "openInLegacy": "Degapp",
       "columns": {
         "name": "Nom",
         "email": "E-mail",

@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Save } from 'lucide-react';
+import { ExternalLink, Save } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { User } from '@/domain/user.model';
+import { LegacyEntity, buildLegacyUrl } from '@/domain/legacy-url';
 import { apiPut } from '@/app/lib/api-client';
 import { parseApiErrorMessage } from '@/app/lib/parse-api-error-message';
 import { Button } from '@/app/components/ui/button';
@@ -94,6 +95,14 @@ export default function EditUserPage() {
           <Save className="size-3.5" />
           {isSaving ? tCommon('status.saving') : tCommon('actions.save')}
         </Button>
+        {user?.pcId != null ? (
+          <Button variant="outline" size="sm" asChild>
+            <a href={buildLegacyUrl(LegacyEntity.USER, user.pcId)} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="size-3.5" />
+              {t('openInLegacy')}
+            </a>
+          </Button>
+        ) : null}
       </AdminPageToolbar>
 
       {isLoading ? (

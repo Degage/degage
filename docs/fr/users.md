@@ -22,5 +22,8 @@ modifiables, y compris les rôles de la personne.
 | Créé le               | Date de création du compte.                                                                                                                                 |
 | Modifié le            | Date de la dernière modification du compte.                                                                                                                 |
 
+Quand un utilisateur est lié à son compte dans l'ancienne application, la page de modification affiche un bouton **Degapp** qui y ouvre son
+profil.
+
 Il n'y a pas d'action de création ni de suppression ici. Les personnes créent leur compte en s'inscrivant. Au moins une personne doit conserver
 le rôle **Administrateur** : vous ne pouvez pas retirer ce rôle à son dernier détenteur, ni le bannir. Modifier les rôles exige le droit admin.
