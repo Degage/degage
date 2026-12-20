@@ -1175,6 +1175,83 @@
         "columnName": "Provincie"
       }
     },
+    "districts": {
+      "title": "Wijken",
+      "columns": {
+        "name": "Naam",
+        "hub": "Hub",
+        "antenna": "Wijkantenne",
+        "email": "E-mail",
+        "description": "Beschrijving",
+        "pcId": "Legacy-ID",
+        "created": "Aangemaakt",
+        "updated": "Bijgewerkt"
+      },
+      "searchPlaceholder": "Zoek wijken...",
+      "tryAgain": "Opnieuw proberen",
+      "openInLegacy": "Degapp",
+      "filters": {
+        "hub": "Hub",
+        "hubPlaceholder": "Zoek hubs..."
+      },
+      "actions": {
+        "openMenu": "Menu openen",
+        "edit": "Bewerken",
+        "delete": "Verwijderen"
+      },
+      "form": {
+        "none": "Geen",
+        "placeholders": {
+          "name": "Naam van de wijk",
+          "hub": "Selecteer hub…",
+          "antenna": "Selecteer wijkantenne…",
+          "email": "wijk@voorbeeld.be",
+          "description": "Korte beschrijving van de wijk"
+        },
+        "help": {
+          "name": "Naam die leden zien wanneer ze een wijk kiezen, bv. \"Gent - Binnenstad\".",
+          "hub": "Hub waartoe deze wijk behoort. Optioneel.",
+          "antenna": "Vrijwilliger die het aanspreekpunt is voor deze wijk.",
+          "email": "Contactadres van de wijk. Optioneel.",
+          "description": "Optionele beschrijving van de wijk."
+        },
+        "validation": {
+          "email": "Vul een geldig e-mailadres in."
+        }
+      },
+      "delete": {
+        "title": "Wijk verwijderen",
+        "description": "Weet je zeker dat je \"{name}\" wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.",
+        "confirm": "Verwijderen",
+        "cancel": "Annuleren",
+        "success": "Wijk succesvol verwijderd.",
+        "error": "Verwijderen mislukt.",
+        "conflict": "Deze wijk is gekoppeld aan andere records en kan niet worden verwijderd."
+      },
+      "bulkActions": {
+        "label": "Selectie",
+        "delete": "Selectie verwijderen"
+      },
+      "bulkDelete": {
+        "title": "Wijken verwijderen",
+        "description": "De volgende {count} record(s) worden verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
+        "columnName": "Wijk",
+        "columnStatus": "Status",
+        "confirm": "Alles verwijderen",
+        "cancel": "Annuleren",
+        "close": "Sluiten",
+        "statusPending": "Wordt verwijderd",
+        "statusDeleting": "Verwijderen…",
+        "statusSuccess": "Verwijderd",
+        "statusError": "Mislukt",
+        "statusConflict": "Gekoppeld aan andere records"
+      },
+      "bulkImport": {
+        "title": "Wijken importeren",
+        "description": "De volgende records worden geïmporteerd. Records met een id worden bijgewerkt; records zonder id worden toegevoegd.",
+        "columnName": "Wijk"
+      }
+    },
     "hubs": {
       "title": "Hubs",
       "filters": {

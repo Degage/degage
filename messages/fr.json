@@ -1175,6 +1175,83 @@
         "columnName": "Province"
       }
     },
+    "districts": {
+      "title": "Quartiers",
+      "columns": {
+        "name": "Nom",
+        "hub": "Hub",
+        "antenna": "Antenne de quartier",
+        "email": "E-mail",
+        "description": "Description",
+        "pcId": "ID historique",
+        "created": "Créé le",
+        "updated": "Modifié le"
+      },
+      "searchPlaceholder": "Rechercher des quartiers...",
+      "tryAgain": "Réessayer",
+      "openInLegacy": "Degapp",
+      "filters": {
+        "hub": "Hub",
+        "hubPlaceholder": "Rechercher des hubs..."
+      },
+      "actions": {
+        "openMenu": "Ouvrir le menu",
+        "edit": "Modifier",
+        "delete": "Supprimer"
+      },
+      "form": {
+        "none": "Aucun",
+        "placeholders": {
+          "name": "Nom du quartier",
+          "hub": "Sélectionner un hub…",
+          "antenna": "Sélectionner l'antenne de quartier…",
+          "email": "quartier@exemple.be",
+          "description": "Courte description du quartier"
+        },
+        "help": {
+          "name": "Nom que les membres voient en choisissant un quartier, p. ex. « Gent - Binnenstad ».",
+          "hub": "Hub auquel ce quartier appartient. Facultatif.",
+          "antenna": "Bénévole qui est la personne de contact pour ce quartier.",
+          "email": "Adresse e-mail de contact du quartier. Facultatif.",
+          "description": "Description facultative du quartier."
+        },
+        "validation": {
+          "email": "Saisissez une adresse e-mail valide."
+        }
+      },
+      "delete": {
+        "title": "Supprimer le quartier",
+        "description": "Êtes-vous sûr de vouloir supprimer « {name} » ? Cette action est irréversible.",
+        "confirm": "Supprimer",
+        "cancel": "Annuler",
+        "success": "Quartier supprimé avec succès.",
+        "error": "Échec de la suppression.",
+        "conflict": "Ce quartier est lié à d'autres enregistrements et ne peut pas être supprimé."
+      },
+      "bulkActions": {
+        "label": "Sélection",
+        "delete": "Supprimer la sélection"
+      },
+      "bulkDelete": {
+        "title": "Supprimer des quartiers",
+        "description": "Les {count} enregistrement(s) suivants seront supprimés. Cette action est irréversible.",
+        "columnName": "Quartier",
+        "columnStatus": "Statut",
+        "confirm": "Tout supprimer",
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "statusPending": "En attente",
+        "statusDeleting": "Suppression…",
+        "statusSuccess": "Supprimé",
+        "statusError": "Échoué",
+        "statusConflict": "Lié à d'autres enregistrements"
+      },
+      "bulkImport": {
+        "title": "Importer des quartiers",
+        "description": "Les enregistrements suivants seront importés. Les enregistrements avec un id seront mis à jour ; ceux sans id seront ajoutés.",
+        "columnName": "Quartier"
+      }
+    },
     "hubs": {
       "title": "Hubs",
       "filters": {
