@@ -1,4 +1,6 @@
-export const LEGACY_BASE_URL = 'https://degapp.be';
+export const DEFAULT_LEGACY_BASE_URL = 'https://degapp.be';
+
+export const LEGACY_BASE_URL = (process.env.NEXT_PUBLIC_LEGACY_BASE_URL?.trim() || DEFAULT_LEGACY_BASE_URL).replace(/\/+$/, '');
 
 export enum LegacyEntity {
   DISTRICT = 'district',
