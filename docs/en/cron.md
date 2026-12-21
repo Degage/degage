@@ -40,3 +40,14 @@ Confirm the job under the project’s **Settings** → **Cron Jobs**. Runtime ou
 
 The job sends a reminder when preparation is still **Open**, the owner has not confirmed, and no reminder was sent in the last 7 days. After a
 successful send it stores `lastPreparationNudgeEmail`. Admins can trigger the same action from an onboarding detail screen.
+
+## Infosession reminders and follow-ups
+
+|          |                                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------------- |
+| Path     | `GET /api/cron/infosessions`                                                                             |
+| Schedule | Hourly (`0 * * * *`)                                                                                     |
+| Template | `infosession-reminder-email`, `infosession-owner-absent-email`, `infosession-owner-present-no-car-email` |
+
+Sends the reminder for sessions that start within the next 24 hours, and the follow-up mails for closed car owner sessions. Each mail is sent
+once: the job records it on the enrollment. See [Infosessions (technical)](./infosessions-import.md).

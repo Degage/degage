@@ -22,6 +22,8 @@ Quand un quartier a un ID historique, sa page de modification affiche un bouton 
 
 La suppression d'un hub ou d'un utilisateur ne supprime pas le quartier : le hub ou l'antenne de quartier est simplement retiré.
 
+Un quartier utilisé par une séance d'info ne peut pas être supprimé. Déplacez d'abord ces séances vers un autre quartier.
+
 ## Export
 
 Utilisez **Plus → Exporter** pour télécharger la liste filtrée/triée en CSV ou JSON.
