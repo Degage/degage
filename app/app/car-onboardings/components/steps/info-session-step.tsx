@@ -6,28 +6,41 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { CarOnboardingInfoSessionStatus } from '@/domain/car-onboarding.model';
-import type { PlayInfosession } from '@/domain/play-infosession.model';
+import { NATIVE_INFOSESSIONS_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { apiPut } from '@/app/lib/api-client';
 import { formatInfosessionRegistrations, formatInfosessionScheduledAt } from '@/app/lib/play-infosession-format';
 import { parseApiErrorMessage } from '@/app/lib/parse-api-error-message';
 import { InlineCopy } from '@/app/components/inline-copy';
 import { Button } from '@/app/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/app/components/ui/table';
+import { useFeatureFlag } from '@/app/lib/use-feature-flag';
 
 import { PublicInfoPanel } from '../public-ui';
 import { StepActions } from '../step-actions';
 import { StepLayout } from '../step-layout';
 import { useCarOnboarding } from '../../lib/car-onboarding-context';
+import { type InfoSessionRow, enrollRequestBody, loadInfoSessionRows } from '../../lib/info-session-source';
 import styles from '../../car-onboarding-public.module.css';
 
-type PlayInfosessionListResponse = {
-  infosessions: PlayInfosession[];
-  chosenInfosession: PlayInfosession | null;
-};
-
-function EnrolledSessionDetails({ session, t, locale }: { session: PlayInfosession; t: ReturnType<typeof useTranslations>; locale: string }) {
+function EnrolledSessionDetails({ session, t, locale }: { session: InfoSessionRow; t: ReturnType<typeof useTranslations>; locale: string }) {
   return (
     <dl className="text-muted-foreground mt-3 space-y-2 text-sm">
+      {session.place ? (
+        <div>
+          <dt className="text-foreground font-medium">{t('steps.infoSession.columns.place')}</dt>
+          <dd>{session.place}</dd>
+        </div>
+      ) : null}
+      {session.meetingUrl ? (
+        <div>
+          <dt className="text-foreground font-medium">{t('steps.infoSession.columns.place')}</dt>
+          <dd>
+            <a href={session.meetingUrl} target="_blank" rel="noopener noreferrer" className="underline">
+              {session.meetingUrl}
+            </a>
+          </dd>
+        </div>
+      ) : null}
       <div>
         <dt className="text-foreground font-medium">{t('steps.infoSession.columns.scheduledAt')}</dt>
         <dd>{formatInfosessionScheduledAt(session.scheduledAt, locale)}</dd>
@@ -62,8 +75,10 @@ export function InfoSessionStep() {
   const t = useTranslations('carOnboardingPublic');
   const locale = useLocale();
   const { carOnboarding, reload } = useCarOnboarding();
-  const [infosessions, setInfosessions] = useState<PlayInfosession[] | null>(null);
-  const [chosenInfosession, setChosenInfosession] = useState<PlayInfosession | null>(null);
+  const nativeFlag = useFeatureFlag(NATIVE_INFOSESSIONS_FEATURE_FLAG);
+  const isNative = nativeFlag === 'enabled';
+  const [infosessions, setInfosessions] = useState<InfoSessionRow[] | null>(null);
+  const [chosenInfosession, setChosenInfosession] = useState<InfoSessionRow | null>(null);
   const [loadingInfosessions, setLoadingInfosessions] = useState(true);
   const [infosessionsError, setInfosessionsError] = useState(false);
   const [actionSessionId, setActionSessionId] = useState<string | null>(null);
@@ -73,7 +88,8 @@ export function InfoSessionStep() {
   const hasLocalEnrollment = carOnboarding.infoSessionPcId != null;
   const shouldLoadInfosessions = !isDone;
 
-  const hasExternalPlayEnrollment = chosenInfosession != null && !hasLocalEnrollment && !isDone;
+  // Native enrollments always belong to this onboarding; only Degapp can hold one made outside the app.
+  const hasExternalPlayEnrollment = !isNative && chosenInfosession != null && !hasLocalEnrollment && !isDone;
   const canPickSession = !isEnrolled && !isDone && !hasExternalPlayEnrollment;
 
   const enrolledSession = useMemo(() => {
@@ -87,17 +103,17 @@ export function InfoSessionStep() {
   }, [carOnboarding.infoSessionPcId, chosenInfosession, infosessions]);
 
   const loadInfosessions = useCallback(async () => {
+    if (nativeFlag === 'loading') return;
     setLoadingInfosessions(true);
     setInfosessionsError(false);
     try {
-      const response = await fetch('/api/play-infosessions');
-      if (!response.ok) {
+      const data = await loadInfoSessionRows(isNative, t('steps.infoSession.ownerType'));
+      if (!data) {
         setInfosessionsError(true);
         setInfosessions(null);
         setChosenInfosession(null);
         return;
       }
-      const data = (await response.json()) as PlayInfosessionListResponse;
       setInfosessions(data.infosessions);
       setChosenInfosession(data.chosenInfosession);
     } catch {
@@ -107,7 +123,7 @@ export function InfoSessionStep() {
     } finally {
       setLoadingInfosessions(false);
     }
-  }, []);
+  }, [isNative, nativeFlag, t]);
 
   useEffect(() => {
     if (!shouldLoadInfosessions) {
@@ -119,13 +135,12 @@ export function InfoSessionStep() {
     void loadInfosessions();
   }, [shouldLoadInfosessions, loadInfosessions]);
 
-  const handleEnroll = async (row: PlayInfosession) => {
+  const handleEnroll = async (row: InfoSessionRow) => {
     if (!carOnboarding.id || row.enrollId == null || !canPickSession) return;
     setActionSessionId(row.enrollId);
     try {
       const response = await apiPut(`/api/car-onboardings/${carOnboarding.id}/info-session/enroll`, {
-        infoSessionDate: row.scheduledAt,
-        infoSessionPcId: row.enrollId,
+        ...enrollRequestBody(isNative, row),
       });
       if (!response.ok) {
         toast.error(await parseApiErrorMessage(response, t('steps.infoSession.enrollError')));
@@ -133,6 +148,7 @@ export function InfoSessionStep() {
       }
       toast.success(t('steps.infoSession.enrollSuccess'));
       await reload();
+      if (isNative) await loadInfosessions();
     } catch {
       toast.error(t('steps.infoSession.enrollError'));
     } finally {
