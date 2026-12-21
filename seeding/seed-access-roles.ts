@@ -67,6 +67,25 @@ export const seedAccessRoles = async (prisma: PrismaClient): Promise<void> => {
     update: {},
   });
 
+  const infosessionHost = await prisma.role.upsert({
+    where: { code: RoleCode.INFOSESSION_HOST },
+    create: {
+      code: RoleCode.INFOSESSION_HOST,
+      name: 'Infosession host',
+      description: 'Hosts infosessions (infosessiegever) in the volunteer area.',
+      system: true,
+    },
+    update: { system: true },
+  });
+
+  for (const permissionCode of [Permission.VOLUNTEER, Permission.INFOSESSION_HOST]) {
+    await prisma.rolePermission.upsert({
+      where: { roleId_permissionCode: { roleId: infosessionHost.id, permissionCode } },
+      create: { roleId: infosessionHost.id, permissionCode },
+      update: {},
+    });
+  }
+
   if (existingAdministrator) return;
 
   const betterAuthAdmins = await prisma.user.findMany({

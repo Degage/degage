@@ -12,7 +12,7 @@ const access = (permissions: Permission[], banned = false): UserAccess => ({
 describe('permission catalog', () => {
   it('uses unique codes', () => {
     expect(new Set(permissionValues).size).toBe(permissionValues.length);
-    expect(permissionValues).toEqual([Permission.ADMIN, Permission.VOLUNTEER]);
+    expect(permissionValues).toEqual([Permission.ADMIN, Permission.VOLUNTEER, Permission.INFOSESSION_HOST, Permission.INFOSESSION_ADMIN]);
   });
 });
 
