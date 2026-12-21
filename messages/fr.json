@@ -20,7 +20,15 @@
     "volunteer": {
       "label": "Espace bénévoles",
       "description": "Pour les bénévoles",
-      "subtitle": "Les outils pour les bénévoles apparaîtront ici."
+      "subtitle": "Les outils pour les bénévoles apparaîtront ici.",
+      "toolsIntro": "Vos outils de bénévole.",
+      "tools": {
+        "infosessions": {
+          "title": "Mes séances d'info",
+          "description": "Planifiez vos séances d'info, voyez qui est inscrit et indiquez qui était présent.",
+          "cta": "Ouvrir mes séances d'info"
+        }
+      }
     },
     "admin": {
       "label": "Administration",
@@ -344,7 +352,15 @@
         "car-onboarding-pink-form-uploaded-notification": "Intégration voiture formulaire rose téléversé (notification)",
         "car-onboarding-car-value-counter-notification": "Intégration voiture contre-proposition valeur (notification)",
         "car-onboarding-created-email": "Intégration voiture créée",
-        "car-onboarding-created-notification": "Intégration voiture créée (notification)"
+        "car-onboarding-created-notification": "Intégration voiture créée (notification)",
+        "infosession-enrollment-confirmation-email": "Confirmation d'inscription à la séance d'info",
+        "infosession-reminder-email": "Rappel de séance d'info",
+        "infosession-changed-email": "Séance d'info modifiée",
+        "infosession-cancelled-email": "Séance d'info annulée",
+        "infosession-owner-absent-email": "Séance d'info propriétaires : absent",
+        "infosession-owner-present-no-car-email": "Séance d'info propriétaires : présent sans fiche voiture",
+        "infosession-migration-notice-email": "Séance d'info déplacée depuis Degapp (inscrits)",
+        "infosession-host-migration-notice-email": "Séance d'info déplacée depuis Degapp (hôtes)"
       },
       "actions": {
         "openMenu": "Ouvrir le menu",
@@ -2288,7 +2304,9 @@
       },
       "permissions": {
         "admin": "Admin",
-        "volunteer": "Bénévole"
+        "volunteer": "Bénévole",
+        "infosessionHost": "Hôte de séances d'info",
+        "infosessionAdmin": "Administrateur des séances d'info"
       },
       "errors": {
         "systemRole": "Un rôle intégré ne peut pas être supprimé et ses droits ne peuvent pas être modifiés."
@@ -2525,6 +2543,112 @@
         "title": "Importer des groupes de documentation",
         "description": "Les enregistrements suivants seront importés. Les enregistrements avec un id seront mis à jour ; ceux sans id seront ajoutés.",
         "columnName": "Groupe"
+      }
+    },
+    "infosessions": {
+      "title": "Séances d'info",
+      "searchPlaceholder": "Rechercher des séances d'info...",
+      "tryAgain": "Réessayer",
+      "loadError": "Impossible de charger les séances d'info",
+      "columns": {
+        "scheduledAt": "Date et heure",
+        "type": "Type",
+        "status": "Statut",
+        "district": "Quartier",
+        "host": "Hôte",
+        "registrations": "Inscriptions",
+        "place": "Lieu",
+        "pcId": "ID legacy",
+        "created": "Créé le",
+        "online": "En ligne"
+      },
+      "filters": {
+        "when": "Quand",
+        "whenOptions": {
+          "upcoming": "À venir",
+          "past": "Passées",
+          "needsAttendance": "Présences à indiquer"
+        },
+        "type": "Type",
+        "status": "Statut",
+        "district": "Quartier",
+        "districtPlaceholder": "Rechercher des quartiers..."
+      },
+      "actions": {
+        "openMenu": "Ouvrir le menu",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "finishImport": "Finaliser l'import",
+        "closeAttendance": "Clôturer les présences",
+        "addToCalendar": "Ajouter à l'agenda",
+        "cancelSession": "Annuler la séance"
+      },
+      "delete": {
+        "title": "Supprimer la séance d'info",
+        "description": "Voulez-vous vraiment supprimer la séance d'info du {name} ? Cette action est irréversible.",
+        "confirm": "Supprimer",
+        "cancel": "Annuler",
+        "success": "Séance d'info supprimée.",
+        "error": "Impossible de supprimer la séance d'info.",
+        "conflict": "Des personnes sont inscrites à cette séance : annulez-la plutôt."
+      },
+      "bulkActions": {
+        "label": "Sélection",
+        "delete": "Supprimer la sélection"
+      },
+      "bulkDelete": {
+        "title": "Supprimer des séances d'info",
+        "description": "Les {count} enregistrement(s) suivants seront supprimés. Cette action est irréversible.",
+        "columnName": "Séance d'info",
+        "columnStatus": "Statut",
+        "confirm": "Tout supprimer",
+        "cancel": "Annuler",
+        "close": "Fermer",
+        "statusPending": "En attente",
+        "statusDeleting": "Suppression…",
+        "statusSuccess": "Supprimé",
+        "statusError": "Échec",
+        "statusConflict": "A des inscriptions"
+      },
+      "form": {
+        "sections": {
+          "general": "Général",
+          "place": "Lieu"
+        },
+        "none": "—",
+        "hostSelf": "Vous-même",
+        "placeholders": {
+          "district": "Choisir un quartier",
+          "host": "Rechercher des personnes"
+        },
+        "help": {
+          "host": "Le bénévole qui anime la séance. Laissez vide pour l'animer vous-même."
+        }
+      },
+      "meta": {
+        "registrations": "Inscriptions : {value}",
+        "legacyId": "Degapp n° {id}",
+        "cancelledReason": "Annulée : {reason}"
+      },
+      "enrollees": {
+        "title": "Inscrits ({count})",
+        "add": "Ajouter une personne",
+        "addDescription": "Cherchez par nom ou adresse e-mail.",
+        "addPlaceholder": "Rechercher des personnes",
+        "closedHint": "Les présences sont clôturées. En tant qu’administrateur, vous pouvez encore les corriger.",
+        "editNote": "Modifier la note",
+        "unenroll": "Désinscrire",
+        "columns": {
+          "name": "Personne",
+          "postalCode": "Code postal",
+          "car": "Voiture",
+          "attendance": "Présence",
+          "note": "Note"
+        }
+      },
+      "dialogs": {
+        "back": "Retour",
+        "save": "Enregistrer"
       }
     }
   },
@@ -3237,6 +3361,13 @@
         "cta": "Ouvrir l'autopartage →",
         "connect": "Connecter Degapp →",
         "loadError": "La connexion Degapp n'a pas pu être chargée."
+      },
+      "infosessions": {
+        "title": "Séances d'info",
+        "description": "Chaque nouveau membre suit d'abord une séance d'info. Choisissez une séance près de chez vous, pour emprunteurs ou pour propriétaires.",
+        "cta": "Choisir une séance d'info →",
+        "enrolled": "Vous êtes inscrit à :",
+        "ctaEnrolled": "Voir votre séance d'info →"
       }
     },
     "playConnector": {
@@ -3486,8 +3617,10 @@
           "district": "Région",
           "type": "Type",
           "registrations": "Inscriptions",
-          "host": "Animateur"
-        }
+          "host": "Animateur",
+          "place": "Où"
+        },
+        "ownerType": "Propriétaires de voiture"
       },
       "userInfo": {
         "title": "Infos utilisateur",
@@ -3711,5 +3844,276 @@
       "backLink": "Liez-le ici"
     },
     "noAccountLink": "Voici comment en créer un"
+  },
+  "infosessions": {
+    "types": {
+      "borrower": "Emprunteurs de voiture ou de vélo",
+      "owner": "Propriétaires de voiture",
+      "bicycle": "Partage de vélos (ancien)",
+      "other": "Autre"
+    },
+    "statuses": {
+      "scheduled": "Planifiée",
+      "cancelled": "Annulée",
+      "completed": "Clôturée",
+      "needsAttendance": "Présences à indiquer"
+    },
+    "enrollmentStatuses": {
+      "enrolled": "Inscrit",
+      "cancelled": "Désinscrit",
+      "present": "Présent",
+      "absent": "Absent"
+    },
+    "attendance": {
+      "present": "Présent",
+      "absent": "Absent",
+      "enrolled": "Inconnu"
+    },
+    "online": "En ligne",
+    "notAvailableYet": "Les séances d'info ne sont pas encore disponibles ici.",
+    "fields": {
+      "type": "Type",
+      "typeDescription": "Description (type Autre)",
+      "scheduledAt": "Date et heure",
+      "durationMinutes": "Durée (minutes)",
+      "maxParticipants": "Nombre maximum de participants",
+      "district": "Quartier",
+      "host": "Hôte",
+      "comments": "Remarques",
+      "isOnline": "Cette séance d'info a lieu en ligne",
+      "meetingUrl": "Lien de la réunion",
+      "street": "Rue",
+      "houseNumber": "Numéro",
+      "postalCode": "Code postal",
+      "city": "Ville",
+      "countryCode": "Pays",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "registrations": "Inscriptions",
+      "place": "Lieu",
+      "status": "Statut",
+      "legacyId": "ID legacy"
+    },
+    "form": {
+      "sections": {
+        "general": "Général",
+        "place": "Lieu"
+      },
+      "none": "—",
+      "placeholders": {
+        "unlimited": "Illimité"
+      },
+      "help": {
+        "timeZone": "Heure belge.",
+        "district": "Les membres choisissent une séance par quartier ; l'adresse n'apparaît qu'après l'inscription.",
+        "host": "Laissez vide pour l'animer vous-même.",
+        "comments": "Visible par les inscrits : comment trouver le lieu, un numéro en cas d'urgence…",
+        "meetingUrl": "Les inscrits reçoivent ce lien. Créez d'abord la réunion dans l'agenda partagé.",
+        "address": "L'adresse n'est visible que par les inscrits. Les coordonnées sont facultatives et servent seulement au lien vers la carte."
+      },
+      "errors": {
+        "address_required": "Obligatoire pour une séance sur place.",
+        "type_description_required": "Décrivez la séance pour le type Autre.",
+        "required": "Obligatoire.",
+        "invalid_date": "Indiquez une date et une heure valides.",
+        "invalid_url": "Indiquez un lien valide."
+      }
+    },
+    "actions": {
+      "new": "Nouvelle séance d'info",
+      "create": "Créer la séance d'info",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "back": "Retour",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "cancelSession": "Annuler la séance",
+      "closeAttendance": "Clôturer les présences",
+      "addUser": "Ajouter une personne",
+      "note": "Note",
+      "unenroll": "Désinscrire",
+      "unenrollSelf": "Annuler ma place",
+      "enroll": "S'inscrire",
+      "switchTo": "Passer à cette séance",
+      "addToCalendar": "Ajouter à l'agenda",
+      "clear": "Effacer",
+      "tryAgain": "Réessayer"
+    },
+    "list": {
+      "tabs": {
+        "upcoming": "À venir",
+        "past": "Passées",
+        "needsAttendance": "Présences à indiquer"
+      },
+      "allTypes": "Tous les types",
+      "empty": "Aucune séance d'info ici.",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "detail": {
+      "legacyId": "Degapp n° {id}",
+      "cancelled": "Cette séance est annulée.",
+      "minutes": "{count} minutes",
+      "noMeetingUrl": "pas encore de lien",
+      "openMap": "Carte",
+      "enrollees": "Inscrits ({count})",
+      "attendanceHint": "Indiquez qui était présent. {count, plural, =0 {Tout le monde est indiqué : vous pouvez clôturer les présences.} one {# personne n'a pas encore de présence.} other {# personnes n'ont pas encore de présence.}}",
+      "attendanceLater": "Vous pourrez indiquer les présences une fois la séance commencée.",
+      "noEnrollees": "Personne n'est encore inscrit.",
+      "attendance": "Présence",
+      "carOnboarding": "Intégration voiture",
+      "carInfoComplete": "Fiche voiture complétée",
+      "carInfoMissing": "Fiche voiture manquante",
+      "noCarOnboarding": "Pas encore d'intégration voiture",
+      "simulation": "Simulation"
+    },
+    "dialogs": {
+      "cancel": {
+        "title": "Annuler cette séance d'info ?",
+        "description": "{count, plural, =0 {Personne n'est inscrit.} one {La # personne inscrite reçoit un e-mail et peut choisir une autre séance.} other {Les # personnes inscrites reçoivent un e-mail et peuvent choisir une autre séance.}}",
+        "reason": "Raison (facultatif, pour les administrateurs)",
+        "confirm": "Annuler la séance"
+      },
+      "delete": {
+        "title": "Supprimer cette séance d'info ?",
+        "description": "Personne ne s'y est jamais inscrit, elle peut donc être supprimée définitivement."
+      },
+      "complete": {
+        "title": "Clôturer les présences ?",
+        "description": "Tout le monde est indiqué. Les propriétaires reçoivent ensuite leur e-mail de suivi.",
+        "remaining": "{count, plural, one {# personne n'est pas encore indiquée et sera marquée absente.} other {# personnes ne sont pas encore indiquées et seront marquées absentes.}} Les propriétaires reçoivent ensuite leur e-mail de suivi.",
+        "confirm": "Clôturer les présences",
+        "confirmAbsent": "Marquer absent et clôturer"
+      },
+      "add": {
+        "title": "Ajouter une personne",
+        "description": "Cherchez par adresse e-mail, ou par les premières lettres du nom.",
+        "overrideCapacity": "La séance est complète : ajouter cette personne quand même"
+      },
+      "note": {
+        "title": "Note pour {name}",
+        "description": "Seuls l'hôte et les administrateurs voient cette note."
+      }
+    },
+    "userLookup": {
+      "placeholder": "E-mail ou nom",
+      "hint": "Tapez au moins 3 caractères.",
+      "searching": "Recherche…",
+      "noResults": "Personne trouvé. Essayez l'adresse e-mail complète."
+    },
+    "errors": {
+      "full": "Cette séance d'info est complète.",
+      "alreadyEnrolled": "Cette personne est déjà inscrite.",
+      "invalidState": "Ce n'est pas possible pour cette séance maintenant.",
+      "hasEnrollments": "Des personnes sont inscrites à cette séance : annulez-la plutôt.",
+      "attendanceIncomplete": "Indiquez d'abord tout le monde présent ou absent.",
+      "forbidden": "Vous n'avez pas accès à ceci.",
+      "notEnrollable": "Vous ne pouvez plus vous inscrire à cette séance.",
+      "onlineOverlap": "Une autre séance d'info en ligne a déjà lieu à ce moment. Le compte partagé n'en permet qu'une à la fois.",
+      "capacityBelowEnrolled": "Le maximum ne peut pas être inférieur au nombre d'inscrits.",
+      "typeNotAllowed": "Vous ne pouvez pas créer de séances de ce type.",
+      "checkFields": "Vérifiez les champs indiqués."
+    },
+    "feedback": {
+      "loadError": "Impossible de charger les séances d'info.",
+      "saveError": "Impossible d'enregistrer la séance d'info.",
+      "saved": "Séance d'info enregistrée.",
+      "actionError": "Cela n'a pas fonctionné. Réessayez.",
+      "attendanceSaved": "Présence enregistrée.",
+      "unenrolled": "Personne désinscrite.",
+      "cancelled": "Séance d'info annulée.",
+      "deleted": "Séance d'info supprimée.",
+      "completed": "Présences clôturées.",
+      "added": "Personne ajoutée.",
+      "noteSaved": "Note enregistrée.",
+      "enrolled": "Vous êtes inscrit. Consultez votre boîte mail pour les détails.",
+      "unenrolledSelf": "Votre place est annulée."
+    },
+    "editor": {
+      "newTitle": "Nouvelle séance d'info",
+      "editTitle": "Modifier la séance d'info"
+    },
+    "volunteer": {
+      "title": "Mes séances d'info",
+      "intro": "Planifiez vos séances d'info, voyez qui est inscrit et indiquez qui était présent.",
+      "introAdmin": "Toutes les séances d'info. En tant qu'administrateur des séances, vous pouvez gérer chaque séance."
+    },
+    "member": {
+      "title": "Séances d'info",
+      "intro": "Ravis que vous envisagiez de devenir membre de Dégage ! Comme chez Dégage on partage entre membres, il est important que chacun comprenne bien le fonctionnement de Dégage. C’est pourquoi nous vous demandons de suivre une séance d’info (en ligne ou en présentiel). Pendant cette séance (environ 1 h 30), un membre qui partage sa voiture explique le fonctionnement de Dégage et répond à toutes vos questions. Ensuite, vous pouvez encore décider de devenir membre ou non.",
+      "mine": "Mes séances d'info",
+      "switchHint": "Vous êtes déjà inscrit à une séance de ce type. Vous inscrire à une autre y déplace votre place.",
+      "noneOpen": "Aucune séance de ce type n'est prévue pour l'instant. Revenez bientôt.",
+      "history": "Séances d'info précédentes",
+      "noDistrict": "Pas de quartier",
+      "host": "hôte : {name}",
+      "full": "Complet",
+      "placesUnlimited": "Places disponibles",
+      "placesLeft": "{count, plural, one {Encore # place} other {Encore # places}}",
+      "joinOnline": "Rejoindre la séance en ligne",
+      "linkFollows": "Le lien pour participer suivra avant la séance.",
+      "toggle": {
+        "label": "Pour quoi voulez-vous suivre une séance d’info ?",
+        "borrower": {
+          "title": "Je veux emprunter une voiture ou un vélo",
+          "description": "Séance d’info pour emprunteurs, sans voiture à vous."
+        },
+        "owner": {
+          "title": "Je veux partager ma voiture",
+          "description": "Séance d’info pour les propriétaires qui veulent partager leur voiture."
+        }
+      },
+      "sessionsFor": {
+        "borrower": "Séances d’info pour emprunteurs",
+        "owner": "Séances d’info pour propriétaires"
+      },
+      "otherSessions": "Autres séances d’info",
+      "guidelines": {
+        "car": {
+          "title": "Lignes directrices pour votre voiture partagée",
+          "intro": "Les personnes qui ont une voiture en indiquent déjà quelques données lors de l’inscription. Elles sont sans engagement et servent de première prise de contact pendant la séance d’info. Gardez pour cela le certificat d’immatriculation (jaune et bleu) de votre voiture à portée de main.",
+          "likely": "Votre voiture a moins de 8 ans et moins de 140 000 km au compteur ? Alors il est très probable que nous l’acceptions chez Dégage. Sinon, nous l’acceptons encore dans certains cas.",
+          "hardTitle": "Nous n’acceptons jamais les voitures qui répondent à un ou plusieurs de ces critères ‘stricts’ :",
+          "hard": {
+            "euroDiesel": "diesels euro 3 et euro 4",
+            "camper": "camping-cars",
+            "age": "voitures de plus de 15 ans",
+            "mileage": "voitures avec 200 000 km ou plus au compteur",
+            "company": "voitures de société ou immatriculées au nom d’une entreprise"
+          }
+        },
+        "notes": {
+          "title": "Bon à savoir",
+          "borrowerGhent": "Vous habitez à Gand ou dans une de ses communes associées ? Vous pouvez alors uniquement vous inscrire à une séance sur place, pas en ligne. Nous réservons celles-ci aux personnes hors de Gand.",
+          "ownerOnline": "En tant que propriétaire à Gand, vous pouvez suivre une séance en ligne, mais nous donnons la priorité aux propriétaires de régions sans séances sur place. Une séance sur place reste la meilleure façon d’être bien informé.",
+          "couples": "Les couples deviennent membres séparément : chacun s’inscrit et paie le droit d’entrée et la caution. Il suffit qu’une seule personne assiste à la séance d’info. Vous venez quand même à deux ? Inscrivez-vous alors tous les deux.",
+          "confirmation": "La confirmation de votre inscription arrive dans votre boîte mail. Vous ne la voyez pas tout de suite ? Vérifiez vos spams. Si la séance a lieu en ligne, vous recevez la veille un lien pour y participer.",
+          "unenroll": "Inscrit mais finalement empêché ? Désinscrivez-vous, pour libérer votre place. Les places pour emprunteurs sont limitées, surtout à Gand.",
+          "bike": "Vous voulez partager votre vélo ? Faites-le-nous savoir via [fietsdelen@degage.be](mailto:fietsdelen@degage.be) et nous organisons un tête-à-tête avec vous. Pour emprunter un vélo, suivez simplement une séance d’info pour emprunteurs."
+        }
+      },
+      "showMore": "Afficher plus ({count})"
+    },
+    "userHistory": {
+      "title": "Séances d'info",
+      "empty": "Pas encore de séance d'info.",
+      "hint": "Pour ajouter cette personne à une séance, ouvrez la séance et utilisez Ajouter une personne."
+    },
+    "postImport": {
+      "open": "Finaliser l'import",
+      "title": "Finaliser l'import depuis Degapp",
+      "description": "Lie les intégrations voiture à leur inscription importée et envoie un e-mail à chaque personne inscrite à une séance à venir. Ce qui est déjà fait est ignoré : vous pouvez le relancer.",
+      "loading": "Vérification…",
+      "dryRunReport": "Simulation : rien n'a été modifié ni envoyé.",
+      "runReport": "Terminé.",
+      "onboardings": "Intégrations voiture : {linked} à lier, {withoutSession} sans séance importée, {withoutEnrollment} sans inscription",
+      "enrolleeNotices": "E-mails aux inscrits : {due} à envoyer, {sent} envoyés, {failed} échoués",
+      "hostNotices": "E-mails aux hôtes : {due} à envoyer, {sent} envoyés, {failed} échoués",
+      "includeHostNotices": "Envoyer aussi un e-mail aux hôtes ayant une séance à venir (à chaque exécution)",
+      "dryRun": "Vérifier à nouveau",
+      "confirm": "Exécuter pour de vrai",
+      "done": "Import finalisé.",
+      "error": "Impossible de finaliser l'import."
+    }
   }
 }

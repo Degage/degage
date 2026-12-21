@@ -20,7 +20,15 @@
     "volunteer": {
       "label": "Vrijwilligers",
       "description": "Voor vrijwilligers",
-      "subtitle": "Tools voor vrijwilligers verschijnen hier."
+      "subtitle": "Tools voor vrijwilligers verschijnen hier.",
+      "toolsIntro": "Je vrijwilligerstools.",
+      "tools": {
+        "infosessions": {
+          "title": "Mijn infosessies",
+          "description": "Plan je infosessies, bekijk wie ingeschreven is en duid aan wie aanwezig was.",
+          "cta": "Open mijn infosessies"
+        }
+      }
     },
     "admin": {
       "label": "Beheer",
@@ -344,7 +352,15 @@
         "car-onboarding-pink-form-uploaded-notification": "Wagenonboarding roze formulier geüpload (notificatie)",
         "car-onboarding-car-value-counter-notification": "Wagenonboarding tegenvoorstel waarde (notificatie)",
         "car-onboarding-created-email": "Wagenonboarding aangemaakt",
-        "car-onboarding-created-notification": "Wagenonboarding aangemaakt (notificatie)"
+        "car-onboarding-created-notification": "Wagenonboarding aangemaakt (notificatie)",
+        "infosession-enrollment-confirmation-email": "Bevestiging inschrijving infosessie",
+        "infosession-reminder-email": "Herinnering infosessie",
+        "infosession-changed-email": "Infosessie gewijzigd",
+        "infosession-cancelled-email": "Infosessie geannuleerd",
+        "infosession-owner-absent-email": "Infosessie auto-eigenaars: afwezig",
+        "infosession-owner-present-no-car-email": "Infosessie auto-eigenaars: aanwezig zonder autofiche",
+        "infosession-migration-notice-email": "Infosessie verhuisd uit Degapp (ingeschrevenen)",
+        "infosession-host-migration-notice-email": "Infosessie verhuisd uit Degapp (gastvrouwen/gastheren)"
       },
       "actions": {
         "openMenu": "Menu openen",
@@ -2288,7 +2304,9 @@
       },
       "permissions": {
         "admin": "Admin",
-        "volunteer": "Vrijwilliger"
+        "volunteer": "Vrijwilliger",
+        "infosessionHost": "Infosessiegever",
+        "infosessionAdmin": "Infosessiebeheerder"
       },
       "errors": {
         "systemRole": "Een ingebouwde rol kan niet worden verwijderd en zijn rechten kunnen niet worden gewijzigd."
@@ -2525,6 +2543,112 @@
         "title": "Documentatiegroepen importeren",
         "description": "De volgende records worden geïmporteerd. Records met een id worden bijgewerkt; records zonder id worden toegevoegd.",
         "columnName": "Groep"
+      }
+    },
+    "infosessions": {
+      "title": "Infosessies",
+      "searchPlaceholder": "Zoek infosessies...",
+      "tryAgain": "Opnieuw proberen",
+      "loadError": "Infosessies laden mislukt",
+      "columns": {
+        "scheduledAt": "Tijdstip",
+        "type": "Type",
+        "status": "Status",
+        "district": "Wijk",
+        "host": "Gastvrouw / gastheer",
+        "registrations": "Inschrijvingen",
+        "place": "Waar",
+        "pcId": "Legacy-ID",
+        "created": "Aangemaakt",
+        "online": "Online"
+      },
+      "filters": {
+        "when": "Wanneer",
+        "whenOptions": {
+          "upcoming": "Gepland",
+          "past": "Voorbij",
+          "needsAttendance": "Aanwezigheden nodig"
+        },
+        "type": "Type",
+        "status": "Status",
+        "district": "Wijk",
+        "districtPlaceholder": "Zoek wijken..."
+      },
+      "actions": {
+        "openMenu": "Menu openen",
+        "edit": "Bewerken",
+        "delete": "Verwijderen",
+        "finishImport": "Import afronden",
+        "closeAttendance": "Aanwezigheden afsluiten",
+        "addToCalendar": "Zet in agenda",
+        "cancelSession": "Sessie annuleren"
+      },
+      "delete": {
+        "title": "Infosessie verwijderen",
+        "description": "Weet je zeker dat je de infosessie van {name} wil verwijderen? Dit kan niet ongedaan worden gemaakt.",
+        "confirm": "Verwijderen",
+        "cancel": "Annuleren",
+        "success": "Infosessie verwijderd.",
+        "error": "Infosessie verwijderen mislukt.",
+        "conflict": "Er zijn inschrijvingen voor deze infosessie: annuleer ze in plaats daarvan."
+      },
+      "bulkActions": {
+        "label": "Selectie",
+        "delete": "Selectie verwijderen"
+      },
+      "bulkDelete": {
+        "title": "Infosessies verwijderen",
+        "description": "De volgende {count} record(s) worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "columnName": "Infosessie",
+        "columnStatus": "Status",
+        "confirm": "Alles verwijderen",
+        "cancel": "Annuleren",
+        "close": "Sluiten",
+        "statusPending": "In wachtrij",
+        "statusDeleting": "Verwijderen…",
+        "statusSuccess": "Verwijderd",
+        "statusError": "Mislukt",
+        "statusConflict": "Heeft inschrijvingen"
+      },
+      "form": {
+        "sections": {
+          "general": "Algemeen",
+          "place": "Plaats"
+        },
+        "none": "—",
+        "hostSelf": "Jezelf",
+        "placeholders": {
+          "district": "Kies een wijk",
+          "host": "Zoek personen"
+        },
+        "help": {
+          "host": "De vrijwilliger die de sessie geeft. Laat leeg om ze zelf te geven."
+        }
+      },
+      "meta": {
+        "registrations": "Inschrijvingen: {value}",
+        "legacyId": "Degapp #{id}",
+        "cancelledReason": "Geannuleerd: {reason}"
+      },
+      "enrollees": {
+        "title": "Ingeschreven ({count})",
+        "add": "Persoon toevoegen",
+        "addDescription": "Zoek op naam of e-mailadres.",
+        "addPlaceholder": "Zoek personen",
+        "closedHint": "De aanwezigheden zijn afgesloten. Als beheerder kan je ze nog corrigeren.",
+        "editNote": "Notitie bewerken",
+        "unenroll": "Uitschrijven",
+        "columns": {
+          "name": "Persoon",
+          "postalCode": "Postcode",
+          "car": "Wagen",
+          "attendance": "Aanwezigheid",
+          "note": "Notitie"
+        }
+      },
+      "dialogs": {
+        "back": "Terug",
+        "save": "Opslaan"
       }
     }
   },
@@ -3237,6 +3361,13 @@
         "cta": "Autodelen openen →",
         "connect": "Degapp koppelen →",
         "loadError": "De Degapp-koppeling kon niet worden geladen."
+      },
+      "infosessions": {
+        "title": "Infosessies",
+        "description": "Elk nieuw lid volgt eerst een infosessie. Kies een sessie in je buurt, voor leners of voor eigenaars.",
+        "cta": "Kies een infosessie →",
+        "enrolled": "Je bent ingeschreven voor:",
+        "ctaEnrolled": "Bekijk je infosessie →"
       }
     },
     "playConnector": {
@@ -3486,8 +3617,10 @@
           "district": "Locatie",
           "type": "Type",
           "registrations": "Inschrijvingen",
-          "host": "Gastvrouw/Gastheer"
-        }
+          "host": "Gastvrouw/Gastheer",
+          "place": "Waar"
+        },
+        "ownerType": "Auto-eigenaars"
       },
       "userInfo": {
         "title": "Eigenaarsinfo",
@@ -3711,5 +3844,276 @@
       "backLink": "Koppel het hier"
     },
     "noAccountLink": "Zo maak je er een aan"
+  },
+  "infosessions": {
+    "types": {
+      "borrower": "Leners van auto of fiets",
+      "owner": "Auto-eigenaars",
+      "bicycle": "Fietsdelen (oud)",
+      "other": "Andere"
+    },
+    "statuses": {
+      "scheduled": "Gepland",
+      "cancelled": "Geannuleerd",
+      "completed": "Afgerond",
+      "needsAttendance": "Aanwezigheden nodig"
+    },
+    "enrollmentStatuses": {
+      "enrolled": "Ingeschreven",
+      "cancelled": "Uitgeschreven",
+      "present": "Aanwezig",
+      "absent": "Afwezig"
+    },
+    "attendance": {
+      "present": "Aanwezig",
+      "absent": "Afwezig",
+      "enrolled": "Onbekend"
+    },
+    "online": "Online",
+    "notAvailableYet": "Infosessies zijn hier nog niet beschikbaar.",
+    "fields": {
+      "type": "Type",
+      "typeDescription": "Beschrijving (type Andere)",
+      "scheduledAt": "Tijdstip",
+      "durationMinutes": "Duur (minuten)",
+      "maxParticipants": "Maximum aantal deelnemers",
+      "district": "Wijk",
+      "host": "Gastvrouw / gastheer",
+      "comments": "Opmerkingen",
+      "isOnline": "Deze infosessie wordt online georganiseerd",
+      "meetingUrl": "Link naar de vergadering",
+      "street": "Straat",
+      "houseNumber": "Nummer",
+      "postalCode": "Postcode",
+      "city": "Stad",
+      "countryCode": "Land",
+      "latitude": "Breedtegraad",
+      "longitude": "Lengtegraad",
+      "registrations": "Inschrijvingen",
+      "place": "Waar",
+      "status": "Status",
+      "legacyId": "Legacy-ID"
+    },
+    "form": {
+      "sections": {
+        "general": "Algemeen",
+        "place": "Plaats"
+      },
+      "none": "—",
+      "placeholders": {
+        "unlimited": "Onbeperkt"
+      },
+      "help": {
+        "timeZone": "Belgische tijd.",
+        "district": "Leden kiezen een sessie op wijk; het adres zien ze pas na inschrijven.",
+        "host": "Laat leeg om ze zelf te geven.",
+        "comments": "Zichtbaar voor wie ingeschreven is: hoe je de plek vindt, een telefoonnummer voor noodgevallen…",
+        "meetingUrl": "Wie ingeschreven is, krijgt deze link. Maak de vergadering eerst aan in de gedeelde agenda.",
+        "address": "Het adres is alleen zichtbaar voor wie ingeschreven is. Coördinaten zijn optioneel en dienen enkel voor de kaartlink."
+      },
+      "errors": {
+        "address_required": "Verplicht voor een sessie op locatie.",
+        "type_description_required": "Beschrijf de sessie voor type Andere.",
+        "required": "Verplicht.",
+        "invalid_date": "Vul een geldige datum en tijd in.",
+        "invalid_url": "Vul een geldige link in."
+      }
+    },
+    "actions": {
+      "new": "Nieuwe infosessie",
+      "create": "Infosessie aanmaken",
+      "save": "Opslaan",
+      "saving": "Opslaan…",
+      "back": "Terug",
+      "edit": "Wijzigen",
+      "delete": "Verwijderen",
+      "cancelSession": "Sessie annuleren",
+      "closeAttendance": "Aanwezigheden afsluiten",
+      "addUser": "Persoon toevoegen",
+      "note": "Notitie",
+      "unenroll": "Uitschrijven",
+      "unenrollSelf": "Mijn plaats annuleren",
+      "enroll": "Inschrijven",
+      "switchTo": "Naar deze sessie wisselen",
+      "addToCalendar": "Zet in agenda",
+      "clear": "Wissen",
+      "tryAgain": "Opnieuw proberen"
+    },
+    "list": {
+      "tabs": {
+        "upcoming": "Gepland",
+        "past": "Voorbij",
+        "needsAttendance": "Aanwezigheden nodig"
+      },
+      "allTypes": "Alle types",
+      "empty": "Geen infosessies hier.",
+      "previous": "Vorige",
+      "next": "Volgende"
+    },
+    "detail": {
+      "legacyId": "Degapp #{id}",
+      "cancelled": "Deze sessie is geannuleerd.",
+      "minutes": "{count} minuten",
+      "noMeetingUrl": "nog geen link",
+      "openMap": "Kaart",
+      "enrollees": "Ingeschreven ({count})",
+      "attendanceHint": "Duid aan wie aanwezig was. {count, plural, =0 {Iedereen is aangeduid: je kan de aanwezigheden afsluiten.} one {Voor # persoon is nog niets aangeduid.} other {Voor # personen is nog niets aangeduid.}}",
+      "attendanceLater": "Je kan aanwezigheden aanduiden zodra de sessie begonnen is.",
+      "noEnrollees": "Nog niemand ingeschreven.",
+      "attendance": "Aanwezigheid",
+      "carOnboarding": "Wagenonboarding",
+      "carInfoComplete": "Autofiche ingevuld",
+      "carInfoMissing": "Autofiche ontbreekt",
+      "noCarOnboarding": "Nog geen wagenonboarding",
+      "simulation": "Simulatie"
+    },
+    "dialogs": {
+      "cancel": {
+        "title": "Deze infosessie annuleren?",
+        "description": "{count, plural, =0 {Er is niemand ingeschreven.} one {De # ingeschreven persoon krijgt een e-mail en kan een andere sessie kiezen.} other {De # ingeschreven personen krijgen een e-mail en kunnen een andere sessie kiezen.}}",
+        "reason": "Reden (optioneel, voor de beheerders)",
+        "confirm": "Sessie annuleren"
+      },
+      "delete": {
+        "title": "Deze infosessie verwijderen?",
+        "description": "Er schreef nooit iemand in, dus ze kan definitief verwijderd worden."
+      },
+      "complete": {
+        "title": "Aanwezigheden afsluiten?",
+        "description": "Iedereen is aangeduid. Auto-eigenaars krijgen daarna hun opvolgmail.",
+        "remaining": "{count, plural, one {# persoon is nog niet aangeduid en wordt afwezig gezet.} other {# personen zijn nog niet aangeduid en worden afwezig gezet.}} Auto-eigenaars krijgen daarna hun opvolgmail.",
+        "confirm": "Aanwezigheden afsluiten",
+        "confirmAbsent": "Afwezig zetten en afsluiten"
+      },
+      "add": {
+        "title": "Persoon toevoegen",
+        "description": "Zoek op e-mailadres, of op de eerste letters van de naam.",
+        "overrideCapacity": "De sessie is volzet: deze persoon toch toevoegen"
+      },
+      "note": {
+        "title": "Notitie voor {name}",
+        "description": "Alleen de gastvrouw of gastheer en de beheerders zien deze notitie."
+      }
+    },
+    "userLookup": {
+      "placeholder": "E-mail of naam",
+      "hint": "Typ minstens 3 tekens.",
+      "searching": "Zoeken…",
+      "noResults": "Niemand gevonden. Probeer het volledige e-mailadres."
+    },
+    "errors": {
+      "full": "Deze infosessie is volzet.",
+      "alreadyEnrolled": "Deze persoon is al ingeschreven.",
+      "invalidState": "Dat kan nu niet voor deze sessie.",
+      "hasEnrollments": "Er zijn inschrijvingen voor deze sessie: annuleer ze in plaats daarvan.",
+      "attendanceIncomplete": "Duid eerst iedereen aanwezig of afwezig aan.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "notEnrollable": "Je kan je niet meer inschrijven voor deze sessie.",
+      "onlineOverlap": "Op dit moment loopt al een andere online infosessie. Op het gedeelde account kan er maar één tegelijk.",
+      "capacityBelowEnrolled": "Het maximum kan niet lager zijn dan het aantal ingeschreven personen.",
+      "typeNotAllowed": "Je kan geen infosessies van dit type aanmaken.",
+      "checkFields": "Kijk de aangeduide velden na."
+    },
+    "feedback": {
+      "loadError": "De infosessies konden niet geladen worden.",
+      "saveError": "De infosessie kon niet opgeslagen worden.",
+      "saved": "Infosessie opgeslagen.",
+      "actionError": "Dat lukte niet. Probeer opnieuw.",
+      "attendanceSaved": "Aanwezigheid opgeslagen.",
+      "unenrolled": "Persoon uitgeschreven.",
+      "cancelled": "Infosessie geannuleerd.",
+      "deleted": "Infosessie verwijderd.",
+      "completed": "Aanwezigheden afgesloten.",
+      "added": "Persoon toegevoegd.",
+      "noteSaved": "Notitie opgeslagen.",
+      "enrolled": "Je bent ingeschreven. Kijk in je mailbox voor de details.",
+      "unenrolledSelf": "Je plaats is geannuleerd."
+    },
+    "editor": {
+      "newTitle": "Nieuwe infosessie",
+      "editTitle": "Infosessie wijzigen"
+    },
+    "volunteer": {
+      "title": "Mijn infosessies",
+      "intro": "Plan je infosessies, bekijk wie ingeschreven is en duid aan wie aanwezig was.",
+      "introAdmin": "Alle infosessies. Als infosessiebeheerder kan je elke sessie beheren."
+    },
+    "member": {
+      "title": "Infosessies",
+      "intro": "Leuk dat je overweegt lid te worden van Dégage! Omdat je bij Dégage deelt onder elkaar, is het belangrijk dat elk lid de werking van Dégage goed begrijpt. Daarom wensen we dat je een (online of offline) infomoment volgt. Tijdens zo’n infomoment (duur +/- 1,5 uur) vertelt een autodeler meer over de werking van Dégage en geeft die antwoord op al jouw vragen. Na afloop kan je nog beslissen of je al dan niet lid wil worden.",
+      "mine": "Mijn infosessies",
+      "switchHint": "Je bent al ingeschreven voor een sessie van dit type. Inschrijven voor een andere verplaatst je plaats.",
+      "noneOpen": "Er zijn nu geen sessies van dit type gepland. Kijk binnenkort nog eens.",
+      "history": "Vorige infosessies",
+      "noDistrict": "Geen wijk",
+      "host": "gastvrouw/gastheer: {name}",
+      "full": "Volzet",
+      "placesUnlimited": "Plaatsen beschikbaar",
+      "placesLeft": "{count, plural, one {Nog # plaats} other {Nog # plaatsen}}",
+      "joinOnline": "Neem deel aan de online sessie",
+      "linkFollows": "De link om deel te nemen volgt voor de sessie.",
+      "toggle": {
+        "label": "Waarvoor wil je een infosessie volgen?",
+        "borrower": {
+          "title": "Ik wil een auto of fiets lenen",
+          "description": "Infosessie voor leners, zonder eigen auto."
+        },
+        "owner": {
+          "title": "Ik wil mijn auto delen",
+          "description": "Infosessie voor eigenaars die hun auto willen delen."
+        }
+      },
+      "sessionsFor": {
+        "borrower": "Infosessies voor leners",
+        "owner": "Infosessies voor eigenaars"
+      },
+      "otherSessions": "Andere infosessies",
+      "guidelines": {
+        "car": {
+          "title": "Richtlijnen voor jouw deelauto",
+          "intro": "Personen met een auto vullen bij registratie al enkele gegevens van de auto in. Die zijn volledig vrijblijvend en dienen ter eerste kennismaking tijdens het infomoment. Neem hiervoor het inschrijvingsbewijs (geelblauwe kentekenbewijs) van je auto bij de hand.",
+          "likely": "Is je auto minder dan 8 jaar oud en heeft hij een kilometerstand van minder dan 140.000 km? Dan is de kans zeer groot dat we hem opnemen binnen Dégage. Zo niet, dan laten we de auto in bepaalde gevallen toch nog toe.",
+          "hardTitle": "Auto’s die op één of meer van deze ‘harde’ criteria positief scoren, laten we nooit toe:",
+          "hard": {
+            "euroDiesel": "euro 3- en euro 4-diesels",
+            "camper": "campers",
+            "age": "wagens ouder dan 15 jaar",
+            "mileage": "wagens met 200.000 kilometer of meer op de teller",
+            "company": "bedrijfswagens of wagens ingeschreven op een zaak"
+          }
+        },
+        "notes": {
+          "title": "Goed om te weten",
+          "borrowerGhent": "Woon je in Gent of een deelgemeente? Dan kan je je enkel inschrijven voor een fysieke sessie, niet voor een online sessie. Die reserveren we graag voor mensen buiten Gent.",
+          "ownerOnline": "Als eigenaar in Gent kan je wél een online sessie volgen, al geven we daar voorrang aan eigenaars uit regio’s waar geen fysieke infosessies plaatsvinden. Een fysieke infosessie blijft de beste manier om uitgebreid geïnformeerd te worden.",
+          "couples": "Koppels worden apart lid: ze registreren zich elk apart en betalen elk de instapsom en waarborg. Het volstaat wel dat één persoon de infosessie volgt. Kom je toch samen? Schrijf jullie dan allebei in.",
+          "confirmation": "De bevestiging van je inschrijving komt in je mailbox terecht. Zie je die niet meteen, kijk dan zeker in je spam. Gaat de sessie online door, dan krijg je een dag voordien een link waarmee je de sessie kan bijwonen.",
+          "unenroll": "Ingeschreven maar kan je toch niet komen? Schrijf je dan zeker uit. Zo geef je je plaats vrij voor iemand anders. Zeker in Gent zijn de plaatsen voor leners beperkt.",
+          "bike": "Wil je je fiets delen met anderen? Laat het ons weten via [fietsdelen@degage.be](mailto:fietsdelen@degage.be), dan regelen we een tête-à-tête met jou. Wie een fiets wil lenen, volgt gewoon een infosessie voor leners."
+        }
+      },
+      "showMore": "Toon meer ({count})"
+    },
+    "userHistory": {
+      "title": "Infosessies",
+      "empty": "Nog geen infosessies.",
+      "hint": "Om deze persoon aan een sessie toe te voegen, open je de sessie en gebruik je Persoon toevoegen."
+    },
+    "postImport": {
+      "open": "Import afronden",
+      "title": "De Degapp-import afronden",
+      "description": "Koppelt wagenonboardings aan hun geïmporteerde inschrijving en mailt iedereen met een geplande inschrijving. Wie al behandeld is, wordt overgeslagen, dus je kan dit opnieuw uitvoeren.",
+      "loading": "Nakijken…",
+      "dryRunReport": "Proefdraai: er is niets gewijzigd of verstuurd.",
+      "runReport": "Klaar.",
+      "onboardings": "Wagenonboardings: {linked} te koppelen, {withoutSession} zonder geïmporteerde sessie, {withoutEnrollment} zonder inschrijving",
+      "enrolleeNotices": "Mails aan ingeschrevenen: {due} te versturen, {sent} verstuurd, {failed} mislukt",
+      "hostNotices": "Mails aan gastvrouwen/gastheren: {due} te versturen, {sent} verstuurd, {failed} mislukt",
+      "includeHostNotices": "Mail ook gastvrouwen/gastheren met een geplande sessie (bij elke uitvoering opnieuw)",
+      "dryRun": "Opnieuw nakijken",
+      "confirm": "Echt uitvoeren",
+      "done": "Import afgerond.",
+      "error": "De import kon niet afgerond worden."
+    }
   }
 }
