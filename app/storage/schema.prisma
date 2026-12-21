@@ -175,6 +175,8 @@ model CarOnboarding {
   infoSessionDate                DateTime?
   infoSessionPcId                String?
   infoSessionStatus              CarOnboardingInfoSessionStatus   @default(todo)
+  infoSessionEnrollmentId        String?
+  infoSessionEnrollment          InfosessionEnrollment?           @relation(fields: [infoSessionEnrollmentId], references: [id], onDelete: SetNull)
   depreciationCostKm             Float                            @default(0)
   isNewCar            Boolean                          @default(false)
   mileage             Int                              @default(0)
@@ -392,11 +394,104 @@ model District {
   hub         Hub?     @relation(fields: [hubId], references: [id], onDelete: SetNull)
   antennaId   String?
   antenna     User?    @relation("DistrictAntenna", fields: [antennaId], references: [id], onDelete: SetNull)
+  infosessions Infosession[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@index([hubId])
   @@index([antennaId])
+}
+
+enum InfosessionType {
+  borrower
+  owner
+  bicycle
+  other
+}
+
+enum InfosessionStatus {
+  scheduled
+  cancelled
+  completed
+}
+
+enum InfosessionEnrollmentStatus {
+  enrolled
+  cancelled
+  present
+  absent
+}
+
+enum InfosessionEnrollmentSource {
+  self
+  host
+  admin
+  import
+}
+
+model Infosession {
+  id                      String                  @id @default(uuid())
+  pcId                    Int?                    @unique
+  type                    InfosessionType
+  typeDescription         String?
+  status                  InfosessionStatus       @default(scheduled)
+  scheduledAt             DateTime
+  durationMinutes         Int                     @default(90)
+  maxParticipants         Int?
+  comments                String?
+  hostId                  String?
+  host                    User?                   @relation("InfosessionHost", fields: [hostId], references: [id], onDelete: SetNull)
+  districtId              String?
+  district                District?               @relation(fields: [districtId], references: [id], onDelete: Restrict)
+  isOnline                Boolean                 @default(false)
+  meetingUrl              String?
+  street                  String?
+  houseNumber             String?
+  postalCode              String?
+  city                    String?
+  countryCode             String?                 @default("BE")
+  latitude                Float?
+  longitude               Float?
+  cancelledAt             DateTime?
+  cancellationReason      String?
+  attendanceCompletedAt   DateTime?
+  attendanceCompletedById String?
+  attendanceCompletedBy   User?                   @relation("InfosessionAttendanceCompletedBy", fields: [attendanceCompletedById], references: [id], onDelete: SetNull)
+  reminderSentAt          DateTime?
+  createdById             String?
+  createdBy               User?                   @relation("InfosessionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  enrollments             InfosessionEnrollment[]
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
+
+  @@index([status, scheduledAt])
+  @@index([hostId, scheduledAt])
+  @@index([districtId, scheduledAt])
+}
+
+model InfosessionEnrollment {
+  id                   String                      @id @default(uuid())
+  infosessionId        String
+  infosession          Infosession                 @relation(fields: [infosessionId], references: [id], onDelete: Cascade)
+  userId               String
+  user                 User                        @relation("InfosessionEnrollmentUser", fields: [userId], references: [id], onDelete: Cascade)
+  status               InfosessionEnrollmentStatus @default(enrolled)
+  source               InfosessionEnrollmentSource @default(self)
+  staffNote            String?
+  enrolledAt           DateTime                    @default(now())
+  cancelledAt          DateTime?
+  attendanceMarkedAt   DateTime?
+  attendanceMarkedById String?
+  attendanceMarkedBy   User?                       @relation("InfosessionEnrollmentAttendanceMarkedBy", fields: [attendanceMarkedById], references: [id], onDelete: SetNull)
+  confirmationSentAt   DateTime?
+  reminderSentAt       DateTime?
+  followUpSentAt       DateTime?
+  carOnboardings       CarOnboarding[]
+  createdAt            DateTime                    @default(now())
+  updatedAt            DateTime                    @updatedAt
+
+  @@unique([infosessionId, userId])
+  @@index([userId, status])
 }
 
 model Insurer {
@@ -552,6 +647,11 @@ model User {
   contractTypeViewers ContractTypeViewer[]
   userRoles          UserRole[]
   districtsAsAntenna District[]   @relation("DistrictAntenna")
+  hostedInfosessions           Infosession[]           @relation("InfosessionHost")
+  createdInfosessions          Infosession[]           @relation("InfosessionCreatedBy")
+  completedInfosessions        Infosession[]           @relation("InfosessionAttendanceCompletedBy")
+  infosessionEnrollments       InfosessionEnrollment[] @relation("InfosessionEnrollmentUser")
+  markedInfosessionEnrollments InfosessionEnrollment[] @relation("InfosessionEnrollmentAttendanceMarkedBy")
 
   @@unique([email])
   @@map("user")
