@@ -104,6 +104,19 @@
     background: var(--ui-band);
     color: var(--ui-ink);
   }
+  @media (hover: hover) {
+    .ui-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .ui-btn-primary:hover:not(:disabled) {
+      box-shadow: inset 0 -4px 0 var(--ui-primary-edge);
+    }
+    .ui-btn-secondary:hover:not(:disabled) {
+      box-shadow:
+        inset 0 0 0 1.5px var(--ui-secondary-edge),
+        inset 0 -4px 0 var(--ui-secondary-edge);
+    }
+  }
   .ui-btn:active:not(:disabled) {
     transform: translateY(2px);
   }
@@ -142,6 +155,7 @@
   .ui-btn {
     transition: none;
   }
+  .ui-btn:hover:not(:disabled),
   .ui-btn:active:not(:disabled) {
     transform: none;
   }

@@ -10,13 +10,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground shadow-[inset_0_-3px_0_var(--ui-primary-edge)] hover:bg-[var(--ui-primary-hover)] active:shadow-[inset_0_-1px_0_var(--ui-primary-edge)] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none',
+          'bg-primary text-primary-foreground shadow-[inset_0_-3px_0_var(--ui-primary-edge)] hover:bg-[var(--ui-primary-hover)] hover:shadow-[inset_0_-4px_0_var(--ui-primary-edge)] motion-safe:hover:-translate-y-px active:shadow-[inset_0_-1px_0_var(--ui-primary-edge)] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none',
         destructive:
-          'bg-destructive text-white shadow-[inset_0_-3px_0_#8a2a36] hover:bg-destructive/90 focus-visible:ring-destructive/20 active:shadow-[inset_0_-1px_0_#8a2a36]',
+          'bg-destructive text-white shadow-[inset_0_-3px_0_#8a2a36] hover:bg-destructive/90 hover:shadow-[inset_0_-4px_0_#8a2a36] motion-safe:hover:-translate-y-px focus-visible:ring-destructive/20 active:shadow-[inset_0_-1px_0_#8a2a36]',
         outline:
-          'bg-card text-foreground shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge),inset_0_-3px_0_var(--ui-secondary-edge)] hover:bg-[var(--ui-band)] active:shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge),inset_0_-1px_0_var(--ui-secondary-edge)]',
+          'bg-card text-foreground shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge),inset_0_-3px_0_var(--ui-secondary-edge)] hover:bg-[var(--ui-band)] hover:shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge),inset_0_-4px_0_var(--ui-secondary-edge)] motion-safe:hover:-translate-y-px active:shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge),inset_0_-1px_0_var(--ui-secondary-edge)]',
         secondary:
-          'bg-card text-foreground shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge),inset_0_-3px_0_var(--ui-secondary-edge)] hover:bg-[var(--ui-band)] active:shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge),inset_0_-1px_0_var(--ui-secondary-edge)]',
+          'bg-card text-foreground shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge),inset_0_-3px_0_var(--ui-secondary-edge)] hover:bg-[var(--ui-band)] hover:shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge),inset_0_-4px_0_var(--ui-secondary-edge)] motion-safe:hover:-translate-y-px active:shadow-[inset_0_0_0_1.5px_var(--ui-secondary-edge),inset_0_-1px_0_var(--ui-secondary-edge)]',
         ghost: 'hover:bg-accent hover:text-accent-foreground active:translate-y-0',
         link: 'text-primary underline-offset-4 hover:underline active:translate-y-0',
       },
