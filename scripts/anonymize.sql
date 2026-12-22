@@ -54,6 +54,9 @@ SET "emailVerified" = true
 WHERE email = (SELECT dev_email FROM anonymize_config)
   AND (SELECT dev_email FROM anonymize_config) <> '';
 
+UPDATE "user"
+SET "pcId" = NULL;
+
 DELETE FROM "oauthAccessToken";
 
 DELETE FROM "oauthRefreshToken";

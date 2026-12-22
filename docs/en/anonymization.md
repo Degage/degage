@@ -24,7 +24,7 @@ database unchanged.
 User email becomes `delivered+{id}@resend.dev` in lowercase, the same Resend test recipient as the dev admin (`delivered+dev@resend.dev`).
 Resend accepts that address and does not deliver mail to a real inbox. The display name becomes two words, such as `Calm Otter`, chosen from the
 row id so a second run writes the same name. The profile image is cleared. Role, ban status, and language stay. The row whose email is
-`DEV_ACCOUNT_EMAIL` keeps that email, name, and image.
+`DEV_ACCOUNT_EMAIL` keeps that email, name, and image. Every user's Play id is cleared, the dev account's included.
 
 Sessions, linked login providers, verification codes, and signing keys are removed. Every user can sign in with the password `password`,
 including people who previously signed in only with Google or GitHub. Their email is marked verified, which sign-in requires. Saved OAuth client
