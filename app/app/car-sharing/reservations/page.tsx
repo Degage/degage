@@ -1,19 +1,16 @@
 'use client';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { PublicPage } from '@/app/components/public/public-shell';
+import { CAR_SHARING_RESERVATIONS_PATH } from '../access';
 import CarSharingGate from '../gate';
 import { Reservations } from '../reservations';
+import { CarSharingPageFrame } from '../car-sharing-page-frame';
 
 export default function MyReservationsPage() {
   const t = useTranslations('carSharingPage');
   return (
     <CarSharingGate>
-      <PublicPage narrow>
-        <Link href="/app/car-sharing" className="text-sm font-semibold text-[var(--public-brand)] underline">
-          {t('title')}
-        </Link>
-        <h1 className="mt-4 text-[28px] font-extrabold">{t('reservations.title')}</h1>
+      <CarSharingPageFrame active={CAR_SHARING_RESERVATIONS_PATH}>
+        <h1 className="text-foreground text-[28px] leading-tight font-bold tracking-tight">{t('reservations.title')}</h1>
         <section className="mt-6" aria-labelledby="reservations-attention">
           <h2 id="reservations-attention" className="text-xl font-bold">
             {t('reservations.attention')}
@@ -26,7 +23,7 @@ export default function MyReservationsPage() {
           </h2>
           <Reservations />
         </section>
-      </PublicPage>
+      </CarSharingPageFrame>
     </CarSharingGate>
   );
 }

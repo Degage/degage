@@ -10,10 +10,11 @@ cookie, then reuses them for server-side requests (e.g. listing infosessions).
 
 ## Environment variables
 
-| Variable                        | Required | Description                                                                        |
-| ------------------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `PLAY_CONNECTOR_ENCRYPTION_KEY` | Yes      | Base64-encoded 32-byte AES key for encrypting stored passwords and session cookies |
-| `PLAY_CONNECTOR_BASE_URL`       | No       | Play backend origin (default: `https://degapp.be`)                                 |
+| Variable                        | Required | Description                                                                                     |
+| ------------------------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `PLAY_CONNECTOR_ENCRYPTION_KEY` | Yes      | Base64-encoded 32-byte AES key for encrypting stored passwords and session cookies              |
+| `PLAY_CONNECTOR_BASE_URL`       | No       | Play backend origin (default: `NEXT_PUBLIC_LEGACY_BASE_URL`)                                    |
+| `NEXT_PUBLIC_LEGACY_BASE_URL`   | No       | Legacy app origin for links to legacy records (`buildLegacyUrl`) (default: `https://degapp.be`) |
 
 Generate a key:
 
@@ -68,10 +69,23 @@ Mock endpoints:
   - `parsers/calendar-events.parser.ts` — reservation intervals from one `GET /calendarevents/car?id=&separator=` for each of the ten nearest
     listed cars. Degapp answers 400 when `separator` is missing. An unrecognized body leaves the week grid out. Listed cars and rides are not
     written to Postgres.
+  - `user-id.ts` — the Play user id from the `/profile/edit?userId=` link on `GET /profile`
   - `match-car-brand.ts` — longest brand prefix, then explicit fleet spellings, then the model prefix (`mercedes` maps to `mercedes-benz`)
 - `app/storage/play-connector/` — `PlayConnector` table (encrypted secrets at rest)
 - `app/actions/play-connector/` — link, disconnect, status, session cookie orchestration (including admin mode), create car
-- `app/actions/play-infosession/` — list owner infosessions (type contains `eigenaar`) and unenroll
+- `app/actions/play-infosession/` — list owner infosessions (type contains `eigenaar`) and unenroll. Only used while the `native-infosessions`
+  flag is off; see [Infosessions (technical)](./infosessions-import.md).
+
+## User pcId
+
+`User.pcId` is the user's id in Play (nullable, unique when set). The app only reads it; a separate import script fills it.
+
+Every Play link reads the Play user id from `GET /profile` and accepts the account only when no other user has that id as `pcId`, and the
+linking user's own `pcId` is empty or equal to it. For a user that does not exist yet (Play sign-up), only the first rule applies.
+
+The account page and car onboarding refuse a mismatch with `pc_id_mismatch` (HTTP 409 on the account page, 400 on car onboarding). The Play
+sign-up and sign-in fallback leave a mismatch, or an unreadable Play id, to the normal auth flow. The background session refresh does not
+re-check: it reuses the email checked at link time.
 
 Play backend datetimes have no timezone. They are Belgium local time (`Europe/Brussels`, CET UTC+1 / CEST UTC+2) and are converted to UTC
 instants when parsed. Calendar event strings are converted with `@date-fns/tz` in `app/play-connector/play-local-time.ts`. Info-session strings

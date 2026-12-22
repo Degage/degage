@@ -5,6 +5,7 @@ import { flushPostHogEvents, getPostHogClient, isPostHogEnabled } from '@/integr
 import { verifyMcpAccessToken } from '@/mcp/verify-token';
 import { betterAuthBaseUrl, isMcpEnabled, mcpAudience, mcpResourceMetadataPath, mcpServerName } from '@/mcp/config';
 import { getMcpAuthContext, mcpContextFromAuthExtra, runWithMcpAuthContext } from '@/mcp/request-context';
+import { isCarSharingTool } from '@/mcp/tools/car-sharing';
 import { registerMcpTools } from '@/mcp/tools/register-tools';
 
 type RouteHandlers = {
@@ -25,16 +26,17 @@ export const createMcpRouteHandlers = (): RouteHandlers => {
   }
 
   const baseHandler = createMcpHandler(
-    (server: McpServer) => {
+    async (server: McpServer) => {
       if (isPostHogEnabled) {
         instrument(server, getPostHogClient(), {
+          beforeSend: (event) => (isCarSharingTool(event.properties?.$mcp_tool_name) ? null : event),
           identify: async () => {
             const ctx = getMcpAuthContext();
             return ctx ? { distinctId: ctx.userId } : null;
           },
         });
       }
-      registerMcpTools(server);
+      await registerMcpTools(server);
     },
     {
       serverInfo: {

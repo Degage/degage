@@ -1,37 +1,35 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,800&display=swap');
-
 .root {
-  --sim-brand: var(--public-brand, #388e3c);
-  --sim-brand-mid: var(--public-accent-strong, #2e7d32);
-  --sim-brand-light: var(--public-surface, #f0f7f0);
-  --sim-brand-border: var(--public-border, #c5e3c6);
-  --sim-bg: #fafaf9;
-  --sim-surface: #ffffff;
-  --sim-sand: #ede7dc;
-  --sim-border: #ddd6cb;
-  --sim-ink: #181510;
-  --sim-mid: #5a5248;
-  --sim-light: #9c9489;
-  --sim-blue: #1d548a;
-  --sim-blue-bg: #eaf1fa;
-  --sim-blue-border: #b5cde5;
-  --sim-amber: #c4860a;
-  --sim-amber-bg: #fdf3e0;
-  --sim-amber-border: #deca80;
-  --sim-green: #2a7a48;
-  --sim-green-bg: #e8f5ee;
-  --sim-red: #b83232;
-  --sim-red-bg: #faeaea;
+  --sim-brand: var(--ui-primary);
+  --sim-brand-mid: var(--ui-primary);
+  --sim-brand-light: var(--ui-select-bg);
+  --sim-brand-border: var(--ui-border);
+  --sim-bg: var(--ui-bg);
+  --sim-surface: var(--ui-surface);
+  --sim-sand: var(--ui-band);
+  --sim-border: var(--ui-border);
+  --sim-ink: var(--ui-ink);
+  --sim-mid: var(--ui-ink-muted);
+  --sim-light: var(--ui-ink-muted);
+  --sim-blue: var(--ui-info-ink);
+  --sim-blue-bg: var(--ui-info-bg);
+  --sim-blue-border: var(--ui-info-border);
+  --sim-amber: var(--ui-warning-ink);
+  --sim-amber-bg: var(--ui-warning-bg);
+  --sim-amber-border: var(--ui-warning-border);
+  --sim-green: var(--ui-success);
+  --sim-green-bg: var(--ui-success-bg);
+  --sim-red: var(--ui-danger-ink);
+  --sim-red-bg: var(--ui-danger-bg);
   --sim-s8: 8px;
   --sim-s16: 16px;
   --sim-s24: 24px;
   --sim-s32: 32px;
   --sim-s48: 48px;
-  --sim-r8: 8px;
-  --sim-r12: 12px;
-  --sim-r20: 20px;
-  --sim-serif: 'Fraunces', Georgia, serif;
-  --sim-sans: 'DM Sans', system-ui, sans-serif;
+  --sim-r8: var(--ui-radius-control);
+  --sim-r12: var(--ui-radius-panel);
+  --sim-r20: 999px;
+  --sim-serif: var(--ui-font-display);
+  --sim-sans: var(--ui-font-body);
   --sim-max-w: 880px;
 
   font-family: var(--sim-sans);
@@ -39,63 +37,47 @@
 }
 
 .koopgidsSection {
-  border-top: 1px solid var(--sim-border);
-  padding-top: var(--sim-s32);
-  margin-top: var(--sim-s48);
-}
-
-.koopgidsEyebrow {
-  font-family: var(--sim-sans);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--sim-brand-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: var(--sim-s8);
+  padding: var(--sim-s48) 0;
+  margin: var(--sim-s48) 0;
 }
 
 .koopgidsTitle {
   font-family: var(--sim-serif);
   font-weight: 700;
-  font-size: 18px;
+  font-size: 26px;
+  letter-spacing: -0.01em;
   color: var(--sim-ink);
   margin-bottom: var(--sim-s8);
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .koopgidsBody {
   margin-bottom: var(--sim-s24);
+  color: var(--sim-ink);
 }
 
 .koopgidsCard {
   background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   padding: var(--sim-s24);
   margin-bottom: var(--sim-s16);
 }
 
-.koopgidsCardTitle {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: var(--sim-s16);
-}
-
 .koopgidsCardTitleKnockout {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
+  font-family: var(--sim-serif);
+  font-size: 19px;
+  font-weight: 700;
   margin-bottom: var(--sim-s16);
-  color: var(--sim-red);
+  color: var(--ui-warning-ink);
 }
 
 .koopgidsCardTitleIdeal {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
+  font-family: var(--sim-serif);
+  font-size: 19px;
+  font-weight: 700;
   margin-bottom: var(--sim-s16);
-  color: var(--sim-brand-mid);
+  color: var(--ui-success-ink);
 }
 
 .koopgidsCriterionRow {
@@ -110,129 +92,44 @@
 }
 
 .koopgidsIconKnockout {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--sim-red-bg);
+  width: 22px;
+  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 10px;
-  color: var(--sim-red);
+}
+
+.koopgidsIconKnockout {
+  border-radius: 50%;
+  background: var(--ui-surface);
+  color: var(--ui-warning-ink);
+  font-size: 13px;
   font-weight: 700;
+}
+.koopgidsIconKnockout::before {
+  content: '!';
 }
 
 .koopgidsIconIdeal {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--sim-brand-light);
+  background: var(--ui-surface);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 10px;
-  color: var(--sim-brand-mid);
-  font-weight: 700;
+  font-size: 12px;
+  color: var(--ui-primary);
+  font-weight: 800;
 }
 
 .koopgidsCriterionText {
   font-family: var(--sim-sans);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--sim-ink);
   line-height: 1.45;
-}
-
-.koopgidsTip {
-  background: var(--sim-blue-bg);
-  border: 1px solid var(--sim-blue-border);
-  border-radius: var(--sim-r12);
-  padding: var(--sim-s16) var(--sim-s24);
-  margin-bottom: var(--sim-s24);
-}
-
-.koopgidsTipText {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  color: var(--sim-blue);
-  line-height: 1.6;
-  margin: 0;
-}
-
-.koopgidsFooter {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  color: var(--sim-light);
-  line-height: 1.55;
-}
-
-.stepDots {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-}
-
-.stepDot {
-  width: var(--sim-s32);
-  height: var(--sim-s32);
-  border-radius: 50%;
-  border: none;
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stepDotPast {
-  background: var(--sim-brand-mid);
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.stepDotCurrent {
-  background: #fff;
-  color: var(--sim-brand);
-}
-
-.stepDotFuture {
-  background: rgba(255, 255, 255, 0.15);
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.stepDotDisabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-.stepConnector {
-  width: var(--sim-s32);
-  height: 2px;
-  transition: background 0.3s;
-}
-
-.stepConnectorPast {
-  background: var(--sim-brand-mid);
-}
-
-.stepConnectorFuture {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-.headerLangTrigger {
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.headerLangTrigger:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
 }
 
 .page {
@@ -247,49 +144,33 @@
   padding: var(--sim-s24) var(--sim-s24) 120px;
 }
 
-.pageTwoCol {
-  max-width: var(--sim-max-w);
-  margin: 0 auto;
-  padding: var(--sim-s24) var(--sim-s24) 120px;
-  display: grid;
-  grid-template-columns: 1fr 280px;
-  gap: var(--sim-s32);
-  align-items: start;
-}
-
 .eyebrow {
   font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sim-brand-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sim-mid);
   margin-bottom: var(--sim-s8);
 }
 
 .title {
   font-family: var(--sim-serif);
-  font-weight: 800;
-  font-size: 28px;
+  font-weight: 700;
+  font-size: clamp(32px, 4vw, 40px);
   color: var(--sim-ink);
-  line-height: 1.15;
+  line-height: 1.08;
   margin-bottom: var(--sim-s16);
-  letter-spacing: -0.3px;
+  letter-spacing: -0.02em;
 }
 
 .body {
   font-family: var(--sim-sans);
-  font-size: 15px;
+  font-size: 17px;
   color: var(--sim-mid);
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .bodyAfterTitle {
   margin-bottom: var(--sim-s32);
-}
-
-.marginTop24 {
-  margin-top: var(--sim-s24);
 }
 
 .marginTop32 {
@@ -298,10 +179,6 @@
 
 .marginBottom24 {
   margin-bottom: var(--sim-s24);
-}
-
-.marginBottom32 {
-  margin-bottom: var(--sim-s32);
 }
 
 .marginBottom0 {
@@ -324,11 +201,6 @@
   color: var(--sim-red);
 }
 
-.stepDotsCluster {
-  display: flex;
-  align-items: center;
-}
-
 .toggleRow {
   display: flex;
   align-items: center;
@@ -338,9 +210,9 @@
 
 .captionInline {
   font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sim-mid);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sim-ink);
   line-height: 1.5;
 }
 
@@ -354,30 +226,9 @@
   flex-wrap: wrap;
 }
 
-.loadingCardSpaced {
-  margin-top: var(--sim-s24);
-}
-
 .loadingRowLead {
   font-weight: 600;
   margin-bottom: var(--sim-s8);
-}
-
-.loadingRowSub {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  color: var(--sim-mid);
-}
-
-.resultCheckRowLead {
-  font-weight: 600;
-  margin-bottom: var(--sim-s8);
-}
-
-.resultCheckRowSub {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  color: var(--sim-mid);
 }
 
 .resultOutcomeHero {
@@ -386,14 +237,9 @@
   margin-bottom: var(--sim-s24);
 }
 
-.resultOutcomeHeroNoGo {
-  background: var(--sim-red-bg);
-  border: 1px solid rgba(184, 50, 50, 0.25);
-}
-
 .resultOutcomeHeroUnclear {
-  background: var(--sim-amber-bg);
-  border: 1px solid var(--sim-amber-border);
+  background: var(--ui-warning-bg);
+  box-shadow: inset 4px 0 0 var(--ui-warning-border);
 }
 
 .resultOutcomeInner {
@@ -413,11 +259,11 @@
 }
 
 .resultOutcomeCircleNoGo {
-  border: 2px solid var(--sim-red);
+  border: 0;
 }
 
 .resultOutcomeCircleUnclear {
-  border: 2px solid var(--sim-amber);
+  border: 0;
 }
 
 .resultOutcomeIconNoGo {
@@ -428,13 +274,16 @@
 }
 
 .resultOutcomeIconUnclear {
-  font-size: 24px;
+  color: var(--ui-warning-ink);
+  font-family: var(--sim-serif);
+  font-size: 26px;
+  font-weight: 700;
   line-height: 1;
 }
 
 .resultOutcomeTitle {
   font-family: var(--sim-serif);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 28px;
   color: var(--sim-ink);
   line-height: 1.2;
@@ -447,7 +296,7 @@
 
 .noGoCard {
   background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   overflow: hidden;
   margin-bottom: var(--sim-s24);
@@ -461,10 +310,11 @@
 
 .noGoHeroTitle {
   font-family: var(--sim-serif);
-  font-weight: 800;
-  font-size: 28px;
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: -0.02em;
   color: var(--sim-ink);
-  line-height: 1.2;
+  line-height: 1.15;
   margin: 0 0 var(--sim-s8);
 }
 
@@ -482,11 +332,9 @@
 
 .noGoReasonEyebrow {
   font-family: var(--sim-sans);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--sim-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin-bottom: var(--sim-s8);
 }
 
@@ -509,7 +357,7 @@
 
 .noGoWhatNow {
   background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   padding: var(--sim-s24);
   margin-bottom: var(--sim-s24);
@@ -517,11 +365,9 @@
 
 .noGoWhatNowTitle {
   font-family: var(--sim-sans);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--sim-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin-bottom: var(--sim-s16);
 }
 
@@ -553,39 +399,40 @@
 }
 
 .noGoRestartBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   margin-top: var(--sim-s8);
   font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--sim-brand);
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--ui-primary);
   color: #fff;
   border: none;
   border-radius: var(--sim-r8);
-  padding: var(--sim-s8) var(--sim-s16);
+  padding: 0 16px 3px;
+  box-shadow: inset 0 -3px 0 var(--ui-primary-edge);
   cursor: pointer;
-  transition: background 0.15s ease;
+  text-decoration: none;
+  line-height: 1.25;
 }
 
 .noGoRestartBtn:hover {
-  background: var(--sim-brand-mid);
+  background: var(--ui-primary-hover);
 }
 
 .footnote {
   font-family: var(--sim-sans);
-  font-size: 11px;
-  font-weight: 600;
-  font-style: italic;
-  color: var(--sim-light);
+  font-size: 14px;
+  color: var(--sim-mid);
   line-height: 1.55;
   margin-bottom: var(--sim-s24);
 }
 
 .kostenBillingDisclaimer {
   font-family: var(--sim-sans);
-  font-size: 11px;
-  font-weight: 500;
-  font-style: italic;
-  color: var(--sim-light);
+  font-size: 14px;
+  color: var(--sim-mid);
   line-height: 1.6;
   margin: var(--sim-s32) 0 0;
 }
@@ -594,7 +441,7 @@
 .faqPanel {
   overflow: hidden;
   background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
 }
 
@@ -603,7 +450,7 @@
   border: none;
   background: none;
   cursor: pointer;
-  padding: var(--sim-s16) var(--sim-s24);
+  padding: 20px var(--sim-s24);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -621,23 +468,23 @@
 }
 
 .faqPanelTitle {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
+  font-family: var(--sim-serif);
+  font-size: 19px;
+  font-weight: 700;
   color: var(--sim-ink);
   margin: 0;
 }
 
 .faqPanelCount {
   font-family: var(--sim-sans);
-  font-size: 11px;
-  font-weight: 600;
-  background: var(--sim-brand);
-  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--ui-band);
+  color: var(--sim-ink);
   border-radius: var(--sim-r20);
-  padding: 1px 8px;
-  line-height: 18px;
-  min-width: 1.25rem;
+  padding: 1px 9px;
+  line-height: 22px;
+  min-width: 1.5rem;
   text-align: center;
 }
 
@@ -651,7 +498,7 @@
 }
 
 .faqPanelItem {
-  border-top: 1px solid var(--sim-sand);
+  border-top: 1px solid var(--ui-border);
 }
 
 .faqPanelQBtn {
@@ -669,14 +516,14 @@
 }
 
 .faqPanelQBtn[data-state='open'] {
-  background: var(--sim-brand-light);
+  background: none;
 }
 
 .faqPanelQText {
   flex: 1;
   min-width: 0;
-  font-size: 12px;
-  font-weight: 400;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--sim-ink);
   line-height: 1.45;
 }
@@ -693,11 +540,11 @@
 }
 
 .faqPanelAnswer {
-  padding: 0 var(--sim-s24) var(--sim-s16);
+  padding: 0 var(--sim-s24) 20px;
   font-family: var(--sim-sans);
-  font-size: 12px;
+  font-size: 15px;
   color: var(--sim-mid);
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .faqPanelAnswer :global(.documentation-markdown) {
@@ -709,9 +556,26 @@
   margin-bottom: var(--sim-s32);
 }
 
+.bevestigingIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--sim-s16);
+  border-radius: 50%;
+  background: var(--ui-success-bg);
+  color: var(--ui-primary);
+}
+
+.bevestigingIcon svg {
+  width: 26px;
+  height: 26px;
+}
+
 .bevestigingFormCard {
   background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   padding: var(--sim-s24);
   margin-bottom: var(--sim-s24);
@@ -734,7 +598,8 @@
   padding: var(--sim-s16);
   border-radius: var(--sim-r12);
   text-align: left;
-  border: 2px solid var(--sim-border);
+  border: 2px solid transparent;
+  box-shadow: var(--ui-shadow-panel);
   background: var(--sim-surface);
   cursor: pointer;
   transition:
@@ -747,10 +612,10 @@
 }
 
 .bevestigingPathBtnSelected {
-  border-color: var(--sim-brand);
-  background: var(--sim-brand-light);
-  color: var(--sim-brand);
-  font-weight: 600;
+  border-color: var(--ui-select-border);
+  background: var(--ui-select-bg);
+  color: var(--ui-select-fg);
+  font-weight: 700;
 }
 
 .bevestigingPathBtnUnselected {
@@ -762,7 +627,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 2px solid var(--sim-border);
+  border: 2px solid var(--ui-input-border);
   background: none;
   display: flex;
   align-items: center;
@@ -823,7 +688,7 @@
 
 .bevestigingNextCard {
   background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   padding: var(--sim-s24) var(--sim-s32);
   margin-bottom: var(--sim-s24);
@@ -831,11 +696,9 @@
 
 .bevestigingNextEyebrow {
   font-family: var(--sim-sans);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--sim-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin-bottom: var(--sim-s24);
 }
 
@@ -924,28 +787,31 @@
 }
 
 .bevestigingInfosessieCta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   margin-top: var(--sim-s8);
   font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--sim-brand);
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--ui-primary);
   color: #fff;
   border: none;
   border-radius: var(--sim-r8);
-  padding: var(--sim-s8) var(--sim-s16);
+  padding: 0 16px 3px;
+  box-shadow: inset 0 -3px 0 var(--ui-primary-edge);
   cursor: pointer;
   text-decoration: none;
-  display: inline-block;
   line-height: 1.25;
 }
 
 .bevestigingInfosessieCta:hover {
-  opacity: 0.92;
+  background: var(--ui-primary-hover);
 }
 
 .bevestigingKoopCard {
-  background: var(--sim-amber-bg);
-  border: 1px solid var(--sim-amber-border);
+  background: var(--ui-info-bg);
+  border: 1px solid var(--ui-info-border);
   border-radius: var(--sim-r12);
   padding: var(--sim-s24);
   margin-bottom: var(--sim-s24);
@@ -967,58 +833,13 @@
   margin: 0 0 var(--sim-s16);
 }
 
-.bevestigingKoopBtn {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  background: var(--sim-amber);
-  color: #fff;
-  border: none;
-  border-radius: var(--sim-r8);
-  padding: var(--sim-s8) var(--sim-s16);
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-block;
-  line-height: 1.25;
-}
-
-.bevestigingKoopBtn:hover {
-  opacity: 0.92;
-}
-
 .bevestigingBackRow {
   margin-top: var(--sim-s24);
 }
 
-.sectionHeading {
-  font-family: var(--sim-serif);
-  font-weight: 700;
-  font-size: 18px;
-  color: var(--sim-ink);
-  line-height: 1.25;
-  margin-bottom: var(--sim-s24);
-}
-
-.stepMeta {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sim-light);
-}
-
-.stepLabelActive {
-  font-weight: 600;
-  margin-bottom: var(--sim-s8);
-}
-
-.stepLabelInactive {
-  font-weight: 500;
-  margin-bottom: var(--sim-s8);
-}
-
 .kostenIntroBox {
   background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   padding: var(--sim-s24);
   margin-bottom: var(--sim-s24);
@@ -1041,10 +862,6 @@
   margin-bottom: var(--sim-s24);
 }
 
-.kostenBodySpacingTight {
-  margin-bottom: var(--sim-s16);
-}
-
 .kostenScenarioBlock {
   margin-bottom: var(--sim-s24);
 }
@@ -1061,80 +878,65 @@
   transform: rotate(180deg);
 }
 
-.kostenBreakdownSep {
-  border-top: 1px solid var(--sim-sand);
-  padding-top: var(--sim-s8);
-  margin-top: var(--sim-s8);
-}
-
-.resultHeroBadgeCheck {
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.resultHeroTitleLight {
-  color: #fff;
-}
-
-.resultHeroCarPuffs {
-  position: absolute;
-  right: 100%;
-  top: var(--sim-s16);
-  display: flex;
-  gap: var(--sim-s8);
-  align-items: center;
-}
-
-.resultHeroPuffSm {
-  width: var(--sim-s8);
-  height: var(--sim-s8);
-}
-
-.resultHeroPuffXs {
-  width: var(--sim-s8);
-  height: var(--sim-s8);
-  opacity: 0.85;
-}
-
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
   font-family: var(--sim-sans);
-  font-weight: 600;
-  font-size: 15px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
   border-radius: var(--sim-r8);
-  padding: 12px 24px;
+  padding: 0 22px 3px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out,
+    background-color 120ms ease-out;
   border: none;
 }
 
 .btnPrimary {
-  background: var(--sim-brand);
+  background: var(--ui-primary);
   color: #fff;
+  box-shadow: inset 0 -3px 0 var(--ui-primary-edge);
 }
 
 .btnPrimary:disabled {
-  background: var(--sim-sand);
-  color: var(--sim-light);
+  background: var(--ui-surface-2);
+  color: var(--sim-mid);
+  box-shadow: none;
+  padding-bottom: 0;
   cursor: not-allowed;
 }
 
 .btnSecondary {
-  background: none;
-  color: var(--sim-mid);
-  border: 1.5px solid var(--sim-border);
+  background: var(--ui-surface);
+  color: var(--sim-ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--ui-secondary-edge),
+    inset 0 -3px 0 var(--ui-secondary-edge);
 }
 
 .backBtnTop {
-  margin-bottom: var(--sim-s16);
-  font-size: 13px;
-  padding: 6px 14px;
+  margin-bottom: var(--sim-s24);
+  min-height: 0;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: rgb(47 36 51 / 0.3);
+  text-underline-offset: 4px;
 }
 
 .privacyLink {
   color: var(--sim-brand);
+  font-weight: 700;
   text-decoration: underline;
+  text-underline-offset: 3px;
   font-size: inherit;
 }
 
@@ -1146,24 +948,32 @@
 }
 
 .tile {
-  padding: var(--sim-s24);
-  border: 2px solid var(--sim-border);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: var(--sim-s24) var(--sim-s24) 28px;
+  border: 2px solid transparent;
   border-radius: var(--sim-r12);
   cursor: pointer;
   background: var(--sim-surface);
-  transition: all 0.15s;
+  box-shadow: var(--ui-shadow-panel);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    transform 0.12s;
   position: relative;
 }
 
 .tileSelected {
-  border-color: var(--sim-brand);
-  background: var(--sim-brand-light);
+  border-color: var(--ui-select-border);
+  background: var(--ui-select-bg);
 }
 
 .tileRadio {
   position: absolute;
-  top: var(--sim-s16);
-  right: var(--sim-s16);
+  top: var(--sim-s24);
+  right: var(--sim-s24);
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -1171,7 +981,8 @@
   align-items: center;
   justify-content: center;
   transition: all 0.15s;
-  border: 2px solid var(--sim-border);
+  border: 2px solid var(--ui-input-border);
+  background: var(--ui-surface);
 }
 
 .tileRadioSelected {
@@ -1183,40 +994,42 @@
 }
 
 .tileIcon {
-  font-size: 32px;
-  margin-bottom: var(--sim-s16);
+  width: auto;
+  max-width: 100%;
+  height: 50px;
+  margin-bottom: var(--sim-s24);
+  color: var(--sim-ink);
 }
 
 .tileTitle {
   font-family: var(--sim-serif);
   font-weight: 700;
-  font-size: 18px;
+  font-size: 22px;
   color: var(--sim-ink);
   margin-bottom: var(--sim-s8);
   line-height: 1.2;
+  letter-spacing: -0.01em;
   padding-right: var(--sim-s32);
 }
 
 .tileDesc {
   font-family: var(--sim-sans);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--sim-mid);
   line-height: 1.55;
 }
 
 .field {
-  margin-bottom: var(--sim-s24);
+  margin-bottom: 28px;
 }
 
 .fieldLabel {
   font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sim-mid);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sim-ink);
   display: block;
   margin-bottom: var(--sim-s8);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .fieldLabelRow {
@@ -1228,12 +1041,10 @@
 
 .fieldLabelInline {
   font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sim-mid);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--sim-ink);
   margin: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .fieldHelpTrigger {
@@ -1243,7 +1054,7 @@
   width: 18px;
   height: 18px;
   padding: 0;
-  border: 1px solid var(--sim-border);
+  border: 1px solid var(--ui-input-border);
   border-radius: 50%;
   background: var(--sim-surface);
   color: var(--sim-mid);
@@ -1264,21 +1075,22 @@
 }
 
 .fieldHelpTrigger:focus-visible {
-  outline: 2px solid var(--sim-brand);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--ui-focus-ring);
 }
 
 .fieldHint {
   font-family: var(--sim-sans);
-  font-size: 12px;
-  color: var(--sim-light);
+  font-size: 14px;
+  color: var(--sim-mid);
   margin-bottom: var(--sim-s8);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .fieldError {
   font-family: var(--sim-sans);
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--sim-red);
   margin-top: var(--sim-s8);
   line-height: 1.45;
@@ -1286,12 +1098,13 @@
 
 .input {
   width: 100%;
+  height: 52px;
   font-family: var(--sim-sans);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--sim-ink);
-  border: 1.5px solid var(--sim-border);
+  border: 1.5px solid var(--ui-input-border);
   border-radius: var(--sim-r8);
-  padding: 10px 16px;
+  padding: 0 16px;
   background: var(--sim-surface);
   outline: none;
   box-sizing: border-box;
@@ -1299,40 +1112,39 @@
 
 .input:focus {
   border-color: var(--sim-brand);
-}
-
-.inputReadOnly {
-  background: var(--sim-sand);
-  color: var(--sim-mid);
-  cursor: default;
+  box-shadow: var(--ui-focus-ring);
 }
 
 .select {
   appearance: none;
   width: 100%;
+  height: 52px;
   font-family: var(--sim-sans);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--sim-ink);
-  border: 1.5px solid var(--sim-border);
+  border: 1.5px solid var(--ui-input-border);
   border-radius: var(--sim-r8);
-  padding: 10px 16px;
-  background: var(--sim-surface);
+  padding: 0 40px 0 16px;
+  background: var(--sim-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236e5f70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
   outline: none;
   box-sizing: border-box;
 }
 
 .toggleTrack {
-  width: 44px;
-  height: 24px;
+  width: 52px;
+  height: 30px;
   border-radius: var(--sim-r20);
   position: relative;
   cursor: pointer;
   transition: background 0.2s;
   flex-shrink: 0;
+  border: 0;
 }
 
 .toggleTrackOff {
-  background: var(--sim-sand);
+  background: var(--ui-input-border);
 }
 
 .toggleTrackOn {
@@ -1341,204 +1153,21 @@
 
 .toggleThumb {
   position: absolute;
-  top: 3px;
-  width: 18px;
-  height: 18px;
+  top: 4px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--sim-surface);
   transition: left 0.2s;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 0 rgb(47 36 51 / 0.15);
 }
 
 .toggleThumbOn {
-  left: 22px;
+  left: 26px;
 }
 
 .toggleThumbOff {
-  left: 3px;
-}
-
-.stickySidebar {
-  position: sticky;
-  top: 80px;
-}
-
-@keyframes resultPopIn {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes resultPuff {
-  0% {
-    opacity: 0.6;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(2.5) translateX(-6px);
-  }
-}
-
-.resultHero {
-  background: var(--sim-brand);
-  border-radius: var(--sim-r12);
-  overflow: hidden;
-  margin-bottom: var(--sim-s24);
-}
-
-.resultHeroBanner {
-  position: relative;
-  height: 130px;
-  overflow: hidden;
-}
-
-.resultHeroBannerBg {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, #1e4a30, #1a3d2b);
-}
-
-.resultHeroRoad {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 36px;
-  background: rgba(0, 0, 0, 0.25);
-}
-
-.resultHeroRoadLine {
-  position: absolute;
-  top: 15px;
-  height: 4px;
-  width: 9%;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.resultHeroBadge {
-  position: absolute;
-  top: var(--sim-s16);
-  left: var(--sim-s24);
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(8px);
-  border-radius: var(--sim-r20);
-  padding: var(--sim-s8) var(--sim-s16);
-  display: flex;
-  align-items: center;
-  gap: var(--sim-s8);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  animation: resultPopIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.resultHeroBadgeDot {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #4caf7a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.resultHeroBadgeText {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  color: #fff;
-}
-
-.resultHeroCarWrap {
-  position: absolute;
-  bottom: var(--sim-s8);
-  left: 38%;
-  transform: translateX(-50%);
-  transition: left 2s cubic-bezier(0.4, 0, 0.6, 1);
-}
-
-.resultHeroCarWrapDriving {
-  left: 110%;
-}
-
-.resultHeroCarWrapGone {
-  left: 115%;
-  transition: none;
-}
-
-.resultHeroPuff {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-  animation: resultPuff 0.7s ease-out infinite;
-}
-
-.resultHeroGoneMessage {
-  position: absolute;
-  bottom: var(--sim-s8);
-  right: var(--sim-s24);
-  animation: resultPopIn 0.4s ease;
-  font-family: var(--sim-serif);
-  font-weight: 700;
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.resultHeroInner {
-  padding: var(--sim-s24) var(--sim-s32);
-}
-
-.resultHeroTitle {
-  font-family: var(--sim-serif);
-  font-weight: 800;
-  font-size: 28px;
-  color: #fff;
-  line-height: 1.2;
-  margin-bottom: var(--sim-s24);
-}
-
-.resultStatGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--sim-s16);
-}
-
-.resultStatBox {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: var(--sim-r12);
-  padding: var(--sim-s16);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.resultStatLabel {
-  font-family: var(--sim-sans);
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: var(--sim-s8);
-}
-
-.resultStatValue {
-  font-family: var(--sim-serif);
-  font-weight: 700;
-  font-size: 18px;
-  color: #fff;
-  margin-bottom: var(--sim-s8);
-}
-
-.resultStatSub {
-  font-family: var(--sim-sans);
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
+  left: 4px;
 }
 
 .simLoadingSection {
@@ -1548,7 +1177,7 @@
 
 .loadingHeaderTitle {
   font-family: var(--sim-serif);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 28px;
   color: var(--sim-ink);
   line-height: 1.15;
@@ -1557,9 +1186,9 @@
 
 .simLoadingBarTrack {
   width: 100%;
-  height: 8px;
+  height: 10px;
   border-radius: 999px;
-  background: var(--sim-sand);
+  background: var(--ui-surface-2);
   overflow: hidden;
 }
 
@@ -1586,7 +1215,7 @@
 
 .loadingCard {
   background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   overflow: hidden;
 }
@@ -1596,20 +1225,12 @@
   align-items: flex-start;
   gap: var(--sim-s16);
   padding: var(--sim-s16) var(--sim-s24);
-  border-top: 1px solid var(--sim-sand);
+  border-top: 1px solid var(--ui-border);
   transition: all 0.4s ease;
 }
 
 .loadingRow:first-child {
   border-top: none;
-}
-
-.loadingRowPast {
-  background: var(--sim-brand-light);
-}
-
-.loadingRowActive {
-  border-color: var(--sim-brand-mid);
 }
 
 .loadingCircle {
@@ -1623,15 +1244,12 @@
   transition: all 0.35s;
 }
 
-.loadingCirclePast {
-  background: var(--sim-brand);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .loadingCirclePending {
-  background: var(--sim-sand);
+  background: var(--ui-surface-2);
+  color: var(--sim-ink);
+  font-family: var(--sim-serif);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .scenarioGrid {
@@ -1645,7 +1263,8 @@
   padding: var(--sim-s16);
   border-radius: var(--sim-r12);
   text-align: left;
-  border: 2px solid var(--sim-border);
+  border: 2px solid transparent;
+  box-shadow: var(--ui-shadow-panel);
   background: var(--sim-surface);
   cursor: pointer;
   transition: all 0.15s;
@@ -1681,9 +1300,10 @@
 }
 
 .scenarioBtnIcon {
-  font-size: 20px;
-  line-height: 1;
-  margin-bottom: var(--sim-s8);
+  display: flex;
+  align-items: flex-end;
+  height: 18px;
+  margin-bottom: var(--sim-s16);
 }
 
 .scenarioBtnLabel {
@@ -1707,52 +1327,20 @@
 .scenarioMedianBadge {
   margin-top: var(--sim-s8);
   font-family: var(--sim-sans);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
-  color: var(--sim-brand-mid);
-  background: rgba(180, 212, 188, 0.6);
-  border-radius: var(--sim-r8);
-  padding: 2px 8px;
+  color: var(--sim-ink);
+  background: var(--ui-surface);
+  box-shadow: inset 0 0 0 1px var(--ui-hairline);
+  border-radius: 999px;
+  padding: 2px 10px;
   display: inline-block;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .scenarioBtnActive {
-  border-color: var(--sim-brand);
-  background: var(--sim-brand-light);
-}
-
-.kostenSidebarCard {
-  background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
-  border-radius: var(--sim-r12);
-  overflow: hidden;
-}
-
-.kostenSidebarHeader {
-  padding: var(--sim-s16) var(--sim-s24);
-  border-bottom: 1px solid var(--sim-border);
-  background: var(--sim-sand);
-}
-
-.kostenSidebarLabel {
-  font-family: var(--sim-sans);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--sim-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: var(--sim-s8);
-}
-
-.kostenSidebarTotal {
-  font-family: var(--sim-serif);
-  font-size: 32px;
-  font-weight: 800;
-  color: var(--sim-ink);
-  line-height: 1;
+  border-color: var(--ui-select-border);
+  background: var(--ui-select-bg);
 }
 
 .kostenSidebarPerYear {
@@ -1760,27 +1348,6 @@
   font-size: 12px;
   font-weight: 500;
   color: var(--sim-light);
-}
-
-.kostenSidebarRows {
-  padding: var(--sim-s8) var(--sim-s24) var(--sim-s16);
-}
-
-.kostenSidebarRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--sim-s8) 0;
-  border-top: 1px solid var(--sim-sand);
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  color: var(--sim-mid);
-}
-
-.kostenSidebarRow span:last-child {
-  font-weight: 600;
-  color: var(--sim-ink);
-  font-size: 15px;
 }
 
 .kostenPlaceholderText {
@@ -1806,7 +1373,7 @@
 
 .kostenDetailCard {
   background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   overflow: hidden;
 }
@@ -1818,17 +1385,15 @@
 
 .kostenDetailLabel {
   font-family: var(--sim-sans);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--sim-mid);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin-bottom: var(--sim-s8);
 }
 
 .kostenDetailGedekt {
   font-family: var(--sim-serif);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 48px;
   color: var(--sim-brand);
   line-height: 1;
@@ -1903,30 +1468,29 @@
 }
 
 .kostenNettoFooter {
-  padding: var(--sim-s16) var(--sim-s24);
-  background: var(--sim-brand);
+  padding: 20px var(--sim-s24);
+  background: var(--ui-success-bg);
 }
 
 .kostenNettoLabel {
   font-family: var(--sim-sans);
-  font-size: 11px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sim-ink);
   margin-bottom: var(--sim-s8);
 }
 
 .kostenNettoValue {
   font-family: var(--sim-serif);
-  font-weight: 800;
-  font-size: 28px;
-  color: #fff;
+  font-weight: 700;
+  font-size: 34px;
+  letter-spacing: -0.02em;
+  color: var(--ui-primary);
   line-height: 1;
 }
 
 .kostenNettoValue .kostenSidebarPerYear {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--sim-mid);
 }
 
 .kostenDetailRight {
@@ -1936,15 +1500,15 @@
 }
 
 .kostenRittenCard {
-  background: var(--sim-brand-light);
-  border: 1px solid var(--sim-brand-border);
+  background: var(--sim-surface);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   padding: var(--sim-s24);
 }
 
 .kostenRittenValue {
   font-family: var(--sim-serif);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 40px;
   color: var(--sim-brand);
   line-height: 1;
@@ -1953,7 +1517,7 @@
 
 .kostenMensenCard {
   background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   padding: var(--sim-s24);
   flex: 1;
@@ -1961,7 +1525,7 @@
 
 .kostenMensenNum {
   font-family: var(--sim-serif);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 40px;
   color: var(--sim-ink);
   line-height: 1;
@@ -2028,19 +1592,10 @@
 }
 
 .kostenWagensCard {
-  background: var(--sim-sand);
-  border: 1px solid var(--sim-border);
+  background: var(--sim-surface);
+  box-shadow: var(--ui-shadow-panel);
   border-radius: var(--sim-r12);
   padding: var(--sim-s16) var(--sim-s24);
-}
-
-.kostenWagensNum {
-  font-family: var(--sim-serif);
-  font-weight: 800;
-  font-size: 18px;
-  color: var(--sim-brand);
-  line-height: 1;
-  margin-bottom: var(--sim-s8);
 }
 
 .kostenWagensBody {
@@ -2051,108 +1606,13 @@
   margin: 0;
 }
 
-.bevestigingIcon {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--sim-brand-light);
-  border: 2px solid var(--sim-brand-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32px;
-  margin: 0 auto var(--sim-s24);
-}
-
-.stepsList {
-  background: var(--sim-surface);
-  border: 1px solid var(--sim-border);
-  border-radius: var(--sim-r12);
-  padding: var(--sim-s24) var(--sim-s32);
-  margin-bottom: var(--sim-s24);
-}
-
-.stepItem {
-  display: flex;
-  gap: var(--sim-s16);
-  padding-bottom: var(--sim-s24);
-  margin-bottom: var(--sim-s24);
-  border-bottom: 1px solid var(--sim-sand);
-}
-
-.stepItem:last-child {
-  padding-bottom: 0;
-  margin-bottom: 0;
-  border-bottom: none;
-}
-
-.stepNum {
-  width: var(--sim-s32);
-  height: var(--sim-s32);
-  border-radius: 50%;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.stepNumActive {
-  background: var(--sim-brand);
-  color: #fff;
-}
-
-.stepNumInactive {
-  background: var(--sim-sand);
-  color: var(--sim-light);
-}
-
-.ownerKmRow {
-  display: flex;
-  align-items: center;
-  gap: var(--sim-s8);
-}
-
-.ownerKmRow .input {
-  flex: 1;
-  min-width: 0;
-}
-
-.ownerKmEditBtn {
-  font-family: var(--sim-sans);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--sim-brand-mid);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: var(--sim-s8) var(--sim-s16);
-  border-radius: var(--sim-r8);
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.ownerKmEditBtn:hover {
-  color: var(--sim-brand);
-  background: var(--sim-brand-light);
-}
-
-.kmConfirmRow {
-  display: flex;
-  align-items: center;
-  gap: var(--sim-s8);
-  margin-bottom: var(--sim-s24);
-  padding: var(--sim-s8) 0;
-}
-
 .amberBanner {
+  position: relative;
   margin-bottom: var(--sim-s24);
-  background: var(--sim-amber-bg);
-  border: 1px solid var(--sim-amber-border);
-  border-radius: var(--sim-r12);
-  padding: var(--sim-s16) var(--sim-s24);
+  background: var(--ui-warning-bg);
+  border-left: 4px solid var(--ui-warning-border);
+  border-radius: var(--sim-r8);
+  padding: var(--sim-s16) var(--sim-s24) var(--sim-s16) 52px;
 }
 
 .amberBannerSpaced {
@@ -2161,8 +1621,8 @@
 
 .amberBannerText {
   font-family: var(--sim-sans);
-  font-size: 12px;
-  color: #6a5000;
+  font-size: 15px;
+  color: var(--ui-warning-ink);
   line-height: 1.6;
   margin: 0;
 }
@@ -2177,13 +1637,7 @@
 }
 
 .locationBadgeGent {
-  background: var(--sim-brand-light);
-  border: 1px solid var(--sim-brand-border);
-}
-
-.locationBadgeOther {
-  background: var(--sim-amber-bg);
-  border: 1px solid var(--sim-amber-border);
+  background: var(--ui-success-bg);
 }
 
 .locationBadgeDot {
@@ -2196,10 +1650,6 @@
   background: var(--sim-brand-mid);
 }
 
-.locationBadgeDotOther {
-  background: var(--sim-amber);
-}
-
 .locationBadgeText {
   font-family: var(--sim-sans);
   font-size: 12px;
@@ -2210,10 +1660,6 @@
   color: var(--sim-brand-mid);
 }
 
-.locationBadgeTextOther {
-  color: var(--sim-amber);
-}
-
 .searchDropdownTrigger {
   appearance: none;
   display: flex;
@@ -2221,17 +1667,14 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
+  height: 52px;
   font-family: var(--sim-sans);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--sim-ink);
-  border: 1.5px solid var(--sim-border);
+  border: 1.5px solid var(--ui-input-border);
   border-radius: var(--sim-r8);
-  padding: 10px 16px;
+  padding: 0 16px;
   background: var(--sim-surface);
-  outline: none;
-  box-sizing: border-box;
-  cursor: pointer;
-  text-align: left;
 }
 
 .searchDropdownTrigger:focus {
@@ -2263,59 +1706,11 @@
 }
 
 @media (max-width: 768px) {
-  .headerInner {
-    padding: var(--sim-s8) var(--sim-s16);
-    gap: var(--sim-s8);
-    flex-wrap: wrap;
-    min-height: 56px;
-    height: auto;
-    align-content: center;
-  }
-
-  .headerInner > .stepDots {
-    flex: 1 1 100%;
-    order: 1;
-    min-width: 0;
-    justify-content: flex-start;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-top: var(--sim-s8);
-    padding-bottom: 2px;
-  }
-
-  .logoTitle {
-    font-size: 14px;
-  }
-
-  .logoSub {
-    font-size: 9px;
-  }
-
-  .stepDot {
-    width: 28px;
-    height: 28px;
-    font-size: 11px;
-    flex-shrink: 0;
-  }
-
-  .stepConnector {
-    width: 16px;
-    flex-shrink: 0;
-  }
-
   .page,
   .pageWide {
     padding: var(--sim-s24) var(--sim-s16) 80px;
     padding-left: max(var(--sim-s16), env(safe-area-inset-left));
     padding-right: max(var(--sim-s16), env(safe-area-inset-right));
-  }
-
-  .pageTwoCol {
-    grid-template-columns: 1fr;
-    padding: var(--sim-s24) var(--sim-s16) 80px;
-    padding-left: max(var(--sim-s16), env(safe-area-inset-left));
-    padding-right: max(var(--sim-s16), env(safe-area-inset-right));
-    gap: var(--sim-s16);
   }
 
   .kostenDetailGrid {
@@ -2363,31 +1758,6 @@
     font-size: 28px;
   }
 
-  .resultHeroBanner {
-    height: 100px;
-  }
-
-  .resultHeroInner {
-    padding: var(--sim-s16) var(--sim-s24);
-  }
-
-  .resultHeroTitle {
-    font-size: 22px;
-  }
-
-  .resultStatGrid {
-    grid-template-columns: 1fr;
-    gap: var(--sim-s8);
-  }
-
-  .resultStatBox {
-    padding: var(--sim-s16);
-  }
-
-  .resultStatValue {
-    font-size: 16px;
-  }
-
   .scenarioGrid {
     grid-template-columns: 1fr;
   }
@@ -2403,58 +1773,297 @@
   .loadingRow {
     padding: var(--sim-s16);
   }
-
-  .stepsList {
-    padding: var(--sim-s16) var(--sim-s24);
-  }
-
-  .stepItem {
-    flex-wrap: wrap;
-  }
-
-  .stickySidebar {
-    position: static;
-  }
 }
 
 @media (max-width: 480px) {
-  .headerInner {
-    padding: var(--sim-s8) var(--sim-s16);
-    padding-left: max(var(--sim-s16), env(safe-area-inset-left));
-    padding-right: max(var(--sim-s16), env(safe-area-inset-right));
-  }
-
-  .logoBox > div {
-    max-width: 120px;
-    min-width: 0;
-  }
-
-  .logoTitle {
-    font-size: 13px;
-  }
-
-  .logoSub {
-    display: none;
-  }
-
   .page,
-  .pageWide,
-  .pageTwoCol {
+  .pageWide {
     padding: var(--sim-s16) var(--sim-s16) 60px;
     padding-left: max(var(--sim-s16), env(safe-area-inset-left));
     padding-right: max(var(--sim-s16), env(safe-area-inset-right));
   }
+}
 
-  .resultHeroBadge {
-    padding: 4px 10px;
+.btnPrimary:hover:not(:disabled) {
+  background: var(--ui-primary-hover);
+}
+
+.btnSecondary:hover:not(:disabled) {
+  background: var(--ui-band);
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
   }
 
-  .resultHeroBadgeText {
-    font-size: 11px;
+  .btnPrimary:hover:not(:disabled) {
+    box-shadow: inset 0 -4px 0 var(--ui-primary-edge);
   }
 
-  .resultHeroGoneMessage {
-    font-size: 13px;
-    right: var(--sim-s16);
+  .btnSecondary:hover:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1.5px var(--ui-secondary-edge),
+      inset 0 -4px 0 var(--ui-secondary-edge);
   }
+
+  .backBtnTop:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.btnPrimary:active:not(:disabled) {
+  box-shadow: inset 0 -1px 0 var(--ui-primary-edge);
+}
+
+.btnSecondary:active:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--ui-secondary-edge),
+    inset 0 -1px 0 var(--ui-secondary-edge);
+}
+
+.backBtnTop:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+.tile:hover {
+  transform: translateY(-2px);
+}
+
+.tile:focus-visible {
+  outline: none;
+  box-shadow: var(--ui-shadow-panel), var(--ui-focus-ring);
+}
+
+.select:focus {
+  border-color: var(--sim-brand);
+  box-shadow: var(--ui-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled),
+  .tile:hover {
+    transform: none;
+  }
+}
+
+/* Result: good news panel, checks and next steps */
+.goodNews {
+  background: var(--ui-success-bg);
+  border-radius: var(--sim-r12);
+  padding: var(--sim-s32);
+  margin-bottom: var(--sim-s32);
+}
+
+.goodNewsBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ui-surface);
+  color: var(--ui-success-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.goodNewsTitle {
+  margin: var(--sim-s16) 0 var(--sim-s32);
+  font-family: var(--sim-serif);
+  font-size: clamp(30px, 4vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--sim-ink);
+}
+
+.goodNewsStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sim-s24);
+  margin: 0;
+}
+
+.goodNewsStats > div {
+  min-width: 0;
+}
+
+.goodNewsStatLabel {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sim-ink);
+}
+
+.goodNewsStatValue {
+  margin: 6px 0 4px;
+  font-family: var(--sim-serif);
+  font-size: clamp(26px, 3vw, 32px);
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--ui-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.goodNewsStatSub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--sim-mid);
+}
+
+.checkList {
+  margin: 0 0 var(--sim-s24);
+  padding: 0;
+  list-style: none;
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-panel);
+  box-shadow: var(--ui-shadow-panel);
+  overflow: hidden;
+}
+
+.checkListItem {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: var(--sim-s16) 20px;
+  border-top: 1px solid var(--ui-hairline);
+}
+
+.checkListItem:first-child {
+  border-top: 0;
+}
+
+.checkListMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ui-primary);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.checkListLead {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sim-ink);
+}
+
+.checkListSub {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--sim-mid);
+}
+
+.scenarioBar {
+  display: inline-block;
+  width: 8px;
+  height: 18px;
+  margin-right: 3px;
+  border-radius: 3px;
+  background: var(--ui-input-border);
+}
+
+.scenarioBarOn {
+  background: var(--ui-primary);
+}
+
+@media (max-width: 640px) {
+  .goodNews {
+    padding: var(--sim-s24);
+  }
+
+  .goodNewsStats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.koopgidsGroupRequired {
+  margin-bottom: var(--sim-s16);
+  background: var(--ui-warning-bg);
+  border: 1px solid color-mix(in srgb, var(--ui-warning-border) 35%, transparent);
+  border-radius: var(--ui-radius-panel);
+  box-shadow: none;
+}
+
+.koopgidsGroupIdeal {
+  background: var(--ui-success-bg);
+  border: 1px solid color-mix(in srgb, var(--ui-primary) 22%, transparent);
+  border-radius: var(--ui-radius-panel);
+  box-shadow: none;
+}
+
+.disabledHint {
+  margin: var(--sim-s8) 0 0;
+  font-size: 15px;
+  color: var(--sim-mid);
+}
+
+.buttonRow .disabledHint {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+.amberBanner::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: 18px;
+  width: 20px;
+  height: 20px;
+  background-color: var(--ui-warning-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* Selected tiles and scenarios carry a check, so selection never relies on colour alone. */
+.tileSelected .tileRadio,
+.tileRadioSelected {
+  background: var(--ui-primary);
+  border-color: var(--ui-primary);
+  color: #fff;
+}
+
+.infoBanner {
+  position: relative;
+  margin-bottom: var(--sim-s24);
+  background: var(--ui-info-bg);
+  border: 1px solid var(--ui-info-border);
+  border-radius: var(--sim-r8);
+  padding: var(--sim-s16) var(--sim-s24) var(--sim-s16) 52px;
+}
+
+.infoBanner::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: 18px;
+  width: 20px;
+  height: 20px;
+  background-color: var(--ui-info-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.infoBannerText {
+  font-family: var(--sim-sans);
+  font-size: 15px;
+  color: var(--ui-info-ink);
+  line-height: 1.6;
+  margin: 0;
 }

@@ -28,6 +28,10 @@ export function parseTripDetails(html: string) {
   };
 }
 
+export function tripOffersDecision(html: string, reservationPcId: number) {
+  return load(html)(`a[href="/reservation/aor?id=${reservationPcId}"]`).length > 0;
+}
+
 export function tripOffersCancellation(html: string, reservationPcId: number) {
   const $ = load(html);
   return $('a[href]')
@@ -35,15 +39,29 @@ export function tripOffersCancellation(html: string, reservationPcId: number) {
     .some((link) => $(link).attr('href') === `/reservation/cancel?id=${reservationPcId}`);
 }
 
-export function tripIsCancelled(html: string) {
+function tripStatus(html: string) {
   const $ = load(html);
-  const status = $('dt')
+  return $('dt')
     .filter((_, label) => /^(status|statut|état)\s*:?$/i.test($(label).text().trim()))
     .first()
     .next('dd')
     .text()
     .trim()
     .replace(/\s+/g, ' ');
+}
+
+export function tripHasDecision(html: string, decision: 'accepted' | 'declined') {
+  const subject = /^(?:aanvraag|reservatie|reservation request|request|reservation|booking|demande|réservation) /i;
+  const status = tripStatus(html);
+  if (!subject.test(status)) return false;
+  const result = status.replace(subject, '');
+  return decision === 'accepted'
+    ? /^(?:goedgekeurd|accepted|approved|acceptée|approuvée)$/i.test(result)
+    : /^(?:geweigerd|declined|refused|rejected|refusée|rejetée)$/i.test(result);
+}
+
+export function tripIsCancelled(html: string) {
+  const status = tripStatus(html);
   const subject = /^(?:aanvraag|reservatie|demande|réservation|reservation request|request|reservation|booking) /i;
   const result = status.replace(/^(?:goedgekeurde|approved|accepted) /i, '').replace(subject, '');
   return /^(geannuleerd|annulée?|cancelled|canceled)$/i.test(result);

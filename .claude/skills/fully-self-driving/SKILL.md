@@ -4,7 +4,8 @@ description: >-
   Implement one or more tickets end to end in a linked git worktree:
   read the planning issues or a short spec, branch from staging, implement,
   changelog, verify, then commit, push, and open one pull request against
-  staging. Several tickets become one commit each, in that single PR. Use when
+  staging. Each ticket becomes its own run of small commits, split by layer as
+  the Commits section of AGENTS.md describes, in that single PR. Use when
   the user asks to fully self-drive, implement a ticket on its own, or names
   this skill. The ticket repository comes from the link the user gives.
 disable-model-invocation: true
@@ -14,7 +15,7 @@ disable-model-invocation: true
 
 Ship the tickets from a linked worktree through one pull request. Invoking this skill means commit, push, and open the PR.
 
-Several tickets stay one branch and one PR, with one commit per ticket, in the order given. A short spec with no ticket is one commit. Keep going between steps. Ask and wait only when a gate or a spec needs an answer.
+Several tickets stay one branch and one PR, in the order given. Each ticket is its own run of commits, split as the Commits section of `AGENTS.md` describes; a small ticket or short spec can be one commit. Never mix two tickets in one commit. Keep going between steps. Ask and wait only when a gate or a spec needs an answer.
 
 ## Gates
 
@@ -32,7 +33,7 @@ When the tree is dirty, or the branch is already ahead, ask whether to continue 
 
 A clean feature branch is ready. Continue.
 
-Before `pnpm dev`, a worktree created by your editor or agent tool (not `pnpm worktree:new`) with `.env` and no database yet needs `pnpm db:start && pnpm db:migrate && pnpm db:seed && pnpm db:seed-dev-account`. That applies existing migrations. A new migration is the command you give the user: `pnpm db:migrate -- --name <snake_name>`.
+Before `pnpm dev`, a worktree created by your editor or agent tool (not `pnpm worktree:new`) with `.env` and no database yet needs `pnpm db:start && pnpm db:migrate && pnpm db:seed && pnpm db:seed-dev-account`. That applies existing migrations. A new migration is the command you give the user: `pnpm db:migrate --name <snake_name>`.
 
 ## What to build
 
@@ -52,11 +53,11 @@ When every spec is clear, implement in the same turn.
 
 ## Implement
 
-Work in the given order. Finish a ticket, write its release note, and commit it before starting the next. Conventional Commits, one line, why that ticket. Follow the surrounding code and `AGENTS.md`. Schema changes go in `schema.prisma`.
+Work in the given order. Finish a ticket, write its release note, and commit it before starting the next. Commit each ticket as a series, one layer per commit in build order (groundwork, domain, storage, actions and API, side effects, one commit per frontend surface, then `docs:`), with tests in the commit of the code they test. When you built across layers at once, stage by path to split it. Conventional Commits, one line per subject. Follow the surrounding code and `AGENTS.md`. Schema changes go in `schema.prisma`.
 
 ## Release notes
 
-Follow the Release notes section of `AGENTS.md`. The note belongs in that ticket's commit.
+Follow the Release notes section of `AGENTS.md`. The note goes in that ticket's last commit, the `docs:` commit with its feature docs.
 
 ## Verify
 
@@ -74,7 +75,7 @@ pnpm build
 
 Add or update tests for the layer you changed. `tests/` mirrors `app/`.
 
-A fix that belongs to one ticket amends that unpushed commit. When a fix spans tickets, say so and wait.
+A fix folds into the unpushed commit it belongs to (`git commit --fixup <sha>`, then `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash origin/staging`). Lint and format fixes go into the commits that introduced them, not a separate `chore:` commit. When a fix spans tickets, say so and wait.
 
 ## Push and pull request
 

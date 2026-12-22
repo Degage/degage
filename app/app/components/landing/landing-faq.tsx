@@ -75,7 +75,7 @@ export function LandingFaq() {
   const firstValue = state.items[0]?.id ?? state.items[0]?.externalId ?? undefined;
 
   return (
-    <Accordion type="single" collapsible defaultValue={firstValue} className="mt-6">
+    <Accordion type="single" collapsible defaultValue={firstValue} className="">
       {state.items.map((doc) => {
         const tr = pickTranslation(doc, contentLocale);
         if (!tr) return null;
@@ -83,9 +83,9 @@ export function LandingFaq() {
         const body =
           doc.format === 'markdown' ? <DocumentationMarkdown markdown={tr.content} /> : <p className="m-0 whitespace-pre-wrap">{tr.content}</p>;
         return (
-          <AccordionItem key={value} value={value} className="border-[var(--public-image-border)]">
-            <AccordionTrigger className={cn('py-3 text-base font-medium hover:no-underline', styles.textHeading)}>{tr.title}</AccordionTrigger>
-            <AccordionContent className={cn('text-sm leading-relaxed', styles.textMuted)}>{body}</AccordionContent>
+          <AccordionItem key={value} value={value} className="border-[var(--ui-border)]">
+            <AccordionTrigger className={cn('py-5 text-[17px] font-bold hover:no-underline', styles.textHeading)}>{tr.title}</AccordionTrigger>
+            <AccordionContent className={cn('text-base leading-relaxed', styles.textMuted)}>{body}</AccordionContent>
           </AccordionItem>
         );
       })}

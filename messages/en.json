@@ -1,4 +1,22 @@
 {
+  "mcpCarSharingCards": {
+    "available": "Available cars",
+    "owned": "My cars",
+    "upcoming": "My reservations",
+    "incoming": "Incoming requests",
+    "noAvailable": "No cars are available for this period.",
+    "noOwned": "There are no cars linked to this account.",
+    "noUpcoming": "There are no upcoming reservations.",
+    "noIncoming": "There are no pending requests for your cars.",
+    "loading": "Loading results…",
+    "failed": "The results could not be displayed.",
+    "requiredMessage": "Enter a message or explanation.",
+    "alreadyExists": "This reservation already exists.",
+    "seats": "{count} seats",
+    "requested": "Pending approval",
+    "confirmed": "Confirmed",
+    "more": "More reservations are available."
+  },
   "language": {
     "label": "Language",
     "change": "Change language",
@@ -13,7 +31,6 @@
     "loading": "Loading…"
   },
   "apps": {
-    "menu": "Switch app",
     "regular": {
       "label": "Dashboard",
       "description": "Home, help and your account"
@@ -21,7 +38,15 @@
     "volunteer": {
       "label": "Volunteer area",
       "description": "For volunteers",
-      "subtitle": "Volunteer tools will show up here."
+      "subtitle": "Volunteer tools will show up here.",
+      "toolsIntro": "Your volunteer tools.",
+      "tools": {
+        "infosessions": {
+          "title": "My infosessions",
+          "description": "Plan your infosessions, see who enrolled and mark who was present.",
+          "cta": "Open my infosessions"
+        }
+      }
     },
     "admin": {
       "label": "Admin",
@@ -204,6 +229,8 @@
       "client": "Application",
       "scopesTitle": "Requested permissions",
       "scopeMcp": "MCP access ({role})",
+      "scopeCarSharingRead": "Search available cars and view your reservations, cars and incoming requests",
+      "scopeCarSharingWrite": "Request or cancel your reservations and approve or decline requests for your cars",
       "accept": "Allow",
       "deny": "Deny",
       "error": "Authorization failed. Please try again."
@@ -345,7 +372,15 @@
         "car-onboarding-pink-form-uploaded-notification": "Car onboarding pink form uploaded (notification)",
         "car-onboarding-car-value-counter-notification": "Car onboarding car value counter (notification)",
         "car-onboarding-created-email": "Car onboarding created",
-        "car-onboarding-created-notification": "Car onboarding created (notification)"
+        "car-onboarding-created-notification": "Car onboarding created (notification)",
+        "infosession-enrollment-confirmation-email": "Infosession enrollment confirmation",
+        "infosession-reminder-email": "Infosession reminder",
+        "infosession-changed-email": "Infosession changed",
+        "infosession-cancelled-email": "Infosession cancelled",
+        "infosession-owner-absent-email": "Infosession car owners: absent",
+        "infosession-owner-present-no-car-email": "Infosession car owners: present without car details",
+        "infosession-migration-notice-email": "Infosession moved from Degapp (enrollees)",
+        "infosession-host-migration-notice-email": "Infosession moved from Degapp (hosts)"
       },
       "actions": {
         "openMenu": "Open menu",
@@ -1174,6 +1209,83 @@
         "title": "Import provinces",
         "description": "The following records will be imported. Records with an id will be updated; records without an id will be inserted.",
         "columnName": "Province"
+      }
+    },
+    "districts": {
+      "title": "Districts",
+      "columns": {
+        "name": "Name",
+        "hub": "Hub",
+        "antenna": "District antenna",
+        "email": "Email",
+        "description": "Description",
+        "pcId": "Legacy ID",
+        "created": "Created",
+        "updated": "Updated"
+      },
+      "searchPlaceholder": "Search districts...",
+      "tryAgain": "Try again",
+      "openInLegacy": "Degapp",
+      "filters": {
+        "hub": "Hub",
+        "hubPlaceholder": "Search hubs..."
+      },
+      "actions": {
+        "openMenu": "Open menu",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "form": {
+        "none": "None",
+        "placeholders": {
+          "name": "District name",
+          "hub": "Select hub…",
+          "antenna": "Select district antenna…",
+          "email": "district@example.com",
+          "description": "Short description of the district"
+        },
+        "help": {
+          "name": "Name members see when they pick a district, e.g. \"Gent - Binnenstad\".",
+          "hub": "Hub this district belongs to. Optional.",
+          "antenna": "Volunteer who is the contact person for this district.",
+          "email": "Contact email address of the district. Optional.",
+          "description": "Optional description of the district."
+        },
+        "validation": {
+          "email": "Enter a valid email address."
+        }
+      },
+      "delete": {
+        "title": "Delete district",
+        "description": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "success": "District deleted successfully.",
+        "error": "Failed to delete district.",
+        "conflict": "This district is linked to other records and cannot be deleted."
+      },
+      "bulkActions": {
+        "label": "Selection",
+        "delete": "Delete selected"
+      },
+      "bulkDelete": {
+        "title": "Delete districts",
+        "description": "The following {count} record(s) will be deleted. This action cannot be undone.",
+        "columnName": "District",
+        "columnStatus": "Status",
+        "confirm": "Delete all",
+        "cancel": "Cancel",
+        "close": "Close",
+        "statusPending": "Pending",
+        "statusDeleting": "Deleting…",
+        "statusSuccess": "Deleted",
+        "statusError": "Failed",
+        "statusConflict": "Linked to other records"
+      },
+      "bulkImport": {
+        "title": "Import districts",
+        "description": "The following records will be imported. Records with an id will be updated; records without an id will be inserted.",
+        "columnName": "District"
       }
     },
     "hubs": {
@@ -2137,6 +2249,7 @@
     },
     "users": {
       "title": "Users",
+      "openInLegacy": "Degapp",
       "columns": {
         "name": "Name",
         "email": "Email",
@@ -2211,7 +2324,9 @@
       },
       "permissions": {
         "admin": "Admin",
-        "volunteer": "Volunteer"
+        "volunteer": "Volunteer",
+        "infosessionHost": "Infosession host",
+        "infosessionAdmin": "Infosession admin"
       },
       "errors": {
         "systemRole": "A built-in role cannot be deleted, and its permissions cannot be changed."
@@ -2449,6 +2564,112 @@
         "description": "The following records will be imported. Records with an id will be updated; records without an id will be inserted.",
         "columnName": "Group"
       }
+    },
+    "infosessions": {
+      "title": "Infosessions",
+      "searchPlaceholder": "Search infosessions...",
+      "tryAgain": "Try again",
+      "loadError": "Failed to fetch infosessions",
+      "columns": {
+        "scheduledAt": "Date and time",
+        "type": "Type",
+        "status": "Status",
+        "district": "District",
+        "host": "Host",
+        "registrations": "Registrations",
+        "place": "Place",
+        "pcId": "Legacy ID",
+        "created": "Created",
+        "online": "Online"
+      },
+      "filters": {
+        "when": "When",
+        "whenOptions": {
+          "upcoming": "Upcoming",
+          "past": "Past",
+          "needsAttendance": "Attendance needed"
+        },
+        "type": "Type",
+        "status": "Status",
+        "district": "District",
+        "districtPlaceholder": "Search districts..."
+      },
+      "actions": {
+        "openMenu": "Open menu",
+        "edit": "Edit",
+        "delete": "Delete",
+        "finishImport": "Finish import",
+        "closeAttendance": "Close attendance",
+        "addToCalendar": "Add to calendar",
+        "cancelSession": "Cancel session"
+      },
+      "delete": {
+        "title": "Delete infosession",
+        "description": "Are you sure you want to delete the infosession of {name}? This action cannot be undone.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "success": "Infosession deleted successfully.",
+        "error": "Failed to delete infosession.",
+        "conflict": "People enrolled for this infosession: cancel it instead."
+      },
+      "bulkActions": {
+        "label": "Selection",
+        "delete": "Delete selected"
+      },
+      "bulkDelete": {
+        "title": "Delete infosessions",
+        "description": "The following {count} record(s) will be deleted. This action cannot be undone.",
+        "columnName": "Infosession",
+        "columnStatus": "Status",
+        "confirm": "Delete all",
+        "cancel": "Cancel",
+        "close": "Close",
+        "statusPending": "Pending",
+        "statusDeleting": "Deleting…",
+        "statusSuccess": "Deleted",
+        "statusError": "Failed",
+        "statusConflict": "Has enrollments"
+      },
+      "form": {
+        "sections": {
+          "general": "General",
+          "place": "Place"
+        },
+        "none": "—",
+        "hostSelf": "Yourself",
+        "placeholders": {
+          "district": "Choose a district",
+          "host": "Search people"
+        },
+        "help": {
+          "host": "The volunteer who gives the session. Leave empty to host it yourself."
+        }
+      },
+      "meta": {
+        "registrations": "Registrations: {value}",
+        "legacyId": "Degapp #{id}",
+        "cancelledReason": "Cancelled: {reason}"
+      },
+      "enrollees": {
+        "title": "Enrolled ({count})",
+        "add": "Add person",
+        "addDescription": "Search by name or email address.",
+        "addPlaceholder": "Search people",
+        "closedHint": "The attendance is closed. As an admin you can still correct it.",
+        "editNote": "Edit note",
+        "unenroll": "Unenroll",
+        "columns": {
+          "name": "Person",
+          "postalCode": "Postcode",
+          "car": "Car",
+          "attendance": "Attendance",
+          "note": "Note"
+        }
+      },
+      "dialogs": {
+        "back": "Back",
+        "save": "Save"
+      }
     }
   },
   "simulation": {
@@ -2667,7 +2888,8 @@
       "koopgidsIdeal3": "Younger than 7 years",
       "koopgidsTipLead": "Tip:",
       "koopgidsTipBody": "The more your car is shared, the more you earn back through Dégage.",
-      "startCta": "Start the simulation →"
+      "startCta": "Start the simulation →",
+      "chooseFirst": "Choose an option first."
     },
     "wageninfo": {
       "title": "Tell us about your car",
@@ -2702,6 +2924,10 @@
       "ownerKmLabel": "Km per year",
       "ownerKmPlaceholder": "e.g. 15000",
       "ownerKmHint": "How many kilometres you expect to drive per year with this car. As a guide: occasional use about 5,000–8,000; daily commute about 12,000–20,000; heavy use 25,000 or more.",
+      "errorTownRequired": "Choose your municipality.",
+      "errorBrandRequired": "Choose the brand of your car.",
+      "errorFuelTypeRequired": "Choose the fuel type.",
+      "errorCarTypeRequired": "Choose the car type or model.",
       "errorCarTypeOtherRequired": "Enter the car type when \"Other\" is selected.",
       "errorValidSeats": "Enter a valid number of seats.",
       "errorValidPurchaseAmount": "Enter a valid purchase amount.",
@@ -2903,6 +3129,48 @@
     }
   },
   "carSharingPage": {
+    "decision": {
+      "review": "Review request",
+      "title": "Review request for {car}",
+      "decision": "Decision",
+      "accept": "Accept",
+      "decline": "Decline",
+      "reason": "Reason for declining",
+      "optionalMessage": "Message to the borrower (optional)",
+      "confirmAccept": "Confirm acceptance",
+      "confirmDecline": "Confirm decline",
+      "accepted": "Request accepted.",
+      "declined": "Request declined.",
+      "unavailable": "This request is no longer available for review.",
+      "refreshRequests": "Refresh incoming requests",
+      "reasons": {
+        "OWNER_REFUSED_CAR_FAILURE": "The car has a mechanical problem",
+        "OWNER_REFUSED_RESERVATION_TOO_FAR_IN_TIME": "The reservation is too far in advance",
+        "OWNER_REFUSED_RESERVATION_TOO_LONG": "The reservation is too long",
+        "OWNER_REFUSED_CAR_KEY_NOT_DELIVERABLE": "The key cannot be arranged in time",
+        "OWNER_REFUSED_CAR_ALREADY_PROMISED_TO_OTHER": "The car has already been promised to another borrower",
+        "OWNER_REFUSED_CAR_USER_HAS_PROVISIONAL_DRIVING_LICENCE": "The borrower has a provisional driving licence",
+        "OWNER_REFUSED_CAR_OWNER_NEEDS_CAR_UNEXPECTEDLY": "I unexpectedly need the car",
+        "OWNER_REFUSED_OTHER": "Other reason"
+      }
+    },
+    "myCars": {
+      "title": "My cars",
+      "search": "Search",
+      "openInDegapp": "Open calendar in Degapp",
+      "calendar": "Car calendar",
+      "car": "Car",
+      "loading": "Checking your Degapp cars…",
+      "loadError": "We couldn’t load your cars from Degapp.",
+      "empty": "This Degapp account has no cars.",
+      "calendarError": "Calendar unavailable in Degapp.",
+      "previousWeek": "Previous week",
+      "nextWeek": "Next week",
+      "pending": "Incoming request",
+      "confirmed": "Confirmed booking",
+      "ownPending": "My pending reservation",
+      "ownConfirmed": "My confirmed reservation"
+    },
     "booking": {
       "saved": "Reservation saved.",
       "request": "Request reservation",
@@ -2945,6 +3213,8 @@
       "nextPage": "Next",
       "title": "My reservations",
       "attention": "Needs your attention",
+      "incoming": "Incoming requests",
+      "incomingEmpty": "No incoming ride requests.",
       "attentionEmpty": "No rides need your attention.",
       "upcoming": "Upcoming",
       "awaitingDetails": "Awaiting ride details",
@@ -2985,7 +3255,9 @@
       "subtitle": "More than 580 happy owners already share their car. Enjoy all the benefits of Dégage.",
       "intro": "Is your car often parked but giving it up feels like a step too far? Want to buy an electric car but don't want to carry the costs alone? Car sharing through Dégage could be right for you.",
       "cta": "Check if your car qualifies",
-      "ctaHint": "Free eligibility check. Takes a few minutes."
+      "ctaHint": "Free eligibility check. Takes a few minutes.",
+      "proof": "More than 580 neighbours already share their car",
+      "photoAlt": "Dégage members together by a shared red car"
     },
     "benefits": {
       "cheaper": {
@@ -3003,7 +3275,8 @@
       "community": {
         "title": "Social, livable neighborhood",
         "desc": "Sharing brings people in your area closer together, for mobility with a human touch."
-      }
+      },
+      "title": "What does sharing bring you?"
     },
     "eligibility": {
       "eyebrow": "Car sharing",
@@ -3038,7 +3311,7 @@
       "paragraph3": "By sharing cars and bikes with each other, Dégage brings people back in touch with one another. We have been doing this for more than 25 years, independent and self-sufficient. And we are proud of that.",
       "stats": {
         "owners": {
-          "value": "550+",
+          "value": "580+",
           "label": "owners"
         },
         "members": {
@@ -3076,27 +3349,35 @@
     },
     "footer": {
       "faq": "Help & FAQ",
-      "contact": "deeljeauto@degage.be"
+      "contact": "deeljeauto@degage.be",
+      "organisation": "Dégage! vzw",
+      "about": "Dégage is a member organisation for cost-sharing car and bike sharing between private owners in Flanders and Brussels. The non-profit is run by volunteers.",
+      "visitTitle": "Address",
+      "contactTitle": "Contact",
+      "emails": {
+        "owners": "Sharing your car",
+        "general": "General questions",
+        "privacy": "Privacy"
+      },
+      "linksTitle": "Useful links",
+      "simulation": "Free simulation",
+      "aboutLink": "About Dégage",
+      "privacyLink": "Privacy statement",
+      "copyright": "© {year} Dégage! vzw"
+    },
+    "helpLink": "Need help?",
+    "voice": {
+      "label": "How Dégage works"
     }
   },
   "dashboard": {
     "title": "Welcome back, {name}",
-    "intro": "Here's what you can do with your account.",
+    "intro": "It's quiet here.",
     "cards": {
-      "simulation": {
-        "title": "New simulation",
-        "description": "Check whether a car can join the sharing system with your situation and vehicle details.",
-        "cta": "Start simulation →"
-      },
       "faq": {
         "title": "Help & FAQ",
         "description": "Browse articles and answers about Dégage and the admission process.",
         "cta": "Open help →"
-      },
-      "admin": {
-        "title": "Admin",
-        "description": "Manage users and reference data.",
-        "cta": "Go to admin →"
       },
       "carSharing": {
         "title": "Car sharing",
@@ -3104,6 +3385,14 @@
         "cta": "Open car sharing →",
         "connect": "Connect Degapp →",
         "loadError": "The Degapp connection could not be loaded."
+      },
+      "infosessions": {
+        "title": "Infosessions",
+        "description": "Every new member first follows an infosession. Pick a session near you, for borrowers or for owners.",
+        "cta": "Choose an infosession →",
+        "enrolled": "You are enrolled for:",
+        "ctaEnrolled": "View your infosession →",
+        "inProgress": "Your infosession is happening now:"
       }
     },
     "playConnector": {
@@ -3141,6 +3430,13 @@
       },
       "elsewhere": "Booking shared cars, managing reservations and your member account still happen on Degapp.",
       "cta": "Go to Degapp"
+    },
+    "nextStep": "Your next step",
+    "onboarding": {
+      "title": "Continue your onboarding",
+      "progress": "{done} of {total} steps done",
+      "next": "Next step: {step}",
+      "cta": "Continue onboarding →"
     }
   },
   "chat": {
@@ -3196,7 +3492,8 @@
     "failingTitle": "Connection failing",
     "failingDescription": "Recent login attempts failed. Wait a moment, then reconnect with your Degapp credentials.",
     "sessionValidUntil": "Session cached until {date}",
-    "emailAlreadyLinked": "This Degapp account is already linked to another account."
+    "emailAlreadyLinked": "This Degapp account is already linked to another account.",
+    "playAccountMismatch": "This Degapp account does not belong to you. Sign in with your own Degapp account."
   },
   "carOnboardingPublic": {
     "eyebrow": "Car onboarding",
@@ -3345,8 +3642,10 @@
           "district": "District",
           "type": "Type",
           "registrations": "Registrations",
-          "host": "Host"
-        }
+          "host": "Host",
+          "place": "Where"
+        },
+        "ownerType": "Car owners"
       },
       "userInfo": {
         "title": "User info",
@@ -3533,32 +3832,317 @@
     }
   },
   "degappConnect": {
-    "degappLabel": "Degapp",
-    "thisAppLabel": "Deel je auto",
-    "title": "Link Degapp to this app",
-    "intro": "Degapp is the Dégage member platform you already use. Linking it lets this app work with your existing member account.",
+    "title": "Bring your Degapp account along",
+    "intro": "You already use Degapp for your Dégage membership. Link it here once and this app knows right away who you are.",
     "benefits": {
-      "signIn": "Sign in here with your Degapp email and password.",
-      "data": "Your member details and infosessions are picked up automatically.",
-      "secure": "Your Degapp password is stored encrypted and only used for actions you start."
+      "recognized": {
+        "title": "Recognised straight away",
+        "description": "Your member details come along automatically, so there is nothing to fill in again."
+      },
+      "infoSessions": {
+        "title": "Your infosessions included",
+        "description": "Your Degapp infosessions are picked up automatically."
+      },
+      "secure": {
+        "title": "Stored safely",
+        "description": "Your Degapp password is stored encrypted and only used for actions you start."
+      }
     },
-    "formTitle": "Your Degapp login",
-    "formDescription": "Enter the email and password you use on Degapp.",
+    "formTitle": "Link your Degapp login",
+    "formDescription": "Sign in with the email and password you also use on Degapp.",
     "failingDescription": "Your Degapp connection stopped working. Enter your current Degapp password to link it again.",
     "connectedAs": "Linked to Degapp as {email}",
     "continue": "Continue →",
-    "noAccount": "I don't have a Degapp account",
+    "noAccount": "Don't have a Degapp account yet?",
     "loadError": "The Degapp connection could not be loaded. Try again later.",
     "noAccountPage": {
-      "title": "You need a Degapp account first",
-      "intro": "For now, Dégage memberships start on Degapp. Create your account there, then come back to link it.",
+      "title": "First, a quick stop at Degapp",
+      "intro": "For now, your Dégage membership starts on Degapp. Create your account there, then link it here in no time.",
+      "stepsTitle": "How it works",
       "steps": {
-        "signUp": "Sign up on degapp.be.",
+        "signUp": "Create your account on degapp.be.",
         "wait": "Complete your Degapp registration.",
         "comeBack": "Come back here and link your Degapp account."
       },
       "signUpCta": "Sign up on degapp.be",
-      "back": "I have a Degapp account"
+      "backPrompt": "Already have a Degapp account?",
+      "backLink": "Link it here"
+    },
+    "noAccountLink": "Here is how to create one"
+  },
+  "infosessions": {
+    "types": {
+      "borrower": "Car and bike borrowers",
+      "owner": "Car owners",
+      "bicycle": "Bike sharing (old)",
+      "other": "Other"
+    },
+    "statuses": {
+      "scheduled": "Scheduled",
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "needsAttendance": "Attendance needed"
+    },
+    "enrollmentStatuses": {
+      "enrolled": "Enrolled",
+      "cancelled": "Cancelled",
+      "present": "Present",
+      "absent": "Absent"
+    },
+    "attendance": {
+      "present": "Present",
+      "absent": "Absent",
+      "enrolled": "Unknown"
+    },
+    "online": "Online",
+    "notAvailableYet": "Infosessions are not available here yet.",
+    "fields": {
+      "type": "Type",
+      "typeDescription": "Description (type Other)",
+      "scheduledAt": "Date and time",
+      "durationMinutes": "Duration (minutes)",
+      "maxParticipants": "Maximum participants",
+      "district": "District",
+      "host": "Host",
+      "comments": "Comments",
+      "isOnline": "This infosession takes place online",
+      "meetingUrl": "Meeting link",
+      "street": "Street",
+      "houseNumber": "Number",
+      "postalCode": "Postcode",
+      "city": "City",
+      "countryCode": "Country",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "registrations": "Registrations",
+      "place": "Place",
+      "status": "Status",
+      "legacyId": "Legacy ID"
+    },
+    "form": {
+      "sections": {
+        "general": "General",
+        "place": "Place"
+      },
+      "none": "—",
+      "placeholders": {
+        "unlimited": "Unlimited"
+      },
+      "help": {
+        "timeZone": "Belgian time.",
+        "district": "Members choose a session by district; the address is only shown after they enroll.",
+        "host": "Leave empty to host it yourself.",
+        "comments": "Shown to enrolled people: how to find the place, a phone number for emergencies…",
+        "meetingUrl": "Enrolled people get this link. Create the meeting in the shared calendar first.",
+        "address": "The address is only shown to people who enrolled. Coordinates are optional and only used for the map link.",
+        "typeLocked": "People have booked, so the type is fixed. Create a new session for another type."
+      },
+      "errors": {
+        "address_required": "Required for a session on location.",
+        "type_description_required": "Describe the session for type Other.",
+        "required": "Required.",
+        "invalid_date": "Enter a valid date and time.",
+        "invalid_url": "Enter a valid link."
+      }
+    },
+    "actions": {
+      "new": "New infosession",
+      "create": "Create infosession",
+      "save": "Save",
+      "saving": "Saving…",
+      "back": "Back",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancelSession": "Cancel session",
+      "closeAttendance": "Close attendance",
+      "addUser": "Add person",
+      "note": "Note",
+      "unenroll": "Unenroll",
+      "unenrollSelf": "Cancel my place",
+      "enroll": "Enroll",
+      "switchTo": "Switch to this session",
+      "addToCalendar": "Add to calendar",
+      "clear": "Clear",
+      "tryAgain": "Try again"
+    },
+    "list": {
+      "tabs": {
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "needsAttendance": "Attendance needed"
+      },
+      "allTypes": "All types",
+      "empty": "No infosessions here.",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "detail": {
+      "legacyId": "Degapp #{id}",
+      "cancelled": "This session is cancelled.",
+      "minutes": "{count} minutes",
+      "noMeetingUrl": "no link yet",
+      "openMap": "Map",
+      "enrollees": "Enrolled ({count})",
+      "attendanceHint": "Mark who was present. {count, plural, =0 {Everyone is marked: you can close the attendance.} one {# person still has no attendance.} other {# people still have no attendance.}}",
+      "attendanceLater": "You can mark attendance once the session has started.",
+      "noEnrollees": "Nobody has enrolled yet.",
+      "attendance": "Attendance",
+      "carOnboarding": "Car onboarding",
+      "carInfoComplete": "Car details filled in",
+      "carInfoMissing": "Car details missing",
+      "noCarOnboarding": "No car onboarding yet",
+      "simulation": "Simulation"
+    },
+    "dialogs": {
+      "cancel": {
+        "title": "Cancel this infosession?",
+        "description": "{count, plural, =0 {Nobody is enrolled.} one {The # enrolled person gets an email and can pick another session.} other {The # enrolled people get an email and can pick another session.}}",
+        "reason": "Reason (optional, for the admins)",
+        "confirm": "Cancel session"
+      },
+      "delete": {
+        "title": "Delete this infosession?",
+        "description": "Nobody ever enrolled, so it can be deleted for good."
+      },
+      "complete": {
+        "title": "Close the attendance?",
+        "description": "Everyone is marked. Car owners then get their follow-up email.",
+        "remaining": "{count, plural, one {# person is not marked yet and will be marked absent.} other {# people are not marked yet and will be marked absent.}} Car owners then get their follow-up email.",
+        "confirm": "Close attendance",
+        "confirmAbsent": "Mark absent and close"
+      },
+      "add": {
+        "title": "Add a person",
+        "description": "Search by email address, or by the first letters of the name.",
+        "overrideCapacity": "The session is full: add this person anyway"
+      },
+      "note": {
+        "title": "Note for {name}",
+        "description": "Only the host and the admins see this note."
+      }
+    },
+    "userLookup": {
+      "placeholder": "Email or name",
+      "hint": "Type at least 3 characters.",
+      "searching": "Searching…",
+      "noResults": "Nobody found. Try the full email address."
+    },
+    "errors": {
+      "full": "This infosession is full.",
+      "alreadyEnrolled": "This person is already enrolled.",
+      "invalidState": "This is not possible for this session right now.",
+      "hasEnrollments": "People enrolled for this session: cancel it instead.",
+      "attendanceIncomplete": "Mark everyone present or absent first.",
+      "forbidden": "You don't have access to this.",
+      "notEnrollable": "You can no longer enroll for this session.",
+      "onlineOverlap": "Another online infosession already takes place at this time. Only one can run at once on the shared account.",
+      "capacityBelowEnrolled": "The maximum cannot be lower than the number of enrolled people.",
+      "typeNotAllowed": "You cannot create infosessions of this type.",
+      "checkFields": "Check the highlighted fields.",
+      "typeLocked": "The type can no longer change: people have already booked."
+    },
+    "feedback": {
+      "loadError": "Could not load the infosessions.",
+      "saveError": "Could not save the infosession.",
+      "saved": "Infosession saved.",
+      "actionError": "That did not work. Please try again.",
+      "attendanceSaved": "Attendance saved.",
+      "unenrolled": "Person unenrolled.",
+      "cancelled": "Infosession cancelled.",
+      "deleted": "Infosession deleted.",
+      "completed": "Attendance closed.",
+      "added": "Person added.",
+      "noteSaved": "Note saved.",
+      "enrolled": "You are enrolled. Check your mailbox for the details.",
+      "unenrolledSelf": "Your place is cancelled."
+    },
+    "editor": {
+      "newTitle": "New infosession",
+      "editTitle": "Edit infosession"
+    },
+    "volunteer": {
+      "title": "My infosessions",
+      "intro": "Plan your infosessions, see who enrolled and mark who was present.",
+      "introAdmin": "All infosessions. As an infosession admin you can manage every session."
+    },
+    "member": {
+      "title": "Infosessions",
+      "intro": "Great that you're thinking of joining Dégage! Because members share with each other at Dégage, it's important that every member understands well how Dégage works. That's why we ask you to attend an information session (online or in person). During the session (about 1.5 hours), a car sharer explains how Dégage works and answers all your questions. Afterwards, you can still decide whether or not you want to become a member.",
+      "mine": "My infosessions",
+      "switchHint": "You are already enrolled for a session of this type. Enrolling for another one moves your place.",
+      "noneOpen": "There are no sessions of this type planned right now. Check again soon.",
+      "history": "Earlier infosessions",
+      "noDistrict": "No district",
+      "host": "host: {name}",
+      "full": "Full",
+      "placesUnlimited": "Places available",
+      "placesLeft": "{count, plural, one {# place left} other {# places left}}",
+      "joinOnline": "Join the online session",
+      "linkFollows": "The link to join follows before the session.",
+      "toggle": {
+        "label": "What do you want to follow an infosession for?",
+        "borrower": {
+          "title": "I want to borrow a car or bike",
+          "description": "Infosession for borrowers, without a car of your own."
+        },
+        "owner": {
+          "title": "I want to share my car",
+          "description": "Infosession for owners who want to share their car."
+        }
+      },
+      "sessionsFor": {
+        "borrower": "Infosessions for borrowers",
+        "owner": "Infosessions for owners"
+      },
+      "otherSessions": "Other infosessions",
+      "guidelines": {
+        "car": {
+          "title": "Guidelines for your shared car",
+          "intro": "People with a car already fill in a few car details when they register. These are entirely without obligation and serve as a first introduction during the infosession. Keep your car’s registration certificate (the yellow and blue one) at hand.",
+          "likely": "Is your car less than 8 years old with less than 140,000 km on the clock? Then it is very likely that we accept it at Dégage. If not, we still accept the car in some cases.",
+          "hardTitle": "We never accept cars that meet one or more of these ‘hard’ criteria:",
+          "hard": {
+            "euroDiesel": "euro 3 and euro 4 diesels",
+            "camper": "campers",
+            "age": "cars older than 15 years",
+            "mileage": "cars with 200,000 km or more on the clock",
+            "company": "company cars or cars registered to a business"
+          }
+        },
+        "notes": {
+          "title": "Good to know",
+          "borrowerGhent": "Do you live in Ghent or one of its sub-municipalities? Then you can only enroll for a session on location, not an online one. We keep those for people outside Ghent.",
+          "ownerOnline": "As an owner in Ghent you can follow an online session, though we give priority to owners from regions without sessions on location. A session on location remains the best way to get fully informed.",
+          "couples": "Partners each become a member: each registers separately and pays the entry fee and deposit. It is enough for one of you to attend the infosession. Coming together anyway? Then both of you enroll.",
+          "confirmation": "The confirmation of your enrollment arrives in your mailbox. Don’t see it right away? Check your spam folder. If the session is online, you get a link to join it the day before.",
+          "unenroll": "Enrolled but can’t make it after all? Please cancel your place, so someone else can take it. Places for borrowers are limited, especially in Ghent.",
+          "bike": "Want to share your bike with others? Let us know at [fietsdelen@degage.be](mailto:fietsdelen@degage.be) and we’ll arrange a one-to-one meeting. If you want to borrow a bike, just follow an infosession for borrowers."
+        }
+      },
+      "showMore": "Show more ({count})",
+      "inProgress": "In progress",
+      "joinNow": "Join now"
+    },
+    "userHistory": {
+      "title": "Infosessions",
+      "empty": "No infosessions yet.",
+      "hint": "To add this person to a session, open the session and use Add person."
+    },
+    "postImport": {
+      "open": "Finish import",
+      "title": "Finish the Degapp import",
+      "description": "Links car onboardings to their imported enrollment and emails everyone with an upcoming enrollment. Already handled people are skipped, so you can run it again.",
+      "loading": "Checking…",
+      "dryRunReport": "Dry run: nothing was changed or sent.",
+      "runReport": "Done.",
+      "onboardings": "Car onboardings: {linked} to link, {withoutSession} without imported session, {withoutEnrollment} without enrollment",
+      "enrolleeNotices": "Emails to enrolled people: {due} due, {sent} sent, {failed} failed",
+      "hostNotices": "Emails to hosts: {due} due, {sent} sent, {failed} failed",
+      "includeHostNotices": "Also email hosts with an upcoming session (sent again on every run)",
+      "dryRun": "Check again",
+      "confirm": "Run for real",
+      "done": "Import finished.",
+      "error": "Could not finish the import."
     }
   }
 }

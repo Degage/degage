@@ -22,7 +22,7 @@ export async function FaqArticleDetail({ title, content, format }: { title: stri
     <PublicPage>
       <FaqBackToHelpLink />
       <article>
-        <h1 className="text-foreground mb-6 text-[28px] font-extrabold tracking-tight">{title}</h1>
+        <h1 className="text-foreground mb-6 text-[36px] font-bold tracking-tight sm:text-[40px]">{title}</h1>
         <div className="documentation-body">
           {format === 'markdown' ? (
             <DocumentationMarkdown markdown={content} />

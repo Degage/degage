@@ -57,6 +57,18 @@ describe('integrations/posthog', () => {
     expect(flush).toHaveBeenCalledTimes(1);
   });
 
+  it('keeps a telemetry delivery failure from changing the API response', async () => {
+    const { getPostHogClient, flushPostHogEvents } = await import('@/integrations/posthog');
+    getPostHogClient();
+    flush.mockRejectedValueOnce(new Error('PostHog unavailable'));
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      await expect(flushPostHogEvents()).resolves.toBeUndefined();
+    } finally {
+      logError.mockRestore();
+    }
+  });
+
   it('captureImmediate awaits PostHog captureImmediate', async () => {
     const { captureImmediate: captureImmediateEvent } = await import('@/integrations/posthog');
     const { AnalyticsEvent } = await import('@/domain/analytics-event.model');

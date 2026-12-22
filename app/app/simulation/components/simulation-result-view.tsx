@@ -1,5 +1,6 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { capture } from '@/app/lib/posthog';
 import { apiPost } from '@/app/lib/api-client';
 import { FaqByTags } from '@/app/components/documentation/faq-by-tags';
@@ -44,7 +45,6 @@ export function SimulationResultView({ simulation }: Props) {
   const isSuccessResult = isQualifyingSimulationResult(simulation.resultCode);
   const opensOnConfirmation = isSuccessResult && searchParams.get(SIMULATION_CONFIRMATION_STEP_PARAM) === SIMULATION_CONFIRMATION_STEP_VALUE;
   const [screen, setScreen] = useState(opensOnConfirmation ? STEP_CONFIRMATION : STEP_RESULT);
-  const [resultHeroAutoState, setResultHeroAutoState] = useState<'parked' | 'driving' | 'gone'>('parked');
   const [costScenarioIndex, setCostScenarioIndex] = useState(1);
   const [costDetailOpen, setCostDetailOpen] = useState(false);
   const [costScenarioPeopleDisplayed, setCostScenarioPeopleDisplayed] = useState(14);
@@ -90,20 +90,6 @@ export function SimulationResultView({ simulation }: Props) {
   const notOkDetailKey = useMemo(() => notOkReasonDetailKey(simulation.steps), [simulation.steps]);
   const showNewRegionWarning = displaySuccess && !simulation.townHasActiveMembers;
   const townDisplayName = simulation.townMunicipality || simulation.town.name || '';
-
-  useEffect(() => {
-    if (screen !== STEP_RESULT || !isSuccessResult) {
-      setResultHeroAutoState('parked');
-      return;
-    }
-    setResultHeroAutoState('parked');
-    const t1 = setTimeout(() => setResultHeroAutoState('driving'), 600);
-    const t2 = setTimeout(() => setResultHeroAutoState('gone'), 2600);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [screen, isSuccessResult]);
 
   useEffect(() => {
     if (screen !== STEP_COST_SCENARIOS) return undefined;
@@ -178,137 +164,62 @@ export function SimulationResultView({ simulation }: Props) {
           <p className={styles.eyebrow}>{t('stepOf', { current: 2, total: NUMBERED_STEP_TOTAL })}</p>
 
           {displaySuccess && (
-            <div className={styles.resultHero}>
-              <div className={styles.resultHeroBanner}>
-                <div className={styles.resultHeroBannerBg} />
-                {[
-                  { left: 0, w: 48, h: 60, op: 0.2 },
-                  { left: 50, w: 32, h: 44, op: 0.15 },
-                  { left: 84, w: 56, h: 70, op: 0.18 },
-                  { left: 142, w: 38, h: 52, op: 0.15 },
-                  { left: 182, w: 44, h: 64, op: 0.2 },
-                  { left: 228, w: 36, h: 48, op: 0.15 },
-                  { left: 266, w: 52, h: 72, op: 0.18 },
-                  { left: 320, w: 40, h: 56, op: 0.16 },
-                  { left: 362, w: 48, h: 60, op: 0.2 },
-                ].map((b, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      position: 'absolute',
-                      bottom: 36,
-                      left: b.left,
-                      width: b.w,
-                      height: b.h,
-                      background: `rgba(255,255,255,${b.op})`,
-                      borderRadius: '2px 2px 0 0',
-                    }}
-                  />
-                ))}
-                <div className={styles.resultHeroRoad}>
-                  {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                    <div
-                      key={i}
-                      className={styles.resultHeroRoadLine}
-                      style={{
-                        left: `${i * 13 + (resultHeroAutoState !== 'parked' ? -30 : 0)}%`,
-                        transition: resultHeroAutoState === 'driving' ? 'left 2s linear' : 'none',
-                      }}
-                    />
-                  ))}
+            <section className={styles.goodNews}>
+              <span className={styles.goodNewsBadge}>
+                <span aria-hidden>✓</span> {t('result.badgeEligible')}
+              </span>
+              <h1 className={styles.goodNewsTitle}>{t('result.successTitle')}</h1>
+              <dl className={styles.goodNewsStats}>
+                <div>
+                  <dt className={styles.goodNewsStatLabel}>{t('result.statTariefgroep')}</dt>
+                  <dd className={styles.goodNewsStatValue}>
+                    {t(
+                      `result.statTariefgroep${
+                        simulation.resultCode === SimulationResultCode.CATEGORY_A
+                          ? 'CategoryA'
+                          : simulation.resultCode === SimulationResultCode.CATEGORY_B
+                            ? 'CategoryB'
+                            : 'Value'
+                      }` as 'result.statTariefgroepCategoryA',
+                    )}
+                  </dd>
+                  <dd className={styles.goodNewsStatSub}>
+                    {t(
+                      `result.statTariefgroepSub${
+                        simulation.resultCode === SimulationResultCode.CATEGORY_A
+                          ? 'CategoryA'
+                          : simulation.resultCode === SimulationResultCode.CATEGORY_B
+                            ? 'CategoryB'
+                            : 'Value'
+                      }` as 'result.statTariefgroepSubCategoryA',
+                    )}
+                  </dd>
                 </div>
-                <div className={styles.resultHeroBadge}>
-                  <div className={styles.resultHeroBadgeDot}>
-                    <span className={styles.resultHeroBadgeCheck}>✓</span>
-                  </div>
-                  <span className={styles.resultHeroBadgeText}>{t('result.badgeEligible')}</span>
+                <div>
+                  <dt className={styles.goodNewsStatLabel}>{isPurchasedCar ? t('result.statWaardePurchased') : t('result.statWaarde')}</dt>
+                  <dd className={styles.goodNewsStatValue}>
+                    {displayCarValue != null ? `€ ${Math.round(displayCarValue).toLocaleString('nl-BE')}` : t('result.statWaardeValue')}
+                  </dd>
+                  <dd className={styles.goodNewsStatSub}>{t('result.statWaardeSub')}</dd>
                 </div>
-                <div
-                  className={cn(
-                    styles.resultHeroCarWrap,
-                    resultHeroAutoState === 'driving' && styles.resultHeroCarWrapDriving,
-                    resultHeroAutoState === 'gone' && styles.resultHeroCarWrapGone,
-                  )}
-                >
-                  <svg width="72" height="34" viewBox="0 0 72 34">
-                    <circle cx="16" cy="28" r="6" fill="#111" />
-                    <circle cx="16" cy="28" r="3" fill="#555" />
-                    <circle cx="56" cy="28" r="6" fill="#111" />
-                    <circle cx="56" cy="28" r="3" fill="#555" />
-                    <rect x="4" y="16" width="64" height="14" rx="4" fill="#285C40" />
-                    <path d="M20 16 L26 5 L48 5 L54 16Z" fill="#1A3D2B" />
-                    <path d="M27 6.5 L26 14 L47 14 L46 6.5Z" fill="rgba(180,220,195,0.5)" />
-                    <ellipse cx="66" cy="20" rx="3.5" ry="2.5" fill={resultHeroAutoState !== 'parked' ? '#FFFBE0' : '#444'} />
-                    <rect x="4" y="18" width="3.5" height="4" rx="1" fill="#B83232" />
-                  </svg>
-                  {resultHeroAutoState === 'driving' && (
-                    <div className={styles.resultHeroCarPuffs}>
-                      <div className={styles.resultHeroPuff} style={{ animationDuration: '0.7s' }} />
-                      <div className={`${styles.resultHeroPuff} ${styles.resultHeroPuffSm}`} style={{ animationDuration: '0.9s' }} />
-                      <div className={`${styles.resultHeroPuff} ${styles.resultHeroPuffXs}`} style={{ animationDuration: '1.1s' }} />
-                    </div>
-                  )}
+                <div>
+                  <dt className={styles.goodNewsStatLabel}>{t('result.statSlijtage')}</dt>
+                  <dd className={styles.goodNewsStatValue}>
+                    {simulation.resultDepreciationCostKm != null
+                      ? `€ ${Number(simulation.resultDepreciationCostKm).toLocaleString('nl-BE', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}`
+                      : t('result.statSlijtageValue')}
+                  </dd>
+                  <dd className={styles.goodNewsStatSub}>{t('result.statSlijtageSub')}</dd>
                 </div>
-                {resultHeroAutoState === 'gone' && (
-                  <div className={styles.resultHeroGoneMessage}>
-                    <InlineCopy>{t('result.goneMessage')}</InlineCopy>
-                  </div>
-                )}
-              </div>
-              <div className={styles.resultHeroInner}>
-                <h2 className={`${styles.resultHeroTitle} ${styles.resultHeroTitleLight}`}>{t('result.successTitle')}</h2>
-                <div className={styles.resultStatGrid}>
-                  <div className={styles.resultStatBox}>
-                    <div className={styles.resultStatLabel}>{t('result.statTariefgroep')}</div>
-                    <div className={styles.resultStatValue}>
-                      {t(
-                        `result.statTariefgroep${
-                          simulation.resultCode === SimulationResultCode.CATEGORY_A
-                            ? 'CategoryA'
-                            : simulation.resultCode === SimulationResultCode.CATEGORY_B
-                              ? 'CategoryB'
-                              : 'Value'
-                        }` as 'result.statTariefgroepCategoryA',
-                      )}
-                    </div>
-                    <div className={styles.resultStatSub}>
-                      {t(
-                        `result.statTariefgroepSub${
-                          simulation.resultCode === SimulationResultCode.CATEGORY_A
-                            ? 'CategoryA'
-                            : simulation.resultCode === SimulationResultCode.CATEGORY_B
-                              ? 'CategoryB'
-                              : 'Value'
-                        }` as 'result.statTariefgroepSubCategoryA',
-                      )}
-                    </div>
-                  </div>
-                  <div className={styles.resultStatBox}>
-                    <div className={styles.resultStatLabel}>{isPurchasedCar ? t('result.statWaardePurchased') : t('result.statWaarde')}</div>
-                    <div className={styles.resultStatValue}>
-                      {displayCarValue != null ? `€ ${Math.round(displayCarValue).toLocaleString('nl-BE')}` : t('result.statWaardeValue')}
-                    </div>
-                    <div className={styles.resultStatSub}>{t('result.statWaardeSub')}</div>
-                  </div>
-                  <div className={styles.resultStatBox}>
-                    <div className={styles.resultStatLabel}>{t('result.statSlijtage')}</div>
-                    <div className={styles.resultStatValue}>
-                      {simulation.resultDepreciationCostKm != null
-                        ? `€ ${Number(simulation.resultDepreciationCostKm).toLocaleString('nl-BE', {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}`
-                        : t('result.statSlijtageValue')}
-                    </div>
-                    <div className={styles.resultStatSub}>{t('result.statSlijtageSub')}</div>
-                  </div>
-                </div>
-              </div>
-            </div>
+              </dl>
+            </section>
           )}
 
           {displaySuccess && (
-            <div className={`${styles.loadingCard} ${styles.loadingCardSpaced}`}>
+            <ul className={styles.checkList}>
               {[
                 { labelKey: 'loading.checkLocation' as const, subKey: 'loading.checkedLocationSub' as const },
                 { labelKey: 'loading.checkAgeKm' as const, subKey: 'loading.checkedAgeKmSub' as const },
@@ -316,20 +227,30 @@ export function SimulationResultView({ simulation }: Props) {
                 { labelKey: 'loading.checkCostPerKm' as const, subKey: 'loading.checkedCostPerKmSub' as const },
                 { labelKey: 'loading.checkValue' as const, subKey: 'loading.checkedValueSub' as const },
               ].map((row) => (
-                <div key={row.labelKey} className={`${styles.loadingRow} ${styles.loadingRowPast}`}>
-                  <div className={`${styles.loadingCircle} ${styles.loadingCirclePast}`}>✓</div>
-                  <div>
-                    <div className={`${styles.body} ${styles.resultCheckRowLead}`}>{t(row.labelKey)}</div>
-                    <div className={styles.resultCheckRowSub}>
+                <li key={row.labelKey} className={styles.checkListItem}>
+                  <span className={styles.checkListMark} aria-hidden>
+                    ✓
+                  </span>
+                  <span>
+                    <span className={styles.checkListLead}>{t(row.labelKey)}</span>
+                    <span className={styles.checkListSub}>
                       <InlineCopy>{t(row.subKey)}</InlineCopy>
-                    </div>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
 
           {showNewRegionWarning && <NewRegionWarning town={townDisplayName} />}
+
+          {displaySuccess && (
+            <div className={styles.buttonRow}>
+              <button type="button" onClick={goNext} className={`${styles.btn} ${styles.btnPrimary}`}>
+                {t('result.nextCta')}
+              </button>
+            </div>
+          )}
 
           {displayNotOk && (
             <>
@@ -386,7 +307,7 @@ export function SimulationResultView({ simulation }: Props) {
                 <div className={styles.resultOutcomeInner}>
                   <div className={`${styles.resultOutcomeCircle} ${styles.resultOutcomeCircleUnclear}`}>
                     <span className={styles.resultOutcomeIconUnclear} aria-hidden>
-                      🔍
+                      ?
                     </span>
                   </div>
                   <h2 className={styles.resultOutcomeTitle}>{t('result.unclearTitle')}</h2>
@@ -445,14 +366,6 @@ export function SimulationResultView({ simulation }: Props) {
                 )}
               </div>
             </>
-          )}
-
-          {displaySuccess && (
-            <div className={styles.buttonRow}>
-              <button type="button" onClick={goNext} className={`${styles.btn} ${styles.btnPrimary}`}>
-                {t('result.nextCta')}
-              </button>
-            </div>
           )}
 
           <div className={styles.marginBottom24}>
@@ -530,19 +443,17 @@ export function SimulationResultView({ simulation }: Props) {
                 {[
                   {
                     i: 0,
-                    icon: '🔴',
                     labelKey: 'kosten.scenarioWeinig' as const,
                     subKey: 'kosten.scenarioWeinigSub' as const,
                     highlight: false,
                   },
                   {
                     i: 1,
-                    icon: '🟡',
                     labelKey: 'kosten.scenarioRegelmatig' as const,
                     subKey: 'kosten.scenarioRegelmatigSub' as const,
                     highlight: true,
                   },
-                  { i: 2, icon: '🟢', labelKey: 'kosten.scenarioVaak' as const, subKey: 'kosten.scenarioVaakSub' as const, highlight: false },
+                  { i: 2, labelKey: 'kosten.scenarioVaak' as const, subKey: 'kosten.scenarioVaakSub' as const, highlight: false },
                 ].map((s) => (
                   <button
                     key={s.i}
@@ -553,7 +464,11 @@ export function SimulationResultView({ simulation }: Props) {
                     <div className={cn(styles.scenarioBtnCheck, costScenarioIndex === s.i && styles.scenarioBtnCheckActive)} aria-hidden>
                       {costScenarioIndex === s.i ? '✓' : null}
                     </div>
-                    <div className={styles.scenarioBtnIcon}>{s.icon}</div>
+                    <div className={styles.scenarioBtnIcon} aria-hidden>
+                      {[0, 1, 2].map((bar) => (
+                        <span key={bar} className={cn(styles.scenarioBar, bar <= s.i && styles.scenarioBarOn)} />
+                      ))}
+                    </div>
                     <div className={styles.scenarioBtnLabel}>{t(s.labelKey)}</div>
                     <div className={styles.scenarioBtnSub}>{t(s.subKey)}</div>
                     {s.highlight && <span className={styles.scenarioMedianBadge}>{t('kosten.scenarioMedianBadge')}</span>}
@@ -687,7 +602,9 @@ export function SimulationResultView({ simulation }: Props) {
       {screen === STEP_CONFIRMATION && (
         <div className={styles.page}>
           <div className={styles.bevestigingHeader}>
-            <div className={styles.bevestigingIcon}>🎉</div>
+            <div className={styles.bevestigingIcon} aria-hidden>
+              <Check strokeWidth={3} />
+            </div>
             <h1 className={styles.title}>{t('bevestiging.title')}</h1>
             <p className={styles.body}>
               <InlineCopy>{t('bevestiging.body')}</InlineCopy>

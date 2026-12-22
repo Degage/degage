@@ -141,7 +141,7 @@ export const createColumns = (options: ColumnOptions): ColumnDef<User>[] => {
             </Badge>
           );
         }
-        return <span className="text-sm font-medium text-emerald-600">{t('statusActive')}</span>;
+        return <Badge className="font-normal">{t('statusActive')}</Badge>;
       },
       enableHiding: true,
       enableSorting: false,

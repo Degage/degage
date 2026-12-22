@@ -50,8 +50,8 @@ function AuthPathContent({ path }: AuthPathViewProps) {
 
 export function AuthPathView({ path }: AuthPathViewProps) {
   return (
-    <PublicPage narrow className="flex flex-col items-center justify-center py-12">
-      <Suspense fallback={<div className="h-64 w-full max-w-sm animate-pulse rounded-xl bg-stone-200" />}>
+    <PublicPage narrow className="flex flex-col items-center justify-center py-6 sm:py-12">
+      <Suspense fallback={<div className="h-64 w-full max-w-md animate-pulse rounded-2xl bg-[var(--ui-surface-2)]" />}>
         <AuthPathContent path={path} />
       </Suspense>
     </PublicPage>

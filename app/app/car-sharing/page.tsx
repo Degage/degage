@@ -1,34 +1,66 @@
 'use client';
-import Link from 'next/link';
-import { useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { PublicPage } from '@/app/components/public/public-shell';
-import { CarSharingSearchForm } from './search-form';
-import CarSharingGate from './gate';
-import { Reservations } from './reservations';
-export function CarSharingContent() {
-  const t = useTranslations('carSharingPage');
-  const [refreshKey, setRefreshKey] = useState(0);
 
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+
+import { CAR_SHARING_MY_CARS_PATH, CAR_SHARING_SEARCH_PATH } from './access';
+import CarSharingGate from './gate';
+import { OwnedCarsFeedback } from './my-cars/feedback';
+import { loadOwnedCars } from './my-cars/load-owned-cars';
+import { CarSharingContent } from './search-content';
+
+function CarSharingLanding() {
+  const router = useRouter();
+  const t = useTranslations('carSharingPage.myCars');
+  const [state, setState] = useState<'loading' | 'owner' | 'borrower' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadOwnedCars(controller.signal).then(
+      (cars) => {
+        if (!controller.signal.aborted) setState(cars.length > 0 ? 'owner' : 'borrower');
+      },
+      () => {
+        if (!controller.signal.aborted) setState('error');
+      },
+    );
+    return () => controller.abort();
+  }, [attempt]);
+
+  useEffect(() => {
+    if (state === 'owner') router.replace(CAR_SHARING_MY_CARS_PATH);
+  }, [router, state]);
+
+  if (state === 'borrower') return <CarSharingContent />;
   return (
-    <PublicPage narrow>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-stone-900">{t('title')}</h1>
-        <Link className="font-semibold text-[var(--public-brand)] underline" href="/app/car-sharing/reservations">
-          {t('reservations.title')}
+    <div className="mx-auto max-w-xl px-4 py-10">
+      <OwnedCarsFeedback
+        message={state === 'error' ? t('loadError') : t('loading')}
+        retry={
+          state === 'error'
+            ? () => {
+                setState('loading');
+                setAttempt((value) => value + 1);
+              }
+            : undefined
+        }
+      />
+      {state === 'error' && (
+        <Link className="mt-4 inline-block font-semibold text-[var(--public-brand)] underline" href={CAR_SHARING_SEARCH_PATH}>
+          {t('search')}
         </Link>
-      </div>
-      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-stone-600">{t('intro')}</p>
-      <Reservations view="next" refreshKey={refreshKey} />
-      <CarSharingSearchForm onBooked={() => setRefreshKey((key) => key + 1)} />
-    </PublicPage>
+      )}
+    </div>
   );
 }
 
 export default function CarSharingPage() {
   return (
     <CarSharingGate>
-      <CarSharingContent />
+      <CarSharingLanding />
     </CarSharingGate>
   );
 }

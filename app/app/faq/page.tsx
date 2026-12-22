@@ -16,8 +16,8 @@ export default function FaqHubPage() {
 
   return (
     <PublicPage>
-      <h1 className="text-foreground mb-2 text-[28px] leading-tight font-extrabold tracking-tight">{t('title')}</h1>
-      <p className="text-muted-foreground max-w-2xl text-[15px] leading-relaxed">
+      <h1 className="text-foreground mb-2 text-[36px] leading-tight font-bold tracking-tight sm:text-[40px]">{t('title')}</h1>
+      <p className="text-muted-foreground max-w-2xl text-[17px] leading-relaxed">
         <InlineCopy>{t('intro')}</InlineCopy>
       </p>
       <div className="mt-8 w-full">

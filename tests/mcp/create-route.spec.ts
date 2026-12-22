@@ -50,7 +50,7 @@ describe('createMcpRouteHandlers', () => {
     expect(createMcpHandler.mock.calls[0]?.[2]).toBeUndefined();
   });
 
-  it('instruments the MCP server with PostHog when enabled', async () => {
+  it('preserves generic MCP analytics and excludes car-sharing calls and their exceptions', async () => {
     process.env.MCP_ENABLED = 'true';
     process.env.BETTER_AUTH_URL = 'http://localhost:3000';
 
@@ -62,5 +62,12 @@ describe('createMcpRouteHandlers', () => {
     setup(server);
 
     expect(instrument).toHaveBeenCalledWith(server, expect.anything(), expect.objectContaining({ identify: expect.any(Function) }));
+    const { beforeSend } = instrument.mock.calls[0][2];
+    const documentation = { event: '$mcp_tool_call', properties: { $mcp_tool_name: 'search_documentation' } };
+    expect(beforeSend(documentation)).toBe(documentation);
+    for (const event of ['$mcp_tool_call', '$exception']) {
+      expect(beforeSend({ event, properties: { $mcp_tool_name: 'list_car_sharing' } })).toBeNull();
+      expect(beforeSend({ event, properties: { $mcp_tool_name: 'cancel_car_reservation' } })).toBeNull();
+    }
   });
 });

@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { type NextRequest, after } from 'next/server';
 import { cookies, headers } from 'next/headers';
 import { auth } from '@/auth';
 import { withRequestContext } from '@/context/request-context';
@@ -25,6 +25,7 @@ const runWithContext = async (
   request: NextRequest,
   context: RouteContext,
   step: (session: Session | null) => Promise<Response>,
+  flushTelemetryAfterResponse = false,
 ): Promise<Response> => {
   const session = await auth.api.getSession({ headers: await headers() });
 
@@ -46,7 +47,11 @@ const runWithContext = async (
       try {
         return await step(session);
       } finally {
-        await Promise.all([flushPostHogOtelLogs(), flushPostHogOtelTraces(), flushPostHogEvents()]);
+        const flushTelemetry = async () => {
+          await Promise.all([flushPostHogOtelLogs(), flushPostHogOtelTraces(), flushPostHogEvents()]);
+        };
+        if (flushTelemetryAfterResponse) after(flushTelemetry);
+        else await flushTelemetry();
       }
     },
   );
@@ -65,12 +70,17 @@ export const withPublic = (handler: PublicRouteHandler): NextRouteHandler => {
  * Wrap a route handler that requires any authenticated user.
  * Returns 401 automatically when no session is present.
  */
-export const withAuth = (handler: AuthedRouteHandler): NextRouteHandler => {
+export const withAuth = (handler: AuthedRouteHandler, { flushTelemetryAfterResponse = false } = {}): NextRouteHandler => {
   return (request, context) =>
-    runWithContext(request, context, (session) => {
-      if (!session?.user) return Promise.resolve(unauthorizedResponse());
-      return handler(request, context, session);
-    });
+    runWithContext(
+      request,
+      context,
+      (session) => {
+        if (!session?.user) return Promise.resolve(unauthorizedResponse());
+        return handler(request, context, session);
+      },
+      flushTelemetryAfterResponse,
+    );
 };
 
 export type PermissionRouteHandler = (request: NextRequest, context: RouteContext, session: Session, access: UserAccess) => Promise<Response>;

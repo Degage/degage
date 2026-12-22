@@ -4,6 +4,7 @@ export const playConnectorActionErrorCodes = {
   loginFailed: 'login_failed',
   linkFailed: 'link_failed',
   playEmailAlreadyLinked: 'play_email_already_linked',
+  pcIdMismatch: 'pc_id_mismatch',
   unauthorized: 'unauthorized',
 } as const;
 

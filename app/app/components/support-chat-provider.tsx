@@ -37,6 +37,9 @@ export function SupportChatProvider({ children }: { children: React.ReactNode })
   );
 }
 
+// For chrome that can also render outside the provider (e.g. in isolated component tests).
+export const useOptionalSupportChat = (): SupportChatContextValue | null => useContext(SupportChatContext);
+
 export const useSupportChat = (): SupportChatContextValue => {
   const context = useContext(SupportChatContext);
   if (!context) {

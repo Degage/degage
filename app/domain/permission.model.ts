@@ -3,6 +3,8 @@ import * as z from 'zod';
 export const Permission = {
   ADMIN: 'admin',
   VOLUNTEER: 'volunteer',
+  INFOSESSION_HOST: 'infosession-host',
+  INFOSESSION_ADMIN: 'infosession-admin',
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];

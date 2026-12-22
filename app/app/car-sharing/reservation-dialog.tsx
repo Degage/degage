@@ -15,6 +15,8 @@ import {
   DialogTrigger,
 } from '@/app/components/ui/dialog';
 import { Textarea } from '@/app/components/ui/textarea';
+import { capture } from '@/app/lib/posthog';
+import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 import { RESERVATION_TIMEOUT_MS, cancellationReasons } from '@/domain/ride.model';
 
@@ -22,7 +24,7 @@ type Props = {
   carName: string;
   range: [Date, Date];
   onComplete: () => void;
-} & ({ booking: { carPcId: number; from: string; until: string } } | { reservationPcId: number });
+} & ({ booking: { carPcId: number; from: string; until: string; searchId?: string } } | { reservationPcId: number });
 
 export function ReservationDialog(props: Props) {
   const t = useTranslations('carSharingPage.booking');
@@ -39,6 +41,9 @@ export function ReservationDialog(props: Props) {
   function changeOpen(nextOpen: boolean) {
     if (inFlight.current) return;
     setOpen(nextOpen);
+    if (nextOpen && booking) {
+      capture(AnalyticsEvent.CAR_SHARING_BOOKING_OPENED, { search_id: props.booking.searchId ?? null });
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -116,7 +121,7 @@ export function ReservationDialog(props: Props) {
             <Textarea value={note} onChange={(event) => setNote(event.target.value)} required={booking || reason === 'OTHER'} />
           </label>
           {error && (
-            <div role="alert" className="space-y-1 text-sm text-red-700">
+            <div role="alert" className="text-destructive space-y-1 text-sm">
               <p>{t(error === 'unavailable' ? (booking ? 'requestUnavailable' : 'cancelUnavailable') : error)}</p>
               {error === 'unverified' &&
                 (booking ? (

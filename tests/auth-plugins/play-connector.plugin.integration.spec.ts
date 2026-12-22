@@ -1,6 +1,10 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/actions/play-connector/assert-play-user-matches-pc-id', () => ({
+  playUserMatchesPcId: vi.fn().mockResolvedValue(true),
+}));
+
 vi.mock('@/auth-plugins/session-created', () => ({
   trackUserLoggedIn: vi.fn(),
   setLocaleCookie: vi.fn(),

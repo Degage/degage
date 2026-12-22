@@ -10,12 +10,7 @@ type AuthPrimaryButtonProps = ComponentProps<typeof Button> & {
 
 export function AuthPrimaryButton({ loading, children, className, disabled, ...props }: AuthPrimaryButtonProps) {
   return (
-    <Button
-      type="submit"
-      disabled={disabled || loading}
-      className={cn('h-10 w-full rounded-full border-0 bg-[var(--public-brand)] text-white hover:bg-[var(--public-brand-hover)]', className)}
-      {...props}
-    >
+    <Button type="submit" disabled={disabled || loading} className={cn('h-[52px] w-full text-base', className)} {...props}>
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : children}
     </Button>
   );

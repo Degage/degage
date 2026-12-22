@@ -5,6 +5,7 @@ import { permissionSchema } from './permission.model';
 export enum RoleCode {
   ADMINISTRATOR = 'administrator',
   VOLUNTEER = 'volunteer',
+  INFOSESSION_HOST = 'infosession-host',
 }
 
 export const roleRefSchema = z.object({

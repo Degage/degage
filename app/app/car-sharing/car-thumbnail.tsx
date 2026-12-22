@@ -4,7 +4,7 @@ export function CarThumbnail({ pcId, name }: { pcId: number; name: string }) {
     <img
       src={`/api/car-sharing/cars/${pcId}/picture`}
       alt={name}
-      className="h-[72px] w-24 shrink-0 rounded-xl bg-stone-100 object-cover"
+      className="bg-secondary h-[72px] w-24 shrink-0 rounded-xl object-cover"
       loading="lazy"
     />
   );

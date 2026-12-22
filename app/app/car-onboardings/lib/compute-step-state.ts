@@ -18,6 +18,14 @@ import {
 import type { PrepStepId, StepId, StepState } from './types';
 import { computeContractStepState } from './compute-contract-step-state';
 
+// Settings outside the onboarding record that change which steps are open.
+export type StepRules = {
+  // With native infosessions the owner books in this app, so the info session step does not need a Degapp link.
+  nativeInfosessions: boolean;
+};
+
+export const DEFAULT_STEP_RULES: StepRules = { nativeInfosessions: false };
+
 export const getStepsForRecord = (_onboarding: CarOnboarding): PrepStepId[] => {
   return [
     'play-connector',
@@ -36,9 +44,9 @@ const hasInfoSessionPrerequisites = (onboarding: CarOnboarding): boolean => {
   return isPlayConnectorSectionComplete(onboarding) && isInfoSessionEnrolled(onboarding);
 };
 
-export const arePrerequisitesMet = (stepId: PrepStepId, onboarding: CarOnboarding): boolean => {
+export const arePrerequisitesMet = (stepId: PrepStepId, onboarding: CarOnboarding, rules: StepRules = DEFAULT_STEP_RULES): boolean => {
   if (stepId === 'play-connector' || stepId === 'user-info' || stepId === 'car-info' || stepId === 'insurer') return true;
-  if (stepId === 'info-session') return isPlayConnectorSectionComplete(onboarding);
+  if (stepId === 'info-session') return rules.nativeInfosessions || isPlayConnectorSectionComplete(onboarding);
   if (stepId === 'share-start') {
     return hasInfoSessionPrerequisites(onboarding) && isInsurerSectionComplete(onboarding);
   }
@@ -75,13 +83,13 @@ export const isStepComplete = (stepId: StepId, onboarding: CarOnboarding): boole
   }
 };
 
-export const computeStepState = (stepId: StepId, onboarding: CarOnboarding): StepState => {
+export const computeStepState = (stepId: StepId, onboarding: CarOnboarding, rules: StepRules = DEFAULT_STEP_RULES): StepState => {
   if (stepId === 'contract') {
     return computeContractStepState(onboarding);
   }
 
   if (isStepComplete(stepId, onboarding)) return 'done';
-  if (!arePrerequisitesMet(stepId, onboarding)) return 'blocked';
+  if (!arePrerequisitesMet(stepId, onboarding, rules)) return 'blocked';
 
   if (stepId === 'info-session') {
     if (onboarding.infoSessionStatus === CarOnboardingInfoSessionStatus.ENROLLED) return 'pending';

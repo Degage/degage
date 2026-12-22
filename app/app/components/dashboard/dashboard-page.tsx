@@ -1,9 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { CalendarDays, Car, CircleHelp, ExternalLink, Link2, Shield } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
 
 import {
   CAR_SHARING_DASHBOARD_PATH,
@@ -13,52 +12,40 @@ import {
   carSharingConnectionFromStatus,
 } from '@/app/car-sharing/access';
 import { DEGAPP_URL, degappConnectHref } from '@/app/degapp-connect/paths';
+import { InfosessionsCard } from '@/app/components/dashboard/infosessions-card';
+import { OnboardingContinueBlock, useOngoingOnboarding } from '@/app/components/dashboard/onboarding-continue';
 import { InlineCopy } from '@/app/components/inline-copy';
-import styles from '@/app/components/public/public-theme.module.css';
+import { UserInitialsAvatar } from '@/app/components/user-initials-avatar';
 import { PublicPage } from '@/app/components/public/public-shell';
-import { Button } from '@/app/components/ui/button';
-import { useAccess } from '@/app/lib/role';
-import { Permission } from '@/domain/permission.model';
 import { useCarSharingEnabled } from '@/app/lib/use-car-sharing-enabled';
+import { useFeatureFlag } from '@/app/lib/use-feature-flag';
+import { NATIVE_INFOSESSIONS_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { usePlayConnectorStatus } from '@/app/lib/use-play-connector-status';
 
 type DashboardPageProps = {
   name: string;
 };
 
-const cardClassName = 'flex h-full flex-col rounded-xl border border-stone-200/80 bg-white p-6 shadow-none';
-
-const iconWellClassName =
-  'flex size-10 shrink-0 items-center justify-center self-start rounded-lg bg-[var(--public-icon-bg)] text-[var(--public-accent-strong)]';
-
-const iconClassName = 'size-5 shrink-0';
-
-const dashboardCardButtonClassName = 'mt-6 h-11 w-fit rounded-lg bg-[var(--public-brand)] px-6 text-white hover:bg-[var(--public-brand-hover)]';
-
-function DegappDashboardCard({ children }: { children: ReactNode }) {
-  return (
-    <section className={`${styles.shinyCard} h-full`}>
-      <article className="flex h-full flex-col rounded-[9px] bg-white p-6">{children}</article>
-    </section>
-  );
-}
+const tileClassName = 'ui-panel flex h-full flex-col p-6 sm:p-7';
+const tileTitleClassName = 'ui-display text-[22px] leading-tight font-bold';
+const tileBodyClassName = 'mt-2 flex-1 text-base leading-relaxed text-[var(--ui-ink-muted)]';
 
 function PlayConnectNudge() {
-  const t = useTranslations('dashboard.playNudge');
+  const t = useTranslations('dashboard');
 
   return (
-    <DegappDashboardCard>
-      <span className={iconWellClassName} aria-hidden>
-        <Link2 className={iconClassName} />
-      </span>
-      <h2 className="mt-4 text-lg font-bold text-stone-900">{t('title')}</h2>
-      <p className="mt-2 flex-1 text-[15px] leading-relaxed text-stone-600">
-        <InlineCopy>{t('description')}</InlineCopy>
-      </p>
-      <Button className={dashboardCardButtonClassName} asChild>
-        <Link href={degappConnectHref(CAR_SHARING_DASHBOARD_PATH)}>{t('cta')}</Link>
-      </Button>
-    </DegappDashboardCard>
+    <section className="rounded-[16px] bg-[var(--ui-butter)]">
+      <div className="max-w-3xl px-6 py-8 sm:px-10 sm:py-10">
+        <p className="text-[15px] font-bold text-[var(--ui-ink)]">{t('nextStep')}</p>
+        <h2 className="ui-display mt-2 text-[30px] leading-tight font-bold sm:text-[36px]">{t('playNudge.title')}</h2>
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed text-[var(--ui-ink)]">
+          <InlineCopy>{t('playNudge.description')}</InlineCopy>
+        </p>
+        <Link href={degappConnectHref(CAR_SHARING_DASHBOARD_PATH)} className="ui-btn ui-btn-primary mt-7">
+          {t('playNudge.cta')}
+        </Link>
+      </div>
+    </section>
   );
 }
 
@@ -66,31 +53,28 @@ function DegappLegacyBlock() {
   const t = useTranslations('dashboard.degappLegacy');
 
   return (
-    <article className={cardClassName}>
-      <span className={iconWellClassName} aria-hidden>
-        <Link2 className={iconClassName} />
-      </span>
-      <h2 className="mt-4 text-lg font-bold text-stone-900">{t('title')}</h2>
-      <div className="mt-2 flex-1 text-[15px] leading-relaxed text-stone-600">
-        <p>
+    <section className="ui-panel grid gap-6 p-6 sm:p-8 md:grid-cols-[1.2fr_1fr] md:gap-10">
+      <div>
+        <h2 className="ui-display text-[26px] leading-tight font-bold">{t('title')}</h2>
+        <p className="mt-3 text-base leading-relaxed text-[var(--ui-ink)]">
           <InlineCopy>{t('description')}</InlineCopy>
         </p>
-        <ul className="mt-3 space-y-1">
-          <li>• {t('canDo.simulation')}</li>
-          <li>• {t('canDo.onboarding')}</li>
-          <li>• {t('canDo.help')}</li>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-base leading-relaxed text-[var(--ui-ink)] marker:text-[var(--ui-primary)]">
+          <li>{t('canDo.simulation')}</li>
+          <li>{t('canDo.onboarding')}</li>
+          <li>{t('canDo.help')}</li>
         </ul>
-        <p className="mt-3">
+      </div>
+      <div className="flex flex-col justify-between gap-6 md:border-l md:border-[var(--ui-border)] md:pl-10">
+        <p className="text-base leading-relaxed text-[var(--ui-ink-muted)]">
           <InlineCopy>{t('elsewhere')}</InlineCopy>
         </p>
-      </div>
-      <Button className={dashboardCardButtonClassName} asChild>
-        <a href={DEGAPP_URL} target="_blank" rel="noopener noreferrer">
+        <a href={DEGAPP_URL} target="_blank" rel="noopener noreferrer" className="ui-btn ui-btn-secondary self-start">
           {t('cta')}
-          <ExternalLink className="size-4" aria-hidden />
+          <ExternalLink className="size-4" strokeWidth={2} aria-hidden />
         </a>
-      </Button>
-    </article>
+      </div>
+    </section>
   );
 }
 
@@ -104,21 +88,18 @@ function CarSharingDashboardCard({ connection }: { connection: CarSharingConnect
   })();
 
   return (
-    <article className={cardClassName}>
-      <span className={iconWellClassName} aria-hidden>
-        <CalendarDays className={iconClassName} />
-      </span>
-      <h2 className="mt-4 text-lg font-bold text-stone-900">{t('cards.carSharing.title')}</h2>
-      <p className="mt-2 flex-1 text-[15px] leading-relaxed text-stone-600">
+    <article className={tileClassName}>
+      <h3 className={tileTitleClassName}>{t('cards.carSharing.title')}</h3>
+      <p className={tileBodyClassName}>
         <InlineCopy>{t('cards.carSharing.description')}</InlineCopy>
       </p>
       {connection === 'load-error' ? (
-        <p className="mt-4 text-[15px] leading-relaxed text-stone-600">{t('cards.carSharing.loadError')}</p>
+        <p className="mt-4 text-base leading-relaxed text-[var(--ui-danger)]">{t('cards.carSharing.loadError')}</p>
       ) : null}
       {href ? (
-        <Button className="mt-6 h-11 rounded-lg bg-[var(--public-brand)] px-6 text-white hover:bg-[var(--public-brand-hover)]" asChild>
-          <Link href={href}>{connection === 'success' ? t('cards.carSharing.cta') : t('cards.carSharing.connect')}</Link>
-        </Button>
+        <Link href={href} className="ui-btn ui-btn-secondary ui-btn-sm mt-6 self-start">
+          {connection === 'success' ? t('cards.carSharing.cta') : t('cards.carSharing.connect')}
+        </Link>
       ) : null}
     </article>
   );
@@ -126,66 +107,49 @@ function CarSharingDashboardCard({ connection }: { connection: CarSharingConnect
 
 export function DashboardPage({ name }: DashboardPageProps) {
   const t = useTranslations('dashboard');
-  const { hasPermission } = useAccess();
   const carSharing = useCarSharingEnabled();
+  const infosessions = useFeatureFlag(NATIVE_INFOSESSIONS_FEATURE_FLAG);
   const playConnector = usePlayConnectorStatus();
   const connection: CarSharingConnection | null =
     playConnector.state === 'loading' ? null : carSharingConnectionFromStatus(playConnector.status?.status);
+  const ongoing = useOngoingOnboarding();
 
   return (
     <PublicPage>
-      <h1 className="text-[28px] leading-tight font-extrabold tracking-tight text-stone-900">{t('title', { name })}</h1>
-      <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-stone-600">
-        <InlineCopy>{t('intro')}</InlineCopy>
-      </p>
+      <div className="flex items-center gap-5">
+        <UserInitialsAvatar name={name} className="size-16 text-2xl" />
+        <div>
+          <h1 className="ui-display text-[32px] leading-tight font-bold sm:text-[40px]">{t('title', { name })}</h1>
+          <p className="mt-1 text-lg leading-relaxed text-[var(--ui-ink-muted)]">
+            <InlineCopy>{t('intro')}</InlineCopy>
+          </p>
+        </div>
+      </div>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {connection === 'missing' ? <PlayConnectNudge /> : null}
+      <div className="mt-10 space-y-5">
+        {ongoing.progress ? <OnboardingContinueBlock progress={ongoing.progress} /> : null}
+        {connection === 'missing' && !ongoing.loading && !ongoing.progress ? <PlayConnectNudge /> : null}
         {connection === 'success' || connection === 'failing' ? <DegappLegacyBlock /> : null}
-        <article className={cardClassName}>
-          <span className={iconWellClassName} aria-hidden>
-            <Car className={iconClassName} />
-          </span>
-          <h2 className="mt-4 text-lg font-bold text-stone-900">{t('cards.simulation.title')}</h2>
-          <p className="mt-2 flex-1 text-[15px] leading-relaxed text-stone-600">
-            <InlineCopy>{t('cards.simulation.description')}</InlineCopy>
-          </p>
-          <Button className="mt-6 h-11 rounded-lg bg-[var(--public-brand)] px-6 text-white hover:bg-[var(--public-brand-hover)]" asChild>
-            <Link href="/app/simulation">{t('cards.simulation.cta')}</Link>
-          </Button>
-        </article>
 
-        <article className={cardClassName}>
-          <span className={iconWellClassName} aria-hidden>
-            <CircleHelp className={iconClassName} />
-          </span>
-          <h2 className="mt-4 text-lg font-bold text-stone-900">{t('cards.faq.title')}</h2>
-          <p className="mt-2 flex-1 text-[15px] leading-relaxed text-stone-600">
-            <InlineCopy>{t('cards.faq.description')}</InlineCopy>
-          </p>
-          <Button variant="outline" className="mt-6 h-11 rounded-lg border-stone-300 text-stone-700 hover:bg-stone-50" asChild>
-            <Link href="/app/faq">{t('cards.faq.cta')}</Link>
-          </Button>
-        </article>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {carSharing === 'enabled' && connection !== null && connection !== 'missing' ? (
+            <CarSharingDashboardCard connection={connection} />
+          ) : null}
 
-        {carSharing === 'enabled' && connection !== null && connection !== 'missing' ? (
-          <CarSharingDashboardCard connection={connection} />
-        ) : null}
-
-        {hasPermission(Permission.ADMIN) ? (
-          <article className={cardClassName}>
-            <span className={iconWellClassName} aria-hidden>
-              <Shield className={iconClassName} />
-            </span>
-            <h2 className="mt-4 text-lg font-bold text-stone-900">{t('cards.admin.title')}</h2>
-            <p className="mt-2 flex-1 text-[15px] leading-relaxed text-stone-600">
-              <InlineCopy>{t('cards.admin.description')}</InlineCopy>
+          <article className={tileClassName}>
+            <h3 className={tileTitleClassName}>{t('cards.faq.title')}</h3>
+            <p className={tileBodyClassName}>
+              <InlineCopy>{t('cards.faq.description')}</InlineCopy>
             </p>
-            <Button variant="outline" className="mt-6 h-11 rounded-lg border-stone-300 text-stone-700 hover:bg-stone-50" asChild>
-              <Link href="/app/admin">{t('cards.admin.cta')}</Link>
-            </Button>
+            <Link href="/app/faq" className="ui-ghost mt-6 self-start text-base">
+              {t('cards.faq.cta')}
+            </Link>
           </article>
-        ) : null}
+
+          {infosessions === 'enabled' ? (
+            <InfosessionsCard className={tileClassName} titleClassName={tileTitleClassName} bodyClassName={tileBodyClassName} />
+          ) : null}
+        </div>
       </div>
     </PublicPage>
   );

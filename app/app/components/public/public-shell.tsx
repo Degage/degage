@@ -2,31 +2,22 @@
 
 import { cn } from '@/app/lib/utils';
 
-import { PublicHeroGlow } from './public-hero-glow';
 import { PublicHeader } from './public-header';
+import { SiteFooter } from './site-footer';
 import { publicContainer, publicContainerNarrow, publicMainPadTop, publicPagePad } from './public-layout';
 import styles from './public-theme.module.css';
 
 type PublicShellProps = {
   children: React.ReactNode;
   className?: string;
-  heroGlow?: boolean;
 };
 
-export function PublicShell({ children, className, heroGlow }: PublicShellProps) {
+export function PublicShell({ children, className }: PublicShellProps) {
   return (
-    <div
-      className={cn(
-        styles.publicTheme,
-        styles.pageSurface,
-        'min-h-[calc(100vh-var(--preview-banner-offset))]',
-        heroGlow && 'relative overflow-x-hidden',
-        className,
-      )}
-    >
-      {heroGlow && <PublicHeroGlow />}
+    <div className={cn(styles.publicTheme, styles.pageSurface, 'flex min-h-[calc(100vh-var(--preview-banner-offset))] flex-col', className)}>
       <PublicHeader />
-      <main className={cn(publicMainPadTop, heroGlow && 'relative')}>{children}</main>
+      <main className={cn(publicMainPadTop, 'flex-1')}>{children}</main>
+      <SiteFooter />
     </div>
   );
 }

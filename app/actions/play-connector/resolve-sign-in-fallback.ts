@@ -1,3 +1,4 @@
+import { playUserMatchesPcId } from '@/actions/play-connector/assert-play-user-matches-pc-id';
 import { readPlayProfileName } from '@/actions/play-connector/read-profile-name';
 import { validatePlayCredentials } from '@/actions/play-connector/validate-credentials';
 import type { PlayLoginResult } from '@/play-connector/login';
@@ -19,14 +20,20 @@ export const resolvePlaySignInFallback = async (email: string, password: string)
   if (!login) return null;
 
   const connector = await dbPlayConnectorReadByEmail(email);
-  if (connector) return { kind: 'existing', userId: connector.userId, login };
+  if (connector) {
+    if (!(await playUserMatchesPcId(connector.userId, login.cookieHeader))) return null;
+    return { kind: 'existing', userId: connector.userId, login };
+  }
 
   const userId = await dbUserReadIdByEmail(email);
   if (userId) {
     const ownConnector = await dbPlayConnectorReadByUserId(userId);
-    return { kind: ownConnector ? 'verify' : 'link', userId, login };
+    if (ownConnector) return { kind: 'verify', userId, login };
+    if (!(await playUserMatchesPcId(userId, login.cookieHeader))) return null;
+    return { kind: 'link', userId, login };
   }
 
+  if (!(await playUserMatchesPcId(null, login.cookieHeader))) return null;
   const name = await readPlayProfileName(login.cookieHeader, email);
   return { kind: 'create', name, login };
 };

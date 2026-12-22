@@ -9,7 +9,8 @@ import { AppAreaId, type AppAreaOption, appAreaFromPathname, appAreaOptions, can
 import { useAccess } from '@/app/lib/role';
 import { Permission } from '@/domain/permission.model';
 import { cn } from '@/app/lib/utils';
-import { DropdownMenuItem, DropdownMenuLabel } from './ui/dropdown-menu';
+import { DropdownMenuItem } from './ui/dropdown-menu';
+import { UserInitialsAvatar } from '@/app/components/user-initials-avatar';
 
 const areaIcons = {
   [AppAreaId.Regular]: LayoutDashboard,
@@ -18,9 +19,9 @@ const areaIcons = {
 } as const;
 
 const areaMarkClassName = {
-  [AppAreaId.Regular]: 'bg-[#388e3c] text-white',
-  [AppAreaId.Volunteer]: 'bg-amber-800 text-white',
-  [AppAreaId.Admin]: 'bg-stone-800 text-white',
+  [AppAreaId.Regular]: 'bg-[var(--ui-success-bg)] text-[var(--ui-success-ink)]',
+  [AppAreaId.Volunteer]: 'bg-[var(--ui-info-bg)] text-[var(--ui-info-ink)]',
+  [AppAreaId.Admin]: 'bg-[var(--ui-band)] text-foreground',
 } as const;
 
 function AppMark({ id, size = 'md' }: { id: AppAreaId; size?: 'sm' | 'md' }) {
@@ -46,7 +47,7 @@ export function useAppSwitcherModel() {
   const { hasPermission, isPending } = useAccess();
   const options = appAreaOptions({
     admin: hasPermission(Permission.ADMIN),
-    volunteer: hasPermission(Permission.VOLUNTEER),
+    volunteer: hasPermission(Permission.VOLUNTEER) || hasPermission(Permission.INFOSESSION_HOST) || hasPermission(Permission.INFOSESSION_ADMIN),
   });
 
   if (isPending || !canSwitchApps(options)) return null;
@@ -62,7 +63,6 @@ export function useAppSwitcherModel() {
     options,
     current,
     label: copy[current].label,
-    menuLabel: t('menu'),
     copy,
   };
 }
@@ -118,7 +118,6 @@ function AppSwitcherItem({
 export function AppSwitcherMenuItems({ model }: { model: AppSwitcherModel }) {
   return (
     <>
-      <DropdownMenuLabel className="text-muted-foreground text-xs font-medium">{model.menuLabel}</DropdownMenuLabel>
       {model.options.map((option) => (
         <AppSwitcherItem
           key={option.id}
@@ -137,8 +136,8 @@ export function AppSwitcherLabel({ model, name }: { model: AppSwitcherModel; nam
 
   return (
     <>
-      <AppMark id={model.current} size="sm" />
-      {userName ? <span className="min-w-0 truncate text-sm font-medium">{userName}</span> : null}
+      {userName ? <UserInitialsAvatar name={userName} className="size-6 text-[11px]" /> : <AppMark id={model.current} size="sm" />}
+      {userName ? <span className="min-w-0 truncate text-sm font-semibold">{userName}</span> : null}
       <span className={cn('truncate', userName ? 'shrink text-xs font-normal opacity-70' : 'text-sm font-medium')}>{model.label}</span>
       <ChevronDown className="size-3.5 shrink-0 opacity-70 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
     </>

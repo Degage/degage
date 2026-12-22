@@ -21,10 +21,15 @@ vi.mock('@/app/lib/auth', () => ({
 vi.mock('@/app/lib/use-car-sharing-enabled', () => ({
   useCarSharingEnabled: () => 'enabled',
 }));
+vi.mock('@/app/lib/posthog', () => ({ capture: vi.fn() }));
 
 import MyReservationsPage from '@/app/car-sharing/reservations/page';
-import CarSharingPage, { CarSharingContent } from '@/app/car-sharing/page';
+import CarSharingPage from '@/app/car-sharing/page';
+import { CarSharingContent } from '@/app/car-sharing/search-content';
+import CarSharingSearchPage from '@/app/car-sharing/search/page';
+import MyCarsPage from '@/app/car-sharing/my-cars/page';
 import { ReservationDialog } from '@/app/car-sharing/reservation-dialog';
+import { capture } from '@/app/lib/posthog';
 
 const okJson = (body: unknown) => ({
   ok: true,
@@ -35,6 +40,7 @@ const mockFetchRoutes = (routes: Record<string, unknown>) =>
   vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<unknown>>(async (input) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
     if (url in routes) return okJson(routes[url]);
+    if (url === '/api/car-sharing/my-cars') return okJson({ cars: [] });
     return okJson({ reservations: [] });
   });
 
@@ -42,6 +48,7 @@ describe('CarSharingContent', () => {
   afterEach(() => {
     cleanup();
     replace.mockClear();
+    vi.mocked(capture).mockClear();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -127,11 +134,11 @@ describe('CarSharingContent', () => {
     expect(await within(attention).findByRole('img', { name: 'Milo' })).toBeTruthy();
     expect(within(attention).getByText('awaitingDetails')).toBeTruthy();
     expect(within(attention).getByText('detailsRejected')).toBeTruthy();
-    expect(
-      within(attention)
-        .getByRole('link', { name: /editInDegapp.*Milo/ })
-        .getAttribute('href'),
-    ).toBe('https://degapp.be/trip/edit?id=1');
+    const edit = within(attention).getByRole('link', { name: /editInDegapp.*Milo/ });
+    expect(edit.getAttribute('href')).toBe('https://degapp.be/trip/edit?id=1');
+    expect(capture).not.toHaveBeenCalled();
+    fireEvent.click(edit);
+    expect(capture).toHaveBeenCalledWith('car_sharing_ride_edit_clicked', { ride_status: 'awaitingDetails' });
     expect(
       within(attention)
         .getByRole('link', { name: /editInDegapp.*Pip/ })
@@ -150,11 +157,13 @@ describe('CarSharingContent', () => {
       endsAt: '2029-12-10T11:00:00Z',
     };
     let attempts = 0;
+    const searchId = '23dJ8aK62nDdAbcjvD2_a';
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
         if (url === '/api/car-sharing/search')
           return okJson({
+            searchId,
             cars: [
               { pcId: 7, name: 'Milo', distanceKm: 1, isFavourite: true },
               { pcId: 8, name: 'Pip', distanceKm: 2 },
@@ -167,6 +176,7 @@ describe('CarSharingContent', () => {
             from: '2029-12-10T10:00',
             until: '2029-12-10T12:00',
             message: 'Pickup at noon?',
+            searchId,
           });
           if (++attempts === 1) return { ok: false, json: async () => ({ code: 'rejected' }) };
           return okJson({ status: 'requested' });
@@ -182,6 +192,7 @@ describe('CarSharingContent', () => {
     const tile = book.closest('li');
     fireEvent.change(screen.getByLabelText('until'), { target: { value: '2029-12-10T18:00' } });
     fireEvent.click(book);
+    expect(capture).toHaveBeenCalledWith('car_sharing_booking_opened', { search_id: searchId });
     fireEvent.change(screen.getByLabelText('message'), { target: { value: 'Pickup at noon?' } });
     fireEvent.click(screen.getByRole('button', { name: 'send' }));
     expect((await screen.findByRole('alert')).textContent).toBe('rejected');
@@ -269,6 +280,160 @@ describe('CarSharingContent', () => {
     expect(await screen.findByText('cancelled')).toBeTruthy();
     expect(screen.queryByText('Pip')).toBeNull();
     expect(screen.getByText('Milo')).toBeTruthy();
+  });
+
+  it('lands owned-car accounts on My cars and lets owners open search directly', async () => {
+    const fetchMock = mockFetchRoutes({
+      '/api/play-connector': { status: 'success' },
+      '/api/car-sharing/my-cars': { cars: [{ pcId: 7, name: 'Milo' }] },
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const landing = render(<CarSharingPage />);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/app/car-sharing/my-cars'));
+    expect(screen.queryByRole('button', { name: 'search' })).toBeNull();
+
+    landing.unmount();
+    fetchMock.mockClear();
+    replace.mockClear();
+    render(<CarSharingSearchPage />);
+    expect(await screen.findByRole('button', { name: 'search' })).toBeTruthy();
+    expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain('/api/car-sharing/my-cars');
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('lets the user retry a failed ownership check instead of assuming they are a borrower', async () => {
+    const fetchMock = mockFetchRoutes({ '/api/play-connector': { status: 'success' } });
+    fetchMock.mockImplementationOnce(async () => okJson({ status: 'success' }));
+    fetchMock.mockImplementationOnce(async () => ({ ok: false }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<CarSharingPage />);
+    expect((await screen.findByRole('alert')).textContent).toBe('loadError');
+    expect(screen.queryByRole('button', { name: 'search' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'retry' }));
+    expect(await screen.findByRole('button', { name: 'search' })).toBeTruthy();
+  });
+
+  it('shows one car at a time and keeps the selected car when changing weeks', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/api/play-connector') return okJson({ status: 'success' });
+      if (url === '/api/car-sharing/reservations?view=incoming')
+        return okJson({
+          reservations: [
+            {
+              reservationPcId: 847734,
+              carPcId: 8,
+              carName: 'Pip',
+              borrowerName: 'Test borrower',
+              startsAt: '2026-12-10T09:00:00.000Z',
+              endsAt: '2026-12-10T11:00:00.000Z',
+              status: 'requested',
+            },
+          ],
+        });
+      return okJson({
+        cars: [
+          { pcId: 7, name: 'Milo', week: [[{ status: 'ownConfirmed', startSlot: 0, endSlot: 8 }], [], [], [], [], [], []] },
+          { pcId: 8, name: 'Pip', week: null },
+        ],
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<MyCarsPage />);
+
+    expect(await screen.findByRole('button', { name: 'ownConfirmed · 7:00–9:00' })).toBeTruthy();
+    const inbox = await screen.findByRole('region', { name: 'reservations.incoming' });
+    const review = await within(inbox).findByRole('button', { name: /review.*Pip/ });
+    expect(within(inbox).getByText('Test borrower')).toBeTruthy();
+    expect(
+      inbox.compareDocumentPosition(screen.getByRole('region', { name: 'myCars.calendar' })) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(within(inbox).queryByRole('button', { name: /cancel/ })).toBeNull();
+    const chooser = screen.getByRole('combobox', { name: 'myCars.car' });
+    expect(screen.queryByText('myCars.calendarError')).toBeNull();
+    fireEvent.change(chooser, { target: { value: '8' } });
+    expect(screen.getByText('myCars.calendarError')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'ownConfirmed · 7:00–9:00' })).toBeNull();
+    const first = fetchMock.mock.calls.find(([url]) => url.includes('?week='))?.[0].split('=')[1];
+    expect(first).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'myCars.nextWeek' }));
+    const next = new Date(`${first}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 7);
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(`/api/car-sharing/my-cars?week=${next.toISOString().slice(0, 10)}`, expect.any(Object)),
+    );
+    expect(await screen.findByText('myCars.calendarError')).toBeTruthy();
+    expect((chooser as HTMLSelectElement).value).toBe('8');
+    expect(within(inbox).getByRole('button', { name: /review.*Pip/ })).toBe(review);
+  });
+
+  it('lets the owner decline in the app, keeps the request on failure and removes it after confirmation', async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url === '/api/play-connector') return okJson({ status: 'success' });
+        if (url.startsWith('/api/car-sharing/my-cars')) return okJson({ cars: [] });
+        if (init?.method === 'PATCH') {
+          expect(JSON.parse(String(init.body))).toEqual({
+            reservationPcId: 42,
+            decision: 'declined',
+            reason: 'OWNER_REFUSED_CAR_FAILURE',
+            remarks: 'The car is at the garage.',
+          });
+          if (++calls === 1) return { ok: false, json: async () => ({ code: 'rejected' }) };
+          return okJson({ status: 'declined' });
+        }
+        return okJson({
+          reservations:
+            calls === 2
+              ? []
+              : [
+                  {
+                    reservationPcId: 42,
+                    carPcId: 7,
+                    carName: 'Milo',
+                    borrowerName: 'Borrower',
+                    status: 'requested',
+                    startsAt: '2026-12-10T09:00:00.000Z',
+                    endsAt: '2026-12-10T11:00:00.000Z',
+                  },
+                ],
+        });
+      }),
+    );
+    render(<MyCarsPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /review.*Milo/ }));
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.click(dialog.getByRole('radio', { name: 'decline' }));
+    expect((dialog.getByRole('button', { name: 'confirmDecline' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(dialog.getByRole('combobox'), { target: { value: 'OWNER_REFUSED_CAR_FAILURE' } });
+    fireEvent.change(dialog.getByRole('textbox'), { target: { value: 'The car is at the garage.' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'confirmDecline' }));
+    expect((await dialog.findByRole('alert')).textContent).toBe('rejected');
+    expect((dialog.getByRole('textbox') as HTMLTextAreaElement).value).toBe('The car is at the garage.');
+    fireEvent.click(dialog.getByRole('button', { name: 'confirmDecline' }));
+    expect(await screen.findByText('declined')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /review.*Milo/ })).toBeNull();
+  });
+
+  it.each([
+    ['title', CarSharingSearchPage],
+    ['reservations.title', MyReservationsPage],
+    ['myCars.title', MyCarsPage],
+  ])('shows the same navigation with %s marked current', async (active, Page) => {
+    vi.stubGlobal('fetch', mockFetchRoutes({ '/api/play-connector': { status: 'success' } }));
+    render(<Page />);
+
+    const nav = await screen.findByRole('navigation', { name: 'title' });
+    const links = within(nav).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/app/car-sharing/search',
+      '/app/car-sharing/reservations',
+      '/app/car-sharing/my-cars',
+    ]);
+    expect(links.filter((link) => link.getAttribute('aria-current') === 'page')).toEqual([within(nav).getByRole('link', { name: active })]);
   });
 
   it('sends a visitor without a working Degapp connection back to the dashboard', async () => {

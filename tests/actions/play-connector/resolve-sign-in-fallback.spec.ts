@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/actions/play-connector/assert-play-user-matches-pc-id', () => ({
+  playUserMatchesPcId: vi.fn().mockResolvedValue(true),
+}));
+
 vi.mock('@/actions/play-connector/validate-credentials', () => ({
   validatePlayCredentials: vi.fn(),
 }));
@@ -20,6 +24,7 @@ vi.mock('@/storage/user/user.read', () => ({
   dbUserReadIdByEmail: vi.fn(),
 }));
 
+import { playUserMatchesPcId } from '@/actions/play-connector/assert-play-user-matches-pc-id';
 import { readPlayProfileName } from '@/actions/play-connector/read-profile-name';
 import { resolvePlaySignInFallback } from '@/actions/play-connector/resolve-sign-in-fallback';
 import { validatePlayCredentials } from '@/actions/play-connector/validate-credentials';
@@ -67,6 +72,36 @@ describe('resolvePlaySignInFallback', () => {
     vi.mocked(dbPlayConnectorReadByUserId).mockResolvedValueOnce(playConnectorRecord({ userId: 'user-1', email: 'other@example.com' }));
 
     await expect(resolvePlaySignInFallback('member@example.com', 'secret')).resolves.toEqual({ kind: 'verify', userId: 'user-1', login });
+  });
+
+  it('skips the fallback when the linked user has another pcId', async () => {
+    vi.mocked(validatePlayCredentials).mockResolvedValueOnce(login);
+    vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(playConnectorRecord({ userId: 'owner-1' }));
+    vi.mocked(playUserMatchesPcId).mockResolvedValueOnce(false);
+
+    await expect(resolvePlaySignInFallback('member@example.com', 'secret')).resolves.toBeNull();
+    expect(playUserMatchesPcId).toHaveBeenCalledWith('owner-1', 'PLAY_SESSION=abc');
+  });
+
+  it('does not link Play to a user with another pcId', async () => {
+    vi.mocked(validatePlayCredentials).mockResolvedValueOnce(login);
+    vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(null);
+    vi.mocked(dbUserReadIdByEmail).mockResolvedValueOnce('user-1');
+    vi.mocked(dbPlayConnectorReadByUserId).mockResolvedValueOnce(null);
+    vi.mocked(playUserMatchesPcId).mockResolvedValueOnce(false);
+
+    await expect(resolvePlaySignInFallback('member@example.com', 'secret')).resolves.toBeNull();
+  });
+
+  it('does not create a user for a Play account another user owns', async () => {
+    vi.mocked(validatePlayCredentials).mockResolvedValueOnce(login);
+    vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(null);
+    vi.mocked(dbUserReadIdByEmail).mockResolvedValueOnce(null);
+    vi.mocked(playUserMatchesPcId).mockResolvedValueOnce(false);
+
+    await expect(resolvePlaySignInFallback('member@example.com', 'secret')).resolves.toBeNull();
+    expect(playUserMatchesPcId).toHaveBeenCalledWith(null, 'PLAY_SESSION=abc');
+    expect(readPlayProfileName).not.toHaveBeenCalled();
   });
 
   it('creates a user named after the Play profile when nobody matches', async () => {

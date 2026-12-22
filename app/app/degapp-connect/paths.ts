@@ -1,6 +1,8 @@
+import { LEGACY_BASE_URL } from '@/domain/legacy-url';
+
 export const DEGAPP_CONNECT_PATH = '/app/degapp-connect';
 export const DEGAPP_NO_ACCOUNT_PATH = '/app/degapp-connect/no-account';
-export const DEGAPP_URL = 'https://degapp.be/';
+export const DEGAPP_URL = `${LEGACY_BASE_URL}/`;
 
 const withRedirect = (path: string, returnPath: string | null | undefined): string =>
   returnPath ? `${path}?redirectTo=${encodeURIComponent(returnPath)}` : path;

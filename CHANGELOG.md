@@ -7,6 +7,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Public features
+
+- Added: search for cars and manage reservations from a compatible chat.
+- Added: car sharing opens My cars for owners and search for borrowers. My cars shows a weekly calendar for the owner’s cars.
+- Added: My cars lists incoming ride requests and lets owners accept or decline them in the app.
+- Security: session replay excludes reservation API requests and responses.
+- Added: request an available car from its search result and cancel eligible pending or accepted reservations from My reservations.
+- Changed: cars you have reserved for the searched period stay visible in the calendar and are removed from the search results.
+- Added: My reservations shows rides awaiting details or corrections above upcoming reservations, with direct links to edit ride details in Degapp.
+- Fixed: the call-to-action buttons on the home page no longer get cut off on small screens.
+- Changed: on small screens, sign-in, sign-up and password reset use the full width instead of a bordered card.
+- Changed: the simulation no longer shows errors while you fill in your car details; they appear when you press "Simulate", and the button stays disabled until they are fixed.
+- Added: members can enroll for an infosession in the app, see the address or meeting link once enrolled, add it to their calendar and cancel their place.
+- Added: enrolled members get a confirmation, a reminder the day before, and an email when the session changes or is cancelled.
+- Changed: the car onboarding info session step uses the app's own infosessions once they are switched on, and is completed automatically when the owner was present.
+- Added: the infosessions page lets members choose between sessions for borrowers and for car owners, with the matching guidelines.
+- Added: the dashboard shows an infosessions card, with your next session when you are enrolled.
+- Fixed: the header no longer shifts sideways when the account or language menu opens.
+- Changed: a Degapp account can only be linked by the member it belongs to, once their Degapp id is known.
+- Changed: a new, warmer look across the site. Real community photos lead the landing page, headings are friendlier and buttons lift when you hover over them and press down on click.
+- Changed: pages read as clear blocks, with soft-paper sections alternating with light grey bands.
+- Changed: each colour now means one thing. Green marks what you chose, yellow your next step, orange a warning, red a no-go and blue a tip.
+- Changed: the simulation result shows the next steps to your first shared trip.
+- Added: a "Hulp nodig?" link in the header.
+- Added: when you have a car onboarding in progress, the dashboard shows it first, with your progress, the next step and a button to continue.
+
+### Admin features
+
+- Added: admins can manage districts (wijken), each with an optional hub and district antenna, and open an imported district in Degapp. A district used by an infosession cannot be deleted.
+- Added: a Degapp button on the user edit page opens the user's profile in the old app when it is known.
+- Added: admins manage all infosessions: plan, change, cancel, add people (also to past sessions), mark attendance and keep notes.
+- Added: volunteers with the infosession host role plan and run their own infosessions in the volunteer area, also on a phone.
+- Added: car owners get the "we missed you" or "fill in your car details" email after the attendance is closed.
+- Added: a user's page lists the infosessions that person enrolled for, with the outcome.
+- Added: infosessions can be exported as CSV or JSON from the admin list.
+- Added: a "Finish import" action links car onboardings to imported enrollments and tells enrollees and hosts about the move from Degapp.
+- Changed: the admin uses the same calm colours and fonts as the public site. The grey sidebar is clearly separated from the white content, and the active item is green.
+
+### Technical
+
+- Added: PostHog events for car searches, booking dialog opens and outcomes, cancellation reason codes, and clicks to edit ride details in Degapp. Server telemetry flushes after the API responds.
+- Added the `District` model (nullable, unique `pcId` for the legacy import; optional hub and antenna user, both cleared on delete) with REST endpoints under `/api/districts`. Any signed-in user can read districts; writes require `admin`.
+- Added `buildLegacyUrl` in `app/domain/legacy-url.ts` to build links to the legacy app from a `pcId`, for districts and users.
+- Added `NEXT_PUBLIC_LEGACY_BASE_URL` (default `https://degapp.be`): the legacy app origin for legacy links and the default for `PLAY_CONNECTOR_BASE_URL`.
+- Documentation link checks skip URLs listed in `scripts/validate-docs.excludes.json`, including the Flemish vehicle-tax page that rejects GitHub runners.
+- Added MySQL 8.0.44 to the local Docker Compose stack, with a DBGate connection, for restoring MySQL dumps.
+- Added the `Infosession` and `InfosessionEnrollment` models (legacy `pcId` on sessions), `CarOnboarding.infoSessionEnrollmentId`, the `infosession-host` / `infosession-admin` permissions, the `infosession-host` system role and the `native-infosessions` feature flag.
+- Added an hourly cron `GET /api/cron/infosessions`; set up the Vercel cron with `CRON_SECRET` as for the other jobs.
+- Added eight infosession email templates; run the email template seed on deploy.
+- The import contract for the legacy importer is in `docs/en/infosessions-import.md`.
+- Added nullable, unique `User.pcId`. Linking a Play account (account page, car onboarding, Play sign-up and sign-in fallback) reads the Play user id from `GET /profile` and refuses with `pc_id_mismatch` when another user has that `pcId` or the user's own `pcId` differs. Every link now makes one extra request to `/profile`.
+- `pnpm db:anonymize` clears `User.pcId`, infosession addresses, coordinates, meeting links, comments, cancellation reasons and enrollment staff notes.
+- One token set (`--ui-*`) in `app/styles/ui.css`, plain CSS imported by `app/app/globals.css` and inlined in MCP cards, with semantic roles (action, selection, highlight, warning, danger, info, success). The shadcn, public, simulation, FAQ and car-onboarding variables point at it. `DESIGN.md` documents the roles.
+- New shared classes: `.ui-btn`, `.ui-panel`, `.ui-band` (full-bleed grey band, usable inside narrow columns), `.ui-display`, `.ui-avatar`, `.ui-link`.
+- Fonts load through `next/font` (Bricolage Grotesque and Nunito Sans). The Google Fonts `@import` lines in CSS modules are removed.
+- New member endpoint `GET /api/car-onboardings/mine` (signed-in user's own onboardings, via `listMyCarOnboardings`).
+- Removed `PublicHeroGlow`, the `heroGlow` prop on `PublicShell`, and unused rules from the simulation, FAQ, car-onboarding and public CSS modules.
+
 ## [0.0.11] - 2026-12-12
 
 ### Public features

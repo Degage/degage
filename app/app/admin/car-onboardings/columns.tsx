@@ -475,7 +475,7 @@ export const createColumns = (options: ColumnOptions): ColumnDef<CarOnboarding>[
         const simulation = row.original.simulation;
         if (!simulation?.id) return <span className="text-muted-foreground">—</span>;
         return (
-          <Link href={`/app/admin/simulations/${simulation.id}`} className="text-primary text-sm hover:underline">
+          <Link href={`/app/admin/simulations/${simulation.id}`} className="text-foreground text-sm hover:underline">
             {simulation.name ?? simulation.id}
           </Link>
         );

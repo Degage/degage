@@ -1,45 +1,48 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '../styles/ui.css';
 
 :root {
-  color-scheme: light;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --background: var(--ui-bg);
+  --foreground: var(--ui-ink);
+  --card: var(--ui-surface);
+  --card-foreground: var(--ui-ink);
+  --popover: var(--ui-surface);
+  --popover-foreground: var(--ui-ink);
+  --primary: var(--ui-primary);
+  --primary-foreground: var(--ui-primary-fg);
+  --secondary: var(--ui-surface-2);
+  --secondary-foreground: var(--ui-ink);
+  --muted: var(--ui-surface-2);
+  --muted-foreground: var(--ui-ink-muted);
+  --accent: var(--ui-surface-2);
+  --accent-foreground: var(--ui-ink);
+  --destructive: var(--ui-danger);
+  --destructive-foreground: var(--ui-danger);
+  --border: var(--ui-border);
+  --input: var(--ui-input-border);
+  --ring: var(--ui-primary);
+  --chart-1: #2e7d32;
+  --chart-2: #c98a1b;
+  --chart-3: #6e5f70;
+  --chart-4: #1f4f82;
+  --chart-5: #99cc99;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: var(--ui-band);
+  --sidebar-foreground: var(--ui-ink);
+  --sidebar-primary: var(--ui-primary);
+  --sidebar-primary-foreground: var(--ui-primary-fg);
+  --sidebar-accent: var(--ui-select-bg);
+  --sidebar-accent-foreground: var(--ui-select-fg);
+  --sidebar-border: var(--ui-border);
+  --sidebar-ring: var(--ui-primary);
   --preview-banner-offset: 0px;
 }
 
 @theme inline {
+  --font-sans: var(--ui-font-body);
+  --font-display: var(--ui-font-display);
+  --font-heading: var(--ui-font-display);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -84,6 +87,84 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--ui-font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 {
+    font-family: var(--ui-font-display);
+    letter-spacing: -0.02em;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: none;
+  }
+  a,
+  button,
+  [role='button'],
+  input,
+  select,
+  textarea,
+  summary {
+    &:focus-visible {
+      box-shadow: var(--ui-focus-ring);
+    }
+  }
+}
+
+/* Full-bleed band behind narrow content; the page wrapper clips the overflow. */
+@layer components {
+  .ui-band {
+    position: relative;
+    isolation: isolate;
+  }
+  .ui-band::before {
+    content: '';
+    position: absolute;
+    inset: 0 -100vmax;
+    z-index: -1;
+    background: var(--ui-band);
+    border-top: 1px solid var(--ui-hairline);
+    border-bottom: 1px solid var(--ui-hairline);
+  }
+  .ui-section-rule {
+    border-top: 1px solid var(--ui-hairline);
+  }
+}
+
+@layer components {
+  .ui-link {
+    color: var(--ui-primary);
+    font-weight: 700;
+    text-underline-offset: 3px;
+  }
+  .ui-link:hover {
+    text-decoration: underline;
+  }
+  .ui-ghost {
+    color: var(--ui-ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: rgb(47 36 51 / 0.35);
+    text-underline-offset: 4px;
+  }
+  .ui-ghost:hover {
+    text-decoration-color: currentColor;
+  }
+  .ui-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: var(--ui-peach);
+    color: var(--ui-ink);
+    font-family: var(--ui-font-display);
+    font-weight: 700;
+    line-height: 1;
   }
 }
 

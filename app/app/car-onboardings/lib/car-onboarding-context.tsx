@@ -5,15 +5,20 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import type { CarOnboarding } from '@/domain/car-onboarding.model';
+import { NATIVE_INFOSESSIONS_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { CarOnboardingInPreparationStatus } from '@/domain/car-onboarding.model';
 import { authClient } from '@/app/lib/auth';
 import { buildPostSignInReturnPath, buildSignInUrlWithReturnPath } from '@/app/lib/sign-in-return-path';
+import { useFeatureFlag } from '@/app/lib/use-feature-flag';
+
+import type { StepRules } from './compute-step-state';
 
 type CarOnboardingContextValue = {
   carOnboarding: CarOnboarding;
   reload: () => Promise<void>;
   isLocked: boolean;
   basePath: string;
+  stepRules: StepRules;
   isLoading: boolean;
   error: string | null;
 };
@@ -33,6 +38,8 @@ export function CarOnboardingProvider({ id, children }: { id: string; children: 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const basePath = `/app/car-onboardings/${id}`;
+  const nativeInfosessionsFlag = useFeatureFlag(NATIVE_INFOSESSIONS_FEATURE_FLAG);
+  const stepRules = useMemo((): StepRules => ({ nativeInfosessions: nativeInfosessionsFlag === 'enabled' }), [nativeInfosessionsFlag]);
 
   const load = useCallback(
     async (options?: LoadOptions) => {
@@ -87,15 +94,17 @@ export function CarOnboardingProvider({ id, children }: { id: string; children: 
       reload,
       isLocked: carOnboarding.statusInPreparation === CarOnboardingInPreparationStatus.LOCKED,
       basePath,
+      stepRules,
       isLoading,
       error,
     };
-  }, [carOnboarding, reload, basePath, isLoading, error]);
+  }, [carOnboarding, reload, basePath, stepRules, isLoading, error]);
 
-  if (isSessionPending || isLoading) {
+  // Wait for the flag too, so a step never flashes as blocked before it opens.
+  if (isSessionPending || isLoading || nativeInfosessionsFlag === 'loading') {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <div className="size-8 animate-spin rounded-full border-4 border-[#388e3c] border-t-transparent" />
+        <div className="size-8 animate-spin rounded-full border-4 border-[var(--ui-primary)] border-t-transparent" />
       </div>
     );
   }
