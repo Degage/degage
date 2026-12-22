@@ -33,6 +33,10 @@ reservaties. Heb je meerdere auto’s, kies dan de auto waarvan je de weekkalend
 Boven de kalender staan bij **Inkomende aanvragen** de openstaande aanvragen voor al je auto’s. Kies **Aanvraag bekijken** om de aanvraag goed
 te keuren of te weigeren. Kies bij een weigering een reden. Je kunt ook een bericht aan de ontlener toevoegen.
 
+Kies onder **Herhalende reservaties** voor **Herhalende reservatie toevoegen** voor de gekozen auto. Geef de periode, uren, weekdagen en het
+herhaalinterval in. Zijn sommige momenten al bezet, kies dan **Vrije momenten reserveren** om de beschikbare momenten vast te leggen. Via
+**Reeks annuleren** bevestig je de annulering van de reeks en de bijbehorende reservaties.
+
 Meld je in een compatibele chat met de Dégage-koppeling aan met een Dégage-account dat aan Degapp is gekoppeld. Vraag om beschikbare auto’s te
 zoeken voor een periode, je reservaties te bekijken, een auto aan te vragen of een reservatie te annuleren zolang dat kan. Als eigenaar kun je
 ook inkomende aanvragen bekijken, goedkeuren of weigeren. Controleer de auto, de periode en je bericht of reden vóór je een wijziging bevestigt.

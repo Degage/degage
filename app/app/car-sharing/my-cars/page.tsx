@@ -19,6 +19,7 @@ import { addCivilDays } from '../week';
 import { Block, Track } from '../week-grid';
 import { OwnedCarsFeedback } from './feedback';
 import { loadOwnedCars } from './load-owned-cars';
+import { RecurringReservations } from './recurring-reservations';
 
 const colors = {
   pending: 'bg-amber-400',
@@ -180,6 +181,7 @@ function MyCarsContent() {
         {!loading && typeof state === 'object' && !car && <p>{t('myCars.empty')}</p>}
         {!loading && car && (car.week ? <OwnerWeek week={car.week} monday={monday} /> : <p role="status">{t('myCars.calendarError')}</p>)}
       </section>
+      {car && <RecurringReservations key={car.pcId} car={car} onChanged={() => setAttempt((value) => value + 1)} />}
     </CarSharingPageFrame>
   );
 }
