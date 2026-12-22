@@ -33,12 +33,16 @@ for (const locale of SIMULATION_LOCALES) {
       await expect(page.getByRole('heading', { level: 1, name: messages.carInfoHeading })).toBeVisible();
     });
 
-    test('keeps simulate disabled until the car form is complete', async ({ page, appServer }) => {
+    test('disables simulate after an incomplete submit until the car form is complete', async ({ page, appServer }) => {
       await gotoSimulation(page, appServer.baseURL, messages);
       await selectExistingCarSituation(page, messages);
       await continueFromSituation(page, messages);
 
       const submitButton = page.getByRole('button', { name: messages.submitSimulationCta });
+      await expect(submitButton).toBeEnabled();
+
+      await submitButton.click();
+      await expect(page.getByRole('heading', { level: 1, name: messages.carInfoHeading })).toBeVisible();
       await expect(submitButton).toBeDisabled();
 
       await fillExistingCarForm(page, messages);
