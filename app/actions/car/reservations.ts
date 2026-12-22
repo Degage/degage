@@ -8,6 +8,8 @@ import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 import type {
   AttentionRide,
   IncomingRide,
+  KilometerEntryContext,
+  RecordedRide,
   UpcomingRide,
   reservationCancellationSchema,
   reservationDecisionSchema,
@@ -37,7 +39,9 @@ const playStatuses = {
   confirmed: 'ACCEPTED',
   awaitingDetails: 'REQUEST_DETAILS',
   detailsRejected: 'DETAILS_REJECTED',
+  readingsRecorded: 'DETAILS_PROVIDED|FINISHED',
 } as const;
+const attentionStatuses = ['awaitingDetails', 'detailsRejected'] as const;
 
 async function resolveBorrowerPcId(userId: string, cookieHeader: string, signal?: AbortSignal) {
   const pcId = await dbUserReadPcId(userId);
@@ -56,11 +60,13 @@ async function fetchReservationPage<Status extends keyof typeof playStatuses>(
     signal,
     borrowerPcId,
     reviewableCarIds,
+    ownedCarIds,
     newestFirst = false,
   }: {
     signal?: AbortSignal;
     borrowerPcId?: string;
     reviewableCarIds?: ReadonlySet<number>;
+    ownedCarIds?: ReadonlySet<number>;
     newestFirst?: boolean;
   } = {},
 ) {
@@ -72,7 +78,7 @@ async function fetchReservationPage<Status extends keyof typeof playStatuses>(
     filter: `status=${playStatuses[status]}`,
   });
   const { html } = await fetchPlay(`/trips/page?${query}`, cookieHeader, { signal });
-  return parseReservationsPage(html, status, { borrowerPcId, reviewableCarIds });
+  return parseReservationsPage(html, status, { borrowerPcId, reviewableCarIds, ownedCarIds });
 }
 
 async function reservationRows(
@@ -103,25 +109,74 @@ export async function reservationsInWindow(userId: string, from: Date, until: Da
   return reservationRows(cookieHeader, from, await resolveBorrowerPcId(userId, cookieHeader), { until });
 }
 
-export async function reservationsNeedingAttention(userId: string, page: number, signal?: AbortSignal) {
+async function kilometerRideScope(userId: string, cookieHeader: string, context: KilometerEntryContext, signal?: AbortSignal) {
+  if (context === 'owned') {
+    const cars = await fetchOwnedCars(cookieHeader, signal);
+    return { ownedCarIds: new Set(cars.map((car) => car.pcId)) };
+  }
+  return { borrowerPcId: await resolveBorrowerPcId(userId, cookieHeader, signal) };
+}
+
+export async function reservationsNeedingAttention(
+  userId: string,
+  page: number,
+  signal?: AbortSignal,
+  context: 'borrowed' | 'owned' = 'borrowed',
+) {
   const { cookieHeader } = await getPlaySessionCookie(userId);
-  const borrowerPcId = await resolveBorrowerPcId(userId, cookieHeader, signal);
+  const scope = await kilometerRideScope(userId, cookieHeader, context, signal);
+  if (scope.ownedCarIds?.size === 0) return { reservations: [], hasMore: false };
   const end = page * pageSize;
   const byStatus = async (status: AttentionRide['status']) => {
     const rows: AttentionRide[] = [];
     let pages = 1;
     for (let upstreamPage = 1; upstreamPage <= pages && rows.length <= end; upstreamPage++) {
-      const result = await fetchReservationPage(cookieHeader, status, upstreamPage, { signal, borrowerPcId, newestFirst: true });
-      rows.push(...result.reservations);
+      const result = await fetchReservationPage(cookieHeader, status, upstreamPage, { signal, ...scope, newestFirst: true });
+      rows.push(...result.reservations.filter((row) => context === 'borrowed' || row.canEnterKilometers));
       pages = result.pages;
     }
     return rows;
   };
-  const [awaiting, rejected] = await Promise.all([byStatus('awaitingDetails'), byStatus('detailsRejected')]);
+  const [awaiting, rejected] = await Promise.all(attentionStatuses.map(byStatus));
   const rows = [...new Map([...awaiting, ...rejected].map((ride) => [ride.reservationPcId, ride])).values()].sort(
     (a, b) => b.startsAt.getTime() - a.startsAt.getTime(),
   );
   return { reservations: rows.slice(end - pageSize, end), hasMore: rows.length > end };
+}
+
+export async function reservationsWithKilometers(userId: string, page: number, signal: AbortSignal) {
+  const { cookieHeader } = await getPlaySessionCookie(userId);
+  const scope = await kilometerRideScope(userId, cookieHeader, 'recorded', signal);
+  const end = page * pageSize;
+  const rows: RecordedRide[] = [];
+  let pages = 1;
+  for (let upstreamPage = 1; upstreamPage <= pages && rows.length <= end; upstreamPage++) {
+    const result = await fetchReservationPage(cookieHeader, 'readingsRecorded', upstreamPage, { signal, ...scope, newestFirst: true });
+    rows.push(...result.reservations);
+    pages = result.pages;
+  }
+  return { reservations: rows.slice(end - pageSize, end), hasMore: rows.length > end };
+}
+
+export async function findKilometerRide(userId: string, cookieHeader: string, id: number, context: KilometerEntryContext, signal: AbortSignal) {
+  const scope = await kilometerRideScope(userId, cookieHeader, context, signal);
+  if (scope.ownedCarIds?.size === 0) return null;
+  const statuses = context === 'recorded' ? (['readingsRecorded'] as const) : attentionStatuses;
+  const matches = await Promise.all(
+    statuses.map(async (status) => {
+      let pages = 1;
+      for (let page = 1; page <= pages; page++) {
+        const result = await fetchReservationPage(cookieHeader, status, page, { signal, ...scope, newestFirst: true });
+        const ride = result.reservations.find((row) => row.reservationPcId === id);
+        if (ride) {
+          return ride.endsAt <= new Date() && (status === 'readingsRecorded' || ride.canEnterKilometers) ? ride : null;
+        }
+        pages = result.pages;
+      }
+      return null;
+    }),
+  );
+  return matches.find((ride) => ride !== null) ?? null;
 }
 
 export async function incomingReservations(userId: string, page: number, requestSignal: AbortSignal) {

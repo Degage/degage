@@ -3,7 +3,7 @@ import { tz } from '@date-fns/tz';
 import { isValid, parse } from 'date-fns';
 import { enGB, fr, nl } from 'date-fns/locale';
 
-import { type AttentionRide, type UpcomingRide, reservationRowSchema } from '@/domain/ride.model';
+import { type AttentionRide, type RecordedRide, type UpcomingRide, reservationRowSchema } from '@/domain/ride.model';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 import { PlayConnectorError } from '@/play-connector/errors';
 
@@ -23,10 +23,14 @@ function tripDate(text: string): Date {
   throw invalidPage();
 }
 
-export function parseReservationsPage<Status extends UpcomingRide['status'] | AttentionRide['status']>(
+export function parseReservationsPage<Status extends UpcomingRide['status'] | AttentionRide['status'] | RecordedRide['status']>(
   html: string,
   status: Status,
-  { borrowerPcId, reviewableCarIds }: { borrowerPcId?: string; reviewableCarIds?: ReadonlySet<number> } = {},
+  {
+    borrowerPcId,
+    reviewableCarIds,
+    ownedCarIds,
+  }: { borrowerPcId?: string; reviewableCarIds?: ReadonlySet<number>; ownedCarIds?: ReadonlySet<number> } = {},
 ) {
   const $ = load(html);
   const table = $('#dataTables-trips tbody');
@@ -52,6 +56,7 @@ export function parseReservationsPage<Status extends UpcomingRide['status'] | At
       const carPcId = carId && /^[1-9]\d*$/.test(carId) ? Number(carId) : null;
       if (reviewableCarIds && (!carPcId || !reviewableCarIds.has(carPcId) || !id || !$(row).find(`a[href="/reservation/aor?id=${id}"]`).length))
         return [];
+      if (ownedCarIds && (!carPcId || !ownedCarIds.has(carPcId))) return [];
       if (!id || !car) throw invalidPage();
       return [
         {
@@ -63,7 +68,9 @@ export function parseReservationsPage<Status extends UpcomingRide['status'] | At
             endsAt: tripDate(cells.eq(2).text()),
           }),
           status,
-          ...(reviewableCarIds && { borrowerName: cells.eq(3).find('a[href^="/profile/byid?"]').first().text().trim() }),
+          ...((reviewableCarIds || ownedCarIds) && { borrowerName: cells.eq(3).find('a[href^="/profile/byid?"]').first().text().trim() }),
+          ...((status === 'awaitingDetails' || status === 'detailsRejected') &&
+            $(row).find(`a[href="/trip/edit?id=${id}"]`).length > 0 && { canEnterKilometers: true }),
         },
       ];
     });

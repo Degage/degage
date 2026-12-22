@@ -107,6 +107,9 @@ export const postPlayUrlEncodedForm = (
   signal: AbortSignal,
 ): Promise<PlayPostFormResult> => postForm(path, cookieHeader, new URLSearchParams(fields), signal);
 
+export const postPlayMultipartForm = (path: string, cookieHeader: string, body: FormData, signal: AbortSignal) =>
+  postForm(path, cookieHeader, body, signal);
+
 async function postForm(
   path: string,
   cookieHeader: string,

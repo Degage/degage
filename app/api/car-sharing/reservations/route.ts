@@ -7,12 +7,20 @@ import {
   requestReservation,
   reservationsInWindow,
   reservationsNeedingAttention,
+  reservationsWithKilometers,
   upcomingReservations,
 } from '@/actions/car/reservations';
+import { isFeatureFlagEnabled } from '@/actions/feature-flag/read';
 import { withAuth } from '@/api/with-context';
 import { responseFromCaughtError, safeParseRequestJson } from '@/api/utils';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
-import { reservationCancellationSchema, reservationDecisionSchema, reservationRequestSchema } from '@/domain/ride.model';
+import { CAR_SHARING_FEATURE_FLAG } from '@/domain/feature-flag.model';
+import {
+  RESERVATION_TIMEOUT_MS,
+  reservationCancellationSchema,
+  reservationDecisionSchema,
+  reservationRequestSchema,
+} from '@/domain/ride.model';
 import { captureEvent } from '@/integrations/posthog';
 import { logger } from '@/lib/logger';
 
@@ -35,6 +43,15 @@ export const GET = withAuth(async (request, _context, session) => {
     const view = query.get('view');
     if (view === 'incoming') {
       const result = await incomingReservations(session.user.id, page, request.signal);
+      return Response.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
+    }
+    if (view === 'owned-attention' || view === 'recorded') {
+      if (!(await isFeatureFlagEnabled(CAR_SHARING_FEATURE_FLAG))) return Response.json({ code: 'unavailable' }, { status: 404 });
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(RESERVATION_TIMEOUT_MS)]);
+      const result =
+        view === 'owned-attention'
+          ? await reservationsNeedingAttention(session.user.id, page, signal, 'owned')
+          : await reservationsWithKilometers(session.user.id, page, signal);
       return Response.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
     }
     const result =

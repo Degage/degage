@@ -8,8 +8,13 @@ roles:
 Votre prochaine réservation apparaît au-dessus du sélecteur de dates. Ouvrez **Mes réservations** pour consulter vos réservations en cours et à
 venir ainsi que le statut de chaque demande.
 
-La section **À traiter**, au-dessus de **À venir**, présente les trajets dont vous devez renseigner ou corriger les détails. Sélectionnez
-**Modifier les détails dans Degapp** sur une vignette pour ouvrir le formulaire dans un nouvel onglet.
+La section **À traiter** présente les trajets dont les relevés kilométriques doivent être saisis ou corrigés. Sélectionnez **Saisir les
+kilomètres** et indiquez les relevés avant et après le trajet. Les propriétaires peuvent le faire dans **Mes voitures**, pour leurs propres
+trajets ou pour le compte d’un emprunteur.
+
+Les emprunteurs voient la distance et le coût estimé à la saisie et peuvent les retrouver dans **Trajets passés**. L’estimation utilise les
+tarifs standard actuels de la voiture pour les emprunteurs. Le lien dans le formulaire ouvre Degapp pour signaler un dommage ou ajouter un
+justificatif de carburant ou de recharge.
 
 L’icône de téléphone permet d’appeler le propriétaire et l’enveloppe d’écrire à l’adresse de la voiture. Sélectionnez la prochaine réservation
 pour ouvrir Mes réservations.
