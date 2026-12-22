@@ -80,7 +80,7 @@ export const SIMULATION_ITEMS: {
 ];
 
 export const GEO_SETTINGS_ITEMS: {
-  translationKey: 'fiscalRegions' | 'towns' | 'hubs' | 'provinces';
+  translationKey: 'fiscalRegions' | 'towns' | 'hubs' | 'provinces' | 'districts';
   href: string;
   permission: Permission;
 }[] = [
@@ -88,6 +88,7 @@ export const GEO_SETTINGS_ITEMS: {
   { translationKey: 'towns', href: '/app/admin/towns', permission: Permission.ADMIN },
   { translationKey: 'hubs', href: '/app/admin/hubs', permission: Permission.ADMIN },
   { translationKey: 'provinces', href: '/app/admin/provinces', permission: Permission.ADMIN },
+  { translationKey: 'districts', href: '/app/admin/districts', permission: Permission.ADMIN },
 ];
 
 export type MainItemTranslationKey = (typeof MAIN_ITEMS)[number]['translationKey'];

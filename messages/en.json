@@ -1175,6 +1175,83 @@
         "columnName": "Province"
       }
     },
+    "districts": {
+      "title": "Districts",
+      "columns": {
+        "name": "Name",
+        "hub": "Hub",
+        "antenna": "District antenna",
+        "email": "Email",
+        "description": "Description",
+        "pcId": "Legacy ID",
+        "created": "Created",
+        "updated": "Updated"
+      },
+      "searchPlaceholder": "Search districts...",
+      "tryAgain": "Try again",
+      "openInLegacy": "Degapp",
+      "filters": {
+        "hub": "Hub",
+        "hubPlaceholder": "Search hubs..."
+      },
+      "actions": {
+        "openMenu": "Open menu",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "form": {
+        "none": "None",
+        "placeholders": {
+          "name": "District name",
+          "hub": "Select hub…",
+          "antenna": "Select district antenna…",
+          "email": "district@example.com",
+          "description": "Short description of the district"
+        },
+        "help": {
+          "name": "Name members see when they pick a district, e.g. \"Gent - Binnenstad\".",
+          "hub": "Hub this district belongs to. Optional.",
+          "antenna": "Volunteer who is the contact person for this district.",
+          "email": "Contact email address of the district. Optional.",
+          "description": "Optional description of the district."
+        },
+        "validation": {
+          "email": "Enter a valid email address."
+        }
+      },
+      "delete": {
+        "title": "Delete district",
+        "description": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
+        "confirm": "Delete",
+        "cancel": "Cancel",
+        "success": "District deleted successfully.",
+        "error": "Failed to delete district.",
+        "conflict": "This district is linked to other records and cannot be deleted."
+      },
+      "bulkActions": {
+        "label": "Selection",
+        "delete": "Delete selected"
+      },
+      "bulkDelete": {
+        "title": "Delete districts",
+        "description": "The following {count} record(s) will be deleted. This action cannot be undone.",
+        "columnName": "District",
+        "columnStatus": "Status",
+        "confirm": "Delete all",
+        "cancel": "Cancel",
+        "close": "Close",
+        "statusPending": "Pending",
+        "statusDeleting": "Deleting…",
+        "statusSuccess": "Deleted",
+        "statusError": "Failed",
+        "statusConflict": "Linked to other records"
+      },
+      "bulkImport": {
+        "title": "Import districts",
+        "description": "The following records will be imported. Records with an id will be updated; records without an id will be inserted.",
+        "columnName": "District"
+      }
+    },
     "hubs": {
       "title": "Hubs",
       "filters": {
@@ -2136,6 +2213,7 @@
     },
     "users": {
       "title": "Users",
+      "openInLegacy": "Degapp",
       "columns": {
         "name": "Name",
         "email": "Email",

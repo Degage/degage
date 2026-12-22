@@ -10,10 +10,11 @@ cookie, then reuses them for server-side requests (e.g. listing infosessions).
 
 ## Environment variables
 
-| Variable                        | Required | Description                                                                        |
-| ------------------------------- | -------- | ---------------------------------------------------------------------------------- |
-| `PLAY_CONNECTOR_ENCRYPTION_KEY` | Yes      | Base64-encoded 32-byte AES key for encrypting stored passwords and session cookies |
-| `PLAY_CONNECTOR_BASE_URL`       | No       | Play backend origin (default: `https://degapp.be`)                                 |
+| Variable                        | Required | Description                                                                                     |
+| ------------------------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `PLAY_CONNECTOR_ENCRYPTION_KEY` | Yes      | Base64-encoded 32-byte AES key for encrypting stored passwords and session cookies              |
+| `PLAY_CONNECTOR_BASE_URL`       | No       | Play backend origin (default: `NEXT_PUBLIC_LEGACY_BASE_URL`)                                    |
+| `NEXT_PUBLIC_LEGACY_BASE_URL`   | No       | Legacy app origin for links to legacy records (`buildLegacyUrl`) (default: `https://degapp.be`) |
 
 Generate a key:
 

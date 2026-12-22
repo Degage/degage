@@ -22,6 +22,8 @@ rollen die die persoon heeft.
 | Aangemaakt           | Wanneer het account is aangemaakt.                                                                                                            |
 | Bijgewerkt           | Wanneer het account voor het laatst is gewijzigd.                                                                                             |
 
+Is een gebruiker gekoppeld aan een account in de oude app, dan toont de bewerkpagina een knop **Degapp** die het profiel daar opent.
+
 Er is hier geen actie om te maken of te verwijderen. Mensen maken zelf een account aan via registratie. Minstens één persoon moet de rol
 **Administrator** houden: je kunt die rol niet wegnemen bij de laatste houder, en je kunt die persoon niet blokkeren. Rollen wijzigen vereist
 het adminrecht.
