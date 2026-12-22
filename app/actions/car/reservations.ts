@@ -39,6 +39,7 @@ const playStatuses = {
   confirmed: 'ACCEPTED',
   awaitingDetails: 'REQUEST_DETAILS',
   detailsRejected: 'DETAILS_REJECTED',
+  editableKilometers: 'REQUEST_DETAILS|DETAILS_REJECTED',
   readingsRecorded: 'DETAILS_PROVIDED|FINISHED',
 } as const;
 const attentionStatuses = ['awaitingDetails', 'detailsRejected'] as const;
@@ -161,22 +162,15 @@ export async function reservationsWithKilometers(userId: string, page: number, s
 export async function findKilometerRide(userId: string, cookieHeader: string, id: number, context: KilometerEntryContext, signal: AbortSignal) {
   const scope = await kilometerRideScope(userId, cookieHeader, context, signal);
   if (scope.ownedCarIds?.size === 0) return null;
-  const statuses = context === 'recorded' ? (['readingsRecorded'] as const) : attentionStatuses;
-  const matches = await Promise.all(
-    statuses.map(async (status) => {
-      let pages = 1;
-      for (let page = 1; page <= pages; page++) {
-        const result = await fetchReservationPage(cookieHeader, status, page, { signal, ...scope, newestFirst: true });
-        const ride = result.reservations.find((row) => row.reservationPcId === id);
-        if (ride) {
-          return ride.endsAt <= new Date() && (status === 'readingsRecorded' || ride.canEnterKilometers) ? ride : null;
-        }
-        pages = result.pages;
-      }
-      return null;
-    }),
-  );
-  return matches.find((ride) => ride !== null) ?? null;
+  const status = context === 'recorded' ? 'readingsRecorded' : 'editableKilometers';
+  let pages = 1;
+  for (let page = 1; page <= pages; page++) {
+    const result = await fetchReservationPage(cookieHeader, status, page, { signal, ...scope, newestFirst: true });
+    const ride = result.reservations.find((row) => row.reservationPcId === id);
+    if (ride) return ride.endsAt <= new Date() && (status === 'readingsRecorded' || ride.canEnterKilometers) ? ride : null;
+    pages = result.pages;
+  }
+  return null;
 }
 
 export async function incomingReservations(userId: string, page: number, requestSignal: AbortSignal) {

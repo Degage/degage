@@ -23,7 +23,9 @@ function tripDate(text: string): Date {
   throw invalidPage();
 }
 
-export function parseReservationsPage<Status extends UpcomingRide['status'] | AttentionRide['status'] | RecordedRide['status']>(
+type ReservationPageStatus = UpcomingRide['status'] | AttentionRide['status'] | RecordedRide['status'] | 'editableKilometers';
+
+export function parseReservationsPage<Status extends ReservationPageStatus>(
   html: string,
   status: Status,
   {
@@ -69,7 +71,7 @@ export function parseReservationsPage<Status extends UpcomingRide['status'] | At
           }),
           status,
           ...((reviewableCarIds || ownedCarIds) && { borrowerName: cells.eq(3).find('a[href^="/profile/byid?"]').first().text().trim() }),
-          ...((status === 'awaitingDetails' || status === 'detailsRejected') &&
+          ...((status === 'awaitingDetails' || status === 'detailsRejected' || status === 'editableKilometers') &&
             $(row).find(`a[href="/trip/edit?id=${id}"]`).length > 0 && { canEnterKilometers: true }),
         },
       ];

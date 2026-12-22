@@ -45,20 +45,13 @@ function saveReadings(body: unknown) {
 }
 
 function legacyRide({
-  ownsCar = false,
+  ownedCarIds = [],
   borrower = 123,
   correction = false,
   confirm = true,
-  alreadyRecorded = false,
-}: {
-  ownsCar?: boolean;
-  borrower?: number;
-  correction?: boolean;
-  confirm?: boolean;
-  alreadyRecorded?: boolean;
-} = {}) {
+}: { ownedCarIds?: number[]; borrower?: number; correction?: boolean; confirm?: boolean } = {}) {
   const writes: { path: string; fields: Record<string, string> }[] = [];
-  let recorded = alreadyRecorded;
+  let recorded = false;
   function row(car: number, id: number, borrowerId: number) {
     return `<tr><td><a href="/cars/view?id=${car}">Milo</a></td><td>di 01 dec 2026 10:00</td>
       <td>di 01 dec 2026 12:00</td><td><a href="/profile/byid?userId=${borrowerId}">Borrower</a></td>
@@ -73,9 +66,10 @@ function legacyRide({
     }
     if (pathname === '/profile') return new Response('<a href="/profile/edit?userId=123">Edit my profile</a>');
     if (pathname === '/cars') {
-      return new Response(`<div id="resultsTable"><table id="dataTables-cars"><tbody>
-      ${ownsCar ? '<tr><td><a href="/dashboard/mijn_auto/7">Dashboard</a><a href="/cars/view?id=7">Milo</a></td></tr>' : ''}
-      </tbody></table></div>`);
+      const cars = ownedCarIds
+        .map((id) => `<tr><td><a href="/dashboard/mijn_auto/${id}">Dashboard</a><a href="/cars/view?id=${id}">Car ${id}</a></td></tr>`)
+        .join('');
+      return new Response(`<div id="resultsTable"><table id="dataTables-cars"><tbody>${cars}</tbody></table></div>`);
     }
     if (pathname === '/cars/view') {
       return new Response(`<table>
@@ -84,9 +78,12 @@ function legacyRide({
        <tr><td>201+&nbsp;km:</td><td>0.36&nbsp;€/km</td></tr></table>`);
     }
     if (pathname === '/trips/page') {
-      const filter = searchParams.get('filter');
-      const status = recorded ? 'DETAILS_PROVIDED|FINISHED' : correction ? 'DETAILS_REJECTED' : 'REQUEST_DETAILS';
-      const rows = filter === `status=${status}` ? row(7, 42, borrower) + row(8, 43, 456) : '';
+      const statuses = searchParams
+        .get('filter')
+        ?.replace(/^status=/, '')
+        .split('|');
+      const status = recorded ? 'DETAILS_PROVIDED' : correction ? 'DETAILS_REJECTED' : 'REQUEST_DETAILS';
+      const rows = statuses?.includes(status) ? row(7, 42, borrower) + row(8, 43, 456) : '';
       return new Response(`<table id="dataTables-trips"><tbody>${rows}</tbody></table><p id="pagination" name="2,1"></p>`);
     }
     if (pathname === '/trip/edit') {
@@ -134,7 +131,7 @@ it('registers a borrower’s readings and returns the saved distance inputs and 
 });
 
 it('lets an owner correct a borrower’s readings for their own car and limits their list to owned cars', async () => {
-  const { writes } = legacyRide({ ownsCar: true, borrower: 456, correction: true });
+  const { writes } = legacyRide({ ownedCarIds: [7], borrower: 456, correction: true });
   const list = await listReservations(
     new Request('http://localhost/api/car-sharing/reservations?view=owned-attention') as Parameters<typeof listReservations>[0],
   );
@@ -151,15 +148,20 @@ it('lets an owner correct a borrower’s readings for their own car and limits t
   expect(writes).toEqual([{ path: '/trip/edit', fields: { startKm: '10000', endKm: '10250' } }]);
 });
 
-it('does not open or write another borrower’s ride when the car is not owned by the caller', async () => {
-  const { fetchLegacy } = legacyRide({ borrower: 456 });
+it('denies a save after the owner loses access to the target car while still owning another car', async () => {
+  const ownedCarIds = [7, 8];
+  const { fetchLegacy } = legacyRide({ ownedCarIds, borrower: 456 });
+  expect((await openForm('owned')).status).toBe(200);
+  ownedCarIds.shift();
+  fetchLegacy.mockClear();
+
   expect((await openForm('borrowed')).status).toBe(404);
   expect((await saveReadings({ ...save, context: 'owned' })).status).toBe(409);
-  expect(fetchLegacy.mock.calls.some(([url]) => new URL(url).pathname.startsWith('/trip/'))).toBe(false);
+  expect(fetchLegacy.mock.calls.some(([url]) => /^\/trip(?:\/|$)/.test(new URL(url).pathname))).toBe(false);
 });
 
 it('lets the owner register new readings for someone else without changing who borrowed the car', async () => {
-  const { writes } = legacyRide({ ownsCar: true, borrower: 456 });
+  const { writes } = legacyRide({ ownedCarIds: [7], borrower: 456 });
   expect((await saveReadings({ ...save, context: 'owned' })).status).toBe(200);
   expect(writes).toEqual([newRideWrite]);
   expect((await openForm('recorded')).status).toBe(404);
