@@ -19,6 +19,10 @@ export type SimulationCarInfoValues = {
 };
 
 export type SimulationCarInfoFieldErrors = {
+  townId?: 'required';
+  brandId?: 'required';
+  fuelTypeId?: 'required';
+  carTypeId?: 'required';
   carTypeOther?: 'required';
   seats?: 'invalid';
   purchaseAmountInclVat?: 'invalid';
@@ -58,6 +62,11 @@ export function getSimulationCarInfoFieldErrors(values: SimulationCarInfoValues,
   const todayIso = formatDateForInput(now);
   const needsMileageAndRegistration = values.carChoice === 'existing' || (values.carChoice === 'newCar' && !values.isNewCar);
 
+  if (!values.townId) errors.townId = 'required';
+  if (!values.brandId) errors.brandId = 'required';
+  if (!values.fuelTypeId) errors.fuelTypeId = 'required';
+  if (!values.carTypeId) errors.carTypeId = 'required';
+
   if (values.carTypeId === CAR_TYPE_OTHER && !values.carTypeOther.trim()) {
     errors.carTypeOther = 'required';
   }
@@ -88,32 +97,5 @@ export function getSimulationCarInfoFieldErrors(values: SimulationCarInfoValues,
 
 export function isSimulationCarInfoComplete(values: SimulationCarInfoValues, now: Date = new Date()): boolean {
   if (values.isCommercialVehicle) return false;
-  if (!values.townId || !values.brandId || !values.fuelTypeId || !values.carTypeId) return false;
   return Object.keys(getSimulationCarInfoFieldErrors(values, now)).length === 0;
-}
-
-/** Show missing/empty errors once primary selects are filled; always show invalid/future values. */
-export function visibleSimulationCarInfoFieldErrors(values: SimulationCarInfoValues, now: Date = new Date()): SimulationCarInfoFieldErrors {
-  const errors = getSimulationCarInfoFieldErrors(values, now);
-  const showMissing = Boolean(values.townId && values.brandId && values.fuelTypeId && values.carTypeId);
-
-  const visible: SimulationCarInfoFieldErrors = {};
-  if (errors.carTypeOther && showMissing) visible.carTypeOther = errors.carTypeOther;
-  if (errors.seats) visible.seats = errors.seats;
-  if (errors.purchaseAmountInclVat && (showMissing || values.purchaseAmountInclVat.trim())) {
-    visible.purchaseAmountInclVat = errors.purchaseAmountInclVat;
-  }
-  if (errors.mileage && (showMissing || values.mileage.trim())) {
-    visible.mileage = errors.mileage;
-  }
-  if (errors.firstRegisteredAt) {
-    const isMissing = errors.firstRegisteredAt === 'required';
-    if (!isMissing || showMissing || values.firstRegisteredAt.trim()) {
-      visible.firstRegisteredAt = errors.firstRegisteredAt;
-    }
-  }
-  if (errors.ownerKmPerYear && (showMissing || values.ownerKmPerYear.trim())) {
-    visible.ownerKmPerYear = errors.ownerKmPerYear;
-  }
-  return visible;
 }

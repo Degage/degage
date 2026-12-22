@@ -24,7 +24,7 @@ database unchanged.
 User email becomes `delivered+{id}@resend.dev` in lowercase, the same Resend test recipient as the dev admin (`delivered+dev@resend.dev`).
 Resend accepts that address and does not deliver mail to a real inbox. The display name becomes two words, such as `Calm Otter`, chosen from the
 row id so a second run writes the same name. The profile image is cleared. Role, ban status, and language stay. The row whose email is
-`DEV_ACCOUNT_EMAIL` keeps that email, name, and image.
+`DEV_ACCOUNT_EMAIL` keeps that email, name, and image. Every user's Play id is cleared, the dev account's included.
 
 Sessions, linked login providers, verification codes, and signing keys are removed. Every user can sign in with the password `password`,
 including people who previously signed in only with Google or GitHub. Their email is marked verified, which sign-in requires. Saved OAuth client
@@ -36,6 +36,9 @@ login is blocked.
 Car onboardings keep their town, car, insurer, prices, mileage, and statuses. The car name is replaced with two car words joined without a
 space, such as `ZippyHatch`, so it still fits the car name rules. Address, house number, phone, license plate, vehicle identification number,
 free-text messages, and Play ids are cleared.
+
+Infosessions keep their type, status, schedule, district, host, postal code, and city. Street, house number, map coordinates, meeting link,
+comments, and cancellation reason are cleared. Enrollments keep their status and dates; the staff note is cleared.
 
 The email stored on a simulation is cleared. Chat conversations and messages stay. Document rows and the links that point at them stay, so
 onboarding statuses that depend on those links do not change.

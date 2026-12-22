@@ -5,7 +5,6 @@ import {
   type SimulationCarInfoValues,
   getSimulationCarInfoFieldErrors,
   isSimulationCarInfoComplete,
-  visibleSimulationCarInfoFieldErrors,
 } from '@/app/simulation/simulation-car-info-validation';
 
 const now = new Date(2026, 10, 1);
@@ -97,6 +96,43 @@ describe('getSimulationCarInfoFieldErrors', () => {
   });
 });
 
+describe('getSimulationCarInfoFieldErrors (dropdowns)', () => {
+  it('flags every empty dropdown as required', () => {
+    expect(getSimulationCarInfoFieldErrors({ ...completeExisting(), townId: '', brandId: '', fuelTypeId: '', carTypeId: '' }, now)).toEqual({
+      townId: 'required',
+      brandId: 'required',
+      fuelTypeId: 'required',
+      carTypeId: 'required',
+    });
+  });
+
+  it('reports all missing fields of an untouched form at once', () => {
+    expect(
+      getSimulationCarInfoFieldErrors(
+        {
+          ...completeExisting(),
+          townId: '',
+          brandId: '',
+          fuelTypeId: '',
+          carTypeId: '',
+          mileage: '',
+          firstRegisteredAt: '',
+          ownerKmPerYear: '',
+        },
+        now,
+      ),
+    ).toEqual({
+      townId: 'required',
+      brandId: 'required',
+      fuelTypeId: 'required',
+      carTypeId: 'required',
+      mileage: 'invalid',
+      firstRegisteredAt: 'required',
+      ownerKmPerYear: 'invalid',
+    });
+  });
+});
+
 describe('isSimulationCarInfoComplete', () => {
   it('is false when primary selects are missing', () => {
     expect(
@@ -137,53 +173,5 @@ describe('isSimulationCarInfoComplete', () => {
         now,
       ),
     ).toBe(false);
-  });
-});
-
-describe('visibleSimulationCarInfoFieldErrors', () => {
-  it('always shows a future date error even before primary selects are filled', () => {
-    expect(
-      visibleSimulationCarInfoFieldErrors(
-        {
-          ...completeExisting(),
-          townId: '',
-          firstRegisteredAt: '2026-12-01',
-        },
-        now,
-      ),
-    ).toEqual({ firstRegisteredAt: 'future' });
-  });
-
-  it('hides empty-required errors until primary selects are filled', () => {
-    expect(
-      visibleSimulationCarInfoFieldErrors(
-        {
-          ...completeExisting(),
-          townId: '',
-          firstRegisteredAt: '',
-          mileage: '',
-          ownerKmPerYear: '',
-        },
-        now,
-      ),
-    ).toEqual({});
-  });
-
-  it('shows empty-required errors once primary selects are filled', () => {
-    expect(
-      visibleSimulationCarInfoFieldErrors(
-        {
-          ...completeExisting(),
-          firstRegisteredAt: '',
-          mileage: '',
-          ownerKmPerYear: '',
-        },
-        now,
-      ),
-    ).toEqual({
-      firstRegisteredAt: 'required',
-      mileage: 'invalid',
-      ownerKmPerYear: 'invalid',
-    });
   });
 });

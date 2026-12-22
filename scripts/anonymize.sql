@@ -54,6 +54,9 @@ SET "emailVerified" = true
 WHERE email = (SELECT dev_email FROM anonymize_config)
   AND (SELECT dev_email FROM anonymize_config) <> '';
 
+UPDATE "user"
+SET "pcId" = NULL;
+
 DELETE FROM "oauthAccessToken";
 
 DELETE FROM "oauthRefreshToken";
@@ -124,6 +127,19 @@ SET
 
 UPDATE "Simulation"
 SET email = NULL;
+
+UPDATE "Infosession"
+SET
+  street = NULL,
+  "houseNumber" = NULL,
+  latitude = NULL,
+  longitude = NULL,
+  "meetingUrl" = NULL,
+  comments = NULL,
+  "cancellationReason" = NULL;
+
+UPDATE "InfosessionEnrollment"
+SET "staffNote" = NULL;
 
 DROP FUNCTION anonymize_label(text, text);
 

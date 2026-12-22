@@ -9,7 +9,10 @@ export function AuthOnboardingNotice() {
   const t = useTranslations('auth');
 
   return (
-    <div className="flex w-full gap-3 bg-[var(--ui-info-bg)] px-7 py-5 text-[15px] text-[var(--ui-info-ink)] sm:px-8" role="note">
+    <div
+      className="flex w-full gap-3 bg-[var(--ui-info-bg)] px-5 py-4 text-[15px] text-[var(--ui-info-ink)] max-sm:rounded-xl sm:px-8 sm:py-5"
+      role="note"
+    >
       <Info className="mt-0.5 size-5 shrink-0" strokeWidth={2} aria-hidden />
       <div>
         <p className="font-bold">{t('onboardingNoticeTitle')}</p>

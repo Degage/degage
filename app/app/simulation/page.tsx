@@ -13,7 +13,7 @@ import { apiPost } from '@/app/lib/api-client';
 import { Popover, PopoverContent, PopoverTrigger } from '@/app/components/ui/popover';
 import { SearchableSelect } from '@/app/components/ui/searchable-select';
 import { NUMBERED_STEP_TOTAL, SIMULATION_FAQ_TAGS, SIM_FAQ_PANEL } from './simulation-public.constants';
-import { CAR_TYPE_OTHER, isSimulationCarInfoComplete, visibleSimulationCarInfoFieldErrors } from './simulation-car-info-validation';
+import { CAR_TYPE_OTHER, getSimulationCarInfoFieldErrors, isSimulationCarInfoComplete } from './simulation-car-info-validation';
 import { simulationLoadingVehicleName } from './simulation-loading-title';
 import styles from './simulation.module.css';
 import { CarSilhouette } from './components/car-silhouette';
@@ -61,6 +61,8 @@ export default function SimulationPage() {
   const [simulationError, setSimulationError] = useState<string | null>(null);
   const [loadingAttempt, setLoadingAttempt] = useState(0);
   const simulationRequestInFlight = useRef(false);
+  const carInfoStepRef = useRef<HTMLDivElement>(null);
+  const [carInfoSubmitAttempted, setCarInfoSubmitAttempted] = useState(false);
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -137,7 +139,10 @@ export default function SimulationPage() {
   );
 
   const isCarInfoValid = useMemo(() => isSimulationCarInfoComplete(carInfoValues), [carInfoValues]);
-  const carInfoFieldErrors = useMemo(() => visibleSimulationCarInfoFieldErrors(carInfoValues), [carInfoValues]);
+  const carInfoFieldErrors = useMemo(
+    () => (carInfoSubmitAttempted ? getSimulationCarInfoFieldErrors(carInfoValues) : {}),
+    [carInfoSubmitAttempted, carInfoValues],
+  );
 
   const firstRegistrationFieldError =
     carInfoFieldErrors.firstRegisteredAt === 'future'
@@ -234,6 +239,16 @@ export default function SimulationPage() {
   const goNext = () => {
     capture(analyticsSimulationStepEvent(screen), { result_code: null });
     setScreen((s) => Math.min(s + 1, STEP_LOADING));
+  };
+  const submitCarInfo = () => {
+    if (isCarInfoValid) {
+      goNext();
+      return;
+    }
+    setCarInfoSubmitAttempted(true);
+    requestAnimationFrame(() => {
+      carInfoStepRef.current?.querySelector(`.${styles.fieldError}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
   };
   const goPrev = () => setScreen((s) => Math.max(s - 1, STEP_SITUATION));
 
@@ -354,7 +369,7 @@ export default function SimulationPage() {
       )}
 
       {screen === STEP_CAR_INFO && (
-        <div className={styles.page}>
+        <div ref={carInfoStepRef} className={styles.page}>
           <button type="button" onClick={goPrev} className={`${styles.btn} ${styles.btnSecondary} ${styles.backBtnTop}`}>
             {t('back')}
           </button>
@@ -417,6 +432,7 @@ export default function SimulationPage() {
               passThroughKeys={TOWN_SEARCH_PASS_THROUGH_KEYS}
               placeholder={t('wageninfo.gemeentePlaceholder')}
             />
+            {carInfoFieldErrors.townId ? <p className={styles.fieldError}>{t('wageninfo.errorTownRequired')}</p> : null}
             {townHighDemand && (
               <div className={`${styles.locationBadge} ${styles.locationBadgeGent}`}>
                 <div className={`${styles.locationBadgeDot} ${styles.locationBadgeDotGent}`} />
@@ -446,6 +462,7 @@ export default function SimulationPage() {
                 queryParams={{ isActive: 'true' }}
                 placeholder={t('wageninfo.brandPlaceholder')}
               />
+              {carInfoFieldErrors.brandId ? <p className={styles.fieldError}>{t('wageninfo.errorBrandRequired')}</p> : null}
             </div>
             <div className={styles.field}>
               <label className={styles.fieldLabel}>{t('wageninfo.fuelTypeLabel')}</label>
@@ -462,6 +479,7 @@ export default function SimulationPage() {
                   }
                 }}
                 disabled={fuelTypesLoading}
+                aria-invalid={Boolean(carInfoFieldErrors.fuelTypeId)}
                 className={styles.select}
               >
                 <option value="">{t('wageninfo.fuelTypePlaceholder')}</option>
@@ -473,6 +491,7 @@ export default function SimulationPage() {
                     </option>
                   ))}
               </select>
+              {carInfoFieldErrors.fuelTypeId ? <p className={styles.fieldError}>{t('wageninfo.errorFuelTypeRequired')}</p> : null}
             </div>
           </div>
 
@@ -494,6 +513,7 @@ export default function SimulationPage() {
               placeholder={brandId && fuelTypeId ? t('wageninfo.carTypePlaceholder') : t('wageninfo.carTypePlaceholderFirst')}
               disabled={!brandId || !fuelTypeId}
             />
+            {carInfoFieldErrors.carTypeId ? <p className={styles.fieldError}>{t('wageninfo.errorCarTypeRequired')}</p> : null}
           </div>
           {carTypeId === CAR_TYPE_OTHER && (
             <div className={styles.field}>
@@ -695,7 +715,12 @@ export default function SimulationPage() {
             <button type="button" onClick={goPrev} className={`${styles.btn} ${styles.btnSecondary}`}>
               {t('back')}
             </button>
-            <button type="button" onClick={goNext} disabled={!isCarInfoValid} className={`${styles.btn} ${styles.btnPrimary}`}>
+            <button
+              type="button"
+              onClick={submitCarInfo}
+              disabled={isCommercialVehicle || (carInfoSubmitAttempted && !isCarInfoValid)}
+              className={`${styles.btn} ${styles.btnPrimary}`}
+            >
               {t('wageninfo.submit')}
             </button>
           </div>

@@ -582,6 +582,12 @@
   padding: 8px 16px;
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
 .backLink {
   display: inline-flex;
   align-items: center;

@@ -24,6 +24,7 @@ const heroPhotoClassName = cn(
   'relative hidden w-full overflow-hidden rounded-[24px] bg-[var(--ui-band)] md:block',
   'aspect-[16/9] max-h-[420px] lg:aspect-[5/4] lg:max-h-none',
 );
+const ctaClassName = 'ui-btn ui-btn-primary w-full pt-3 pb-[15px] text-center whitespace-normal sm:w-auto';
 const criteriaPanelClassName = 'rounded-2xl border p-7 sm:p-8';
 const criteriaRequiredPanelClassName = cn(
   criteriaPanelClassName,
@@ -113,10 +114,7 @@ export function LandingPage() {
                 <InlineCopy>{t('hero.intro')}</InlineCopy>
               </p>
               <div className="mt-8 flex flex-col items-start gap-3">
-                <Link
-                  href="/app/simulation"
-                  className="ui-btn ui-btn-primary w-full pt-3 pb-[15px] text-center text-[17px] whitespace-normal sm:w-auto"
-                >
+                <Link href="/app/simulation" className={cn(ctaClassName, 'text-[17px]')}>
                   {t('hero.cta')}
                 </Link>
                 <p className={cn('text-[15px]', styles.textMuted)}>
@@ -245,7 +243,7 @@ export function LandingPage() {
               </div>
 
               <div className="mt-10">
-                <Link href="/app/simulation" className="ui-btn ui-btn-primary">
+                <Link href="/app/simulation" className={ctaClassName}>
                   {t('eligibility.cta')}
                 </Link>
               </div>
@@ -314,7 +312,7 @@ export function LandingPage() {
                 <InlineCopy>{t('finalCta.body')}</InlineCopy>
               </p>
             </div>
-            <Link href="/app/simulation" className="ui-btn ui-btn-primary shrink-0">
+            <Link href="/app/simulation" className={cn(ctaClassName, 'shrink-0')}>
               {t('finalCta.cta')}
             </Link>
           </div>

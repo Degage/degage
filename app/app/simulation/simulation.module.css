@@ -1674,6 +1674,7 @@
   border: 1.5px solid var(--ui-input-border);
   border-radius: var(--sim-r8);
   padding: 0 16px;
+  background: var(--sim-surface);
 }
 
 .searchDropdownTrigger:focus {
@@ -1791,6 +1792,27 @@
   background: var(--ui-band);
 }
 
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .btnPrimary:hover:not(:disabled) {
+    box-shadow: inset 0 -4px 0 var(--ui-primary-edge);
+  }
+
+  .btnSecondary:hover:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1.5px var(--ui-secondary-edge),
+      inset 0 -4px 0 var(--ui-secondary-edge);
+  }
+
+  .backBtnTop:hover:not(:disabled) {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
 .btn:active:not(:disabled) {
   transform: translateY(2px);
 }
@@ -1825,6 +1847,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .btn:hover:not(:disabled),
   .btn:active:not(:disabled),
   .tile:hover {
     transform: none;
