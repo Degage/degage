@@ -30,6 +30,10 @@ requests and confirmed bookings. If you have several cars, select one to see its
 **Incoming requests**, above the calendar, lists pending requests for all your cars. Choose **Review request** to accept or decline in the app.
 When declining, choose a reason. You can also send a message to the borrower.
 
+Under **Recurring reservations**, choose **Add recurring reservation** for the selected car. Enter the date range, time, repeat interval and
+weekdays. If some dates are already booked, choose **Book available dates** to create the reservations that fit. **Cancel series** asks you to
+confirm that you want to cancel the series and its individual reservations.
+
 In a compatible chat with the Dégage connection, sign in with a Dégage account linked to Degapp. Ask to search for cars for a period, view your
 reservations, request a car or cancel an eligible reservation. Owners can also view, approve or decline incoming requests. Review the car, dates
 and any message or reason before confirming a change.
