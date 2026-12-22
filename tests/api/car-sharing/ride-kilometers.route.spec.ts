@@ -5,6 +5,14 @@ vi.mock('next/headers', () => ({
   headers: vi.fn().mockResolvedValue(new Headers()),
   cookies: vi.fn().mockResolvedValue({ get: () => undefined }),
 }));
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: vi.fn(),
+}));
+vi.mock('@/integrations/posthog', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/integrations/posthog')>()),
+  captureEvent: vi.fn(),
+}));
 vi.mock('@/actions/feature-flag/read', () => ({ isFeatureFlagEnabled: vi.fn() }));
 vi.mock('@/storage/user/user.read', () => ({ dbUserReadPcId: vi.fn(async () => null) }));
 vi.mock('@/actions/play-connector/get-session-cookie', () => ({
@@ -16,6 +24,7 @@ import { GET as listReservations } from '@/api/car-sharing/reservations/route';
 import { GET, POST } from '@/api/car-sharing/reservations/[id]/kilometers/route';
 import { auth } from '@/auth';
 import { estimateRideCost } from '@/domain/ride-tariff';
+import { captureEvent } from '@/integrations/posthog';
 
 const endpoint = 'http://localhost/api/car-sharing/reservations/42/kilometers';
 const routeContext = { params: Promise.resolve({ id: '42' }) };
@@ -124,6 +133,7 @@ it('registers a borrower’s readings and returns the saved distance inputs and 
   expect(await form.json()).toMatchObject({ mode: 'new', startKm: null, endKm: null, tariff: [44, 40, 36] });
   expect(await (await saveReadings(save)).json()).toEqual({ status: 'saved' });
   expect(writes).toEqual([newRideWrite]);
+  expect(captureEvent).toHaveBeenCalledExactlyOnceWith('car_sharing_kilometers_saved');
 
   const recorded = await openForm('recorded');
   expect(recorded.headers.get('Cache-Control')).toBe('private, no-store');
@@ -188,6 +198,7 @@ it('reports an unconfirmed save even when Degapp redirects after submission', as
   expect(response.status).toBe(502);
   expect(await response.json()).toEqual({ code: 'unverified' });
   expect(writes).toHaveLength(1);
+  expect(captureEvent).not.toHaveBeenCalled();
 });
 
 it('uses each kilometer tier only for the distance in that tier', () => {
