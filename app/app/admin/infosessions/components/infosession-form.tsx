@@ -104,6 +104,7 @@ export function InfosessionForm({
   const isOnline = form.watch('isOnline');
   const type = form.watch('type');
   const locked = isSubmitting || disabled;
+  const typeLocked = (initialSession?.enrolledCount ?? 0) > 0;
 
   useEffect(() => {
     if (lastResetKeyRef.current === initialStateKey) return;
@@ -188,8 +189,9 @@ export function InfosessionForm({
                   value={field.value}
                   onChange={field.onChange}
                   options={typeOptions}
+                  description={typeLocked ? tSessions('form.help.typeLocked') : undefined}
                   error={errorText(fieldState.error?.message)}
-                  disabled={locked}
+                  disabled={locked || typeLocked}
                 />
               )}
             />

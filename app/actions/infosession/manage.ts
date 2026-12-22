@@ -13,6 +13,7 @@ import {
   InfosessionHasEnrollmentsError,
   InfosessionInvalidStateError,
   InfosessionOnlineOverlapError,
+  InfosessionTypeLockedError,
   InfosessionTypeNotAllowedError,
 } from '@/actions/infosession/infosession.errors';
 import { type InfosessionFilter } from '@/domain/infosession.filter';
@@ -78,6 +79,8 @@ export const updateInfosession = async (actor: InfosessionActor, id: string, bod
   if (!canEditInfosession(existing, now, actor.isAdmin)) throw new InfosessionInvalidStateError();
 
   const input = infosessionInputSchema.parse(body);
+  // Bookings (and the car onboardings linked to them) belong to the type people booked: an owner booking must stay an owner session.
+  if (input.type !== existing.type && existing.enrolledCount > 0) throw new InfosessionTypeLockedError();
   assertTypeAllowed(actor, input, existing);
   if (input.maxParticipants != null && input.maxParticipants < existing.enrolledCount) throw new InfosessionCapacityError();
   await assertNoOnlineOverlap(input, id);

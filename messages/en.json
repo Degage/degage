@@ -3910,7 +3910,8 @@
         "host": "Leave empty to host it yourself.",
         "comments": "Shown to enrolled people: how to find the place, a phone number for emergencies…",
         "meetingUrl": "Enrolled people get this link. Create the meeting in the shared calendar first.",
-        "address": "The address is only shown to people who enrolled. Coordinates are optional and only used for the map link."
+        "address": "The address is only shown to people who enrolled. Coordinates are optional and only used for the map link.",
+        "typeLocked": "People have booked, so the type is fixed. Create a new session for another type."
       },
       "errors": {
         "address_required": "Required for a session on location.",
@@ -4013,7 +4014,8 @@
       "onlineOverlap": "Another online infosession already takes place at this time. Only one can run at once on the shared account.",
       "capacityBelowEnrolled": "The maximum cannot be lower than the number of enrolled people.",
       "typeNotAllowed": "You cannot create infosessions of this type.",
-      "checkFields": "Check the highlighted fields."
+      "checkFields": "Check the highlighted fields.",
+      "typeLocked": "The type can no longer change: people have already booked."
     },
     "feedback": {
       "loadError": "Could not load the infosessions.",

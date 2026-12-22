@@ -12,6 +12,7 @@ export function useInfosessionSaveErrors() {
         infosession_online_overlap: t('errors.onlineOverlap'),
         infosession_capacity_below_enrolled: t('errors.capacityBelowEnrolled'),
         infosession_type_not_allowed: t('errors.typeNotAllowed'),
+        infosession_type_locked: t('errors.typeLocked'),
         infosession_invalid_state: t('errors.invalidState'),
       };
       if (code && known[code]) return known[code];

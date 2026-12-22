@@ -56,6 +56,7 @@ export function InfosessionEditor({ id, basePath, isAdmin }: InfosessionEditorPr
           infosession_online_overlap: t('errors.onlineOverlap'),
           infosession_capacity_below_enrolled: t('errors.capacityBelowEnrolled'),
           infosession_type_not_allowed: t('errors.typeNotAllowed'),
+          infosession_type_locked: t('errors.typeLocked'),
           infosession_invalid_state: t('errors.invalidState'),
         };
         toast.error(code && known[code] ? known[code] : Object.keys(errors).length > 0 ? t('errors.checkFields') : t('feedback.saveError'));

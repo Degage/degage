@@ -3910,7 +3910,8 @@
         "host": "Laissez vide pour l'animer vous-même.",
         "comments": "Visible par les inscrits : comment trouver le lieu, un numéro en cas d'urgence…",
         "meetingUrl": "Les inscrits reçoivent ce lien. Créez d'abord la réunion dans l'agenda partagé.",
-        "address": "L'adresse n'est visible que par les inscrits. Les coordonnées sont facultatives et servent seulement au lien vers la carte."
+        "address": "L'adresse n'est visible que par les inscrits. Les coordonnées sont facultatives et servent seulement au lien vers la carte.",
+        "typeLocked": "Des personnes sont inscrites, le type est donc fixé. Créez une nouvelle séance pour un autre type."
       },
       "errors": {
         "address_required": "Obligatoire pour une séance sur place.",
@@ -4013,7 +4014,8 @@
       "onlineOverlap": "Une autre séance d'info en ligne a déjà lieu à ce moment. Le compte partagé n'en permet qu'une à la fois.",
       "capacityBelowEnrolled": "Le maximum ne peut pas être inférieur au nombre d'inscrits.",
       "typeNotAllowed": "Vous ne pouvez pas créer de séances de ce type.",
-      "checkFields": "Vérifiez les champs indiqués."
+      "checkFields": "Vérifiez les champs indiqués.",
+      "typeLocked": "Le type ne peut plus changer : des personnes sont déjà inscrites."
     },
     "feedback": {
       "loadError": "Impossible de charger les séances d'info.",

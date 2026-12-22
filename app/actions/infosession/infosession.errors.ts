@@ -71,3 +71,9 @@ export class InfosessionAttendanceIncompleteError extends AppError {
     super('infosession_attendance_incomplete', 'Mark everyone present or absent before closing the session', 409);
   }
 }
+
+export class InfosessionTypeLockedError extends AppError {
+  constructor() {
+    super('infosession_type_locked', 'The type cannot change once people have booked this infosession', 409);
+  }
+}

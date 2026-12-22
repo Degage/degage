@@ -36,6 +36,7 @@ import {
   InfosessionForbiddenError,
   InfosessionHasEnrollmentsError,
   InfosessionOnlineOverlapError,
+  InfosessionTypeLockedError,
   InfosessionTypeNotAllowedError,
 } from '@/actions/infosession/infosession.errors';
 import {
@@ -115,6 +116,21 @@ describe('infosession management', () => {
   it('does not let a host change someone else’s session', async () => {
     vi.mocked(dbInfosessionRead).mockResolvedValueOnce(infosession({ host: { id: 'host-1' } }));
     await expect(updateInfosession(otherHost, id, input, now)).rejects.toBeInstanceOf(InfosessionForbiddenError);
+  });
+
+  it('keeps the type once people have booked', async () => {
+    vi.mocked(dbInfosessionRead).mockResolvedValueOnce(infosession({ type: InfosessionType.OWNER, enrolledCount: 3 }));
+    await expect(updateInfosession(host, id, { ...input, type: InfosessionType.BORROWER }, now)).rejects.toBeInstanceOf(
+      InfosessionTypeLockedError,
+    );
+    expect(dbInfosessionUpdate).not.toHaveBeenCalled();
+  });
+
+  it('changes the type while nobody has booked', async () => {
+    vi.mocked(dbInfosessionRead).mockResolvedValueOnce(infosession({ type: InfosessionType.OWNER, enrolledCount: 0 }));
+    vi.mocked(dbInfosessionUpdate).mockResolvedValueOnce(infosession({ type: InfosessionType.BORROWER }));
+    await updateInfosession(host, id, { ...input, type: InfosessionType.BORROWER }, now);
+    expect(dbInfosessionUpdate).toHaveBeenCalledWith(id, expect.objectContaining({ type: InfosessionType.BORROWER }));
   });
 
   it('refuses a maximum below the number of enrolled people', async () => {

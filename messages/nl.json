@@ -3910,7 +3910,8 @@
         "host": "Laat leeg om ze zelf te geven.",
         "comments": "Zichtbaar voor wie ingeschreven is: hoe je de plek vindt, een telefoonnummer voor noodgevallen…",
         "meetingUrl": "Wie ingeschreven is, krijgt deze link. Maak de vergadering eerst aan in de gedeelde agenda.",
-        "address": "Het adres is alleen zichtbaar voor wie ingeschreven is. Coördinaten zijn optioneel en dienen enkel voor de kaartlink."
+        "address": "Het adres is alleen zichtbaar voor wie ingeschreven is. Coördinaten zijn optioneel en dienen enkel voor de kaartlink.",
+        "typeLocked": "Er zijn al inschrijvingen, dus het type ligt vast. Maak een nieuwe sessie voor een ander type."
       },
       "errors": {
         "address_required": "Verplicht voor een sessie op locatie.",
@@ -4013,7 +4014,8 @@
       "onlineOverlap": "Op dit moment loopt al een andere online infosessie. Op het gedeelde account kan er maar één tegelijk.",
       "capacityBelowEnrolled": "Het maximum kan niet lager zijn dan het aantal ingeschreven personen.",
       "typeNotAllowed": "Je kan geen infosessies van dit type aanmaken.",
-      "checkFields": "Kijk de aangeduide velden na."
+      "checkFields": "Kijk de aangeduide velden na.",
+      "typeLocked": "Het type kan niet meer wijzigen: er zijn al inschrijvingen."
     },
     "feedback": {
       "loadError": "De infosessies konden niet geladen worden.",

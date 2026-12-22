@@ -92,6 +92,7 @@ export function InfosessionForm({ session, isAdmin, isSubmitting, fieldErrors, o
   const [values, setValues] = useState<FormValues>(() => initialValues(session));
   const [districts, setDistricts] = useState<District[]>([]);
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
+  const typeLocked = (session?.enrolledCount ?? 0) > 0;
 
   useEffect(() => {
     setValues(initialValues(session));
@@ -162,7 +163,7 @@ export function InfosessionForm({ session, isAdmin, isSubmitting, fieldErrors, o
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="infosession-type">{t('fields.type')}</Label>
-            <Select value={values.type} onValueChange={(value) => set('type', value as InfosessionType)} disabled={isSubmitting}>
+            <Select value={values.type} onValueChange={(value) => set('type', value as InfosessionType)} disabled={isSubmitting || typeLocked}>
               <SelectTrigger id="infosession-type" className="mt-1.5 w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -174,6 +175,7 @@ export function InfosessionForm({ session, isAdmin, isSubmitting, fieldErrors, o
                 ))}
               </SelectContent>
             </Select>
+            {typeLocked ? <p className="text-muted-foreground mt-1 text-xs">{t('form.help.typeLocked')}</p> : null}
             <FieldError message={errorFor('type')} />
           </div>
           {values.type === InfosessionType.OTHER ? (
