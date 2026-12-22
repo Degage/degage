@@ -1,7 +1,7 @@
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
 import { saveCarOnboardingWithPreparationCheck } from '@/actions/car-onboarding/save-with-preparation';
 import { CarOnboardingInPreparationStatus, CarOnboardingInfoSessionStatus } from '@/domain/car-onboarding.model';
-import type { InfosessionEnrollmentStatus } from '@/domain/infosession-enrollment.model';
+import { InfosessionEnrollmentStatus } from '@/domain/infosession-enrollment.model';
 import { InfosessionType } from '@/domain/infosession.model';
 import { decideOnboardingInfoSession } from '@/domain/infosession-onboarding';
 import { logger } from '@/lib/logger';
@@ -10,7 +10,7 @@ import {
   dbCarOnboardingInfoSessionLinksForOwner,
   dbCarOnboardingSetInfoSessionEnrollment,
 } from '@/storage/car-onboarding/car-onboarding.info-session';
-import { dbUserHasAttendedInfosessionType } from '@/storage/infosession/infosession-enrollment.storage';
+import { dbEnrollmentFindActiveForUserOfType, dbUserHasAttendedInfosessionType } from '@/storage/infosession/infosession-enrollment.storage';
 
 export type EnrollmentSyncInput = {
   userId: string;
@@ -57,18 +57,36 @@ export const syncCarOnboardingsWithEnrollment = async (input: EnrollmentSyncInpu
   }
 };
 
-// For a new onboarding: an owner who already attended an owner session has the step done straight away.
-export const syncCarOnboardingFromAttendanceHistory = async (onboardingId: string, ownerId: string): Promise<void> => {
+// For a new onboarding: an owner who already attended an owner session has the step done straight away, and an owner
+// who already booked one gets that booking linked instead of being asked to book again.
+export const syncNewCarOnboardingWithInfosessions = async (onboardingId: string, ownerId: string, now: Date = new Date()): Promise<void> => {
   try {
-    if (!(await dbUserHasAttendedInfosessionType(ownerId, InfosessionType.OWNER))) return;
-    const onboarding = await readCarOnboarding(onboardingId);
-    if (
-      onboarding.infoSessionStatus === CarOnboardingInfoSessionStatus.DONE ||
-      onboarding.statusInPreparation === CarOnboardingInPreparationStatus.LOCKED
-    )
+    if (await dbUserHasAttendedInfosessionType(ownerId, InfosessionType.OWNER)) {
+      const onboarding = await readCarOnboarding(onboardingId);
+      if (
+        onboarding.infoSessionStatus === CarOnboardingInfoSessionStatus.DONE ||
+        onboarding.statusInPreparation === CarOnboardingInPreparationStatus.LOCKED
+      )
+        return;
+      await saveCarOnboardingWithPreparationCheck({ ...onboarding, infoSessionStatus: CarOnboardingInfoSessionStatus.DONE });
       return;
-    await saveCarOnboardingWithPreparationCheck({ ...onboarding, infoSessionStatus: CarOnboardingInfoSessionStatus.DONE });
+    }
+
+    const booking = await dbEnrollmentFindActiveForUserOfType(ownerId, InfosessionType.OWNER, now);
+    if (!booking) return;
+    const link = (await dbCarOnboardingInfoSessionLinksForOwner(ownerId)).find((candidate) => candidate.id === onboardingId);
+    if (!link) return;
+    await applyToOnboarding(
+      link,
+      {
+        userId: ownerId,
+        enrollmentId: booking.enrollmentId,
+        enrollmentStatus: InfosessionEnrollmentStatus.ENROLLED,
+        session: { type: InfosessionType.OWNER, scheduledAt: booking.scheduledAt },
+      },
+      false,
+    );
   } catch (error) {
-    logger.exception(error, { phase: 'syncCarOnboardingFromAttendanceHistory', onboardingId });
+    logger.exception(error, { phase: 'syncNewCarOnboardingWithInfosessions', onboardingId });
   }
 };

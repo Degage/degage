@@ -5,7 +5,7 @@ vi.mock('@/actions/infosession/actor', () => ({
 }));
 
 vi.mock('@/actions/infosession/car-onboarding-sync', () => ({
-  syncCarOnboardingFromAttendanceHistory: vi.fn(),
+  syncNewCarOnboardingWithInfosessions: vi.fn(),
 }));
 
 vi.mock('@/actions/simulation/read', () => ({

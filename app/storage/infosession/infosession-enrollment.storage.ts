@@ -290,6 +290,26 @@ export const dbEnrollmentsForUser = async (userId: string, includeCancelled: boo
   }));
 };
 
+// The user's active booking of this type that has not ended yet (a session can run up to 10 hours).
+export const dbEnrollmentFindActiveForUserOfType = async (
+  userId: string,
+  type: InfosessionType,
+  now: Date,
+): Promise<{ enrollmentId: string; scheduledAt: Date } | null> => {
+  const prisma = getPrismaClient();
+  const rows = await prisma.infosessionEnrollment.findMany({
+    where: {
+      userId,
+      status: InfosessionEnrollmentStatus.ENROLLED,
+      infosession: { type, status: InfosessionStatus.SCHEDULED, scheduledAt: { gte: new Date(now.getTime() - 600 * 60_000) } },
+    },
+    select: { id: true, infosession: { select: { scheduledAt: true, durationMinutes: true } } },
+    orderBy: { infosession: { scheduledAt: 'asc' } },
+  });
+  const active = rows.find((row) => row.infosession.scheduledAt.getTime() + row.infosession.durationMinutes * 60_000 > now.getTime());
+  return active ? { enrollmentId: active.id, scheduledAt: active.infosession.scheduledAt } : null;
+};
+
 export const dbUserHasAttendedInfosessionType = async (userId: string, type: InfosessionType): Promise<boolean> => {
   const prisma = getPrismaClient();
   const count = await prisma.infosessionEnrollment.count({

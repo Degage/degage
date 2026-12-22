@@ -8,11 +8,12 @@ vi.mock('@/storage/car-onboarding/car-onboarding.info-session', () => ({
 }));
 vi.mock('@/storage/infosession/infosession-enrollment.storage', () => ({
   dbUserHasAttendedInfosessionType: vi.fn(),
+  dbEnrollmentFindActiveForUserOfType: vi.fn(),
 }));
 
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
 import { saveCarOnboardingWithPreparationCheck } from '@/actions/car-onboarding/save-with-preparation';
-import { syncCarOnboardingFromAttendanceHistory, syncCarOnboardingsWithEnrollment } from '@/actions/infosession/car-onboarding-sync';
+import { syncCarOnboardingsWithEnrollment, syncNewCarOnboardingWithInfosessions } from '@/actions/infosession/car-onboarding-sync';
 import { CarOnboardingInPreparationStatus, CarOnboardingInfoSessionStatus } from '@/domain/car-onboarding.model';
 import { InfosessionEnrollmentStatus } from '@/domain/infosession-enrollment.model';
 import { InfosessionType } from '@/domain/infosession.model';
@@ -20,7 +21,7 @@ import {
   dbCarOnboardingInfoSessionLinksForOwner,
   dbCarOnboardingSetInfoSessionEnrollment,
 } from '@/storage/car-onboarding/car-onboarding.info-session';
-import { dbUserHasAttendedInfosessionType } from '@/storage/infosession/infosession-enrollment.storage';
+import { dbEnrollmentFindActiveForUserOfType, dbUserHasAttendedInfosessionType } from '@/storage/infosession/infosession-enrollment.storage';
 import { carOnboarding } from '../../builders/car-onboarding.builder';
 
 const onboardingId = '550e8400-e29b-41d4-a716-446655440000';
@@ -95,9 +96,33 @@ describe('car onboarding sync', () => {
   it('completes a new onboarding for an owner who already attended', async () => {
     vi.mocked(dbUserHasAttendedInfosessionType).mockResolvedValueOnce(true);
     vi.mocked(readCarOnboarding).mockResolvedValueOnce(carOnboarding({ id: onboardingId }));
-    await syncCarOnboardingFromAttendanceHistory(onboardingId, 'u1');
+    await syncNewCarOnboardingWithInfosessions(onboardingId, 'u1');
     expect(saveCarOnboardingWithPreparationCheck).toHaveBeenCalledWith(
       expect.objectContaining({ infoSessionStatus: CarOnboardingInfoSessionStatus.DONE }),
     );
+    expect(dbEnrollmentFindActiveForUserOfType).not.toHaveBeenCalled();
+  });
+
+  it('links an owner session the owner already booked to a new onboarding', async () => {
+    const now = new Date('2027-01-11T10:00:00.000Z');
+    vi.mocked(dbUserHasAttendedInfosessionType).mockResolvedValueOnce(false);
+    vi.mocked(dbEnrollmentFindActiveForUserOfType).mockResolvedValueOnce({ enrollmentId: 'e-booked', scheduledAt });
+    vi.mocked(dbCarOnboardingInfoSessionLinksForOwner).mockResolvedValueOnce([link]);
+    vi.mocked(readCarOnboarding).mockResolvedValueOnce(carOnboarding({ id: onboardingId }));
+
+    await syncNewCarOnboardingWithInfosessions(onboardingId, 'u1', now);
+
+    expect(dbEnrollmentFindActiveForUserOfType).toHaveBeenCalledWith('u1', InfosessionType.OWNER, now);
+    expect(saveCarOnboardingWithPreparationCheck).toHaveBeenCalledWith(
+      expect.objectContaining({ infoSessionStatus: CarOnboardingInfoSessionStatus.ENROLLED, infoSessionDate: scheduledAt }),
+    );
+    expect(dbCarOnboardingSetInfoSessionEnrollment).toHaveBeenCalledWith(onboardingId, 'e-booked');
+  });
+
+  it('leaves a new onboarding alone without a booking or attendance', async () => {
+    vi.mocked(dbUserHasAttendedInfosessionType).mockResolvedValueOnce(false);
+    vi.mocked(dbEnrollmentFindActiveForUserOfType).mockResolvedValueOnce(null);
+    await syncNewCarOnboardingWithInfosessions(onboardingId, 'u1');
+    expect(saveCarOnboardingWithPreparationCheck).not.toHaveBeenCalled();
   });
 });

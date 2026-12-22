@@ -22,7 +22,7 @@ import { CarOnboardingSimulationTakenError } from '@/actions/car-onboarding/car-
 import { notifyCarOnboardingCreated } from '@/actions/car-onboarding/notify-notification-emails';
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
 import { isNativeInfosessionsEnabled } from '@/actions/infosession/actor';
-import { syncCarOnboardingFromAttendanceHistory } from '@/actions/infosession/car-onboarding-sync';
+import { syncNewCarOnboardingWithInfosessions } from '@/actions/infosession/car-onboarding-sync';
 
 const draftFromSimulation = async (simulationId: string, caller: UserWithRole) => {
   const isAdmin = await callerHasPermission(caller, Permission.ADMIN);
@@ -77,7 +77,7 @@ export const createCarOnboarding = async (input: CarOnboardingCreateInput, calle
   const created = await dbCarOnboardingCreate(withRoadAssistancePlan);
   const ownerId = created.owner?.id ?? withRoadAssistancePlan.owner?.id;
   if (ownerId && (await isNativeInfosessionsEnabled())) {
-    await syncCarOnboardingFromAttendanceHistory(created.id!, ownerId);
+    await syncNewCarOnboardingWithInfosessions(created.id!, ownerId);
   }
   const createdOnboarding = await readCarOnboarding(created.id!);
   await notifyCarOnboardingCreated(createdOnboarding);
