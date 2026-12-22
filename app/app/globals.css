@@ -1,60 +1,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '../styles/ui.css';
 
-/* Design tokens: one set, shared by public pages, flows and the admin. See DESIGN.md. */
 :root {
-  color-scheme: light;
-  /* Surfaces: soft warm-paper page, pure white panels, neutral warm-grey bands with hairlines. */
-  --ui-bg: #fdfbf6;
-  --ui-surface: #ffffff;
-  --ui-band: #f4f1ec;
-  --ui-surface-2: var(--ui-band);
-  --ui-hairline: #e9e4dc;
-  --ui-border: var(--ui-hairline);
-  --ui-input-border: #d6cec2;
-  --ui-secondary-edge: #d6cec2;
-  /* Ink */
-  --ui-ink: #2f2433;
-  --ui-ink-muted: #645767;
-  /* Action */
-  --ui-primary: #2e7d32;
-  --ui-primary-hover: #256a29;
-  --ui-primary-fg: #ffffff;
-  --ui-primary-edge: #1e5a22;
-  /* Selection: belongs to the action colour, always with a 2px forest border and a check. */
-  --ui-select-bg: #eef6ee;
-  --ui-select-border: var(--ui-primary);
-  --ui-select-fg: #1e5a22;
-  /* Highlight / your next step: the only yellow. */
-  --ui-butter: #ffe7a8;
-  /* Warning / conditional: terracotta, always with an icon. */
-  --ui-warning-bg: #fbe6d8;
-  --ui-warning-border: #e08a50;
-  --ui-warning-ink: #8a3b12;
-  --ui-warning: var(--ui-warning-border);
-  /* Danger / no-go */
-  --ui-danger-bg: #fbe8eb;
-  --ui-danger-ink: #a3283a;
-  --ui-danger: #a3283a;
-  --ui-rose: var(--ui-danger-bg);
-  /* Info / tip */
-  --ui-info-bg: #e8f0f9;
-  --ui-info-ink: #1f4f82;
-  --ui-info-border: #c6d8ee;
-  /* Success: mint fill with an icon, no border (selection has the border). */
-  --ui-success-bg: #e3f2e1;
-  --ui-success-ink: #1e5a22;
-  --ui-success: #2e7d32;
-  --ui-mint: var(--ui-success-bg);
-  /* Avatars only */
-  --ui-peach: #f6b38e;
-  --ui-radius-panel: 16px;
-  --ui-radius-control: 10px;
-  --ui-shadow-panel: 0 0 0 1px var(--ui-hairline), 0 1px 2px rgb(47 36 51 / 0.05);
-  --ui-focus-ring: 0 0 0 2px var(--ui-bg), 0 0 0 5px rgb(46 125 50 / 0.4);
-  --ui-font-display: var(--font-bricolage), 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-  --ui-font-body: var(--font-nunito), 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
-
   --background: var(--ui-bg);
   --foreground: var(--ui-ink);
   --card: var(--ui-surface);
@@ -187,78 +135,7 @@
   }
 }
 
-/* Tactile button: a darker bottom edge that compresses on press. */
 @layer components {
-  .ui-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 0 22px 3px;
-    border-radius: var(--ui-radius-control);
-    font-family: var(--ui-font-body);
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.2;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-    border: 0;
-    transition:
-      transform 80ms ease-out,
-      box-shadow 80ms ease-out,
-      background-color 120ms ease-out;
-  }
-  .ui-btn:disabled,
-  .ui-btn[aria-disabled='true'] {
-    cursor: not-allowed;
-    background: var(--ui-surface-2);
-    color: var(--ui-ink-muted);
-    box-shadow: none;
-  }
-  .ui-btn-primary {
-    background: var(--ui-primary);
-    color: var(--ui-primary-fg);
-    box-shadow: inset 0 -3px 0 var(--ui-primary-edge);
-  }
-  .ui-btn-primary:hover:not(:disabled) {
-    background: var(--ui-primary-hover);
-    color: var(--ui-primary-fg);
-  }
-  .ui-btn-secondary {
-    background: var(--ui-surface);
-    color: var(--ui-ink);
-    box-shadow:
-      inset 0 0 0 1.5px var(--ui-secondary-edge),
-      inset 0 -3px 0 var(--ui-secondary-edge);
-  }
-  .ui-btn-secondary:hover:not(:disabled) {
-    background: var(--ui-band);
-    color: var(--ui-ink);
-  }
-  .ui-btn:active:not(:disabled) {
-    transform: translateY(2px);
-  }
-  .ui-btn-primary:active:not(:disabled) {
-    box-shadow: inset 0 -1px 0 var(--ui-primary-edge);
-  }
-  .ui-btn-secondary:active:not(:disabled) {
-    box-shadow:
-      inset 0 0 0 1.5px var(--ui-secondary-edge),
-      inset 0 -1px 0 var(--ui-secondary-edge);
-  }
-  .ui-btn-primary:focus-visible,
-  .ui-btn-secondary:focus-visible {
-    box-shadow:
-      inset 0 -3px 0 var(--ui-primary-edge),
-      var(--ui-focus-ring);
-  }
-  .ui-btn-sm {
-    min-height: 40px;
-    padding: 0 16px 3px;
-    font-size: 15px;
-  }
   .ui-link {
     color: var(--ui-primary);
     font-weight: 700;
@@ -277,16 +154,6 @@
   .ui-ghost:hover {
     text-decoration-color: currentColor;
   }
-  .ui-panel {
-    background: var(--ui-surface);
-    border-radius: var(--ui-radius-panel);
-    box-shadow: var(--ui-shadow-panel);
-  }
-  .ui-display {
-    font-family: var(--ui-font-display);
-    letter-spacing: -0.02em;
-    color: var(--ui-ink);
-  }
   .ui-avatar {
     display: inline-flex;
     align-items: center;
@@ -298,15 +165,6 @@
     font-family: var(--ui-font-display);
     font-weight: 700;
     line-height: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ui-btn {
-    transition: none;
-  }
-  .ui-btn:active:not(:disabled) {
-    transform: none;
   }
 }
 

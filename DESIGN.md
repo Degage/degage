@@ -22,7 +22,7 @@ The product should feel like neighbours explaining it over coffee, not an insura
 
 ## Tokens
 
-One token set in `app/app/globals.css` (`--ui-*`). The shadcn variables (`--background`, `--primary`, `--border`, `--ring`, `--sidebar-*`, …) and the per-area sets (`--public-*` in `public-theme.module.css`, `--sim-*` in `simulation.module.css`, the FAQ and car-onboarding modules) all point at these tokens. Do not add hex values in components; use a token or a shadcn utility (`bg-card`, `text-muted-foreground`, …).
+One token set in `app/styles/ui.css` (`--ui-*`), imported by `app/app/globals.css`. It is plain CSS (no Tailwind directives, `@apply` or `@import`) so it can be used outside the Next.js build. The shadcn variables (`--background`, `--primary`, `--border`, `--ring`, `--sidebar-*`, …) and the per-area sets (`--public-*` in `public-theme.module.css`, `--sim-*` in `simulation.module.css`, the FAQ and car-onboarding modules) all point at these tokens. Do not add hex values in components; use a token or a shadcn utility (`bg-card`, `text-muted-foreground`, …).
 
 ### Surfaces and ink
 
@@ -119,7 +119,7 @@ Pages read as distinct blocks at a glance. Full-bleed sections alternate between
 
 ## Components
 
-Shared classes in `globals.css`: `.ui-btn` (+ `-primary`, `-secondary`, `-sm`), `.ui-link`, `.ui-ghost`, `.ui-panel`, `.ui-display`, `.ui-avatar`, `.ui-band`, `.ui-section-rule`. The shadcn `Button`, `Badge`, `Input`, `Card`, `Table`, `Tabs` and `Avatar` are styled to match.
+Shared classes: `.ui-btn` (+ `-primary`, `-secondary`, `-sm`), `.ui-panel` and `.ui-display` in `ui.css`; `.ui-link`, `.ui-ghost`, `.ui-avatar`, `.ui-band` and `.ui-section-rule` in `globals.css`. The shadcn `Button`, `Badge`, `Input`, `Card`, `Table`, `Tabs` and `Avatar` are styled to match.
 
 ### Buttons
 
