@@ -87,7 +87,16 @@ export function RideKilometerDialog({
       ? null
       : t('estimatedCost', { amount: format.number(estimateRideCost(km, form.tariff) / 100, { style: 'currency', currency: 'EUR' }) });
   const blocked = error === 'unavailable' || error === 'unverified';
-  const canSubmit = form && form.mode !== 'recorded' && readings.success && (form.mode === 'edit' || noDamage) && !blocked;
+  const submission: RideKilometerRequest | null =
+    context !== 'recorded' && form && form.mode !== 'recorded' && readings.success && (form.mode === 'edit' || noDamage) && !blocked
+      ? {
+          context,
+          mode: form.mode,
+          previous: { startKm: form.startKm, endKm: form.endKm },
+          readings: readings.data,
+          noDamage,
+        }
+      : null;
 
   function changeOpen(next: boolean) {
     if (inFlight.current) return;
@@ -103,22 +112,15 @@ export function RideKilometerDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canSubmit || inFlight.current || context === 'recorded' || !form || form.mode === 'recorded' || !readings.success) return;
+    if (!submission || inFlight.current) return;
     inFlight.current = true;
     setSubmitting(true);
     setError(null);
-    const body: RideKilometerRequest = {
-      context,
-      mode: form.mode,
-      previous: { startKm: form.startKm, endKm: form.endKm },
-      readings: readings.data,
-      noDamage,
-    };
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify(submission),
         signal: AbortSignal.timeout(RESERVATION_TIMEOUT_MS + 5_000),
       });
       const result = await response.json();
@@ -216,7 +218,7 @@ export function RideKilometerDialog({
               </Button>
             </DialogClose>
             {!recorded && (
-              <Button type="submit" disabled={!canSubmit || submitting}>
+              <Button type="submit" disabled={!submission || submitting}>
                 {t(submitting ? 'saving' : 'save')}
               </Button>
             )}
