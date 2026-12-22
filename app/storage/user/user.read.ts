@@ -31,6 +31,15 @@ export async function dbUserReadIdByPcId(pcId: number): Promise<string | null> {
   return user?.id ?? null;
 }
 
+export async function dbUserReadPcId(userId: string): Promise<number | null> {
+  const prisma = getPrismaClient();
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { pcId: true },
+  });
+  return user?.pcId ?? null;
+}
+
 export async function dbUserReadIdByEmail(email: string): Promise<string | null> {
   const prisma = getPrismaClient();
   const user = await prisma.user.findUnique({

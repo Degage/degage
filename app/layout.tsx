@@ -1,20 +1,20 @@
-import { Bricolage_Grotesque, Nunito_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import '@/app/globals.css';
 
 import { PreviewEnvironmentBanner } from '@/app/components/preview-environment-banner';
 
-const displayFont = Bricolage_Grotesque({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['600', '700'],
+const displayFont = localFont({
+  src: './fonts/bricolage-grotesque.woff2',
+  weight: '600 700',
   variable: '--font-bricolage',
   display: 'swap',
 });
 
-const bodyFont = Nunito_Sans({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['400', '600', '700'],
+const bodyFont = localFont({
+  src: './fonts/nunito-sans.woff2',
+  weight: '400 700',
   variable: '--font-nunito',
   display: 'swap',
 });

@@ -11,7 +11,7 @@ vi.mock('@/storage/user/user.mappers', () => ({
 
 import { getPrismaClient } from '@/storage/utils';
 import { dbUserToDomain, userWithRolesInclude } from '@/storage/user/user.mappers';
-import { dbUserRead, dbUserReadEmailAndLocale, dbUserReadIdByEmail } from '@/storage/user/user.read';
+import { dbUserRead, dbUserReadEmailAndLocale, dbUserReadIdByEmail, dbUserReadPcId } from '@/storage/user/user.read';
 import { user } from '../../builders/user.builder';
 
 describe('dbUserReadIdByEmail', () => {
@@ -80,5 +80,26 @@ describe('dbUserRead', () => {
     await expect(dbUserRead('user-1')).resolves.toEqual(domainUser);
     expect(findUniqueOrThrow).toHaveBeenCalledWith({ where: { id: 'user-1' }, include: userWithRolesInclude });
     expect(dbUserToDomain).toHaveBeenCalledWith(dbUser);
+  });
+});
+
+describe('dbUserReadPcId', () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('returns the stored pcId', async () => {
+    const findUnique = vi.fn().mockResolvedValueOnce({ pcId: 42 });
+    vi.mocked(getPrismaClient).mockReturnValue({ user: { findUnique } } as never);
+
+    await expect(dbUserReadPcId('user-1')).resolves.toBe(42);
+    expect(findUnique).toHaveBeenCalledWith({ where: { id: 'user-1' }, select: { pcId: true } });
+  });
+
+  it('returns null when the user has no pcId', async () => {
+    const findUnique = vi.fn().mockResolvedValueOnce({ pcId: null });
+    vi.mocked(getPrismaClient).mockReturnValue({ user: { findUnique } } as never);
+
+    await expect(dbUserReadPcId('user-1')).resolves.toBeNull();
   });
 });

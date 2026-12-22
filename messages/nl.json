@@ -1,4 +1,22 @@
 {
+  "mcpCarSharingCards": {
+    "available": "Beschikbare auto’s",
+    "owned": "Mijn auto’s",
+    "upcoming": "Mijn reservaties",
+    "incoming": "Inkomende aanvragen",
+    "noAvailable": "Er zijn geen auto’s beschikbaar voor deze periode.",
+    "noOwned": "Er zijn geen auto’s gekoppeld aan dit account.",
+    "noUpcoming": "Je hebt geen geplande reservaties.",
+    "noIncoming": "Er zijn geen openstaande aanvragen voor je auto’s.",
+    "loading": "Resultaten laden…",
+    "failed": "De resultaten konden niet worden weergegeven.",
+    "requiredMessage": "Vul een bericht of toelichting in.",
+    "alreadyExists": "Deze reservatie bestaat al.",
+    "seats": "{count} zitplaatsen",
+    "requested": "In aanvraag",
+    "confirmed": "Goedgekeurd",
+    "more": "Er zijn meer reservaties."
+  },
   "language": {
     "label": "Taal",
     "change": "Taal wijzigen",
@@ -211,6 +229,8 @@
       "client": "Applicatie",
       "scopesTitle": "Gevraagde rechten",
       "scopeMcp": "MCP-toegang ({role})",
+      "scopeCarSharingRead": "Beschikbare auto's zoeken en je reservaties, auto's en inkomende aanvragen bekijken",
+      "scopeCarSharingWrite": "Reservaties aanvragen of annuleren en aanvragen voor je auto's goedkeuren of weigeren",
       "accept": "Toestaan",
       "deny": "Weigeren",
       "error": "Autorisatie mislukt. Probeer opnieuw."
