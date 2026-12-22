@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { hashPassword } from 'better-auth/crypto';
 import { Client } from 'pg';
 
-import { anonymizeRefusedReason } from './anonymize-guard';
+import { anonymizeKeepEmails, anonymizeRefusedReason } from './anonymize-guard';
 
 const previewPassword = 'password';
 
@@ -19,18 +19,23 @@ const connectionString = (): string => {
   return url;
 };
 
-const anonymizeDatabase = async (): Promise<void> => {
+const anonymizeDatabase = async (keepEmails: string[]): Promise<void> => {
   const passwordHash = await hashPassword(previewPassword);
   const client = new Client({ connectionString: connectionString() });
   await client.connect();
   try {
     await client.query('BEGIN');
-    await client.query('CREATE TEMP TABLE anonymize_config (dev_email text NOT NULL, password_hash text NOT NULL)');
-    await client.query('INSERT INTO anonymize_config (dev_email, password_hash) VALUES ($1, $2)', [
-      process.env.DEV_ACCOUNT_EMAIL?.trim() ?? '',
+    await client.query(
+      'CREATE TEMP TABLE anonymize_config (dev_email text NOT NULL, keep_emails text[] NOT NULL, password_hash text NOT NULL)',
+    );
+    await client.query('INSERT INTO anonymize_config (dev_email, keep_emails, password_hash) VALUES ($1, $2, $3)', [
+      process.env.DEV_ACCOUNT_EMAIL?.trim().toLowerCase() ?? '',
+      keepEmails,
       passwordHash,
     ]);
     await client.query(readFileSync(sqlPath, 'utf8'));
+    const kept = await client.query<{ count: number }>('SELECT count(*)::int AS count FROM anonymize_keep WHERE keep_credentials');
+    console.log(`Kept ${kept.rows[0]?.count ?? 0} of ${keepEmails.length} users in ANONYMIZE_KEEP_EMAILS.`);
     await client.query('COMMIT');
   } catch (error) {
     try {
@@ -52,7 +57,7 @@ const main = async (): Promise<void> => {
     return;
   }
 
-  await anonymizeDatabase();
+  await anonymizeDatabase(anonymizeKeepEmails(process.env.ANONYMIZE_KEEP_EMAILS));
 
   const { seedDevAccount } = await import('../seeding/seed-dev-account');
   const seeded = await seedDevAccount();

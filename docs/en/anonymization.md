@@ -24,11 +24,27 @@ database unchanged.
 User email becomes `delivered+{id}@resend.dev` in lowercase, the same Resend test recipient as the dev admin (`delivered+dev@resend.dev`).
 Resend accepts that address and does not deliver mail to a real inbox. The display name becomes two words, such as `Calm Otter`, chosen from the
 row id so a second run writes the same name. The profile image is cleared. Role, ban status, and language stay. The row whose email is
-`DEV_ACCOUNT_EMAIL` keeps that email, name, and image. Every user's Play id is cleared, the dev account's included.
+`DEV_ACCOUNT_EMAIL` keeps that email, name, and image. Every user's Play id is cleared, kept users included.
 
 Sessions, linked login providers, verification codes, and signing keys are removed. Every user can sign in with the password `password`,
-including people who previously signed in only with Google or GitHub. Their email is marked verified, which sign-in requires. Saved OAuth client
-secrets and contact emails are cleared. Other client settings stay.
+including people who previously signed in only with Google or GitHub. Every email is marked verified, which sign-in requires. Saved OAuth
+tokens, OAuth client secrets, and contact emails are cleared. Other client settings stay.
+
+## Kept users
+
+`ANONYMIZE_KEEP_EMAILS` is a comma-separated list of emails, for example testers on preview:
+
+```bash
+ANONYMIZE_KEEP_EMAILS=alice@example.org,bob@example.org
+```
+
+Matching ignores case and surrounding spaces. A kept user keeps their email, name, image, production password, and linked Google or GitHub
+login; only that login's stored tokens are cleared. They do not get the password `password`. Their sessions are still removed, so they sign in
+again. Their Play connector is anonymized like everyone else's. The command prints how many listed emails matched a user; an email that does not
+match is ignored.
+
+Kept users get real email from preview, because their address is no longer a Resend test address. The preview database holds their production
+password hash, so keep the list short. The dev account is not affected by the list: it keeps its email but gets the password `password`.
 
 Play connector rows stay. The email becomes `delivered+play-{id}@resend.dev`, the stored password and session are replaced, and further Play
 login is blocked.
@@ -49,7 +65,7 @@ After the transaction commits, the command creates `DEV_ACCOUNT_EMAIL` with pass
 `pnpm db:seed-dev-account`. Email verification is skipped. If `DEV_ACCOUNT_EMAIL` is unset, anonymization still finishes and the command prints
 that no admin was created. If the admin already exists, the seed does nothing. Their password is `password`, the same as every other user.
 
-Set `DEV_ACCOUNT_EMAIL` on the Preview environment.
+Set `DEV_ACCOUNT_EMAIL` and, if needed, `ANONYMIZE_KEEP_EMAILS` on the Preview environment.
 
 ## Preview deploy
 

@@ -192,7 +192,7 @@ docker compose exec -T mysql mysql -uroot -proot prod < '<DUMP_FILE>.sql'
 
 ### Preview databases
 
-`pnpm db:anonymize` replaces personal data in the database from `DATABASE_URL_UNPOOLED` (or `DATABASE_URL`) and then creates the dev admin. It runs on its own only when `VERCEL_ENV` is `preview`. Pass `--force` for a local database. Preview must use its own document bucket. See [docs/en/anonymization.md](docs/en/anonymization.md).
+`pnpm db:anonymize` replaces personal data in the database from `DATABASE_URL_UNPOOLED` (or `DATABASE_URL`) and then creates the dev admin. Users listed in `ANONYMIZE_KEEP_EMAILS` keep their email and password. It runs on its own only when `VERCEL_ENV` is `preview`. Pass `--force` for a local database. Preview must use its own document bucket. See [docs/en/anonymization.md](docs/en/anonymization.md).
 
 ## Security
 
