@@ -3203,7 +3203,31 @@
         "OTHER": "Other reason"
       }
     },
+    "kilometers": {
+      "enter": "Enter kilometers",
+      "view": "View kilometers and cost",
+      "loading": "Loading ride details…",
+      "start": "Starting odometer (km)",
+      "end": "Ending odometer (km)",
+      "invalidReadings": "Enter whole kilometer readings. The ending reading must be at least the starting reading.",
+      "distance": "Distance: {km, number} km",
+      "estimatedCost": "Estimated cost: {amount}",
+      "estimateBasis": "Based on the car’s current standard borrower rates.",
+      "noDamage": "There was no damage during this ride.",
+      "openDegapp": "Open in Degapp for ride details, damage, or receipts",
+      "close": "Close",
+      "save": "Save kilometers",
+      "saving": "Saving…",
+      "saved": "Kilometers saved",
+      "unavailable": "This ride is no longer available here. Refresh the page or check Degapp.",
+      "failed": "The ride details could not be loaded. Close the form and try again.",
+      "rejected": "Degapp rejected the readings. Check the odometer values and try again.",
+      "unverified": "We could not confirm the save. Check the ride in Degapp before trying again."
+    },
     "reservations": {
+      "recorded": "Past rides",
+      "recordedEmpty": "No rides with recorded kilometers.",
+      "readingsRecorded": "Kilometers recorded",
       "callOwner": "Call owner",
       "emailCar": "Email {car}",
       "owner": "Owner",

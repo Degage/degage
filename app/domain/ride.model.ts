@@ -63,9 +63,42 @@ export type IncomingRide = z.infer<typeof incomingRideSchema>;
 
 export const attentionRideSchema = reservationRowSchema.extend({
   status: z.enum(['awaitingDetails', 'detailsRejected']),
+  canEnterKilometers: z.boolean().optional(),
+  borrowerName: z.string().optional(),
 });
 
 export type AttentionRide = z.infer<typeof attentionRideSchema>;
+
+export const recordedRideSchema = reservationRowSchema.extend({ status: z.literal('readingsRecorded') });
+export type RecordedRide = z.infer<typeof recordedRideSchema>;
+
+export const odometerReadingSchema = z.int().min(0).max(2_147_483_647);
+export const rideKilometersSchema = z
+  .strictObject({ startKm: odometerReadingSchema, endKm: odometerReadingSchema })
+  .refine(({ startKm, endKm }) => endKm >= startKm);
+export type RideKilometers = z.infer<typeof rideKilometersSchema>;
+
+export const kilometerEntryContextSchema = z.enum(['borrowed', 'owned', 'recorded']);
+export type KilometerEntryContext = z.infer<typeof kilometerEntryContextSchema>;
+
+const initialReadingSchema = odometerReadingSchema.nullable();
+const kilometerFormFields = { startKm: initialReadingSchema, endKm: initialReadingSchema };
+
+export const rideKilometerFormSchema = z.object({
+  mode: z.enum(['new', 'edit', 'recorded']),
+  ...kilometerFormFields,
+  tariff: z.tuple([z.int().nonnegative(), z.int().nonnegative(), z.int().nonnegative()]).nullable(),
+});
+export type RideKilometerForm = z.infer<typeof rideKilometerFormSchema>;
+
+export const rideKilometerRequestSchema = z.strictObject({
+  context: kilometerEntryContextSchema.exclude(['recorded']),
+  mode: z.enum(['new', 'edit']),
+  previous: z.strictObject(kilometerFormFields),
+  readings: rideKilometersSchema,
+  noDamage: z.boolean(),
+});
+export type RideKilometerRequest = z.infer<typeof rideKilometerRequestSchema>;
 
 export const RESERVATION_TIMEOUT_MS = 20_000;
 
