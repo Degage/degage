@@ -1674,6 +1674,7 @@
   border: 1.5px solid var(--ui-input-border);
   border-radius: var(--sim-r8);
   padding: 0 16px;
+  background: var(--sim-surface);
 }
 
 .searchDropdownTrigger:focus {
