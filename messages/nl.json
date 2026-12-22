@@ -3367,7 +3367,8 @@
         "description": "Elk nieuw lid volgt eerst een infosessie. Kies een sessie in je buurt, voor leners of voor eigenaars.",
         "cta": "Kies een infosessie →",
         "enrolled": "Je bent ingeschreven voor:",
-        "ctaEnrolled": "Bekijk je infosessie →"
+        "ctaEnrolled": "Bekijk je infosessie →",
+        "inProgress": "Je infosessie is nu bezig:"
       }
     },
     "playConnector": {
@@ -4092,7 +4093,9 @@
           "bike": "Wil je je fiets delen met anderen? Laat het ons weten via [fietsdelen@degage.be](mailto:fietsdelen@degage.be), dan regelen we een tête-à-tête met jou. Wie een fiets wil lenen, volgt gewoon een infosessie voor leners."
         }
       },
-      "showMore": "Toon meer ({count})"
+      "showMore": "Toon meer ({count})",
+      "inProgress": "Nu bezig",
+      "joinNow": "Neem nu deel"
     },
     "userHistory": {
       "title": "Infosessies",

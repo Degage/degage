@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { NATIVE_INFOSESSIONS_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { InfosessionEnrollmentStatus } from '@/domain/infosession-enrollment.model';
-import { InfosessionType, isUpcoming } from '@/domain/infosession.model';
+import { InfosessionType, hasEnded, isInProgress, isUpcoming } from '@/domain/infosession.model';
 import { PublicPage } from '@/app/components/public/public-shell';
 import { apiPost } from '@/app/lib/api-client';
 import { parseApiErrorMessage } from '@/app/lib/parse-api-error-message';
@@ -121,10 +121,14 @@ export default function MemberInfosessionsPage() {
   };
 
   const now = new Date();
-  const upcomingMine = (mine ?? []).filter(
-    (item) => item.status === InfosessionEnrollmentStatus.ENROLLED && isUpcoming({ scheduledAt: new Date(item.infosession.scheduledAt) }, now),
+  // A session stays under "my infosessions" until it has ended, so the address or meeting link is there while it runs.
+  const activeMine = (mine ?? []).filter(
+    (item) =>
+      (item.status === InfosessionEnrollmentStatus.ENROLLED || item.status === InfosessionEnrollmentStatus.PRESENT) &&
+      !hasEnded(item.infosession, now),
   );
-  const history = (mine ?? []).filter((item) => !upcomingMine.includes(item));
+  const upcomingMine = activeMine.filter((item) => isUpcoming(item.infosession, now));
+  const history = (mine ?? []).filter((item) => !activeMine.includes(item));
   // Until the member picks, follow their upcoming owner enrollment, otherwise start with borrowers.
   const activeAudience: Audience =
     audience ??
@@ -165,17 +169,20 @@ export default function MemberInfosessionsPage() {
         <p className="text-destructive mt-10">{t('feedback.loadError')}</p>
       ) : (
         <div className="mt-10 space-y-10">
-          {upcomingMine.length > 0 ? (
+          {activeMine.length > 0 ? (
             <section className="space-y-4">
               <h2 className="ui-display text-[24px] font-bold">{t('member.mine')}</h2>
-              {upcomingMine.map((item) => (
+              {activeMine.map((item) => (
                 <MemberSessionCard
                   key={item.id}
                   session={item.infosession}
                   myStatus={item.status}
                   busy={busy != null}
-                  onUnenroll={() =>
-                    void act(`unenroll-${item.id}`, `/api/infosessions/${item.infosession.id}/unenroll`, t('feedback.unenrolledSelf'))
+                  inProgress={isInProgress(item.infosession, now)}
+                  onUnenroll={
+                    isUpcoming(item.infosession, now)
+                      ? () => void act(`unenroll-${item.id}`, `/api/infosessions/${item.infosession.id}/unenroll`, t('feedback.unenrolledSelf'))
+                      : undefined
                   }
                 />
               ))}

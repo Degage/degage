@@ -17,11 +17,13 @@ type MemberSessionCardProps = {
   onEnroll?: () => void;
   onUnenroll?: () => void;
   enrollLabel?: string;
+  // Started and not over yet: lead with the way to join, no calendar or cancel.
+  inProgress?: boolean;
 };
 
 const isDetailed = (session: InfosessionListItem | InfosessionForEnrollee): session is InfosessionForEnrollee => 'comments' in session;
 
-export function MemberSessionCard({ session, myStatus, busy, onEnroll, onUnenroll, enrollLabel }: MemberSessionCardProps) {
+export function MemberSessionCard({ session, myStatus, busy, onEnroll, onUnenroll, enrollLabel, inProgress = false }: MemberSessionCardProps) {
   const { t, typeLabel, dateTime, enrollmentStatusLabel } = useInfosessionLabels();
   const enrolled = myStatus === InfosessionEnrollmentStatus.ENROLLED;
   const detailed = isDetailed(session) ? session : null;
@@ -41,7 +43,14 @@ export function MemberSessionCard({ session, myStatus, busy, onEnroll, onUnenrol
         {detailed ? (
           <div className="mt-2 space-y-1 text-sm">
             {detailed.isOnline ? (
-              detailed.meetingUrl ? (
+              detailed.meetingUrl && inProgress ? (
+                <Button asChild size="sm" className="mt-1">
+                  <a href={detailed.meetingUrl} target="_blank" rel="noopener noreferrer">
+                    {t('member.joinNow')}
+                    <ExternalLink className="size-3.5" />
+                  </a>
+                </Button>
+              ) : detailed.meetingUrl ? (
                 <a
                   href={detailed.meetingUrl}
                   target="_blank"
@@ -78,8 +87,12 @@ export function MemberSessionCard({ session, myStatus, busy, onEnroll, onUnenrol
         )}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        {myStatus && myStatus !== InfosessionEnrollmentStatus.CANCELLED ? <Badge>{enrollmentStatusLabel(myStatus)}</Badge> : null}
-        {enrolled && detailed ? (
+        {inProgress ? (
+          <Badge>{t('member.inProgress')}</Badge>
+        ) : myStatus && myStatus !== InfosessionEnrollmentStatus.CANCELLED ? (
+          <Badge>{enrollmentStatusLabel(myStatus)}</Badge>
+        ) : null}
+        {enrolled && detailed && !inProgress ? (
           <Button asChild variant="outline" size="sm">
             <a href={`/api/infosessions/${session.id}/calendar.ics`}>
               <CalendarPlus className="size-4" />

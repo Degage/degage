@@ -3367,7 +3367,8 @@
         "description": "Every new member first follows an infosession. Pick a session near you, for borrowers or for owners.",
         "cta": "Choose an infosession →",
         "enrolled": "You are enrolled for:",
-        "ctaEnrolled": "View your infosession →"
+        "ctaEnrolled": "View your infosession →",
+        "inProgress": "Your infosession is happening now:"
       }
     },
     "playConnector": {
@@ -4092,7 +4093,9 @@
           "bike": "Want to share your bike with others? Let us know at [fietsdelen@degage.be](mailto:fietsdelen@degage.be) and we’ll arrange a one-to-one meeting. If you want to borrow a bike, just follow an infosession for borrowers."
         }
       },
-      "showMore": "Show more ({count})"
+      "showMore": "Show more ({count})",
+      "inProgress": "In progress",
+      "joinNow": "Join now"
     },
     "userHistory": {
       "title": "Infosessions",

@@ -3367,7 +3367,8 @@
         "description": "Chaque nouveau membre suit d'abord une séance d'info. Choisissez une séance près de chez vous, pour emprunteurs ou pour propriétaires.",
         "cta": "Choisir une séance d'info →",
         "enrolled": "Vous êtes inscrit à :",
-        "ctaEnrolled": "Voir votre séance d'info →"
+        "ctaEnrolled": "Voir votre séance d'info →",
+        "inProgress": "Votre séance d’info a lieu maintenant :"
       }
     },
     "playConnector": {
@@ -4092,7 +4093,9 @@
           "bike": "Vous voulez partager votre vélo ? Faites-le-nous savoir via [fietsdelen@degage.be](mailto:fietsdelen@degage.be) et nous organisons un tête-à-tête avec vous. Pour emprunter un vélo, suivez simplement une séance d’info pour emprunteurs."
         }
       },
-      "showMore": "Afficher plus ({count})"
+      "showMore": "Afficher plus ({count})",
+      "inProgress": "En cours",
+      "joinNow": "Rejoindre maintenant"
     },
     "userHistory": {
       "title": "Séances d'info",

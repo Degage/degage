@@ -7,11 +7,13 @@ import {
   creatableInfosessionTypes,
   formatInfosessionAddress,
   freePlaces,
+  hasEnded,
   hasMaterialChange,
   infosessionInputSchema,
   infosessionsOverlap,
   isAttendanceOpen,
   isEnrollable,
+  isInProgress,
   needsAttendance,
   toInfosessionForEnrollee,
   toInfosessionListItem,
@@ -130,5 +132,22 @@ describe('member views', () => {
   it('adds the address for enrolled people', () => {
     const view = toInfosessionForEnrollee(infosession());
     expect(formatInfosessionAddress(view)).toBe('Sint-Widostraat 11, 9000 Gent');
+  });
+});
+
+describe('running sessions', () => {
+  // Starts 19:00 UTC, 90 minutes: over at 20:30.
+  const session = infosession({ scheduledAt: new Date('2027-01-12T19:00:00.000Z'), durationMinutes: 90 });
+
+  it('is in progress from the start until the planned end', () => {
+    expect(isInProgress(session, new Date('2027-01-12T18:59:00.000Z'))).toBe(false);
+    expect(isInProgress(session, new Date('2027-01-12T19:05:00.000Z'))).toBe(true);
+    expect(isInProgress(session, new Date('2027-01-12T20:29:00.000Z'))).toBe(true);
+    expect(isInProgress(session, new Date('2027-01-12T20:30:00.000Z'))).toBe(false);
+  });
+
+  it('has ended once the duration has passed, also for JSON dates', () => {
+    expect(hasEnded(session, new Date('2027-01-12T19:05:00.000Z'))).toBe(false);
+    expect(hasEnded({ scheduledAt: '2027-01-12T19:00:00.000Z', durationMinutes: 90 }, new Date('2027-01-12T20:31:00.000Z'))).toBe(true);
   });
 });

@@ -209,6 +209,15 @@ export const infosessionEndsAt = (session: { scheduledAt: DateLike; durationMinu
   return new Date(timeOf(session.scheduledAt) + session.durationMinutes * 60_000);
 };
 
+export const hasEnded = (session: { scheduledAt: DateLike; durationMinutes: number }, now: Date): boolean => {
+  return infosessionEndsAt(session).getTime() <= now.getTime();
+};
+
+// Started but not yet over: members still need the address or meeting link.
+export const isInProgress = (session: { scheduledAt: DateLike; durationMinutes: number }, now: Date): boolean => {
+  return !isUpcoming(session, now) && !hasEnded(session, now);
+};
+
 export const infosessionsOverlap = (
   a: Pick<Infosession, 'scheduledAt' | 'durationMinutes'>,
   b: Pick<Infosession, 'scheduledAt' | 'durationMinutes'>,

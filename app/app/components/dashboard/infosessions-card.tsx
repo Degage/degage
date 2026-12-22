@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { InfosessionEnrollmentStatus, type MyInfosessionEnrollment } from '@/domain/infosession-enrollment.model';
-import { isUpcoming } from '@/domain/infosession.model';
+import { hasEnded, isInProgress } from '@/domain/infosession.model';
 import { InlineCopy } from '@/app/components/inline-copy';
 import { useInfosessionLabels } from '@/app/infosessions/lib/use-infosession-labels';
 
@@ -29,7 +29,11 @@ export function InfosessionsCard({ className, titleClassName, bodyClassName }: I
       const mine: MyInfosessionEnrollment[] = await response.json();
       const now = new Date();
       const upcoming = mine
-        .filter((item) => item.status === InfosessionEnrollmentStatus.ENROLLED && isUpcoming(item.infosession, now))
+        .filter(
+          (item) =>
+            (item.status === InfosessionEnrollmentStatus.ENROLLED || item.status === InfosessionEnrollmentStatus.PRESENT) &&
+            !hasEnded(item.infosession, now),
+        )
         .sort((a, b) => new Date(a.infosession.scheduledAt).getTime() - new Date(b.infosession.scheduledAt).getTime());
       if (!cancelled) setNext(upcoming[0] ?? null);
     })();
@@ -43,7 +47,7 @@ export function InfosessionsCard({ className, titleClassName, bodyClassName }: I
       <h3 className={titleClassName}>{t('title')}</h3>
       {next ? (
         <div className={bodyClassName}>
-          <p>{t('enrolled')}</p>
+          <p>{isInProgress(next.infosession, new Date()) ? t('inProgress') : t('enrolled')}</p>
           <p className="mt-2 font-bold text-[var(--ui-ink)]">{dateTime(next.infosession.scheduledAt)}</p>
           <p className="text-[15px]">{typeLabel(next.infosession)}</p>
         </div>
