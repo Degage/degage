@@ -3258,7 +3258,8 @@
     "failingTitle": "Verbinding mislukt",
     "failingDescription": "Recente aanmeldpogingen zijn mislukt. Wacht even en koppel opnieuw met je Degapp-gegevens.",
     "sessionValidUntil": "Sessie in cache tot {date}",
-    "emailAlreadyLinked": "Dit Degapp-account is al gekoppeld aan een ander account."
+    "emailAlreadyLinked": "Dit Degapp-account is al gekoppeld aan een ander account.",
+    "playAccountMismatch": "Dit Degapp-account is niet van jou. Meld je aan met je eigen Degapp-account."
   },
   "carOnboardingPublic": {
     "eyebrow": "Instap wagen",

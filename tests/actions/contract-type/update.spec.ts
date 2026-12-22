@@ -77,6 +77,7 @@ describe('updateContractType', () => {
         banned: false,
         banReason: null,
         banExpires: null,
+        pcId: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       })
@@ -92,6 +93,7 @@ describe('updateContractType', () => {
         banned: false,
         banReason: null,
         banExpires: null,
+        pcId: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       });

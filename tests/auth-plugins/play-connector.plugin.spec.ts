@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/actions/play-connector/assert-play-user-matches-pc-id', () => ({
+  playUserMatchesPcId: vi.fn().mockResolvedValue(true),
+}));
+
 vi.mock('better-auth/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('better-auth/api')>()),
   createAuthMiddleware: (handler: unknown) => handler,
@@ -38,6 +42,7 @@ vi.mock('@/storage/user/user.read', () => ({
   dbUserReadIdByEmail: vi.fn(),
 }));
 
+import { playUserMatchesPcId } from '@/actions/play-connector/assert-play-user-matches-pc-id';
 import { APIError } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 
@@ -274,6 +279,42 @@ describe('playConnectorAuth plugin', () => {
       expect(ctx.context.internalAdapter.createUser).not.toHaveBeenCalled();
       expect(storePlayConnectorCredentials).toHaveBeenCalledWith('user-1', expect.anything(), login);
       expect(result).toMatchObject({ token: 'session-token', user: { id: 'user-1' } });
+    });
+
+    it('does not create a user for a Play account another user owns', async () => {
+      vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(null);
+      vi.mocked(validatePlayCredentials).mockResolvedValueOnce(login);
+      vi.mocked(dbUserReadIdByEmail).mockResolvedValueOnce(null);
+      vi.mocked(playUserMatchesPcId).mockResolvedValueOnce(false);
+      const ctx = createContext('/sign-up/email', body);
+
+      await expect(signUp(ctx)).resolves.toBeUndefined();
+      expect(playUserMatchesPcId).toHaveBeenCalledWith(null, 'PLAY_SESSION=abc');
+      expect(ctx.context.internalAdapter.createUser).not.toHaveBeenCalled();
+    });
+
+    it('leaves the sign-up to the normal flow when the Play id check fails', async () => {
+      vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(null);
+      vi.mocked(validatePlayCredentials).mockResolvedValueOnce(login);
+      vi.mocked(dbUserReadIdByEmail).mockResolvedValueOnce(null);
+      vi.mocked(playUserMatchesPcId).mockRejectedValueOnce(new Error('Degapp down'));
+      const ctx = createContext('/sign-up/email', body);
+
+      await expect(signUp(ctx)).resolves.toBeUndefined();
+      expect(ctx.context.internalAdapter.createUser).not.toHaveBeenCalled();
+    });
+
+    it('leaves the sign-up to the normal flow when the Play account does not match the user pcId', async () => {
+      vi.mocked(dbPlayConnectorReadByEmail).mockResolvedValueOnce(null);
+      vi.mocked(validatePlayCredentials).mockResolvedValueOnce(login);
+      vi.mocked(dbUserReadIdByEmail).mockResolvedValueOnce('user-1');
+      vi.mocked(playUserMatchesPcId).mockResolvedValueOnce(false);
+      const ctx = createContext('/sign-up/email', body);
+
+      await expect(signUp(ctx)).resolves.toBeUndefined();
+      expect(playUserMatchesPcId).toHaveBeenCalledWith('user-1', 'PLAY_SESSION=abc');
+      expect(storePlayConnectorCredentials).not.toHaveBeenCalled();
+      expect(ctx.context.internalAdapter.createSession).not.toHaveBeenCalled();
     });
   });
 });

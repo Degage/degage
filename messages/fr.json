@@ -3258,7 +3258,8 @@
     "failingTitle": "Échec de connexion",
     "failingDescription": "Les dernières tentatives de connexion ont échoué. Attendez un moment, puis reconnectez avec vos identifiants Degapp.",
     "sessionValidUntil": "Session en cache jusqu'au {date}",
-    "emailAlreadyLinked": "Ce compte Degapp est déjà lié à un autre compte."
+    "emailAlreadyLinked": "Ce compte Degapp est déjà lié à un autre compte.",
+    "playAccountMismatch": "Ce compte Degapp ne vous appartient pas. Connectez-vous avec votre propre compte Degapp."
   },
   "carOnboardingPublic": {
     "eyebrow": "Intégration véhicule",

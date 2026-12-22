@@ -4,6 +4,7 @@ import { setSessionCookie } from 'better-auth/cookies';
 
 import { logger } from '@/lib/logger';
 import { type Credentials, credentialsSchema } from '@/domain/credentials.model';
+import { playUserMatchesPcId } from '@/actions/play-connector/assert-play-user-matches-pc-id';
 import { type PlaySignInFallback, resolvePlaySignInFallback } from '@/actions/play-connector/resolve-sign-in-fallback';
 import { storePlayConnectorCredentials } from '@/actions/play-connector/store-credentials';
 import { validatePlayCredentials } from '@/actions/play-connector/validate-credentials';
@@ -141,6 +142,12 @@ export const playConnectorAuth = () =>
             if (!login) return;
 
             const existingUserId = await dbUserReadIdByEmail(credentials.email);
+            try {
+              if (!(await playUserMatchesPcId(existingUserId, login.cookieHeader))) return;
+            } catch (error) {
+              logger.exception(error, { operation: 'playSignUpPcIdCheck' });
+              return;
+            }
             const userId = existingUserId
               ? await linkExistingUser(ctx, existingUserId, credentials, login)
               : await createVerifiedUser(ctx, readName(ctx.body) || credentials.email.split('@')[0], credentials, login);

@@ -50,7 +50,9 @@ export function PlayConnectorLinkForm({
       const response = await apiPut(connectPath, { email, password });
       const data = (await response.json()) as PlayConnectorStatus & { code?: string };
       if (!response.ok) {
-        toast.error(data.code === playConnectorActionErrorCodes.playEmailAlreadyLinked ? t('emailAlreadyLinked') : t('connectFailed'));
+        if (data.code === playConnectorActionErrorCodes.playEmailAlreadyLinked) toast.error(t('emailAlreadyLinked'));
+        else if (data.code === playConnectorActionErrorCodes.pcIdMismatch) toast.error(t('playAccountMismatch'));
+        else toast.error(t('connectFailed'));
         return;
       }
       setPassword('');
