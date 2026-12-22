@@ -180,6 +180,16 @@ pnpm db:restore -- \
 
 On success, the script prints the connection URL for the new database on stdout. `NEW_DB_NAME` must be lowercase letters, digits, and underscores (starting with a letter).
 
+### MySQL
+
+`docker compose up -d` also starts MySQL 8.0.44 on `localhost:3306` (user `root`, password `root`). DBGate on port 8081 lists it as **MySQL 8.0.44**. Use it to load MySQL dumps, such as the production dump; the app itself runs on Postgres.
+
+**Restore dump** into a new local database:
+
+```bash
+docker compose exec -T mysql mysql -uroot -proot prod < '<DUMP_FILE>.sql'
+```
+
 ### Preview databases
 
 `pnpm db:anonymize` replaces personal data in the database from `DATABASE_URL_UNPOOLED` (or `DATABASE_URL`) and then creates the dev admin. It runs on its own only when `VERCEL_ENV` is `preview`. Pass `--force` for a local database. Preview must use its own document bucket. See [docs/en/anonymization.md](docs/en/anonymization.md).
