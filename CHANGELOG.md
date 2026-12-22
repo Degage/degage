@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-22
+
 ### Public features
 
 - Added: search for cars and manage reservations from a compatible chat.
