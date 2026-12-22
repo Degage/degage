@@ -1,4 +1,22 @@
 {
+  "mcpCarSharingCards": {
+    "available": "Available cars",
+    "owned": "My cars",
+    "upcoming": "My reservations",
+    "incoming": "Incoming requests",
+    "noAvailable": "No cars are available for this period.",
+    "noOwned": "There are no cars linked to this account.",
+    "noUpcoming": "There are no upcoming reservations.",
+    "noIncoming": "There are no pending requests for your cars.",
+    "loading": "Loading results…",
+    "failed": "The results could not be displayed.",
+    "requiredMessage": "Enter a message or explanation.",
+    "alreadyExists": "This reservation already exists.",
+    "seats": "{count} seats",
+    "requested": "Pending approval",
+    "confirmed": "Confirmed",
+    "more": "More reservations are available."
+  },
   "language": {
     "label": "Language",
     "change": "Change language",
@@ -211,6 +229,8 @@
       "client": "Application",
       "scopesTitle": "Requested permissions",
       "scopeMcp": "MCP access ({role})",
+      "scopeCarSharingRead": "Search available cars and view your reservations, cars and incoming requests",
+      "scopeCarSharingWrite": "Request or cancel your reservations and approve or decline requests for your cars",
       "accept": "Allow",
       "deny": "Deny",
       "error": "Authorization failed. Please try again."

@@ -9,6 +9,7 @@ vi.mock('next/server', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/server')>()),
   after: vi.fn(),
 }));
+vi.mock('@/storage/user/user.read', () => ({ dbUserReadPcId: vi.fn(async () => null) }));
 vi.mock('@/actions/play-connector/get-session-cookie', () => ({
   getPlaySessionCookie: vi.fn().mockResolvedValue({ cookieHeader: 'member-session' }),
 }));
@@ -41,8 +42,10 @@ const request = (method: 'POST' | 'DELETE' | 'PATCH', body: unknown, contentType
   }) as Parameters<typeof POST>[0];
 
 const tripRow = `<tr><td><a href="/cars/view?id=7">Milo</a></td><td>do 10 dec 2026 10:00</td>
-  <td>do 10 dec 2026 12:00</td><td><a href="/trip?id=42">Trip</a></td></tr>`;
+  <td>do 10 dec 2026 12:00</td><td><a href="/profile/byid?userId=123">Borrower</a></td>
+  <td><a href="/trip?id=42">Trip</a></td></tr>`;
 
+const profileResponse = () => new Response('<a href="/profile/edit?userId=123">Edit my profile</a>');
 const tripsResponse = (hasTrip: boolean) =>
   new Response(`<table id="dataTables-trips"><tbody>${hasTrip ? tripRow : ''}</tbody></table><p id="pagination" name="1,1"></p>`);
 
@@ -69,7 +72,7 @@ it('lists the member’s rides awaiting details or corrections, newest first, ac
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const { pathname, searchParams } = new URL(url);
     expect(new Headers(init?.headers).get('cookie')).toBe('member-session');
-    if (pathname === '/profile') return new Response('<a href="/profile/edit?userId=123">Edit my profile</a>');
+    if (pathname === '/profile') return profileResponse();
     expect(pathname).toBe('/trips/page');
     const filter = searchParams.get('filter');
     const results = {
@@ -214,6 +217,7 @@ it('submits the car, Brussels-local search times and message, and verifies the r
   let requested = false;
   const upstream = vi.fn(async (url: string, init?: RequestInit) => {
     const { pathname, searchParams } = new URL(url);
+    if (pathname === '/profile') return profileResponse();
     if (pathname === '/trips/page') return tripsResponse(requested && searchParams.get('filter') === 'status=REQUEST');
     expect(pathname).toBe('/reservation/create');
     expect(searchParams.get('carId')).toBe('7');
@@ -269,6 +273,7 @@ it.each([
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
+      if (new URL(url).pathname === '/profile') return profileResponse();
       if (new URL(url).pathname === '/trips/page') return tripsResponse(false);
       if (init?.method !== 'POST') return new Response('<form method="POST" action="/reservation/create?carId=7"></form>');
       submittedWithSignal = init.signal;
@@ -294,6 +299,7 @@ it.each([
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       const { pathname, searchParams } = new URL(url);
+      if (pathname === '/profile') return profileResponse();
       if (pathname === '/trips/page') return tripsResponse(active && searchParams.get('filter') === `status=${filter}`);
       if (pathname === '/trip')
         return new Response(active ? '<a href="/reservation/cancel?id=42">Cancel</a>' : `<dl><dt>${label}</dt><dd>${after}</dd></dl>`);
@@ -321,6 +327,7 @@ it.each([
 it('does not cancel someone else’s trip or follow a redirect to a different cancellation flow', async () => {
   const upstream = vi.fn(async (url: string, init?: RequestInit) => {
     const { pathname, searchParams } = new URL(url);
+    if (pathname === '/profile') return profileResponse();
     if (pathname === '/trips/page') return tripsResponse(searchParams.get('filter') === 'status=ACCEPTED');
     if (pathname === '/trip') return new Response('<a href="/reservation/cancel?id=42">Cancel</a>');
     expect(pathname).toBe('/reservation/cancelearly');
@@ -330,7 +337,7 @@ it('does not cancel someone else’s trip or follow a redirect to a different ca
   });
   vi.stubGlobal('fetch', upstream);
   expect((await DELETE(request('DELETE', { ...cancellation, reservationPcId: 100 }))).status).toBe(409);
-  expect(upstream.mock.calls.every(([url]) => new URL(url).pathname === '/trips/page')).toBe(true);
+  expect(upstream.mock.calls.map(([url]) => new URL(url).pathname)).not.toContain('/trip');
   expect((await DELETE(request('DELETE', cancellation))).status).toBe(409);
   expect(upstream.mock.calls.every(([, init]) => init?.method !== 'POST')).toBe(true);
 });
