@@ -12,6 +12,14 @@ export enum TemplatesEnum {
   CarOnboardingCarValueCounterNotificationEmail = 'car-onboarding-car-value-counter-notification',
   CarOnboardingCreatedEmail = 'car-onboarding-created-email',
   CarOnboardingCreatedNotificationEmail = 'car-onboarding-created-notification',
+  InfosessionEnrollmentConfirmationEmail = 'infosession-enrollment-confirmation-email',
+  InfosessionReminderEmail = 'infosession-reminder-email',
+  InfosessionChangedEmail = 'infosession-changed-email',
+  InfosessionCancelledEmail = 'infosession-cancelled-email',
+  InfosessionOwnerAbsentEmail = 'infosession-owner-absent-email',
+  InfosessionOwnerPresentNoCarEmail = 'infosession-owner-present-no-car-email',
+  InfosessionMigrationNoticeEmail = 'infosession-migration-notice-email',
+  InfosessionHostMigrationNoticeEmail = 'infosession-host-migration-notice-email',
 }
 
 export const emailTemplateCodeValues = [
@@ -26,6 +34,14 @@ export const emailTemplateCodeValues = [
   TemplatesEnum.CarOnboardingCarValueCounterNotificationEmail,
   TemplatesEnum.CarOnboardingCreatedEmail,
   TemplatesEnum.CarOnboardingCreatedNotificationEmail,
+  TemplatesEnum.InfosessionEnrollmentConfirmationEmail,
+  TemplatesEnum.InfosessionReminderEmail,
+  TemplatesEnum.InfosessionChangedEmail,
+  TemplatesEnum.InfosessionCancelledEmail,
+  TemplatesEnum.InfosessionOwnerAbsentEmail,
+  TemplatesEnum.InfosessionOwnerPresentNoCarEmail,
+  TemplatesEnum.InfosessionMigrationNoticeEmail,
+  TemplatesEnum.InfosessionHostMigrationNoticeEmail,
 ] as const;
 
 export const emailTemplateCodeSchema = z.enum(emailTemplateCodeValues);

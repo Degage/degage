@@ -73,7 +73,8 @@ Mock endpoints:
   - `match-car-brand.ts` — longest brand prefix, then explicit fleet spellings, then the model prefix (`mercedes` maps to `mercedes-benz`)
 - `app/storage/play-connector/` — `PlayConnector` table (encrypted secrets at rest)
 - `app/actions/play-connector/` — link, disconnect, status, session cookie orchestration (including admin mode), create car
-- `app/actions/play-infosession/` — list owner infosessions (type contains `eigenaar`) and unenroll
+- `app/actions/play-infosession/` — list owner infosessions (type contains `eigenaar`) and unenroll. Only used while the `native-infosessions`
+  flag is off; see [Infosessions (technical)](./infosessions-import.md).
 
 ## User pcId
 

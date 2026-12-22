@@ -38,7 +38,11 @@ export default function VolunteerLayout({ children }: { children: React.ReactNod
     );
   }
 
-  const canEnter = hasPermission(Permission.VOLUNTEER) || hasPermission(Permission.ADMIN);
+  const canEnter =
+    hasPermission(Permission.VOLUNTEER) ||
+    hasPermission(Permission.ADMIN) ||
+    hasPermission(Permission.INFOSESSION_HOST) ||
+    hasPermission(Permission.INFOSESSION_ADMIN);
 
   if (!canEnter) {
     return (

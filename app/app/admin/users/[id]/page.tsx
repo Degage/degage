@@ -13,6 +13,7 @@ import { parseApiErrorMessage } from '@/app/lib/parse-api-error-message';
 import { Button } from '@/app/components/ui/button';
 import { Skeleton } from '@/app/components/ui/skeleton';
 import { USER_FORM_ID, UserForm } from '../components/user-form';
+import { UserInfosessions } from '../components/user-infosessions';
 import { AdminPageToolbar } from '@/app/admin/components/admin-page-toolbar';
 
 export default function EditUserPage() {
@@ -113,7 +114,12 @@ export default function EditUserPage() {
           <Skeleton className="h-20 w-full" />
         </div>
       ) : (
-        user && <UserForm formId={USER_FORM_ID} initialUser={user} isSubmitting={isSaving} onSubmit={handleSave} />
+        user && (
+          <>
+            <UserForm formId={USER_FORM_ID} initialUser={user} isSubmitting={isSaving} onSubmit={handleSave} />
+            <UserInfosessions userId={user.id} />
+          </>
+        )
       )}
     </div>
   );

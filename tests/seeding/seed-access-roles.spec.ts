@@ -92,7 +92,9 @@ describe('seedAccessRoles', () => {
     await seedAccessRoles(store.prisma as never);
     await seedAccessRoles(store.prisma as never);
 
-    expect([...store.permissions].sort()).toEqual([Permission.ADMIN, Permission.VOLUNTEER].sort());
+    expect([...store.permissions].sort()).toEqual(
+      [Permission.ADMIN, Permission.VOLUNTEER, Permission.INFOSESSION_HOST, Permission.INFOSESSION_ADMIN].sort(),
+    );
     expect(store.roles.get(RoleCode.ADMINISTRATOR)).toMatchObject({
       name: 'Administrator',
       system: true,
@@ -104,6 +106,10 @@ describe('seedAccessRoles', () => {
     });
     expect(permissionKeys(store.roles, store.rolePermissions, RoleCode.ADMINISTRATOR)).toEqual([Permission.ADMIN]);
     expect(permissionKeys(store.roles, store.rolePermissions, RoleCode.VOLUNTEER)).toEqual([Permission.VOLUNTEER]);
+    expect(store.roles.get(RoleCode.INFOSESSION_HOST)).toMatchObject({ name: 'Infosession host', system: true });
+    expect(permissionKeys(store.roles, store.rolePermissions, RoleCode.INFOSESSION_HOST).sort()).toEqual(
+      [Permission.VOLUNTEER, Permission.INFOSESSION_HOST].sort(),
+    );
 
     const administrator = store.roles.get(RoleCode.ADMINISTRATOR);
     expect([...store.userRoles]).toEqual([`active-admin:${administrator?.id}`]);

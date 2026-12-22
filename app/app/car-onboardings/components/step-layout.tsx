@@ -21,9 +21,9 @@ export function StepLayout({
   beforeFieldset?: React.ReactNode;
 }) {
   const t = useTranslations('carOnboardingPublic');
-  const { carOnboarding, basePath } = useCarOnboarding();
+  const { carOnboarding, basePath, stepRules } = useCarOnboarding();
   const definition = getStepDefinition(stepId);
-  const stepState = computeStepState(stepId, carOnboarding);
+  const stepState = computeStepState(stepId, carOnboarding, stepRules);
   const readOnly = isStepReadOnly(stepId, carOnboarding);
 
   if (!definition) {

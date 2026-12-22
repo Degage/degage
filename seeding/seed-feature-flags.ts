@@ -3,6 +3,7 @@ import {
   CAR_ONBOARDING_FEATURE_FLAG,
   CAR_SHARING_FEATURE_FLAG,
   FAQ_ARTICLES_FEATURE_FLAG,
+  NATIVE_INFOSESSIONS_FEATURE_FLAG,
   SUPPORT_CHAT_FEATURE_FLAG,
 } from '@/domain/feature-flag.model';
 
@@ -25,6 +26,13 @@ const featureFlags = [
   {
     code: CAR_ONBOARDING_FEATURE_FLAG,
     description: 'Lets a signed-in person start car onboarding from a qualifying simulation (category A or B). Stays off until then.',
+    enabled: false,
+  },
+  {
+    code: NATIVE_INFOSESSIONS_FEATURE_FLAG,
+    description:
+      'Runs infosessions in this app instead of Degapp: the member infosessions page, the volunteer tool and the car onboarding step. ' +
+      'Turn on right after the import.',
     enabled: false,
   },
 ] as const;

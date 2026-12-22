@@ -45,6 +45,9 @@ export function PublicHeader() {
     <header
       className={cn(
         styles.publicTheme,
+        // Radix menus hide the scrollbar while open; this react-remove-scroll class gives a fixed full-width bar
+        // the same right margin as the body, so the header does not jump by the scrollbar width.
+        'width-before-scroll-bar',
         'fixed inset-x-0 top-(--preview-banner-offset) z-50 transition-[background-color,box-shadow] duration-200',
         scrolled ? styles.headerScrolled : 'bg-[var(--ui-bg)]',
       )}

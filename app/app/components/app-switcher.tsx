@@ -47,7 +47,7 @@ export function useAppSwitcherModel() {
   const { hasPermission, isPending } = useAccess();
   const options = appAreaOptions({
     admin: hasPermission(Permission.ADMIN),
-    volunteer: hasPermission(Permission.VOLUNTEER),
+    volunteer: hasPermission(Permission.VOLUNTEER) || hasPermission(Permission.INFOSESSION_HOST) || hasPermission(Permission.INFOSESSION_ADMIN),
   });
 
   if (isPending || !canSwitchApps(options)) return null;

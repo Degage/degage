@@ -13,9 +13,14 @@ import { AdminTextareaFieldControl } from '@/app/components/form/admin-textarea-
 import { Checkbox } from '@/app/components/ui/checkbox';
 import { Field, FieldGroup, FieldLabel } from '@/app/components/ui/field';
 
-const permissionLabelKey: Record<Permission, 'permissions.admin' | 'permissions.volunteer'> = {
+const permissionLabelKey: Record<
+  Permission,
+  'permissions.admin' | 'permissions.volunteer' | 'permissions.infosessionHost' | 'permissions.infosessionAdmin'
+> = {
   [Permission.ADMIN]: 'permissions.admin',
   [Permission.VOLUNTEER]: 'permissions.volunteer',
+  [Permission.INFOSESSION_HOST]: 'permissions.infosessionHost',
+  [Permission.INFOSESSION_ADMIN]: 'permissions.infosessionAdmin',
 };
 
 export const ROLE_FORM_ID = 'role-editor-form';

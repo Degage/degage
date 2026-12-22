@@ -63,7 +63,7 @@ export function PreviewEnvironmentBanner() {
   if (!visible) return null;
 
   return (
-    <div ref={bannerRef} role="status" className="fixed inset-x-0 top-0 z-40 bg-amber-400 text-amber-950">
+    <div ref={bannerRef} role="status" className="width-before-scroll-bar fixed inset-x-0 top-0 z-40 bg-amber-400 text-amber-950">
       <div className="relative flex items-center justify-center px-10 py-2 text-center text-sm font-medium">
         <p>{t('message')}</p>
         <button

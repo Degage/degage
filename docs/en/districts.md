@@ -22,6 +22,8 @@ When a district has a legacy ID, its edit page shows a **Degapp** button that op
 
 Deleting a hub or a user does not delete the district: the hub or district antenna is simply cleared.
 
+A district that is used by an infosession cannot be deleted. Move those infosessions to another district first.
+
 ## Export
 
 Use **More → Export** to download the current filtered/sorted list as CSV or JSON.

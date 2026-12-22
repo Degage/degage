@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/actions/infosession/actor', () => ({
+  isNativeInfosessionsEnabled: vi.fn().mockResolvedValue(false),
+}));
+
+vi.mock('@/actions/infosession/car-onboarding-sync', () => ({
+  syncNewCarOnboardingWithInfosessions: vi.fn(),
+}));
+
 vi.mock('@/actions/simulation/read', () => ({
   readSimulation: vi.fn(),
 }));

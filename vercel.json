@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/car-onboarding-preparation-nudge",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/infosessions",
+      "schedule": "0 * * * *"
     }
   ]
 }

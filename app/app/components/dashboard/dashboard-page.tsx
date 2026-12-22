@@ -12,11 +12,14 @@ import {
   carSharingConnectionFromStatus,
 } from '@/app/car-sharing/access';
 import { DEGAPP_URL, degappConnectHref } from '@/app/degapp-connect/paths';
+import { InfosessionsCard } from '@/app/components/dashboard/infosessions-card';
 import { OnboardingContinueBlock, useOngoingOnboarding } from '@/app/components/dashboard/onboarding-continue';
 import { InlineCopy } from '@/app/components/inline-copy';
 import { UserInitialsAvatar } from '@/app/components/user-initials-avatar';
 import { PublicPage } from '@/app/components/public/public-shell';
 import { useCarSharingEnabled } from '@/app/lib/use-car-sharing-enabled';
+import { useFeatureFlag } from '@/app/lib/use-feature-flag';
+import { NATIVE_INFOSESSIONS_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { usePlayConnectorStatus } from '@/app/lib/use-play-connector-status';
 
 type DashboardPageProps = {
@@ -105,6 +108,7 @@ function CarSharingDashboardCard({ connection }: { connection: CarSharingConnect
 export function DashboardPage({ name }: DashboardPageProps) {
   const t = useTranslations('dashboard');
   const carSharing = useCarSharingEnabled();
+  const infosessions = useFeatureFlag(NATIVE_INFOSESSIONS_FEATURE_FLAG);
   const playConnector = usePlayConnectorStatus();
   const connection: CarSharingConnection | null =
     playConnector.state === 'loading' ? null : carSharingConnectionFromStatus(playConnector.status?.status);
@@ -141,6 +145,10 @@ export function DashboardPage({ name }: DashboardPageProps) {
               {t('cards.faq.cta')}
             </Link>
           </article>
+
+          {infosessions === 'enabled' ? (
+            <InfosessionsCard className={tileClassName} titleClassName={tileTitleClassName} bodyClassName={tileBodyClassName} />
+          ) : null}
         </div>
       </div>
     </PublicPage>

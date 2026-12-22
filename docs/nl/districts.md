@@ -22,6 +22,8 @@ Heeft een wijk een legacy-ID, dan toont de bewerkpagina een knop **Degapp** die 
 
 Als een hub of gebruiker verwijderd wordt, blijft de wijk bestaan: de hub of wijkantenne wordt gewoon leeggemaakt.
 
+Een wijk die door een infosessie gebruikt wordt, kan je niet verwijderen. Zet die infosessies eerst in een andere wijk.
+
 ## Export
 
 Gebruik **Meer → Exporteren** om de huidige gefilterde/gesorteerde lijst te downloaden als CSV of JSON.

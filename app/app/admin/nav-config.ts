@@ -1,10 +1,23 @@
 import type { LucideIcon } from 'lucide-react';
-import { BookOpen, Calculator, Car, FilePenLine, Layers, LineChart, MapPin, MessagesSquare, Settings, Settings2, Users } from 'lucide-react';
+import {
+  BookOpen,
+  Calculator,
+  Car,
+  FilePenLine,
+  Layers,
+  LineChart,
+  MapPin,
+  MessagesSquare,
+  Presentation,
+  Settings,
+  Settings2,
+  Users,
+} from 'lucide-react';
 
 import { Permission } from '@/domain/permission.model';
 
 export const MAIN_ITEMS: {
-  translationKey: 'simulations' | 'users' | 'chatConversations' | 'documentation' | 'carOnboardings' | 'contracts';
+  translationKey: 'simulations' | 'users' | 'chatConversations' | 'documentation' | 'carOnboardings' | 'contracts' | 'infosessions';
   href: string;
   icon: LucideIcon;
   permission: Permission;
@@ -15,6 +28,7 @@ export const MAIN_ITEMS: {
   { translationKey: 'documentation', href: '/app/admin/documentation', icon: BookOpen, permission: Permission.ADMIN },
   { translationKey: 'carOnboardings', href: '/app/admin/car-onboardings', icon: Car, permission: Permission.ADMIN },
   { translationKey: 'contracts', href: '/app/admin/contracts', icon: FilePenLine, permission: Permission.ADMIN },
+  { translationKey: 'infosessions', href: '/app/admin/infosessions', icon: Presentation, permission: Permission.ADMIN },
 ];
 
 /** Linked from the documentation admin “More” menu; listed in quick search (⌘K), not the sidebar. */
