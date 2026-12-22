@@ -289,11 +289,57 @@ Derive the entry from the change itself, not from the git log.
 The notes stay English. When asked to announce a release to admins, use the
 `release-announcements` skill (Dutch Discord post, not changelog).
 
-## Commit Messages
+## Commits
+
+A branch is a series of small, focused commits that a reviewer reads one at a time, in order.
+
+### Splitting a feature
+
+Split along the architecture, in the order you build it. Skip the steps a change does not need; a small fix stays one commit.
+
+1. Groundwork the rest depends on: feature flag, permissions, roles
+2. Domain models, with their builders and domain tests
+3. Storage: `schema.prisma`, the generated migration, mappers and repos, with storage tests
+4. Actions and API routes, with their tests
+5. Side effects and wiring into other features: emails, cron jobs, onboarding steps
+6. Frontend, one commit per surface (admin pages, member page, volunteer area, dashboard card); messages go with the page that uses them
+7. `docs:` the feature docs and the `unreleased/` release note
+
+Example:
+
+```
+feat: add the native-infosessions feature flag
+feat: add infosession host and admin permissions with a host role
+feat: add the infosession and enrollment domain models
+feat: store infosessions and enrollments
+feat: add infosession management and enrollment actions and API
+feat: send infosession lifecycle emails and add the post-import step
+feat: run the car onboarding info session step on native infosessions
+feat: add the infosessions admin pages
+feat: add the member infosessions page
+feat: let hosts manage their infosessions in the volunteer area
+feat: show an infosessions card on the dashboard when the flag is on
+fix: keep fixed bars in place when a menu locks scrolling
+feat: send infosession reminders and follow-ups from an hourly cron
+docs: document infosessions and add release notes
+fix: keep a running infosession under my infosessions with its join link
+```
+
+### Rules
+
+- One concern per commit. The subject says what it adds or changes, from the reader's side (`feat: store infosessions and enrollments`), not how (`feat: add files`, `wip`).
+- Tests go in the commit with the code they test, not in a trailing `test:` commit.
+- Each commit builds and passes its own tests, so the series can be reviewed and bisected commit by commit.
+- Keep refactors out of feature commits. A refactor the feature needs goes first, as its own `refactor:` commit.
+- An unrelated bug found on the way gets its own `fix:` commit, never folded into a feature commit.
+- If you worked across layers at once, split the work when committing: stage by path, layer by layer, in the order above.
+- Before the branch is pushed, fold a fix into the commit it belongs to (`git commit --fixup` + autosquash). After it is pushed or reviewed, add a new `fix:` commit at the end instead of rewriting history.
+- A `fix:` commit after the feature gets a short body: what went wrong for the user and what happens now.
+- Merge multi-commit pull requests with a merge commit, not a squash, so the series stays in history.
+
+### Message format
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/).
-
-### Format
 
 ```
 <type>: <description>
