@@ -32,7 +32,7 @@ When the tree is dirty, or the branch is already ahead, ask whether to continue 
 
 A clean feature branch is ready. Continue.
 
-Before `pnpm dev`, a worktree created by your editor or agent tool (not `pnpm worktree:new`) with `.env` and no database yet needs `pnpm db:start && pnpm db:migrate && pnpm db:seed && pnpm db:seed-dev-account`. That applies existing migrations. A new migration is the command you give the user: `pnpm db:migrate -- --name <snake_name>`.
+Before `pnpm dev`, a worktree created by your editor or agent tool (not `pnpm worktree:new`) with `.env` and no database yet needs `pnpm db:start && pnpm db:migrate && pnpm db:seed && pnpm db:seed-dev-account`. That applies existing migrations. A new migration is the command you give the user: `pnpm db:migrate --name <snake_name>`.
 
 ## What to build
 
