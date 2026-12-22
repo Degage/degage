@@ -18,6 +18,10 @@ vi.mock('next/navigation', () => ({
   useRouter: () => router,
 }));
 
+vi.mock('@/app/lib/use-feature-flag', () => ({
+  useFeatureFlag: () => 'disabled',
+}));
+
 vi.mock('@/app/lib/auth', () => ({
   authClient: {
     useSession: () => sessionState,

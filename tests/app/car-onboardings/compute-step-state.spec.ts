@@ -204,6 +204,12 @@ describe('arePrerequisitesMet', () => {
     expect(arePrerequisitesMet('info-session', withPlayConnector())).toBe(true);
   });
 
+  it('opens the info session without a Degapp link once native infosessions are on', () => {
+    expect(arePrerequisitesMet('info-session', carOnboarding(), { nativeInfosessions: true })).toBe(true);
+    expect(computeStepState('info-session', carOnboarding(), { nativeInfosessions: true })).toBe('todo');
+    expect(arePrerequisitesMet('info-session', carOnboarding(), { nativeInfosessions: false })).toBe(false);
+  });
+
   it('does not require a play connector or info session for user info, car info, or insurer', () => {
     expect(arePrerequisitesMet('user-info', carOnboarding())).toBe(true);
     expect(arePrerequisitesMet('car-info', carOnboarding())).toBe(true);

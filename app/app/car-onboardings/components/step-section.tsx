@@ -30,16 +30,16 @@ function preparationDisplayStatus(status: CarOnboardingInPreparationStatus): Cha
 
 function PreparationChapter({ chapter }: { chapter: ChapterDefinition }) {
   const t = useTranslations('carOnboardingPublic');
-  const { carOnboarding, basePath } = useCarOnboarding();
+  const { carOnboarding, basePath, stepRules } = useCarOnboarding();
   const steps = getOrderedSteps(carOnboarding);
-  const doneCount = steps.filter((step) => computeStepState(step.id, carOnboarding) === 'done').length;
+  const doneCount = steps.filter((step) => computeStepState(step.id, carOnboarding, stepRules) === 'done').length;
   const status = preparationDisplayStatus(carOnboarding.statusInPreparation);
 
   return (
     <ChapterShell chapter={chapter} status={status} progressLabel={t('chapterProgress', { done: doneCount, total: steps.length })}>
       <div className={styles.stageCards}>
         {steps.map((step, index) => {
-          const stepState = computeStepState(step.id, carOnboarding);
+          const stepState = computeStepState(step.id, carOnboarding, stepRules);
           const href = stepState === 'blocked' ? undefined : `${basePath}/${step.id}`;
           return (
             <OverviewStepCard

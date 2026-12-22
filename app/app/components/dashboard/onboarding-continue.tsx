@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { computeStepState, isStepComplete } from '@/app/car-onboardings/lib/compute-step-state';
+import { type StepRules, computeStepState, isStepComplete } from '@/app/car-onboardings/lib/compute-step-state';
+import { useFeatureFlag } from '@/app/lib/use-feature-flag';
+import { NATIVE_INFOSESSIONS_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { getStepDefinition } from '@/app/car-onboardings/lib/steps-config';
 import { STEP_IDS } from '@/app/car-onboardings/lib/types';
 import type { CarOnboarding } from '@/domain/car-onboarding.model';
@@ -17,12 +19,12 @@ type OnboardingProgress = {
 };
 
 // An onboarding is ongoing until its contract step is done; the most recently updated one wins.
-const ongoingProgress = (records: CarOnboarding[]): OnboardingProgress | null => {
+const ongoingProgress = (records: CarOnboarding[], rules: StepRules): OnboardingProgress | null => {
   const onboarding = records.find((record) => !isStepComplete('contract', record));
   if (!onboarding?.id) return null;
   const done = STEP_IDS.filter((stepId) => isStepComplete(stepId, onboarding)).length;
   const nextStep =
-    STEP_IDS.find((stepId) => computeStepState(stepId, onboarding) === 'todo') ??
+    STEP_IDS.find((stepId) => computeStepState(stepId, onboarding, rules) === 'todo') ??
     STEP_IDS.find((stepId) => !isStepComplete(stepId, onboarding));
   return {
     onboarding,
@@ -34,13 +36,16 @@ const ongoingProgress = (records: CarOnboarding[]): OnboardingProgress | null =>
 
 export function useOngoingOnboarding() {
   const [state, setState] = useState<{ loading: boolean; progress: OnboardingProgress | null }>({ loading: true, progress: null });
+  const nativeInfosessions = useFeatureFlag(NATIVE_INFOSESSIONS_FEATURE_FLAG);
 
   useEffect(() => {
+    if (nativeInfosessions === 'loading') return;
+    const rules: StepRules = { nativeInfosessions: nativeInfosessions === 'enabled' };
     let cancelled = false;
     fetch('/api/car-onboardings/mine')
       .then((response) => (response.ok ? response.json() : { records: [] }))
       .then((data: { records: CarOnboarding[] }) => {
-        if (!cancelled) setState({ loading: false, progress: ongoingProgress(data.records ?? []) });
+        if (!cancelled) setState({ loading: false, progress: ongoingProgress(data.records ?? [], rules) });
       })
       .catch(() => {
         if (!cancelled) setState({ loading: false, progress: null });
@@ -48,7 +53,7 @@ export function useOngoingOnboarding() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [nativeInfosessions]);
 
   return state;
 }
