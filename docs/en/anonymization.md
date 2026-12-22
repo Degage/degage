@@ -37,6 +37,9 @@ Car onboardings keep their town, car, insurer, prices, mileage, and statuses. Th
 space, such as `ZippyHatch`, so it still fits the car name rules. Address, house number, phone, license plate, vehicle identification number,
 free-text messages, and Play ids are cleared.
 
+Infosessions keep their type, status, schedule, district, host, postal code, and city. Street, house number, map coordinates, meeting link,
+comments, and cancellation reason are cleared. Enrollments keep their status and dates; the staff note is cleared.
+
 The email stored on a simulation is cleared. Chat conversations and messages stay. Document rows and the links that point at them stay, so
 onboarding statuses that depend on those links do not change.
 

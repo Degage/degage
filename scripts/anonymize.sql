@@ -128,6 +128,19 @@ SET
 UPDATE "Simulation"
 SET email = NULL;
 
+UPDATE "Infosession"
+SET
+  street = NULL,
+  "houseNumber" = NULL,
+  latitude = NULL,
+  longitude = NULL,
+  "meetingUrl" = NULL,
+  comments = NULL,
+  "cancellationReason" = NULL;
+
+UPDATE "InfosessionEnrollment"
+SET "staffNote" = NULL;
+
 DROP FUNCTION anonymize_label(text, text);
 
 DROP FUNCTION anonymize_car_name(text);

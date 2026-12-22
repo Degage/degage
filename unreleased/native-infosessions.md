@@ -23,3 +23,4 @@
 - Added an hourly cron `GET /api/cron/infosessions`; set up the Vercel cron with `CRON_SECRET` as for the other jobs.
 - Added eight infosession email templates; run the email template seed on deploy.
 - The import contract for the legacy importer is in `docs/en/infosessions-import.md`.
+- `pnpm db:anonymize` clears infosession addresses, coordinates, meeting links, comments, cancellation reasons and enrollment staff notes.
