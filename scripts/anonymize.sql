@@ -40,19 +40,25 @@ BEGIN
 END;
 $$;
 
+-- Kept users keep their email, name, and image. Users in keep_emails also keep their password and linked login providers;
+-- the dev account gets the shared preview password like everyone else.
+CREATE TEMP TABLE anonymize_keep AS
+SELECT
+  "user".id,
+  lower("user".email) = ANY (config.keep_emails) AS keep_credentials
+FROM "user", anonymize_config config
+WHERE lower("user".email) = ANY (config.keep_emails)
+   OR (config.dev_email <> '' AND lower("user".email) = config.dev_email);
+
 UPDATE "user"
 SET
   email = 'delivered+' || lower(id) || '@resend.dev',
   name = anonymize_label(id, ' '),
-  image = NULL,
-  "emailVerified" = true
-WHERE (SELECT dev_email FROM anonymize_config) = ''
-   OR email IS DISTINCT FROM (SELECT dev_email FROM anonymize_config);
+  image = NULL
+WHERE id NOT IN (SELECT id FROM anonymize_keep);
 
 UPDATE "user"
-SET "emailVerified" = true
-WHERE email = (SELECT dev_email FROM anonymize_config)
-  AND (SELECT dev_email FROM anonymize_config) <> '';
+SET "emailVerified" = true;
 
 UPDATE "user"
 SET "pcId" = NULL;
@@ -65,17 +71,21 @@ DELETE FROM session;
 
 UPDATE account
 SET
-  password = (SELECT password_hash FROM anonymize_config),
   "accessToken" = NULL,
   "refreshToken" = NULL,
   "idToken" = NULL,
   "accessTokenExpiresAt" = NULL,
   "refreshTokenExpiresAt" = NULL,
-  scope = NULL
-WHERE "providerId" = 'credential';
+  scope = NULL;
+
+UPDATE account
+SET password = (SELECT password_hash FROM anonymize_config)
+WHERE "providerId" = 'credential'
+  AND "userId" NOT IN (SELECT id FROM anonymize_keep WHERE keep_credentials);
 
 DELETE FROM account
-WHERE "providerId" <> 'credential';
+WHERE "providerId" <> 'credential'
+  AND "userId" NOT IN (SELECT id FROM anonymize_keep WHERE keep_credentials);
 
 INSERT INTO account (id, "accountId", "providerId", "userId", password, "createdAt", "updatedAt")
 SELECT
@@ -87,7 +97,8 @@ SELECT
   NOW(),
   NOW()
 FROM "user"
-WHERE NOT EXISTS (
+WHERE "user".id NOT IN (SELECT id FROM anonymize_keep WHERE keep_credentials)
+  AND NOT EXISTS (
   SELECT 1
   FROM account
   WHERE account."userId" = "user".id
