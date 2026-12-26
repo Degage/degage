@@ -1,3 +1,4 @@
+import { dbDateToCalendarDate } from '@/domain/calendar-date';
 import { CarTaxBaseRate } from '@/domain/car-tax-base-rate.model';
 import { Prisma } from '@/storage/client/client';
 import { type ContentLocale, defaultContentLocale } from '@/i18n/locales';
@@ -19,8 +20,8 @@ export const dbCarTaxBaseRateToDomain = (row: CarTaxBaseRateWithFiscalRegion, lo
     },
     maxCc: row.maxCc,
     fiscalPk: row.fiscalPk,
-    start: row.start,
-    end: row.end,
+    start: row.start && dbDateToCalendarDate(row.start),
+    end: row.end && dbDateToCalendarDate(row.end),
     rate: Number(row.rate),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

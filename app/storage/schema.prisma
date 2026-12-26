@@ -318,8 +318,8 @@ model CarTaxBaseRate {
   fiscalRegion   FiscalRegion @relation(fields: [fiscalRegionId], references: [id], onDelete: Cascade)
   maxCc          Int
   fiscalPk       Int
-  start          DateTime?
-  end            DateTime?
+  start          DateTime?    @db.Date
+  end            DateTime?    @db.Date
   rate           Decimal
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
