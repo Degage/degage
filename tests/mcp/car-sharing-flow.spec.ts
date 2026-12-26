@@ -18,6 +18,7 @@ import { getRequestId, getRequestUserId } from '@/context/request-context';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 import { CAR_SHARING_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { captureEvent } from '@/integrations/posthog';
+import { logger } from '@/lib/logger';
 import { carSharingReadScope, carSharingWriteScope } from '@/mcp/config';
 import { createMcpRouteHandlers } from '@/mcp/create-route';
 import { carSharingCardsUri } from '@/mcp/ui/car-sharing-cards';
@@ -250,6 +251,18 @@ it('runs car-sharing tools inside a request context for the token user', async (
     { userId: 'borrower', requestId: expect.any(String) },
   ]);
   expect(seen[0].requestId).not.toBe(seen[1].requestId);
+});
+
+it('logs the error when a car-sharing tool fails unexpectedly', async () => {
+  const failure = new Error('Degapp timed out');
+  vi.mocked(fetchPlay).mockRejectedValue(failure);
+  const exception = vi.spyOn(logger, 'exception').mockImplementation(() => {});
+
+  const response = await mcpClient().call('borrower', 'search_available_cars', period);
+
+  expect(response.structuredContent).toMatchObject({ code: 'degapp_unavailable' });
+  expect(exception).toHaveBeenCalledWith(failure, { operation: 'mcp.carSharing', tool: 'search_available_cars' });
+  exception.mockRestore();
 });
 
 it('declines by the owner and blocks writes without write consent', async () => {

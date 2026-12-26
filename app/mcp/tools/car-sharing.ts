@@ -131,7 +131,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
               connectUrl: `${betterAuthBaseUrl()}${DEGAPP_CONNECT_PATH}`,
             });
           }
-          logger.error('[mcp] car-sharing tool failed', { tool: name });
+          logger.exception(error, { operation: 'mcp.carSharing', tool: name });
           return toolError('degapp_unavailable', 'Degapp is temporarily unavailable. For changes, refresh the reservation before retrying.');
         }
       },
