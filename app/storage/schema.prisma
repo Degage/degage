@@ -1150,8 +1150,8 @@ model Contract {
   user                         User           @relation(fields: [userId], references: [id], onDelete: Restrict)
   typeId                       String
   type                         ContractType   @relation(fields: [typeId], references: [id], onDelete: Restrict)
-  startDate                    DateTime
-  endDate                      DateTime?
+  startDate                    DateTime       @db.Date
+  endDate                      DateTime?      @db.Date
   status                       ContractStatus @default(draft)
   documentId                   String?
   document                     Document?      @relation("ContractDocument", fields: [documentId], references: [id], onDelete: SetNull)

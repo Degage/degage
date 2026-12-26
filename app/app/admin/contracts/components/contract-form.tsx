@@ -31,20 +31,13 @@ interface ContractFormValues {
   endDate: string;
 }
 
-const toDateInput = (value: Date | null | undefined): string => {
-  if (!value) return '';
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toISOString().slice(0, 10);
-};
-
 const getInitialState = (contract?: Contract): ContractFormValues => ({
   userId: contract?.user.id ?? '',
   userName: contract?.user.name ?? '',
   typeId: contract?.type.id ?? '',
   typeName: contract?.type.code ?? contract?.type.name ?? '',
-  startDate: toDateInput(contract?.startDate),
-  endDate: toDateInput(contract?.endDate),
+  startDate: contract?.startDate ?? '',
+  endDate: contract?.endDate ?? '',
 });
 
 export function ContractForm({
@@ -100,8 +93,8 @@ export function ContractForm({
       id: initialContract?.id ?? null,
       user: { id: values.userId, name: values.userName || undefined },
       type: { id: values.typeId, name: values.typeName || undefined },
-      startDate: new Date(`${values.startDate}T00:00:00.000Z`),
-      endDate: values.endDate ? new Date(`${values.endDate}T00:00:00.000Z`) : null,
+      startDate: values.startDate,
+      endDate: values.endDate || null,
       status: ContractStatus.Draft,
       document: null,
       documensoDocumentEnvelopeId: null,

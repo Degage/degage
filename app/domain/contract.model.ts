@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { calendarDateSchema } from '@/domain/calendar-date';
 import { documentSchema } from '@/domain/document.model';
 import { idNameSchema, userReferenceSchema } from '@/domain/id-name.model';
 import { contractTypeCodeSchema } from '@/domain/contract-type.model';
@@ -24,8 +25,8 @@ export const contractSchema = z
     id: z.uuid().nullable(),
     user: userReferenceSchema,
     type: contractTypeReferenceSchema,
-    startDate: z.coerce.date(),
-    endDate: z.coerce.date().nullable().default(null),
+    startDate: calendarDateSchema,
+    endDate: calendarDateSchema.nullable().default(null),
     status: contractStatusSchema.default(ContractStatus.Draft),
     document: documentSchema.nullable().default(null),
     documensoDocumentEnvelopeId: z.string().min(1).max(200).nullable().default(null),
