@@ -140,6 +140,9 @@ each request.
 
 - Config: `app/mcp/config.ts`
 - Route: `app/mcp/route.ts`
-- Tools: `app/mcp/tools/`
+- Tools: `app/mcp/tools/`, each registered through `registerMcpTool` (`app/mcp/tools/register-tool.ts`), which checks the auth context, scope
+  and permission before the tool runs
+- Request context: `app/mcp/create-route.ts` runs every MCP request inside `withRequestContext` (token user, default locale, a request id for
+  logs and analytics), so tools do not set one themselves
 - Prompts: `app/mcp/prompts/`
 - Auth server: `app/auth.ts` (conditional `oauthProvider` + `jwt` plugins)
