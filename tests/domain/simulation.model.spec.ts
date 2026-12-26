@@ -104,6 +104,20 @@ describe('simulationRunInputParseSchema', () => {
     expect(result.success).toBe(true);
   });
 
+  it('rejects a registration time, which would fall on another day on the server', { fails: true }, () => {
+    const result = simulationRunInputParseSchema.safeParse({
+      town: { id: '550e8400-e29b-41d4-a716-446655440099' },
+      brand: { id: '550e8400-e29b-41d4-a716-446655440001' },
+      fuelType: { id: '550e8400-e29b-41d4-a716-446655440002' },
+      carType: { id: '550e8400-e29b-41d4-a716-446655440003' },
+      mileage: 50_000,
+      ownerKmPerYear: 10_000,
+      seats: 5,
+      firstRegisteredAt: '2021-01-01T00:00:00+01:00',
+    });
+    expect(result.success).toBe(false);
+  });
+
   it('rejects when carType is null and carTypeOther is empty', () => {
     const result = simulationRunInputParseSchema.safeParse({
       town: { id: '550e8400-e29b-41d4-a716-446655440099' },
