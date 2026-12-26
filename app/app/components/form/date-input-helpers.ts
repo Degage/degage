@@ -1,13 +1,13 @@
-export function formatDateForInput(value: Date | string | null | undefined): string {
-  if (value == null) return '';
-  const d = typeof value === 'string' ? new Date(value) : value;
-  if (Number.isNaN(d.getTime())) return '';
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+import { format } from 'date-fns';
+
+import type { CalendarDate } from '@/domain/calendar-date';
+
+/** For the `Calendar` picker only, which works with local midnight. Anything that is stored or sent stays a `CalendarDate`. */
+export function formatDateForInput(value: Date): CalendarDate {
+  return format(value, 'yyyy-MM-dd');
 }
 
+/** The local midnight the `Calendar` picker needs to select a day. Never send it to the server. */
 export function parseDateInput(value: string): Date | null {
   const t = value.trim();
   if (!t) return null;
