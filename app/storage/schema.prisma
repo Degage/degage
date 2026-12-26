@@ -243,7 +243,7 @@ model Simulation {
   km                           Int
   ownerKmPerYear               Int
   seats                        Int                  @default(0)
-  firstRegisteredAt            DateTime
+  firstRegisteredAt            DateTime             @db.Date
   isVan                        Boolean              @default(false)
   isPurchased                  Boolean              @default(false)
   isNewCar                     Boolean              @default(false)

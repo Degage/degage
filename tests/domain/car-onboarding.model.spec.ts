@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { calendarDateToDb } from '@/domain/calendar-date';
 import {
   CarOnboardingCarValueStatus,
   CarOnboardingInPreparationStatus,
@@ -381,7 +382,7 @@ describe('carOnboardingFromSimulation', () => {
     expect(result.carTypeOther).toBe('Custom');
     expect(result.mileage).toBe(sim.mileage);
     expect(result.seats).toBe(sim.seats);
-    expect(result.firstRegisteredAt).toEqual(sim.firstRegisteredAt);
+    expect(result.firstRegisteredAt).toEqual(calendarDateToDb(sim.firstRegisteredAt));
     expect(result.isVan).toBe(sim.isVan);
     expect(result.isPurchased).toBe(true);
     expect(result.hasInsuranceContract).toBe(false);

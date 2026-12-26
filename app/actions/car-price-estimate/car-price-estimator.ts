@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { type CalendarDate, calendarYear } from '@/domain/calendar-date';
 import type { FuelType } from '@/domain/fuel-type.model';
 import type { PriceRange } from '@/domain/simulation.model';
 import type { CarPriceEstimate } from '@/domain/car-price-estimate.model';
@@ -102,11 +103,11 @@ export async function carValueEstimator(
   fuelType: FuelType,
   carTypeId: string | null,
   carTypeOther: string | null,
-  firstRegistrationDate: Date,
+  firstRegistrationDate: CalendarDate,
   depreciationKm: number,
   backtestYear: number | null = null,
 ): Promise<PriceRange> {
-  const year = firstRegistrationDate.getFullYear();
+  const year = calendarYear(firstRegistrationDate);
   const estimateYear = backtestYear ?? new Date().getFullYear();
 
   if (carTypeId) {

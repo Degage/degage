@@ -1,5 +1,7 @@
 import * as z from 'zod';
 
+import { calendarDateSchema } from '@/domain/calendar-date';
+
 const idNameMcpSchema = z.object({
   id: z.uuid().describe('UUID of the entity.'),
   name: z.string().optional().describe('Display name (optional but recommended for readability).'),
@@ -21,7 +23,7 @@ export const simulationCreateMcpInputSchema = z.object({
   mileage: z.number().int().min(0).describe('Current odometer reading in km. Use 0 for brand-new purchased cars (isNewCar=true).'),
   ownerKmPerYear: z.number().int().min(0).describe('Expected km the owner will drive per year.'),
   seats: z.number().int().min(1).describe('Number of seats (typically 2–9).'),
-  firstRegisteredAt: z.string().describe('First registration date as ISO date (YYYY-MM-DD). Use today for brand-new purchased cars.'),
+  firstRegisteredAt: calendarDateSchema.describe('First registration date as ISO date (YYYY-MM-DD). Use today for brand-new purchased cars.'),
   isVan: z.boolean().optional().describe('Whether the car is a van. Default false.'),
   isPurchased: z
     .boolean()

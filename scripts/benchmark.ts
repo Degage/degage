@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 import { withRequestContext } from '@/context/request-context';
+import { type CalendarDate, calendarDateSchema, calendarYear } from '@/domain/calendar-date';
 import { getPrismaClient } from '@/storage/utils';
 import { runSimulationEngine } from '@/actions/simulation/engine';
 import type { SimulationEngineResult, SimulationRunInput } from '@/domain/simulation.model';
@@ -49,9 +50,9 @@ function parseCsv(content: string): Record<string, string>[] {
 }
 
 /** Parse European date format D-M-YYYY */
-function parseDate(dateStr: string): Date {
-  const [day, month, year] = dateStr.split('-').map(Number);
-  return new Date(year, month - 1, day);
+function parseDate(dateStr: string): CalendarDate {
+  const [day, month, year] = dateStr.split('-');
+  return calendarDateSchema.parse(`${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`);
 }
 
 function formatResultRow(id: string, result: SimulationEngineResult, purchasePrice: number | null): string {
@@ -132,7 +133,7 @@ async function main() {
 
   console.log('Loading benchmark CSV...');
   const allRows = parseCsv(fs.readFileSync(csvPath, 'utf-8'));
-  allRows.sort((a, b) => parseDate(b.date).getTime() - parseDate(a.date).getTime());
+  allRows.sort((a, b) => parseDate(b.date).localeCompare(parseDate(a.date)));
   const rows = allRows.slice(0, sample);
   console.log(`Selected ${rows.length} rows (of ${allRows.length} total)`);
 
@@ -209,7 +210,7 @@ async function main() {
         isPurchased,
         isNewCar: false,
         purchasePrice,
-        backtestYear: simulationDate.getFullYear(),
+        backtestYear: calendarYear(simulationDate),
       },
     });
   }

@@ -1,4 +1,4 @@
-import { formatDateForInput, parseDateInput } from '@/app/components/form/date-input-helpers';
+import { type CalendarDate, calendarDateToday, isCalendarDate } from '@/domain/calendar-date';
 
 export const CAR_TYPE_OTHER = '__other__';
 
@@ -46,12 +46,11 @@ function parsePositiveAmount(value: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-function firstRegistrationError(value: string, todayIso: string): 'required' | 'invalid' | 'future' | undefined {
+function firstRegistrationError(value: string, today: CalendarDate): 'required' | 'invalid' | 'future' | undefined {
   const trimmed = value.trim();
   if (!trimmed) return 'required';
-  const date = parseDateInput(trimmed);
-  if (!date) return 'invalid';
-  if (formatDateForInput(date) > todayIso) return 'future';
+  if (!isCalendarDate(trimmed)) return 'invalid';
+  if (trimmed > today) return 'future';
   return undefined;
 }
 
@@ -59,7 +58,7 @@ export function getSimulationCarInfoFieldErrors(values: SimulationCarInfoValues,
   if (values.isCommercialVehicle) return {};
 
   const errors: SimulationCarInfoFieldErrors = {};
-  const todayIso = formatDateForInput(now);
+  const today = calendarDateToday(now);
   const needsMileageAndRegistration = values.carChoice === 'existing' || (values.carChoice === 'newCar' && !values.isNewCar);
 
   if (!values.townId) errors.townId = 'required';
@@ -84,7 +83,7 @@ export function getSimulationCarInfoFieldErrors(values: SimulationCarInfoValues,
     if (parseNonNegativeInt(values.mileage) === null) {
       errors.mileage = 'invalid';
     }
-    const dateError = firstRegistrationError(values.firstRegisteredAt, todayIso);
+    const dateError = firstRegistrationError(values.firstRegisteredAt, today);
     if (dateError) errors.firstRegisteredAt = dateError;
   }
 

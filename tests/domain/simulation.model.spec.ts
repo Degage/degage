@@ -104,7 +104,7 @@ describe('simulationRunInputParseSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rejects a registration time, which would fall on another day on the server', { fails: true }, () => {
+  it('rejects a registration time, which would fall on another day on the server', () => {
     const result = simulationRunInputParseSchema.safeParse({
       town: { id: '550e8400-e29b-41d4-a716-446655440099' },
       brand: { id: '550e8400-e29b-41d4-a716-446655440001' },
@@ -151,7 +151,7 @@ describe('simulationSchema', () => {
       mileage: 100_000,
       ownerKmPerYear: 20_000,
       seats: 5,
-      firstRegisteredAt: new Date('2019-01-01'),
+      firstRegisteredAt: '2019-01-01',
       isVan: false,
       isPurchased: false,
       purchasePrice: null,
@@ -172,7 +172,7 @@ describe('simulationSchema', () => {
       mileage: 0,
       ownerKmPerYear: 0,
       seats: 5,
-      firstRegisteredAt: new Date(),
+      firstRegisteredAt: '2026-01-01',
       isVan: false,
       isPurchased: false,
       purchasePrice: null,
@@ -193,7 +193,7 @@ describe('simulationSchema', () => {
       mileage: 0,
       ownerKmPerYear: 0,
       seats: 5,
-      firstRegisteredAt: new Date(),
+      firstRegisteredAt: '2026-01-01',
       isVan: false,
       resultCode: SimulationResultCode.CATEGORY_A,
       steps: [],
@@ -211,7 +211,7 @@ describe('simulationSchema', () => {
       mileage: -1,
       ownerKmPerYear: 0,
       seats: 5,
-      firstRegisteredAt: new Date(),
+      firstRegisteredAt: '2026-01-01',
       isVan: false,
       resultCode: SimulationResultCode.MANUAL_REVIEW,
       steps: [],

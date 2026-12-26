@@ -1,5 +1,3 @@
-import { addYears, isBefore } from 'date-fns';
-
 import {
   type PriceRange,
   type SimulationEngineResult,
@@ -25,6 +23,7 @@ import {
   getSimulationMessage,
   setCurrentStep,
 } from '@/actions/simulation/simulation-utils';
+import { type CalendarDate, addCalendarYears, calendarDateToday, calendarYear } from '@/domain/calendar-date';
 import { formatPriceInThousands } from '@/domain/utils';
 import { isElectricFuelType } from '@/domain/fuel-type.model';
 import { dbEuroNormFindByCode } from '@/storage/euro-norm/euro-norm.read';
@@ -72,10 +71,9 @@ export async function passesMileageRule(result: SimulationResultBuilder, mileage
   return passed;
 }
 
-export async function passesAgeRule(result: SimulationResultBuilder, firstRegisteredAt: Date, maxAgeYears: number): Promise<boolean> {
+export async function passesAgeRule(result: SimulationResultBuilder, firstRegisteredAt: CalendarDate, maxAgeYears: number): Promise<boolean> {
   const params = { maxYears: maxAgeYears };
-  const limitDate = addYears(firstRegisteredAt, maxAgeYears);
-  const passed = !isBefore(limitDate, new Date());
+  const passed = addCalendarYears(firstRegisteredAt, maxAgeYears) > calendarDateToday();
   const status = passed ? SimulationStepIcon.OK : SimulationStepIcon.NOT_OK;
   addStep(result, status, await getSimulationMessage(SimulationStepCode.CAR_LIMIT, params), SimulationStepCode.CAR_LIMIT);
   return passed;
@@ -184,7 +182,7 @@ export async function tryRunSimulationEngine(input: SimulationRunInput, result: 
   }
 
   setCurrentStep(result, SimulationPhase.CAR_INFO);
-  const estimatedBuildYear = input.isPurchased && input.isNewCar ? new Date().getFullYear() : input.firstRegisteredAt.getFullYear();
+  const estimatedBuildYear = input.isPurchased && input.isNewCar ? new Date().getFullYear() : calendarYear(input.firstRegisteredAt);
   const carInfo = await carInfoEstimator(input.brand.id, fuelType, input.carType?.id ?? null, input.carTypeOther, estimatedBuildYear);
   addInfoMessage(
     result,

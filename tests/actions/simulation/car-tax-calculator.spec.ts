@@ -5,9 +5,9 @@ import { calculateCo2Diff } from '@/actions/simulation/car-tax-calculator';
 const RATE = 1000;
 
 /** First registration on or after 2021-01-01 → threshold 149 g/km (WLTP). */
-const FIRST_REG_2021_OR_LATER = new Date(Date.UTC(2021, 0, 1));
+const FIRST_REG_2021_OR_LATER = '2021-01-01';
 /** First registration before 2021 → threshold 122 g/km. */
-const FIRST_REG_BEFORE_2021 = new Date(Date.UTC(2020, 11, 31));
+const FIRST_REG_BEFORE_2021 = '2020-12-31';
 
 describe('calculateCo2Diff', () => {
   describe('vehicles with first registration in 2021 or later (threshold 149 g/km)', () => {
@@ -79,13 +79,13 @@ describe('calculateCo2Diff', () => {
 
   describe('boundary: registration date exactly 2021-01-01', () => {
     it('uses 2021+ rule (threshold 149) when date is 2021-01-01', () => {
-      const onCutoff = new Date(Date.UTC(2021, 0, 1));
+      const onCutoff = '2021-01-01';
       const { co2Range } = calculateCo2Diff(onCutoff, 130, RATE);
       expect(co2Range).toEqual([25, 150, 500]); // 2021 rule
     });
 
     it('uses pre-2021 rule (threshold 122) when date is 2020-12-31', () => {
-      const beforeCutoff = new Date(Date.UTC(2020, 11, 31));
+      const beforeCutoff = '2020-12-31';
       const { co2Range } = calculateCo2Diff(beforeCutoff, 130, RATE);
       expect(co2Range).toEqual([25, 123, 500]); // pre-2021 rule
     });

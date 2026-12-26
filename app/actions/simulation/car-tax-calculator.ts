@@ -1,5 +1,4 @@
-import { format } from 'date-fns';
-
+import { type CalendarDate, formatCalendarDate } from '@/domain/calendar-date';
 import type { EuroNorm } from '@/domain/euro-norm.model';
 import type { FiscalRegion } from '@/domain/fiscal-region.model';
 import type { FuelType } from '@/domain/fuel-type.model';
@@ -14,7 +13,7 @@ import { dbCarTaxBaseRateFindByFiscalRegionDateAndCc } from '@/storage/car-tax-b
 // eslint-disable-next-line max-len -- long storage import path
 import { dbCarTaxEuroNormAdjustmentFindByFiscalRegionAndEuroNormGroup } from '@/storage/car-tax-euro-norm-adjustment/car-tax-euro-norm-adjustment.read';
 
-const TAX_CUTOFF_DATE = new Date(2016, 0, 1);
+const TAX_CUTOFF_DATE = '2016-01-01';
 
 /**
  * Date from which the "2021" CO2 rules apply (first registration in 2021 or later).
@@ -22,7 +21,7 @@ const TAX_CUTOFF_DATE = new Date(2016, 0, 1);
  * - From 2021: WLTP, pivot 149 g/km (we use 150), band 24–500 g/km (we use 25–500).
  * - Before 2021: NEDC, pivot 122 g/km (we use 123), same band.
  */
-const CO2_RULE_DATE = new Date(2021, 0, 1);
+const CO2_RULE_DATE = '2021-01-01';
 
 /** [minGkm, pivotGkm, maxGkm] for first registration from 2021 (WLTP): no adjustment below 25; reduction 25–150; surcharge 150–500. */
 const CO2_THRESHOLDS_AFTER_DATE: [number, number, number] = [25, 150, 500];
@@ -37,7 +36,7 @@ const OPDECIEM = 0.1;
 export interface CarTaxCalculatorInput {
   fiscalRegion: FiscalRegion;
   fuelType: FuelType;
-  firstRegistrationDate: Date;
+  firstRegistrationDate: CalendarDate;
   cc?: number;
   co2Emission?: number;
   euroNorm?: EuroNorm | null;
@@ -65,7 +64,7 @@ export interface CalculateCo2DiffResult {
  *
  * @see https://www.vlaanderen.be/belastingen-en-begroting/vlaamse-belastingen/verkeersbelastingen/verkeersbelastingen-voor-personenwagens
  */
-export function calculateCo2Diff(firstRegistrationDate: Date, co2Emission: number, rate: number): CalculateCo2DiffResult {
+export function calculateCo2Diff(firstRegistrationDate: CalendarDate, co2Emission: number, rate: number): CalculateCo2DiffResult {
   const co2Range = firstRegistrationDate < CO2_RULE_DATE ? CO2_THRESHOLDS_BEFORE_DATE : CO2_THRESHOLDS_AFTER_DATE;
 
   const isAbovePivot = co2Emission >= co2Range[1];
@@ -88,7 +87,7 @@ export async function calculateCarTax(result: SimulationResultBuilder, input: Ca
   if (isElectricFuelType(fuelType)) {
     const flatRate = await dbCarTaxFlatRateFindByFiscalRegionAndRegistrationDate(fiscalRegion.id!, input.firstRegistrationDate);
     const rate = Math.round(flatRate?.rate ?? 0);
-    const registrationDate = format(input.firstRegistrationDate, 'dd/MM/yyyy');
+    const registrationDate = formatCalendarDate(input.firstRegistrationDate, 'en-GB');
     addStep(
       result,
       SimulationStepIcon.INFO,
@@ -110,7 +109,7 @@ export async function calculateCarTax(result: SimulationResultBuilder, input: Ca
 
     if (!baseRate || baseRate.maxCc > input.cc!) {
       throw new CarTaxOutOfCoverageError(
-        `No car tax base rate covers the first registration date ${format(input.firstRegistrationDate, 'dd/MM/yyyy')}`,
+        `No car tax base rate covers the first registration date ${formatCalendarDate(input.firstRegistrationDate, 'en-GB')}`,
       );
     }
 

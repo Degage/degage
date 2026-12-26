@@ -79,6 +79,7 @@ vi.mock('@/actions/simulation/car-insurance-calculator', () => ({
   }),
 }));
 
+import { addCalendarYears, calendarDateToday } from '@/domain/calendar-date';
 import { carValueEstimator } from '@/actions/car-price-estimate/car-price-estimator';
 import { InvalidCarPriceEstimateError } from '@/actions/car-price-estimate/invalid-car-price-estimate.error';
 import { calculateCarTax } from '@/actions/simulation/car-tax-calculator';
@@ -127,17 +128,27 @@ const DEFAULT_MAX_AGE_YEARS = 15;
 describe('applyAgeRule', () => {
   it('adds ok step and returns true when car is not older than 15 years', async () => {
     const result: SimulationResultBuilder = { steps: [] };
-    const recentDate = new Date();
-    recentDate.setFullYear(recentDate.getFullYear() - 5);
+    const recentDate = addCalendarYears(calendarDateToday(), -5);
     const passed = await passesAgeRule(result, recentDate, DEFAULT_MAX_AGE_YEARS);
     expect(passed).toBe(true);
     expect(result.steps[0].status).toBe(SimulationStepIcon.OK);
   });
 
+  it.each([
+    ['2026-06-29T21:59:00.000Z', true],
+    ['2026-06-29T22:00:00.000Z', false],
+  ])('rejects a car from the day it turns 15 in Belgium (%s: %s)', async (now, expected) => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(now) });
+    try {
+      expect(await passesAgeRule({ steps: [] }, '2011-06-30', DEFAULT_MAX_AGE_YEARS)).toBe(expected);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('adds not_ok step and returns false when car is older than 15 years', async () => {
     const result: SimulationResultBuilder = { steps: [] };
-    const oldDate = new Date();
-    oldDate.setFullYear(oldDate.getFullYear() - 20);
+    const oldDate = addCalendarYears(calendarDateToday(), -20);
     const passed = await passesAgeRule(result, oldDate, DEFAULT_MAX_AGE_YEARS);
     expect(passed).toBe(false);
     expect(result.steps[0].status).toBe(SimulationStepIcon.NOT_OK);
@@ -161,7 +172,7 @@ describe('runSimulationEngine', () => {
       isNewCar: false,
       purchasePrice: 25_000,
       mileage: 300_000,
-      firstRegisteredAt: new Date(),
+      firstRegisteredAt: calendarDateToday(),
     });
     const result = await runSimulationEngine(input);
     expect(result.resultCode).toBe('notOk');
@@ -176,7 +187,7 @@ describe('runSimulationEngine', () => {
       purchasePrice: 25_000,
       mileage: 0,
       ownerKmPerYear: 10_000,
-      firstRegisteredAt: new Date(),
+      firstRegisteredAt: calendarDateToday(),
     });
     const highMileageInput = simulationRunInput({
       ...lowMileageInput,
@@ -197,7 +208,7 @@ describe('runSimulationEngine', () => {
         isNewCar: true,
         purchasePrice: 25_000,
         mileage: 0,
-        firstRegisteredAt: new Date(),
+        firstRegisteredAt: calendarDateToday(),
       }),
     );
     expect(result.steps[1].status).toBe(SimulationStepIcon.OK);
@@ -212,15 +223,14 @@ describe('runSimulationEngine', () => {
         isNewCar: false,
         purchasePrice: 25_000,
         mileage: 50_000,
-        firstRegisteredAt: new Date('2018-03-15'),
+        firstRegisteredAt: '2018-03-15',
       }),
     );
     expect(carInfoEstimator).toHaveBeenCalledWith(expect.any(String), expect.anything(), expect.anything(), null, 2018);
   });
 
   it('rejects when car too old and returns steps with not_ok on second step', async () => {
-    const oldDate = new Date();
-    oldDate.setFullYear(oldDate.getFullYear() - 20);
+    const oldDate = addCalendarYears(calendarDateToday(), -20);
     const input = simulationRunInput({ firstRegisteredAt: oldDate, mileage: 50_000 });
     const result = await runSimulationEngine(input);
     expect(result.resultCode).toBe('notOk');
@@ -230,8 +240,7 @@ describe('runSimulationEngine', () => {
   });
 
   it('rejects purchased used car when too old', async () => {
-    const oldDate = new Date();
-    oldDate.setFullYear(oldDate.getFullYear() - 20);
+    const oldDate = addCalendarYears(calendarDateToday(), -20);
     const input = simulationRunInput({
       isPurchased: true,
       isNewCar: false,
@@ -278,7 +287,7 @@ describe('runSimulationEngine', () => {
     );
     const input = simulationRunInput({
       mileage: 50_000,
-      firstRegisteredAt: new Date('2020-01-01'),
+      firstRegisteredAt: '2020-01-01',
       isVan: true,
     });
     const result = await runSimulationEngine(input);
@@ -290,7 +299,7 @@ describe('runSimulationEngine', () => {
   });
 
   it('calls carValueEstimator and returns steps when rules pass', async () => {
-    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: new Date('2020-01-01') });
+    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: '2020-01-01' });
     const result = await runSimulationEngine(input);
     expect(['manualReview', 'categoryA', 'categoryB']).toContain(result.resultCode);
     expect(result.steps.length).toBeGreaterThanOrEqual(7);
@@ -345,7 +354,7 @@ describe('runSimulationEngine', () => {
     );
     const input = simulationRunInput({
       mileage: 50_000,
-      firstRegisteredAt: new Date('2020-01-01'),
+      firstRegisteredAt: '2020-01-01',
       isVan: true,
       seats: 5,
     });
@@ -384,9 +393,7 @@ describe('runSimulationEngine', () => {
       }),
     );
 
-    const result = await runSimulationEngine(
-      simulationRunInput({ mileage: 100_000, ownerKmPerYear: 10_000, firstRegisteredAt: new Date('2020-01-01') }),
-    );
+    const result = await runSimulationEngine(simulationRunInput({ mileage: 100_000, ownerKmPerYear: 10_000, firstRegisteredAt: '2020-01-01' }));
 
     expect(result.resultEstimatedCarValue).toBe(1_750);
     expect(result.resultDepreciationCostKm).toBe(0.05);
@@ -422,9 +429,7 @@ describe('runSimulationEngine', () => {
       }),
     );
 
-    const result = await runSimulationEngine(
-      simulationRunInput({ mileage: 0, ownerKmPerYear: 10_000, firstRegisteredAt: new Date('2024-01-01') }),
-    );
+    const result = await runSimulationEngine(simulationRunInput({ mileage: 0, ownerKmPerYear: 10_000, firstRegisteredAt: '2024-01-01' }));
 
     expect(result.resultCode).toBe('categoryA');
     expect(result.resultEstimatedCarValue).toBe(64_000);
@@ -462,9 +467,7 @@ describe('runSimulationEngine', () => {
       }),
     );
 
-    const result = await runSimulationEngine(
-      simulationRunInput({ mileage: 0, ownerKmPerYear: 10_000, firstRegisteredAt: new Date('2024-01-01') }),
-    );
+    const result = await runSimulationEngine(simulationRunInput({ mileage: 0, ownerKmPerYear: 10_000, firstRegisteredAt: '2024-01-01' }));
 
     expect(result.resultCode).toBe('notOk');
     expect(result.rejectionReason).toBe('simulation.step.price_criteria_not_met');
@@ -476,7 +479,7 @@ describe('runSimulationEngine', () => {
 
   it('returns manualReview with price_estimation_failed when estimator returns invalid prices', async () => {
     vi.mocked(carValueEstimator).mockRejectedValueOnce(new InvalidCarPriceEstimateError('non-positive price (0)'));
-    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: new Date('2020-01-01') });
+    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: '2020-01-01' });
     const result = await runSimulationEngine(input);
     expect(result.resultCode).toBe('manualReview');
     expect(result.rejectionReason).toBe('simulation.step.price_estimation_failed');
@@ -488,7 +491,7 @@ describe('runSimulationEngine', () => {
 
   it('returns manualReview when mileage depreciation drives estimated value to zero', async () => {
     vi.mocked(carValueEstimator).mockResolvedValueOnce({ price: 10_000, min: 0, max: 15_000 });
-    const input = simulationRunInput({ mileage: 200_000, firstRegisteredAt: new Date('2020-01-01') });
+    const input = simulationRunInput({ mileage: 200_000, firstRegisteredAt: '2020-01-01' });
     const result = await runSimulationEngine(input);
     expect(result.resultCode).toBe('manualReview');
     expect(result.rejectionReason).toBe('simulation.step.price_estimation_failed');
@@ -499,7 +502,7 @@ describe('runSimulationEngine', () => {
     vi.mocked(calculateCarTax).mockRejectedValueOnce(
       new CarTaxOutOfCoverageError('No car tax base rate covers the first registration date 15/03/1999'),
     );
-    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: new Date('2020-03-15'), isPurchased: true, purchasePrice: 5_000 });
+    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: '2020-03-15', isPurchased: true, purchasePrice: 5_000 });
     const result = await runSimulationEngine(input);
     expect(result.resultCode).toBe('manualReview');
     expect(result.rejectionReason).toBe('simulation.step.car_tax_failed');
@@ -510,7 +513,7 @@ describe('runSimulationEngine', () => {
 
   it('on unexpected error adds generic error step with current phase and returns manualReview', async () => {
     vi.mocked(carValueEstimator).mockRejectedValueOnce(new Error('Network error'));
-    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: new Date('2020-01-01') });
+    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: '2020-01-01' });
     const result = await runSimulationEngine(input);
     expect(result.resultCode).toBe('manualReview');
     expect(result.steps.length).toBeGreaterThanOrEqual(3);
@@ -551,7 +554,7 @@ describe('runSimulationEngine', () => {
       }),
     );
 
-    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: new Date('2020-01-01') });
+    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: '2020-01-01' });
     const result = await runSimulationEngine(input);
 
     expect(result.resultCode).toBe('notOk');
@@ -591,7 +594,7 @@ describe('runSimulationEngine', () => {
       }),
     );
 
-    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: new Date('2020-01-01'), isVan: false, seats: 5 });
+    const input = simulationRunInput({ mileage: 50_000, firstRegisteredAt: '2020-01-01', isVan: false, seats: 5 });
     const result = await runSimulationEngine(input);
 
     expect(result.resultCode).toBe('notOk');

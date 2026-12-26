@@ -1,6 +1,11 @@
-import { differenceInYears } from 'date-fns';
-
-import { formatCalendarDate, isCalendarDate } from '@/domain/calendar-date';
+import {
+  type CalendarDate,
+  addCalendarYears,
+  calendarDateToday,
+  calendarYear,
+  formatCalendarDate,
+  isCalendarDate,
+} from '@/domain/calendar-date';
 
 export enum SortOrder {
   ASC = 'asc',
@@ -12,11 +17,17 @@ export enum SortOrder {
  * Uses at least 1 year to avoid division by zero for very recent registrations.
  * @param mileage Total odometer mileage (km)
  * @param firstRegisteredAt First registration date
- * @param referenceDate Date to compute years from (default: now)
+ * @param referenceDate Date to compute years from (default: today)
  * @returns Rounded km per year
  */
-export function calculateOwnerKmPerYear(mileage: number, firstRegisteredAt: Date, referenceDate: Date = new Date()): number {
-  const years = Math.max(1, differenceInYears(referenceDate, firstRegisteredAt));
+export function calculateOwnerKmPerYear(
+  mileage: number,
+  firstRegisteredAt: CalendarDate,
+  referenceDate: CalendarDate = calendarDateToday(),
+): number {
+  const startedYears = calendarYear(referenceDate) - calendarYear(firstRegisteredAt);
+  const isBeforeAnniversary = addCalendarYears(firstRegisteredAt, startedYears) > referenceDate;
+  const years = Math.max(1, isBeforeAnniversary ? startedYears - 1 : startedYears);
   return Math.round(mileage / years);
 }
 

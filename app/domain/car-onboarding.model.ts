@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { calendarDateToDb } from '@/domain/calendar-date';
 import { contractStatusSchema } from '@/domain/contract.model';
 import { idNameSchema, userReferenceSchema } from '@/domain/id-name.model';
 import { isValidPhoneNumber, nullablePhoneNumberSchema } from '@/domain/phone.model';
@@ -310,7 +311,7 @@ export const carOnboardingFromSimulation = (
     mileage: simulation.mileage,
     vin: null,
     plate: null,
-    firstRegisteredAt: simulation.firstRegisteredAt,
+    firstRegisteredAt: calendarDateToDb(simulation.firstRegisteredAt),
     seats: simulation.seats,
     isVan: simulation.isVan,
     owner: { id: options.ownerId },

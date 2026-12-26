@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 
 import { FaqByTags } from '@/app/components/documentation/faq-by-tags';
 import { InlineCopy } from '@/app/components/inline-copy';
-import { formatDateForInput } from '@/app/components/form/date-input-helpers';
+import { calendarDateToday } from '@/domain/calendar-date';
 import { apiPost } from '@/app/lib/api-client';
 import { Popover, PopoverContent, PopoverTrigger } from '@/app/components/ui/popover';
 import { SearchableSelect } from '@/app/components/ui/searchable-select';
@@ -83,15 +83,11 @@ export default function SimulationPage() {
     };
   }, []);
 
-  function todayIsoDate(): string {
-    return formatDateForInput(new Date());
-  }
-
   function setIsNewCarChecked(checked: boolean) {
     setIsNewCar(checked);
     if (checked) {
       setMileage('');
-      setFirstRegisteredAt(todayIsoDate());
+      setFirstRegisteredAt(calendarDateToday());
     }
   }
 
@@ -159,7 +155,7 @@ export default function SimulationPage() {
     const isPurchased = carChoice === 'newCar';
     const isNewCarValue = isPurchased && isNewCar;
     const seatsNum = parseInt(seats.trim(), 10) || 1;
-    const firstRegisteredAtValue = isNewCarValue ? todayIsoDate() : firstRegisteredAt.trim() || todayIsoDate();
+    const firstRegisteredAtValue = isNewCarValue ? calendarDateToday() : firstRegisteredAt.trim() || calendarDateToday();
     const mileageNum = isNewCarValue ? 0 : parseInt(mileage.trim(), 10) || 0;
     const ownerKmNum = parsedOwnerKmPerYear ?? 0;
 
@@ -633,7 +629,7 @@ export default function SimulationPage() {
                     <input
                       id="sim-first-registration-purchase"
                       type="date"
-                      max={todayIsoDate()}
+                      max={calendarDateToday()}
                       value={firstRegisteredAt}
                       onChange={(e) => setFirstRegisteredAt(e.target.value)}
                       className={styles.input}
@@ -682,7 +678,7 @@ export default function SimulationPage() {
                 <input
                   id="sim-first-registration"
                   type="date"
-                  max={todayIsoDate()}
+                  max={calendarDateToday()}
                   value={firstRegisteredAt}
                   onChange={(e) => setFirstRegisteredAt(e.target.value)}
                   className={styles.input}
