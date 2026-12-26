@@ -53,14 +53,14 @@ describe('EuroNormForm dates', () => {
     vi.unstubAllGlobals();
   });
 
-  it('keeps the validity period when an admin saves without touching it', { fails: true }, async () => {
+  it('keeps the validity period when an admin saves without touching it', async () => {
     const data = await editAndSave(() => {});
 
     expect(data.start).toEqual(row.start);
     expect(data.end).toEqual(row.end);
   });
 
-  it('stores the day an admin picks', { fails: true }, async () => {
+  it('stores the day an admin picks', async () => {
     const data = await editAndSave(() => {
       fireEvent.change(dateInputs()[0]!, { target: { value: '2015-10-01' } });
     });

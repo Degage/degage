@@ -7,7 +7,7 @@ export const euroNorm = (data: Partial<EuroNorm> = {}): EuroNorm => {
     name: data.name || 'Euro 6d',
     group: data.group ?? 6,
     isActive: data.isActive ?? true,
-    start: data.start || new Date('2021-01-01'),
+    start: data.start || '2021-01-01',
     end: data.end ?? null,
     createdAt: data.createdAt || new Date(),
     updatedAt: data.updatedAt || new Date(),

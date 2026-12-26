@@ -280,8 +280,8 @@ model EuroNorm {
   name                  String
   group                 Int               @default(0)
   isActive              Boolean           @default(true)
-  start                 DateTime
-  end                   DateTime?
+  start                 DateTime          @db.Date
+  end                   DateTime?         @db.Date
   createdAt             DateTime          @default(now())
   updatedAt             DateTime          @updatedAt
   systemParameterValues SystemParameter[]
