@@ -249,7 +249,7 @@ Copy `.env.example` to `.env` and fill in your values. The app loads `.env` loca
 | RESEND_API_KEY                    | API key for transactional emails sent by auth flows.                                                                                                                                                                                 |
 | RESEND_FROM                       | Sender address used by Resend (for auth and support replies).                                                                                                                                                                        |
 | BOT_SUPPORT_MAIL                  | Inbound support mailbox address handled by the webhook.                                                                                                                                                                              |
-| RESEND_WEBHOOK_SECRET             | Optional secret to verify Resend webhook signatures.                                                                                                                                                                                 |
+| RESEND_WEBHOOK_SECRET             | Secret to verify Resend webhook signatures. Required for `POST /api/webhooks/resend`: without it, every call is rejected.                                                                                                            |
 | CRON_SECRET                       | Shared secret that authorizes Vercel Cron HTTP calls (`Authorization: Bearer`). Required for scheduled jobs such as car onboarding reminder emails.                                                                                  |
 | NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN | PostHog **project API key** (public `phc_…` token from [project settings](https://app.posthog.com/settings/project#variables)). Required for `posthog-js`, `posthog-node`, and OpenTelemetry export when PostHog is enabled in code. |
 | NEXT_PUBLIC_POSTHOG_HOST          | PostHog **ingest API origin** used by the browser and server SDKs and passed to `@posthog/nextjs-config` when set.                                                                                                                   |
@@ -258,7 +258,7 @@ Copy `.env.example` to `.env` and fill in your values. The app loads `.env` loca
 | DOCUMENSO_API_URL                 | Documenso API base including `/api/v2`. Required to create templates and send contracts.                                                                                                                                             |
 | DOCUMENSO_API_KEY                 | Documenso API key (`api_…`). Required to create templates and send contracts.                                                                                                                                                        |
 | DOCUMENSO_APP_URL                 | Documenso web app origin for “Open in Documenso” links. Required to create templates and send contracts.                                                                                                                             |
-| DOCUMENSO_WEBHOOK_SECRET          | Optional shared secret; when set, `POST /api/webhooks/documenso` requires matching `X-Documenso-Secret`.                                                                                                                             |
+| DOCUMENSO_WEBHOOK_SECRET          | Shared secret that `POST /api/webhooks/documenso` requires in `X-Documenso-Secret`. Without it, every call is rejected.                                                                                                              |
 
 ## Frontend
 
@@ -400,7 +400,7 @@ Configure Resend to receive support emails and forward them to this app webhook.
 1. Set `BOT_SUPPORT_MAIL` to your support mailbox (for example `support@yourdomain.com`).
 2. In Resend, set up inbound receiving for the domain that handles `BOT_SUPPORT_MAIL`.
 3. Create a webhook and subscribe to `email.received`.
-4. (Recommended) set `RESEND_WEBHOOK_SECRET` and keep signature verification enabled.
+4. Set `RESEND_WEBHOOK_SECRET` to the webhook's signing secret. Without it, the app rejects every webhook call.
 5. Keep `RESEND_API_KEY` configured so the app can fetch full received content (`text`, `html`, `headers`) and send replies.
 
 The webhook responds immediately with `200`, then processes the email asynchronously (fetches content, links it to a conversation thread, generates a support answer, and sends a reply email).

@@ -1,4 +1,5 @@
 import { CONTRACT_OWNER_PLACEHOLDER_EMAIL } from '@/domain/contract-type.model';
+import { logger } from '@/lib/logger';
 
 export type DocumensoRecipientRole = 'SIGNER' | 'APPROVER' | 'CC' | 'VIEWER';
 
@@ -246,7 +247,8 @@ export const downloadCompletedEnvelopePdf = async (envelopeId: string): Promise<
 export const verifyDocumensoWebhookSecret = (request: Request): boolean => {
   const secret = process.env.DOCUMENSO_WEBHOOK_SECRET?.trim();
   if (!secret) {
-    return true;
+    logger.error('[documenso webhook] DOCUMENSO_WEBHOOK_SECRET is not set; rejecting the call');
+    return false;
   }
   const header = request.headers.get('x-documenso-secret') ?? request.headers.get('X-Documenso-Secret');
   return header === secret;
