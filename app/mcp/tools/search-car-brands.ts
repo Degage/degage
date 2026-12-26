@@ -1,11 +1,13 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { searchCarBrands } from '@/actions/car-brand/search';
 import { carBrandFilterSchema } from '@/domain/car-brand.filter';
-import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
+import type { McpAuthContext } from '@/mcp/auth-context';
+import { mcpJsonResult, registerMcpTool } from '@/mcp/tools/register-tool';
 import { carBrandSearchMcpInputSchema } from '@/mcp/tools/car-brand-input-schemas';
 
 export const registerSearchCarBrandsTool = (server: McpServer, getContext: () => McpAuthContext | null, requiredScope: string): void => {
-  server.registerTool(
+  registerMcpTool(
+    server,
     'search_car_brands',
     {
       description:
@@ -13,30 +15,13 @@ export const registerSearchCarBrandsTool = (server: McpServer, getContext: () =>
         'Returns { records, total } with pagination and optional text query on names.',
       inputSchema: carBrandSearchMcpInputSchema,
     },
+    { getContext, scope: requiredScope },
     async (input) => {
-      const ctx = getContext();
-      if (!ctx) {
-        return {
-          content: [{ type: 'text' as const, text: 'Unauthorized' }],
-          isError: true,
-        };
-      }
-
-      const gate = canUseMcpTools(ctx, requiredScope);
-      if (!gate.ok) {
-        return {
-          content: [{ type: 'text' as const, text: mcpToolGateErrorMessage(gate.reason) }],
-          isError: true,
-        };
-      }
-
       const filter = carBrandFilterSchema.parse(input);
 
       const result = await searchCarBrands(filter);
 
-      return {
-        content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }],
-      };
+      return mcpJsonResult(result);
     },
   );
 };

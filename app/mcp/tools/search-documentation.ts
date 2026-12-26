@@ -3,11 +3,13 @@ import { searchDocumentation } from '@/actions/documentation/search';
 import { documentationFilterSchema } from '@/domain/documentation.filter';
 import { Permission } from '@/domain/permission.model';
 import { hasPermission } from '@/domain/permission.utils';
-import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
+import type { McpAuthContext } from '@/mcp/auth-context';
+import { mcpJsonResult, registerMcpTool } from '@/mcp/tools/register-tool';
 import { documentationSearchMcpInputSchema } from '@/mcp/tools/documentation-input-schemas';
 
 export const registerSearchDocumentationTool = (server: McpServer, getContext: () => McpAuthContext | null, requiredScope: string): void => {
-  server.registerTool(
+  registerMcpTool(
+    server,
     'search_documentation',
     {
       description:
@@ -16,23 +18,8 @@ export const registerSearchDocumentationTool = (server: McpServer, getContext: (
         'Non-admin callers only see public articles.',
       inputSchema: documentationSearchMcpInputSchema,
     },
-    async (input) => {
-      const ctx = getContext();
-      if (!ctx) {
-        return {
-          content: [{ type: 'text' as const, text: 'Unauthorized' }],
-          isError: true,
-        };
-      }
-
-      const gate = canUseMcpTools(ctx, requiredScope);
-      if (!gate.ok) {
-        return {
-          content: [{ type: 'text' as const, text: mcpToolGateErrorMessage(gate.reason) }],
-          isError: true,
-        };
-      }
-
+    { getContext, scope: requiredScope },
+    async (input, ctx) => {
       const viewerIsAdmin = hasPermission({ id: ctx.userId, banned: ctx.banned, permissions: ctx.permissions }, Permission.ADMIN);
       const filter = documentationFilterSchema.parse({
         ...input,
@@ -44,9 +31,7 @@ export const registerSearchDocumentationTool = (server: McpServer, getContext: (
         isAuthenticated: true,
       });
 
-      return {
-        content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }],
-      };
+      return mcpJsonResult(result);
     },
   );
 };
