@@ -15,6 +15,7 @@ import { SearchableSelect } from '@/app/components/ui/searchable-select';
 import { NUMBERED_STEP_TOTAL, SIMULATION_FAQ_TAGS, SIM_FAQ_PANEL } from './simulation-public.constants';
 import { CAR_TYPE_OTHER, getSimulationCarInfoFieldErrors, isSimulationCarInfoComplete } from './simulation-car-info-validation';
 import { simulationLoadingVehicleName } from './simulation-loading-title';
+import { useStepChangeReset } from './use-step-change-reset';
 import styles from './simulation.module.css';
 import { CarSilhouette } from './components/car-silhouette';
 
@@ -63,6 +64,7 @@ export default function SimulationPage() {
   const simulationRequestInFlight = useRef(false);
   const carInfoStepRef = useRef<HTMLDivElement>(null);
   const [carInfoSubmitAttempted, setCarInfoSubmitAttempted] = useState(false);
+  const stepHeadingRef = useStepChangeReset(screen);
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -252,7 +254,9 @@ export default function SimulationPage() {
     <div className={styles.root}>
       {screen === STEP_SITUATION && (
         <div className={styles.page}>
-          <h1 className={styles.title}>{t('situatie.title')}</h1>
+          <h1 ref={stepHeadingRef} tabIndex={-1} className={styles.title}>
+            {t('situatie.title')}
+          </h1>
           <p className={`${styles.body} ${styles.bodyAfterTitle}`}>
             <InlineCopy>{t('situatie.body')}</InlineCopy>
           </p>
@@ -370,7 +374,9 @@ export default function SimulationPage() {
             {t('back')}
           </button>
           <p className={styles.eyebrow}>{t('stepOf', { current: 1, total: NUMBERED_STEP_TOTAL })}</p>
-          <h1 className={styles.title}>{t('wageninfo.title')}</h1>
+          <h1 ref={stepHeadingRef} tabIndex={-1} className={styles.title}>
+            {t('wageninfo.title')}
+          </h1>
           <p className={`${styles.body} ${styles.bodyAfterTitle}`}>
             <InlineCopy>{t('wageninfo.body')}</InlineCopy>
             {process.env.NEXT_PUBLIC_PRIVACY_POLICY_URL && (
@@ -759,7 +765,7 @@ export default function SimulationPage() {
           ) : (
             <>
               <div className={styles.simLoadingSection} aria-busy="true">
-                <h1 className={styles.loadingHeaderTitle}>
+                <h1 ref={stepHeadingRef} tabIndex={-1} className={styles.loadingHeaderTitle}>
                   {loadingVehicleName ? t('loading.headerTitleWithName', { name: loadingVehicleName }) : t('loading.headerTitle')}
                 </h1>
                 <div
