@@ -59,7 +59,7 @@ const runWithContext = async (
 
 /**
  * Wrap a route handler that must be reachable without authentication
- * (public wizards, signed webhooks, etc.). The session is still fetched
+ * (public wizards, guest chat, etc.). Cron jobs use `withCron`, webhooks `withWebhook`. The session is still fetched
  * and forwarded (nullable) so handlers can opportunistically personalise.
  */
 export const withPublic = (handler: PublicRouteHandler): NextRouteHandler => {
@@ -122,6 +122,39 @@ export const withCron = (name: string, job: () => Promise<unknown>): NextRouteHa
           { code: 'internal_error', errors: [{ message: 'An unexpected error occurred' }] },
           { status: statusCodes.INTERNAL_SERVER_ERROR },
         );
+      } finally {
+        await flushTelemetry();
+      }
+    });
+};
+
+export type WebhookTools = {
+  /** Runs work after the response, in the same request context; logs a failure and flushes telemetry when it ends. */
+  defer: (phase: string, task: () => Promise<unknown>) => void;
+};
+
+export type WebhookRouteHandler = (request: NextRequest, tools: WebhookTools) => Promise<Response>;
+
+/**
+ * Wrap an inbound webhook. Runs without a session lookup; the handler verifies the caller.
+ * Work deferred with `defer` flushes its own telemetry, because Next runs `after()` callbacks
+ * after this handler's flush and concurrently with each other.
+ */
+export const withWebhook = (name: string, handler: WebhookRouteHandler): NextRouteHandler => {
+  return (request) =>
+    withRequestContext(systemContext(), async () => {
+      const defer: WebhookTools['defer'] = (phase, task) =>
+        after(async () => {
+          try {
+            await task();
+          } catch (error) {
+            logger.exception(error, { webhook: name, phase });
+          } finally {
+            await flushTelemetry();
+          }
+        });
+      try {
+        return await handler(request, { defer });
       } finally {
         await flushTelemetry();
       }
