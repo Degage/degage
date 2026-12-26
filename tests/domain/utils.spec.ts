@@ -13,6 +13,7 @@ import {
   formatPriceInThousands,
   joinCsvRow,
 } from '@/domain/utils';
+import { inTimeZone } from '../setup/time-zone';
 
 describe('calculateOwnerKmPerYear', () => {
   it('returns mileage divided by years since first registration', () => {
@@ -92,6 +93,10 @@ describe('dash formatters', () => {
   it('formatDateOrDash formats with en-GB', () => {
     const date = new Date('2024-03-15T12:00:00.000Z');
     expect(formatDateOrDash(date)).toBe(date.toLocaleDateString('en-GB'));
+  });
+
+  it('formatDateOrDash shows a calendar date as the same day in every time zone', async () => {
+    expect(await inTimeZone('America/New_York', () => formatDateOrDash('2027-03-01'))).toBe('01/03/2027');
   });
 
   it('formatDateOrDash includes time when requested', () => {

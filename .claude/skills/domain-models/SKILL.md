@@ -58,6 +58,15 @@ export const exampleFilterSchema = z
 export type ExampleFilter = z.infer<typeof exampleFilterSchema>;
 ```
 
+## Dates: a day is not a moment
+
+- A **moment** (`createdAt`, `scheduledAt`, `cancelledAt`) is a `z.date()` / `z.coerce.date()` and a Prisma `DateTime`.
+- A **day** someone reads off a calendar or a document (a start date, an end date, a first registration) is a `calendarDateSchema` from
+  `@/domain/calendar-date` and a Prisma `DateTime @db.Date`. It is a `YYYY-MM-DD` string everywhere outside storage. Mappers convert it
+  with `calendarDateToDb` and `dbDateToCalendarDate`.
+
+A day stored as a moment moves: midnight in Belgium is still the day before on the UTC server.
+
 ## Relations: use IdName objects, not flat IDs
 
 There is a single **entity schema** per entity. When that entity references others (brand, fuel type, car type, province, etc.), define those relations as **idName objects** (`{ id, name? }`) on the entity schema so the API can return display-ready data without extra lookups.

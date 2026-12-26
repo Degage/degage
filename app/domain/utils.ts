@@ -1,5 +1,7 @@
 import { differenceInYears } from 'date-fns';
 
+import { formatCalendarDate, isCalendarDate } from '@/domain/calendar-date';
+
 export enum SortOrder {
   ASC = 'asc',
   DESC = 'desc',
@@ -56,6 +58,7 @@ export const asTextOrDash = (value: string | null | undefined): string => {
 
 export const formatDateOrDash = (value: Date | string | null | undefined, includeTime = false): string => {
   if (value == null) return DashPlaceholder;
+  if (isCalendarDate(value)) return formatCalendarDate(value, 'en-GB');
   const d = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(d.getTime())) return DashPlaceholder;
   return includeTime ? d.toLocaleString('en-GB') : d.toLocaleDateString('en-GB');
