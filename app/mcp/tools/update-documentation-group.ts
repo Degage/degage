@@ -1,7 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { updateDocumentationGroup } from '@/actions/documentation-group/update';
-import { withRequestContext } from '@/context/request-context';
-import { defaultUILocale, getContentLocale } from '@/i18n/locales';
 import { Permission } from '@/domain/permission.model';
 import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
 import { documentationGroupUpdateBodySchema, documentationGroupUpdateMcpInputSchema } from '@/mcp/tools/documentation-group-input-schemas';
@@ -39,14 +37,7 @@ export const registerUpdateDocumentationGroupTool = (
 
       try {
         const group = documentationGroupUpdateBodySchema.parse(input);
-        const updated = await withRequestContext(
-          {
-            locale: defaultUILocale,
-            contentLocale: getContentLocale(defaultUILocale),
-            userId: ctx.userId,
-          },
-          () => updateDocumentationGroup(group),
-        );
+        const updated = await updateDocumentationGroup(group);
 
         return {
           content: [{ type: 'text' as const, text: JSON.stringify(updated, null, 2) }],

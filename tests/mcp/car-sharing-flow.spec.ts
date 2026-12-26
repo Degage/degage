@@ -14,6 +14,7 @@ vi.mock('@/integrations/posthog', () => ({
 }));
 
 import { isFeatureFlagEnabled } from '@/actions/feature-flag/read';
+import { getRequestId, getRequestUserId } from '@/context/request-context';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 import { CAR_SHARING_FEATURE_FLAG } from '@/domain/feature-flag.model';
 import { captureEvent } from '@/integrations/posthog';
@@ -230,6 +231,25 @@ it('takes a ride from search to request, owner approval and borrower cancellatio
   );
   expect(JSON.stringify(vi.mocked(captureEvent).mock.calls)).not.toContain(request.message);
   expect(postPlayUrlEncodedForm).toHaveBeenCalledTimes(3);
+});
+
+it('runs car-sharing tools inside a request context for the token user', async () => {
+  mockDegapp();
+  const seen: { userId?: string; requestId?: string }[] = [];
+  vi.mocked(captureEvent).mockImplementation(() => {
+    seen.push({ userId: getRequestUserId(), requestId: getRequestId() });
+  });
+  const client = mcpClient();
+
+  const { structuredContent: search } = await client.call('borrower', 'search_available_cars', period);
+  const { searchId } = search as { searchId: string };
+  await client.call('borrower', 'request_car_reservation', { ...period, carPcId: 3, searchId, message: 'A trip to visit friends' });
+
+  expect(seen).toEqual([
+    { userId: 'borrower', requestId: expect.any(String) },
+    { userId: 'borrower', requestId: expect.any(String) },
+  ]);
+  expect(seen[0].requestId).not.toBe(seen[1].requestId);
 });
 
 it('declines by the owner and blocks writes without write consent', async () => {

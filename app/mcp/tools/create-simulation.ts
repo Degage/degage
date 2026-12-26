@@ -2,9 +2,7 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { ZodError } from 'zod';
 import { createSimulation } from '@/actions/simulation/create';
 import { buildPublicSimulationUrl } from '@/actions/simulation/notify-simulation-result-emails';
-import { withRequestContext } from '@/context/request-context';
 import { type Simulation, SimulationResultCode, simulationRunInputParseSchema } from '@/domain/simulation.model';
-import { defaultUILocale, getContentLocale } from '@/i18n/locales';
 import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
 import { simulationCreateMcpInputSchema } from '@/mcp/tools/simulation-input-schemas';
 
@@ -84,14 +82,7 @@ export const registerCreateSimulationTool = (server: McpServer, getContext: () =
       try {
         const validated = simulationRunInputParseSchema.parse(input);
 
-        const simulation = await withRequestContext(
-          {
-            locale: defaultUILocale,
-            contentLocale: getContentLocale(defaultUILocale),
-            userId: ctx.userId,
-          },
-          () => createSimulation(validated),
-        );
+        const simulation = await createSimulation(validated);
 
         if (!simulation.id) {
           return {

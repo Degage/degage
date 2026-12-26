@@ -1,6 +1,8 @@
 import { createMcpHandler, experimental_withMcpAuth as withMcpAuth } from 'mcp-handler';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { instrument } from '@posthog/mcp';
+import { withRequestContext } from '@/context/request-context';
+import { defaultUILocale, getContentLocale } from '@/i18n/locales';
 import { flushPostHogEvents, getPostHogClient, isPostHogEnabled } from '@/integrations/posthog';
 import { verifyMcpAccessToken } from '@/mcp/verify-token';
 import { betterAuthBaseUrl, isMcpEnabled, mcpAudience, mcpResourceMetadataPath, mcpServerName } from '@/mcp/config';
@@ -50,7 +52,11 @@ export const createMcpRouteHandlers = (): RouteHandlers => {
     async (req: Request) => {
       const context = mcpContextFromAuthExtra(req.auth?.extra);
       try {
-        return await runWithMcpAuthContext(context, () => baseHandler(req));
+        return await runWithMcpAuthContext(context, () =>
+          withRequestContext({ locale: defaultUILocale, contentLocale: getContentLocale(defaultUILocale), userId: context?.userId }, () =>
+            baseHandler(req),
+          ),
+        );
       } finally {
         await flushPostHogEvents();
       }
