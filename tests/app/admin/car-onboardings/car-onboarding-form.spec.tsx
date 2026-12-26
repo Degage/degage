@@ -97,7 +97,7 @@ describe('CarOnboardingForm dates', () => {
     expect(isCleared).toBe(false);
   });
 
-  it.each(['firstRegisteredAt', 'insurerContractStartedAt'] as const)('removes %s when it is cleared', { fails: true }, (field) => {
+  it.each(['firstRegisteredAt', 'insurerContractStartedAt'] as const)('removes %s when it is cleared', (field) => {
     expect(carOnboardingToDbUpdate(carOnboarding({ [field]: null }))[field]).toBeNull();
   });
 });

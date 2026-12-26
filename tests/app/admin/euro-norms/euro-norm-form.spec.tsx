@@ -68,7 +68,7 @@ describe('EuroNormForm dates', () => {
     expect(data.start).toEqual(new Date('2015-10-01T00:00:00.000Z'));
   });
 
-  it('removes the end date when an admin clears it', { fails: true }, async () => {
+  it('removes the end date when an admin clears it', async () => {
     const data = await editAndSave(() => {
       fireEvent.change(dateInputs()[1]!, { target: { value: '' } });
     });

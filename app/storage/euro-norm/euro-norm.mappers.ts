@@ -34,6 +34,6 @@ export const euroNormToDbUpdate = (euroNorm: EuroNorm): Prisma.EuroNormUpdateInp
     group: euroNorm.group,
     isActive: euroNorm.isActive,
     start: calendarDateToDb(euroNorm.start),
-    end: euroNorm.end ? calendarDateToDb(euroNorm.end) : undefined,
+    end: euroNorm.end ? calendarDateToDb(euroNorm.end) : null,
   };
 };
