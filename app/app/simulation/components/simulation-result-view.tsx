@@ -28,6 +28,7 @@ import {
   STEP_RESULT,
 } from '../simulation-public.constants';
 import { notOkReasonDetailKey } from '../not-ok-reason-detail';
+import { useStepChangeReset } from '../use-step-change-reset';
 import styles from '../simulation.module.css';
 import { NewRegionWarning } from './new-region-warning';
 import { SimulationOnboardingStart } from './simulation-onboarding-start';
@@ -54,6 +55,7 @@ export function SimulationResultView({ simulation }: Props) {
   const [manualReviewEmail, setManualReviewEmail] = useState('');
   const [manualReviewStatus, setManualReviewStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const prevScreenRef = useRef(screen);
+  const stepHeadingRef = useStepChangeReset(screen);
 
   const simulationId = simulation.id;
   const isPurchasedCar = simulation.isPurchased;
@@ -168,7 +170,9 @@ export function SimulationResultView({ simulation }: Props) {
               <span className={styles.goodNewsBadge}>
                 <span aria-hidden>✓</span> {t('result.badgeEligible')}
               </span>
-              <h1 className={styles.goodNewsTitle}>{t('result.successTitle')}</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1} className={styles.goodNewsTitle}>
+                {t('result.successTitle')}
+              </h1>
               <dl className={styles.goodNewsStats}>
                 <div>
                   <dt className={styles.goodNewsStatLabel}>{t('result.statTariefgroep')}</dt>
@@ -416,7 +420,9 @@ export function SimulationResultView({ simulation }: Props) {
           return (
             <div className={styles.pageWide}>
               <p className={styles.eyebrow}>{t('stepOf', { current: 3, total: NUMBERED_STEP_TOTAL })}</p>
-              <h1 className={styles.title}>{t('kosten.title')}</h1>
+              <h1 ref={stepHeadingRef} tabIndex={-1} className={styles.title}>
+                {t('kosten.title')}
+              </h1>
 
               {hasCosts ? (
                 <div className={styles.kostenIntroBox}>
@@ -605,7 +611,9 @@ export function SimulationResultView({ simulation }: Props) {
             <div className={styles.bevestigingIcon} aria-hidden>
               <Check strokeWidth={3} />
             </div>
-            <h1 className={styles.title}>{t('bevestiging.title')}</h1>
+            <h1 ref={stepHeadingRef} tabIndex={-1} className={styles.title}>
+              {t('bevestiging.title')}
+            </h1>
             <p className={styles.body}>
               <InlineCopy>{t('bevestiging.body')}</InlineCopy>
             </p>
