@@ -23,11 +23,17 @@ vi.mock('@/integrations/posthog', () => ({
   flushPostHogEvents: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { withAuth, withPermission, withPublic } from '@/api/with-context';
+vi.mock('@/lib/logger', () => ({
+  logger: { exception: vi.fn(), error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
+}));
+
+import { withAuth, withCron, withPermission, withPublic } from '@/api/with-context';
 import { Permission } from '@/domain/permission.model';
 import { auth } from '@/auth';
 import { cookies } from 'next/headers';
-import { getRequestContentLocale, getRequestLocale, getRequestUserId } from '@/context/request-context';
+import { getRequestContentLocale, getRequestId, getRequestLocale, getRequestUserId } from '@/context/request-context';
+import { defaultUILocale, getContentLocale } from '@/i18n/locales';
+import { logger } from '@/lib/logger';
 import { flushPostHogEvents } from '@/integrations/posthog';
 import { flushPostHogOtelLogs } from '@/lib/posthog-otel-logs';
 import { flushPostHogOtelTraces } from '@/lib/posthog-otel-traces';
@@ -234,5 +240,76 @@ describe('API auth wrappers', () => {
 
       expect(observedLocale).not.toBe('xx');
     });
+  });
+});
+
+describe('withCron', () => {
+  const originalCronSecret = process.env.CRON_SECRET;
+  const cronRequest = (authorization?: string) =>
+    new NextRequest('http://localhost/api/cron/test', authorization ? { headers: { authorization } } : undefined);
+
+  beforeEach(() => {
+    process.env.CRON_SECRET = 'cron-test-secret';
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+    process.env.CRON_SECRET = originalCronSecret;
+  });
+
+  it.each([
+    ['the bearer token is missing', undefined],
+    ['the bearer token is wrong', 'Bearer wrong'],
+  ])('returns 401 without running the job when %s', async (_label, authorization) => {
+    const job = vi.fn(async () => ({}));
+    const response = await withCron('test', job)(cronRequest(authorization));
+    expect(response.status).toBe(401);
+    expect(job).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 without running the job when CRON_SECRET is unset', async () => {
+    delete process.env.CRON_SECRET;
+    const job = vi.fn(async () => ({}));
+    const response = await withCron('test', job)(cronRequest('Bearer cron-test-secret'));
+    expect(response.status).toBe(401);
+    expect(job).not.toHaveBeenCalled();
+  });
+
+  it('runs the job in a system request context and returns its result as JSON', async () => {
+    let observed: Record<string, unknown> = {};
+    const response = await withCron('test', async () => {
+      observed = {
+        userId: getRequestUserId(),
+        requestId: getRequestId(),
+        locale: getRequestLocale(),
+        contentLocale: getRequestContentLocale(),
+      };
+      return { sent: 3 };
+    })(cronRequest('Bearer cron-test-secret'));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ sent: 3 });
+    expect(observed).toEqual({
+      userId: undefined,
+      requestId: expect.any(String),
+      locale: defaultUILocale,
+      contentLocale: getContentLocale(defaultUILocale),
+    });
+    expect(auth.api.getSession).not.toHaveBeenCalled();
+    expect(flushPostHogEvents).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs the error and returns 500 when the job throws', async () => {
+    const failure = new Error('boom');
+    const response = await withCron('test', async () => {
+      throw failure;
+    })(cronRequest('Bearer cron-test-secret'));
+
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ code: 'internal_error', errors: [{ message: 'An unexpected error occurred' }] });
+    expect(logger.exception).toHaveBeenCalledWith(failure, { route: 'cron-test' });
+    expect(flushPostHogOtelLogs).toHaveBeenCalledTimes(1);
+    expect(flushPostHogOtelTraces).toHaveBeenCalledTimes(1);
+    expect(flushPostHogEvents).toHaveBeenCalledTimes(1);
   });
 });

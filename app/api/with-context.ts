@@ -5,6 +5,9 @@ import { withRequestContext } from '@/context/request-context';
 import { flushTelemetry } from '@/lib/flush-telemetry';
 import { type UILocale, defaultUILocale, getContentLocale, uiLocales } from '@/i18n/locales';
 import { forbiddenResponse, unauthorizedResponse } from '@/api/utils';
+import { unauthorizedCronResponse } from '@/api/cron/authorize';
+import { statusCodes } from '@/api/status-codes';
+import { logger } from '@/lib/logger';
 import { Permission, type UserAccess } from '@/domain/permission.model';
 import { hasAnyPermission } from '@/domain/permission.utils';
 import { dbUserReadAccess } from '@/storage/user/access';
@@ -18,6 +21,8 @@ export type PublicRouteHandler = (request: NextRequest, context: RouteContext, s
 export type AuthedRouteHandler = (request: NextRequest, context: RouteContext, session: Session) => Promise<Response>;
 
 type NextRouteHandler = (request: NextRequest, context?: RouteContext) => Promise<Response>;
+
+const systemContext = () => ({ locale: defaultUILocale, contentLocale: getContentLocale(defaultUILocale) });
 
 const runWithContext = async (
   request: NextRequest,
@@ -98,4 +103,27 @@ export const withPermission = (permission: Permission, handler: PermissionRouteH
 /** Returns 401 when signed out and 403 when the user has none of the permissions. */
 export const withAnyPermission = (permissions: readonly Permission[], handler: PermissionRouteHandler): NextRouteHandler => {
   return withPermissions(permissions, handler);
+};
+
+/**
+ * Wrap a scheduled job. Checks CRON_SECRET, runs the job without a session lookup,
+ * and returns its result as JSON, or a 500 when it throws.
+ */
+export const withCron = (name: string, job: () => Promise<unknown>): NextRouteHandler => {
+  return (request) =>
+    withRequestContext(systemContext(), async () => {
+      try {
+        const unauthorized = unauthorizedCronResponse(request);
+        if (unauthorized) return unauthorized;
+        return Response.json(await job());
+      } catch (error) {
+        logger.exception(error, { route: `cron-${name}` });
+        return Response.json(
+          { code: 'internal_error', errors: [{ message: 'An unexpected error occurred' }] },
+          { status: statusCodes.INTERNAL_SERVER_ERROR },
+        );
+      } finally {
+        await flushTelemetry();
+      }
+    });
 };
