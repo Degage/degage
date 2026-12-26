@@ -51,7 +51,7 @@ describe('assertValidPriceEstimate', () => {
 
 describe('carValueEstimator', () => {
   const carTypeId = '550e8400-e29b-41d4-a716-446655440001';
-  const firstRegistrationDate = new Date('2020-03-01');
+  const firstRegistrationDate = '2020-03-01';
   const generated = { price: 15_000, rangeMin: 8_000, rangeMax: 18_000, remarks: null, articleRefs: [] };
   const uniqueError = Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
 

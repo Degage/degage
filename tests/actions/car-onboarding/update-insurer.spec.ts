@@ -8,6 +8,7 @@ vi.mock('@/actions/car-onboarding/save-with-preparation', () => ({
   saveCarOnboardingWithPreparationCheck: vi.fn(),
 }));
 
+import { addCalendarMonths, calendarDateToday, startOfCalendarMonth } from '@/domain/calendar-date';
 import { CarOnboardingInPreparationStatus, CarOnboardingInsurerStatus } from '@/domain/car-onboarding.model';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
 import { CarOnboardingLockedError } from '@/actions/car-onboarding/car-onboarding-locked.error';
@@ -74,7 +75,7 @@ describe('updateCarOnboardingInsurer', () => {
         insurer: expect.objectContaining({
           id: insurerId,
         }),
-        insurerContractStartedAt: new Date(body.insurerContractStartedAt),
+        insurerContractStartedAt: body.insurerContractStartedAt,
       }),
     );
   });
@@ -224,7 +225,7 @@ describe('updateCarOnboardingInsurer', () => {
       expect.objectContaining({
         hasInsuranceContract: true,
         insurer: expect.objectContaining({ id: insurerId }),
-        insurerContractStartedAt: new Date('2020-01-15'),
+        insurerContractStartedAt: '2020-01-15',
       }),
     );
   });
@@ -235,15 +236,12 @@ describe('updateCarOnboardingInsurer', () => {
     );
     vi.mocked(saveCarOnboardingWithPreparationCheck).mockResolvedValueOnce(completeCarOnboarding({ id: onboardingId }));
 
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-
     await updateCarOnboardingInsurer(
       onboardingId,
       {
         hasInsuranceContract: true,
         insurer: { id: insurerId },
-        insurerContractStartedAt: sixMonthsAgo.toISOString().slice(0, 10),
+        insurerContractStartedAt: addCalendarMonths(calendarDateToday(), -6),
         insurerAnnouncedPriceIncrease: true,
       },
       owner,
@@ -257,7 +255,7 @@ describe('updateCarOnboardingInsurer', () => {
   });
 
   it('clears shareStartDate when insurance contract start date changes', async () => {
-    const shareStartDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const shareStartDate = startOfCalendarMonth(calendarDateToday());
     vi.mocked(dbCarOnboardingReadWithRelations).mockResolvedValueOnce(
       carOnboarding({
         id: onboardingId,
@@ -265,7 +263,7 @@ describe('updateCarOnboardingInsurer', () => {
         hasInsuranceContract: true,
         insurer: { id: insurerId },
         insurerStatus: CarOnboardingInsurerStatus.READY,
-        insurerContractStartedAt: new Date('2020-01-15'),
+        insurerContractStartedAt: '2020-01-15',
         shareStartDate,
       }),
     );
@@ -284,7 +282,7 @@ describe('updateCarOnboardingInsurer', () => {
     expect(saveCarOnboardingWithPreparationCheck).toHaveBeenCalledWith(
       expect.objectContaining({
         shareStartDate: null,
-        insurerContractStartedAt: new Date('2021-06-01'),
+        insurerContractStartedAt: '2021-06-01',
       }),
     );
   });

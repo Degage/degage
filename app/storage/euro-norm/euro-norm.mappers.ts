@@ -1,3 +1,4 @@
+import { calendarDateToDb, dbDateToCalendarDate } from '@/domain/calendar-date';
 import { EuroNorm } from '@/domain/euro-norm.model';
 import { Prisma } from '@/storage/client/client';
 
@@ -8,8 +9,8 @@ export const dbEuroNormToDomain = (euroNorm: Prisma.EuroNormGetPayload<object>):
     name: euroNorm.name,
     group: euroNorm.group,
     isActive: euroNorm.isActive,
-    start: euroNorm.start,
-    end: euroNorm.end,
+    start: dbDateToCalendarDate(euroNorm.start),
+    end: euroNorm.end && dbDateToCalendarDate(euroNorm.end),
     createdAt: euroNorm.createdAt,
     updatedAt: euroNorm.updatedAt,
   };
@@ -21,8 +22,8 @@ export const euroNormToDbCreate = (euroNorm: EuroNorm): Prisma.EuroNormCreateInp
     name: euroNorm.name,
     group: euroNorm.group,
     isActive: euroNorm.isActive,
-    start: euroNorm.start,
-    end: euroNorm.end ?? undefined,
+    start: calendarDateToDb(euroNorm.start),
+    end: euroNorm.end ? calendarDateToDb(euroNorm.end) : undefined,
   };
 };
 
@@ -32,7 +33,7 @@ export const euroNormToDbUpdate = (euroNorm: EuroNorm): Prisma.EuroNormUpdateInp
     name: euroNorm.name,
     group: euroNorm.group,
     isActive: euroNorm.isActive,
-    start: euroNorm.start,
-    end: euroNorm.end ?? undefined,
+    start: calendarDateToDb(euroNorm.start),
+    end: euroNorm.end ? calendarDateToDb(euroNorm.end) : null,
   };
 };

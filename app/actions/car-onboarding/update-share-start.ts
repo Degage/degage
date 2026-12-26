@@ -1,10 +1,5 @@
 import { assertCarOnboardingCarNameAvailable } from '@/actions/car-onboarding/assert-car-name-available';
-import {
-  carOnboardingShareStartInputSchema,
-  isInsurerSectionComplete,
-  isValidShareStartDate,
-  startOfMonth,
-} from '@/domain/car-onboarding.model';
+import { carOnboardingShareStartInputSchema, isInsurerSectionComplete, isValidShareStartDate } from '@/domain/car-onboarding.model';
 import type { UserWithRole } from '@/domain/better-auth-role.model';
 import { CarOnboardingInvalidInsurerStatusError } from '@/actions/car-onboarding/car-onboarding-invalid-insurer-status.error';
 import { CarOnboardingInvalidShareStartDateError } from '@/actions/car-onboarding/car-onboarding-invalid-share-start-date.error';
@@ -27,13 +22,7 @@ export const updateCarOnboardingShareStart = async (id: string, body: unknown, u
   }
 
   const parsed = carOnboardingShareStartInputSchema.parse(body);
-  if (parsed.shareStartDate.getDate() !== 1) {
-    throw new CarOnboardingInvalidShareStartDateError();
-  }
-
-  const shareStartDate = startOfMonth(parsed.shareStartDate);
-
-  if (!isValidShareStartDate(shareStartDate, existing)) {
+  if (!isValidShareStartDate(parsed.shareStartDate, existing)) {
     throw new CarOnboardingInvalidShareStartDateError();
   }
 
@@ -44,7 +33,7 @@ export const updateCarOnboardingShareStart = async (id: string, body: unknown, u
 
   await saveCarOnboardingWithPreparationCheck({
     ...existing,
-    shareStartDate,
+    shareStartDate: parsed.shareStartDate,
     carName: parsed.carName,
   });
 };

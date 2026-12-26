@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 
 import { CAR_ONBOARDING_ROAD_ASSISTANCE_PLAN_DESCRIPTION_MAX_LENGTH } from '@/domain/car-onboarding.model';
 import { apiPut } from '@/app/lib/api-client';
-import { formatDateForInput } from '@/app/components/form/date-input-helpers';
 import { parseApiErrorMessage } from '@/app/lib/parse-api-error-message';
 
 import { PublicField, PublicInfoPanel, PublicInput, PublicPanel, PublicSelect } from '../public-ui';
@@ -25,13 +24,13 @@ export function RoadAssistancePlanStep() {
     carOnboarding.hasExistingRoadAssistancePlan,
   );
   const [roadAssistancePlanDescription, setRoadAssistancePlanDescription] = useState(carOnboarding.roadAssistancePlanDescription ?? '');
-  const [existingEndDate, setExistingEndDate] = useState(formatDateForInput(carOnboarding.existingRoadAssistancePlanEndDate));
+  const [existingEndDate, setExistingEndDate] = useState(carOnboarding.existingRoadAssistancePlanEndDate ?? '');
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     setHasExistingRoadAssistancePlan(carOnboarding.hasExistingRoadAssistancePlan);
     setRoadAssistancePlanDescription(carOnboarding.roadAssistancePlanDescription ?? '');
-    setExistingEndDate(formatDateForInput(carOnboarding.existingRoadAssistancePlanEndDate));
+    setExistingEndDate(carOnboarding.existingRoadAssistancePlanEndDate ?? '');
   }, [carOnboarding]);
 
   const canSave =

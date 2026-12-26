@@ -1,5 +1,6 @@
 import * as z from 'zod';
 
+import { calendarDateSchema } from '@/domain/calendar-date';
 import { idNameSchema } from '@/domain/id-name.model';
 
 // Result codes (required on simulation)
@@ -88,7 +89,7 @@ export const simulationRunInputSchema = z
     mileage: z.number().int().min(0),
     ownerKmPerYear: z.number().int().min(0),
     seats: z.number().int().min(1),
-    firstRegisteredAt: z.coerce.date(),
+    firstRegisteredAt: calendarDateSchema,
     isVan: z.coerce.boolean().default(false),
     isPurchased: z.coerce.boolean().default(false),
     isNewCar: z.coerce.boolean().default(false),
@@ -126,7 +127,7 @@ export const simulationSchema = z
     mileage: z.number().int().min(0),
     ownerKmPerYear: z.number().int().min(0),
     seats: z.number().int().min(1),
-    firstRegisteredAt: z.date(),
+    firstRegisteredAt: calendarDateSchema,
     isVan: z.boolean(),
     isPurchased: z.boolean().default(false),
     isNewCar: z.boolean().default(false),

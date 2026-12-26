@@ -1,5 +1,7 @@
 import * as z from 'zod';
 
+import { calendarDateSchema } from '@/domain/calendar-date';
+
 export const euroNormSchema = z
   .object({
     id: z.uuid().nullable(),
@@ -11,8 +13,8 @@ export const euroNormSchema = z
     name: z.string().min(1).max(100),
     group: z.number().int().min(0),
     isActive: z.boolean().default(true),
-    start: z.coerce.date(),
-    end: z.coerce.date().nullable().default(null),
+    start: calendarDateSchema,
+    end: calendarDateSchema.nullable().default(null),
     createdAt: z.coerce.date().nullable().default(null),
     updatedAt: z.coerce.date().nullable().default(null),
   })

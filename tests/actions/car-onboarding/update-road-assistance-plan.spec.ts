@@ -43,7 +43,7 @@ describe('updateCarOnboardingRoadAssistancePlan', () => {
       expect.objectContaining({
         id: onboardingId,
         hasExistingRoadAssistancePlan: true,
-        existingRoadAssistancePlanEndDate: new Date(body.existingRoadAssistancePlanEndDate),
+        existingRoadAssistancePlanEndDate: body.existingRoadAssistancePlanEndDate,
         roadAssistancePlanDescription: 'VAB Europa',
       }),
     );

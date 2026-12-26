@@ -1,3 +1,4 @@
+import { dbDateToCalendarDate } from '@/domain/calendar-date';
 import { CarTaxFlatRate } from '@/domain/car-tax-flat-rate.model';
 import { Prisma } from '@/storage/client/client';
 import { type ContentLocale, defaultContentLocale } from '@/i18n/locales';
@@ -17,7 +18,7 @@ export const dbCarTaxFlatRateToDomain = (row: CarTaxFlatRateWithFiscalRegion, lo
       id: row.fiscalRegion.id,
       name: translation?.name ?? row.fiscalRegion.code,
     },
-    start: row.start,
+    start: row.start && dbDateToCalendarDate(row.start),
     rate: Number(row.rate),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,

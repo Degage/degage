@@ -38,6 +38,7 @@ import { updateCarOnboardingShareStart } from '@/actions/car-onboarding/update-s
 import { dbCarOnboardingReadWithRelations } from '@/storage/car-onboarding/car-onboarding.read';
 import { saveCarOnboardingWithPreparationCheck } from '@/actions/car-onboarding/save-with-preparation';
 import { assertCarOnboardingCarNameAvailable } from '@/actions/car-onboarding/assert-car-name-available';
+import { calendarDateToday } from '@/domain/calendar-date';
 import { CarOnboardingInsurerStatus, ceilToFirstOfMonth } from '@/domain/car-onboarding.model';
 import { carOnboarding } from '../../../builders/car-onboarding.builder';
 
@@ -49,9 +50,8 @@ describe('PUT /api/car-onboardings/[id]/share-start', () => {
   });
 
   const mockUser = { id: 'user-id', name: 'User', email: 'user@example.com', role: 'user', banned: false };
-  const shareStartDate = ceilToFirstOfMonth(new Date());
   const body = {
-    shareStartDate: `${shareStartDate.getFullYear()}-${String(shareStartDate.getMonth() + 1).padStart(2, '0')}-01`,
+    shareStartDate: ceilToFirstOfMonth(calendarDateToday()),
     carName: 'MyCar',
   };
 

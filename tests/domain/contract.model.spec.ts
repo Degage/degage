@@ -8,7 +8,7 @@ describe('contractSchema', () => {
       id: null,
       user: { id: 'user_1', name: 'Owner' },
       type: { id: '550e8400-e29b-41d4-a716-446655440010', name: ContractTypeCode.CarOnboarding, code: ContractTypeCode.CarOnboarding },
-      startDate: new Date('2026-02-01T00:00:00.000Z'),
+      startDate: '2026-02-01',
       endDate: null,
       status: ContractStatus.Draft,
       document: null,
@@ -24,7 +24,7 @@ describe('contractSchema', () => {
       id: null,
       user: { id: '' },
       type: { id: '550e8400-e29b-41d4-a716-446655440010', name: ContractTypeCode.CarOnboarding },
-      startDate: new Date('2026-02-01T00:00:00.000Z'),
+      startDate: '2026-02-01',
       status: ContractStatus.Draft,
     });
     expect(result.success).toBe(false);

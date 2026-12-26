@@ -9,6 +9,7 @@ import { CalendarIcon, Check, Info, X } from 'lucide-react';
 
 import type { Simulation, SimulationStep } from '@/domain/simulation.model';
 import { SimulationStepIcon } from '@/domain/simulation.model';
+import { calendarDateSchema, isCalendarDate } from '@/domain/calendar-date';
 import { calculateOwnerKmPerYear } from '@/domain/utils';
 import { formatDateForInput, parseDateInput } from '@/app/components/form/date-input-helpers';
 import { apiPost } from '@/app/lib/api-client';
@@ -125,9 +126,8 @@ function isFormValidForPreview(form: SimulationFormState): boolean {
   if (!Number.isInteger(mileage) || mileage < 0) return false;
   if (!Number.isInteger(seats) || seats < 1) return false;
   if (!firstRegisteredAt) return false;
-  const date = parseDateInput(firstRegisteredAt);
-  if (date == null) return false;
-  const computed = calculateOwnerKmPerYear(mileage, date);
+  if (!isCalendarDate(firstRegisteredAt)) return false;
+  const computed = calculateOwnerKmPerYear(mileage, firstRegisteredAt);
   const ownerKmPerYear = form.ownerKmPerYear.trim() ? parseInt(form.ownerKmPerYear, 10) : computed;
   return Number.isInteger(ownerKmPerYear) && ownerKmPerYear >= 0;
 }
@@ -135,10 +135,7 @@ function isFormValidForPreview(form: SimulationFormState): boolean {
 function buildRequestBody(form: SimulationFormState): Record<string, unknown> {
   const mileage = parseInt(form.mileage, 10);
   const seats = parseInt(form.seats, 10);
-  const firstRegisteredAt = parseDateInput(form.firstRegisteredAt);
-  if (firstRegisteredAt == null) {
-    throw new Error('firstRegisteredAt is required');
-  }
+  const firstRegisteredAt = calendarDateSchema.parse(form.firstRegisteredAt.trim());
   const computedOwnerKmPerYear = calculateOwnerKmPerYear(mileage, firstRegisteredAt);
   const ownerKmPerYear = form.ownerKmPerYear.trim() ? parseInt(form.ownerKmPerYear, 10) : computedOwnerKmPerYear;
   return {
@@ -150,7 +147,7 @@ function buildRequestBody(form: SimulationFormState): Record<string, unknown> {
     mileage,
     ownerKmPerYear,
     seats,
-    firstRegisteredAt: formatDateForInput(firstRegisteredAt),
+    firstRegisteredAt,
     isVan: form.isVan,
   };
 }
@@ -178,9 +175,8 @@ export default function NewSimulationPage() {
 
   const computedOwnerKmPerYear = useMemo(() => {
     const mileage = form.mileage.trim() ? parseInt(form.mileage, 10) : NaN;
-    const date = parseDateInput(form.firstRegisteredAt);
-    if (!Number.isInteger(mileage) || mileage < 0 || !date) return null;
-    return calculateOwnerKmPerYear(mileage, date);
+    if (!Number.isInteger(mileage) || mileage < 0 || !isCalendarDate(form.firstRegisteredAt)) return null;
+    return calculateOwnerKmPerYear(mileage, form.firstRegisteredAt);
   }, [form.mileage, form.firstRegisteredAt]);
 
   useEffect(() => {

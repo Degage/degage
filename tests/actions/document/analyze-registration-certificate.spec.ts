@@ -57,12 +57,30 @@ describe('analyzeRegistrationCertificate', () => {
       side: 'front',
       vin: 'WVWZZZ3CZWE123456',
       plate: '1-ABC-123',
-      firstRegisteredAt: new Date('2020-03-15'),
+      firstRegisteredAt: '2020-03-15',
       ownerName: 'Jane Doe',
       ownerStreet: 'Main Street 1',
       ownerZip: 1000,
       ownerCity: 'Brussels',
     });
+  });
+
+  it('leaves the first registration open when it is not a calendar date', async () => {
+    vi.mocked(generateStructuredJsonFromImage).mockResolvedValueOnce({
+      isRegistrationDocument: true,
+      side: 'front',
+      vin: 'WVWZZZ3CZWE123456',
+      plate: null,
+      firstRegisteredAt: '15/03/2020',
+      ownerName: null,
+      ownerStreet: null,
+      ownerZip: null,
+      ownerCity: null,
+    });
+
+    const result = await analyzeRegistrationCertificate({ body: Buffer.from('image'), contentType: 'image/jpeg' });
+
+    expect(result).toMatchObject({ vin: 'WVWZZZ3CZWE123456', firstRegisteredAt: null });
   });
 
   it('returns non-registration result with null fields', async () => {

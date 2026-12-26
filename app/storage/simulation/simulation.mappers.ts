@@ -1,3 +1,4 @@
+import { calendarDateToDb, dbDateToCalendarDate } from '@/domain/calendar-date';
 import { Simulation, SimulationResultCode, SimulationStep, simulationStepSchema } from '@/domain/simulation.model';
 import { Prisma } from '@/storage/client/client';
 import { type ContentLocale, defaultContentLocale } from '@/i18n/locales';
@@ -43,7 +44,7 @@ export const dbSimulationToDomain = (db: SimulationDb): Simulation => {
     mileage: db.km,
     ownerKmPerYear: db.ownerKmPerYear,
     seats: db.seats,
-    firstRegisteredAt: db.firstRegisteredAt,
+    firstRegisteredAt: dbDateToCalendarDate(db.firstRegisteredAt),
     isVan: db.isVan,
     isPurchased: db.isPurchased,
     isNewCar: db.isNewCar,
@@ -108,7 +109,7 @@ export const simulationToDbCreate = (simulation: Simulation): Prisma.SimulationC
     km: simulation.mileage,
     ownerKmPerYear: simulation.ownerKmPerYear,
     seats: simulation.seats,
-    firstRegisteredAt: simulation.firstRegisteredAt,
+    firstRegisteredAt: calendarDateToDb(simulation.firstRegisteredAt),
     isVan: simulation.isVan,
     isPurchased: simulation.isPurchased,
     isNewCar: simulation.isNewCar,
@@ -147,7 +148,7 @@ export const simulationToDbUpdate = (simulation: Simulation): Prisma.SimulationU
     km: simulation.mileage,
     ownerKmPerYear: simulation.ownerKmPerYear,
     seats: simulation.seats,
-    firstRegisteredAt: simulation.firstRegisteredAt,
+    firstRegisteredAt: calendarDateToDb(simulation.firstRegisteredAt),
     isVan: simulation.isVan,
     isPurchased: simulation.isPurchased,
     isNewCar: simulation.isNewCar,

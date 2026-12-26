@@ -164,10 +164,10 @@ model CarOnboarding {
   insurerId                      String?
   insurer                        Insurer?                         @relation(fields: [insurerId], references: [id], onDelete: Restrict)
   insurerStatus                  CarOnboardingInsurerStatus       @default(todo)
-  insurerContractStartedAt       DateTime?
+  insurerContractStartedAt       DateTime?                        @db.Date
   insurerAnnouncedPriceIncrease    Boolean                          @default(false)
   hasExistingRoadAssistancePlan           Boolean?
-  existingRoadAssistancePlanEndDate       DateTime?
+  existingRoadAssistancePlanEndDate       DateTime?                              @db.Date
   roadAssistancePlanDescription           String?
   roadAssistancePlanId                    String?
   roadAssistancePlan                      RoadAssistancePlan?                    @relation(fields: [roadAssistancePlanId], references: [id], onDelete: Restrict)
@@ -182,7 +182,7 @@ model CarOnboarding {
   mileage             Int                              @default(0)
   vin                 String?
   plate               String?
-  firstRegisteredAt   DateTime?
+  firstRegisteredAt   DateTime?                        @db.Date
   seats               Int                              @default(0)
   isVan               Boolean                          @default(false)
   ownerId             String?
@@ -202,7 +202,7 @@ model CarOnboarding {
   contractId          String?                          @unique
   contract            Contract?                        @relation(fields: [contractId], references: [id], onDelete: SetNull)
   statusInPreparation CarOnboardingInPreparationStatus @default(open)
-  shareStartDate      DateTime?
+  shareStartDate      DateTime?                        @db.Date
   carName             String?
   carPcId             Int?
   gsheetRowNumber     Int?
@@ -243,7 +243,7 @@ model Simulation {
   km                           Int
   ownerKmPerYear               Int
   seats                        Int                  @default(0)
-  firstRegisteredAt            DateTime
+  firstRegisteredAt            DateTime             @db.Date
   isVan                        Boolean              @default(false)
   isPurchased                  Boolean              @default(false)
   isNewCar                     Boolean              @default(false)
@@ -280,8 +280,8 @@ model EuroNorm {
   name                  String
   group                 Int               @default(0)
   isActive              Boolean           @default(true)
-  start                 DateTime
-  end                   DateTime?
+  start                 DateTime          @db.Date
+  end                   DateTime?         @db.Date
   createdAt             DateTime          @default(now())
   updatedAt             DateTime          @updatedAt
   systemParameterValues SystemParameter[]
@@ -318,8 +318,8 @@ model CarTaxBaseRate {
   fiscalRegion   FiscalRegion @relation(fields: [fiscalRegionId], references: [id], onDelete: Cascade)
   maxCc          Int
   fiscalPk       Int
-  start          DateTime?
-  end            DateTime?
+  start          DateTime?    @db.Date
+  end            DateTime?    @db.Date
   rate           Decimal
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -329,7 +329,7 @@ model CarTaxFlatRate {
   id             String       @id @default(uuid())
   fiscalRegionId String
   fiscalRegion   FiscalRegion @relation(fields: [fiscalRegionId], references: [id], onDelete: Cascade)
-  start          DateTime?
+  start          DateTime?    @db.Date
   rate           Decimal
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -1150,8 +1150,8 @@ model Contract {
   user                         User           @relation(fields: [userId], references: [id], onDelete: Restrict)
   typeId                       String
   type                         ContractType   @relation(fields: [typeId], references: [id], onDelete: Restrict)
-  startDate                    DateTime
-  endDate                      DateTime?
+  startDate                    DateTime       @db.Date
+  endDate                      DateTime?      @db.Date
   status                       ContractStatus @default(draft)
   documentId                   String?
   document                     Document?      @relation("ContractDocument", fields: [documentId], references: [id], onDelete: SetNull)

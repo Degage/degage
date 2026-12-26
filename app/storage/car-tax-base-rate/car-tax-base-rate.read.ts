@@ -1,11 +1,12 @@
 import { CarTaxBaseRate } from '@/domain/car-tax-base-rate.model';
+import { type CalendarDate, calendarDateToDb } from '@/domain/calendar-date';
 import { getPrismaClient } from '@/storage/utils';
 import { getRequestContentLocale } from '@/context/request-context';
 import { dbCarTaxBaseRateToDomain } from './car-tax-base-rate.mappers';
 
-const dateInRangeWhere = (registrationDate: Date) => ({
-  start: { lte: registrationDate },
-  OR: [{ end: null }, { end: { gte: registrationDate } }],
+const dateInRangeWhere = (registrationDate: CalendarDate) => ({
+  start: { lte: calendarDateToDb(registrationDate) },
+  OR: [{ end: null }, { end: { gte: calendarDateToDb(registrationDate) } }],
 });
 
 /**
@@ -18,7 +19,7 @@ const dateInRangeWhere = (registrationDate: Date) => ({
  */
 export const dbCarTaxBaseRateFindByFiscalRegionDateAndCc = async (
   fiscalRegionId: string,
-  registrationDate: Date,
+  registrationDate: CalendarDate,
   maxCc?: number | null,
 ): Promise<CarTaxBaseRate | null> => {
   const prisma = getPrismaClient();

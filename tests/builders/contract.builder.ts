@@ -9,7 +9,7 @@ export const contract = (data: Partial<Contract> = {}): Contract => ({
     name: ContractTypeCode.CarOnboarding,
     code: ContractTypeCode.CarOnboarding,
   },
-  startDate: data.startDate ?? new Date('2026-02-01T00:00:00.000Z'),
+  startDate: data.startDate ?? '2026-02-01',
   endDate: data.endDate ?? null,
   status: data.status ?? ContractStatus.Draft,
   document: data.document ?? null,

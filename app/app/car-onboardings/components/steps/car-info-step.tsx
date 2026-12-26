@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
+import { formatCalendarDate } from '@/domain/calendar-date';
 import { isCarOlderThanFourYears } from '@/domain/car-onboarding.model';
 import { apiPutForm } from '@/app/lib/api-client';
 import { parseApiErrorMessage } from '@/app/lib/parse-api-error-message';
@@ -15,13 +16,6 @@ import { StepLayout } from '../step-layout';
 import { useStepReadOnly } from '../step-read-only-context';
 import { useCarOnboarding } from '../../lib/car-onboarding-context';
 import styles from '../../car-onboarding-public.module.css';
-
-const formatDate = (value: Date | string | null): string => {
-  if (value == null) return '—';
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return '—';
-  return parsed.toLocaleDateString();
-};
 
 const formatBool = (value: boolean, t: (key: string) => string): string => (value ? t('yes') : t('no'));
 
@@ -177,7 +171,10 @@ export function CarInfoStep() {
         <PublicReadOnlyValue label={tAdmin('columns.mileage')} value={String(carOnboarding.mileage)} />
         <PublicReadOnlyValue label={tAdmin('columns.seats')} value={String(carOnboarding.seats)} />
         {!carOnboarding.isNewCar ? (
-          <PublicReadOnlyValue label={tAdmin('columns.firstRegisteredAt')} value={formatDate(carOnboarding.firstRegisteredAt)} />
+          <PublicReadOnlyValue
+            label={tAdmin('columns.firstRegisteredAt')}
+            value={carOnboarding.firstRegisteredAt != null ? formatCalendarDate(carOnboarding.firstRegisteredAt) : '—'}
+          />
         ) : null}
         <PublicReadOnlyValue label={tAdmin('columns.isVan')} value={formatBool(carOnboarding.isVan, tShared)} />
       </PublicPanel>

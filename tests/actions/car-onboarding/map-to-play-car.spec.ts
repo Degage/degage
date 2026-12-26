@@ -16,6 +16,7 @@ vi.mock('@/actions/simulation/read', () => ({
   readSimulation: vi.fn(),
 }));
 
+import { calendarDateToday } from '@/domain/calendar-date';
 import { mapCarOnboardingToPlayCar } from '@/actions/car-onboarding/map-to-play-car';
 import { readSimulation } from '@/actions/simulation/read';
 import { dbFuelTypeRead } from '@/storage/fuel-type/fuel-type.read';
@@ -58,7 +59,7 @@ describe('mapCarOnboardingToPlayCar', () => {
         isPurchased: true,
         isVan: true,
         seats: 5,
-        firstRegisteredAt: new Date('2018-03-01'),
+        firstRegisteredAt: '2018-03-01',
         carValue: 12000,
         depreciationCostKm: 0.07,
         mileage: 75000,
@@ -68,9 +69,9 @@ describe('mapCarOnboardingToPlayCar', () => {
         insurer: { id: '550e8400-e29b-41d4-a716-446655440010', name: 'Belfius' },
         plate: '2gmm225',
         vin: 'W0VBD8ER6M8016851',
-        shareStartDate: new Date(2026, 9, 1),
+        shareStartDate: '2026-10-01',
         roadAssistancePlanDescription: 'Touring',
-        existingRoadAssistancePlanEndDate: new Date(2027, 0, 15),
+        existingRoadAssistancePlanEndDate: '2027-01-15',
         simulation: { id: '550e8400-e29b-41d4-a716-446655440050' },
         owner: { id: ownerId, hasPlayConnector: true },
       }),
@@ -127,7 +128,7 @@ describe('mapCarOnboardingToPlayCar', () => {
     const result = await mapCarOnboardingToPlayCar(
       carOnboarding({
         isPurchased: true,
-        firstRegisteredAt: new Date(),
+        firstRegisteredAt: calendarDateToday(),
       }),
     );
 

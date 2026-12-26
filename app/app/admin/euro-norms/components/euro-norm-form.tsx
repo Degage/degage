@@ -12,7 +12,6 @@ import { AdminDateFieldControl } from '@/app/components/form/admin-date-field-co
 import { AdminNumberFieldControl } from '@/app/components/form/admin-number-field-control';
 import { AdminSwitchFieldControl } from '@/app/components/form/admin-switch-field-control';
 import { AdminTextFieldControl } from '@/app/components/form/admin-text-field-control';
-import { formatDateForInput, parseDateInput } from '@/app/components/form/date-input-helpers';
 
 export const EURO_NORM_FORM_ID = 'euro-norm-editor-form';
 
@@ -37,8 +36,8 @@ const getInitialState = (euroNorm?: EuroNorm): EuroNormFormValues => ({
   name: euroNorm?.name ?? '',
   group: euroNorm?.group != null ? String(euroNorm.group) : '0',
   isActive: euroNorm?.isActive ?? true,
-  start: formatDateForInput(euroNorm?.start),
-  end: formatDateForInput(euroNorm?.end),
+  start: euroNorm?.start ?? '',
+  end: euroNorm?.end ?? '',
 });
 
 const createEuroNormFormSchema = (tCommon: (key: string) => string) =>
@@ -75,20 +74,14 @@ export function EuroNormForm({ initialEuroNorm, formId = EURO_NORM_FORM_ID, isSu
   }, [form, initialState, initialStateKey]);
 
   const handleSubmit = form.handleSubmit(async (values) => {
-    const startDate = parseDateInput(values.start);
-    if (!startDate) {
-      form.setError('start', { message: tCommon('validation.required') });
-      return;
-    }
-    const endDate = parseDateInput(values.end);
     const payload: EuroNorm = {
       id: initialEuroNorm?.id ?? null,
       code: values.code.trim().toLowerCase().replace(/\s+/g, '-'),
       name: values.name.trim(),
       group: Number(values.group),
       isActive: values.isActive,
-      start: startDate,
-      end: endDate,
+      start: values.start,
+      end: values.end || null,
       createdAt: initialEuroNorm?.createdAt ?? null,
       updatedAt: initialEuroNorm?.updatedAt ?? null,
     };

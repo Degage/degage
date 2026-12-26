@@ -10,6 +10,7 @@ import {
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
 import { readContractTypeByCode } from '@/actions/contract-type/read';
+import { calendarDateToday } from '@/domain/calendar-date';
 import { type Contract, ContractStatus } from '@/domain/contract.model';
 import { ContractTypeCode } from '@/domain/contract-type.model';
 import type { UserWithRole } from '@/domain/better-auth-role.model';
@@ -39,7 +40,7 @@ export const startCarOnboardingContract = async (id: string, caller: UserWithRol
   }
 
   const owner = await dbUserRead(onboarding.owner.id);
-  const startDate = onboarding.shareStartDate ?? new Date();
+  const startDate = onboarding.shareStartDate ?? calendarDateToday();
 
   const draft = await createContract({
     id: null,

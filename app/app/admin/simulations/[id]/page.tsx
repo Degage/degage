@@ -197,12 +197,6 @@ export default function SimulationDetailPage() {
     );
   }
 
-  const firstRegisteredAt =
-    simulation.firstRegisteredAt instanceof Date
-      ? simulation.firstRegisteredAt
-      : simulation.firstRegisteredAt
-        ? new Date(simulation.firstRegisteredAt)
-        : null;
   const createdAt = simulation.createdAt instanceof Date ? simulation.createdAt : simulation.createdAt ? new Date(simulation.createdAt) : null;
   const updatedAt = simulation.updatedAt instanceof Date ? simulation.updatedAt : simulation.updatedAt ? new Date(simulation.updatedAt) : null;
   const showResultEmailBlock =
@@ -253,7 +247,7 @@ export default function SimulationDetailPage() {
             <FieldRow label={tCol('mileage')} value={simulation.mileage.toLocaleString()} />
             <FieldRow label={tForm('ownerKmPerYear')} value={simulation.ownerKmPerYear.toLocaleString()} />
             <FieldRow label={tForm('seats')} value={String(simulation.seats)} />
-            <FieldRow label={tForm('firstRegistrationDate')} value={firstRegisteredAt ? format(firstRegisteredAt, 'dd-MM-yyyy') : null} />
+            <FieldRow label={tForm('firstRegistrationDate')} value={simulation.firstRegisteredAt.split('-').reverse().join('-')} />
             <FieldRow label={tForm('isVan')} value={simulation.isVan ? tShared('yes') : tShared('no')} />
             <FieldRow label={tDetail('isPurchased')} value={simulation.isPurchased ? tShared('yes') : tShared('no')} />
             {simulation.isPurchased && <FieldRow label={tCol('isNewCar')} value={simulation.isNewCar ? tShared('yes') : tShared('no')} />}
