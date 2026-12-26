@@ -80,7 +80,7 @@ Shared UI lives under **`app/app/components/form/`** (not per-entity `fields/`):
 | `form/admin-translated-string-field.tsx` | Name row: label + tabs + **single** `translations` RHF field with merge-on-change       |
 | `form/admin-searchable-select-field.tsx` | Label + `SearchableSelect` + description + error (relations: brand, fuel type, town, …) |
 | `form/admin-select-field-control.tsx`    | Label + `Select` + description + error (fixed option lists: role, locale, …)            |
-| `form/admin-date-field-control.tsx`      | Date input with validation helpers in `form/date-input-helpers.ts`                      |
+| `form/admin-date-field-control.tsx`      | Date input; its value is a `YYYY-MM-DD` calendar date, sent to the API as is            |
 | `form/admin-textarea-field-control.tsx`  | Label + textarea + description + error (multi-line text, lists split by line)           |
 | `form/empty-content-locale-record.ts`    | `Record<ContentLocale, string>` initialiser                                             |
 
@@ -106,6 +106,9 @@ On submit:
 
 Domain models that round-trip JSON through `parse` should use **`z.coerce.date()`** for `createdAt` / `updatedAt` (and any similar timestamp
 fields) so ISO strings from the client validate.
+
+A day without a time, such as a start or end date, is not a timestamp. Use **`calendarDateSchema`** from `app/domain/calendar-date.ts` and a
+Prisma `DateTime @db.Date` column. Do not turn it into a `Date` in a form: midnight in Belgium is still the day before on the UTC server.
 
 ## Internationalization (shared vs entity)
 
