@@ -48,7 +48,7 @@ const frontAnalysis = {
   side: 'front' as const,
   vin: 'WVWZZZ3CZWE123456',
   plate: '1-ABC-123',
-  firstRegisteredAt: new Date('2020-03-15'),
+  firstRegisteredAt: '2020-03-15',
   ownerName: 'Jane Doe',
   ownerStreet: 'Main Street 1',
   ownerZip: 1000,
@@ -89,7 +89,7 @@ describe('uploadCarOnboardingRegistrationCertificate', () => {
         registrationCertificateFront: { id: 'doc-1' },
         vin: 'WVWZZZ3CZWE123456',
         plate: '1-ABC-123',
-        firstRegisteredAt: new Date('2020-03-15'),
+        firstRegisteredAt: '2020-03-15',
       }),
     );
     expect(updateDocumentWithUpload).not.toHaveBeenCalled();
@@ -120,7 +120,7 @@ describe('uploadCarOnboardingRegistrationCertificate', () => {
       expect.objectContaining({
         vin: 'WVWZZZ3CZWE123456',
         plate: '1-ABC-123',
-        firstRegisteredAt: new Date('2020-03-15'),
+        firstRegisteredAt: '2020-03-15',
       }),
     );
   });
@@ -133,7 +133,7 @@ describe('uploadCarOnboardingRegistrationCertificate', () => {
         registrationCertificateFront: { id: 'doc-1', name: 'front.jpg' },
         vin: 'EXISTING-VIN',
         plate: 'EXISTING-PLATE',
-        firstRegisteredAt: new Date('2019-01-01'),
+        firstRegisteredAt: '2019-01-01',
       }),
     );
     vi.mocked(analyzeRegistrationCertificate).mockResolvedValueOnce({

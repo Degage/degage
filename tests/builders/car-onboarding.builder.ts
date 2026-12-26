@@ -1,3 +1,4 @@
+import { calendarDateToday, startOfCalendarMonth } from '@/domain/calendar-date';
 import {
   CarOnboarding,
   CarOnboardingCarValueStatus,
@@ -83,7 +84,7 @@ export const completeCarOnboarding = (data: Partial<CarOnboarding> = {}): CarOnb
     insurer: { id: '550e8400-e29b-41d4-a716-446655440010', name: 'AXA' },
     hasInsuranceContract: true,
     insurerStatus: CarOnboardingInsurerStatus.READY,
-    insurerContractStartedAt: new Date('2020-01-15'),
+    insurerContractStartedAt: '2020-01-15',
     roadAssistancePlan: { id: '550e8400-e29b-41d4-a716-446655440011', name: 'Basic' },
     hasExistingRoadAssistancePlan: false,
     roadAssistancePlanStatus: CarOnboardingRoadAssistancePlanStatus.READY,
@@ -92,7 +93,7 @@ export const completeCarOnboarding = (data: Partial<CarOnboarding> = {}): CarOnb
     infoSessionStatus: CarOnboardingInfoSessionStatus.DONE,
     carStickers: [{ id: '550e8400-e29b-41d4-a716-446655440012', name: 'Classic' }],
     carName: 'TestCar',
-    shareStartDate: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+    shareStartDate: startOfCalendarMonth(calendarDateToday()),
     preparationConfirmedAt: new Date('2026-06-21T10:00:00'),
     ...data,
   });

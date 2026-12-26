@@ -63,25 +63,25 @@ describe('CarOnboardingForm dates', () => {
     ['insurer', 'insurerContractStartedAt', { hasInsuranceContract: true, insurer }],
     ['roadAssistancePlan', 'existingRoadAssistancePlanEndDate', { hasExistingRoadAssistancePlan: true }],
     ['shareStart', 'shareStartDate', {}],
-  ] as const)('stores the day an admin picks on the %s tab', { fails: true }, async (tab, field, data) => {
+  ] as const)('stores the day an admin picks on the %s tab', async (tab, field, data) => {
     const saved = await pickDateAndSave(carOnboarding(data), tab, '2027-03-01');
 
     expect((await onServer(() => carOnboardingToDbUpdate(saved)))[field]).toEqual(new Date('2027-03-01T00:00:00.000Z'));
   });
 
-  it('sends the share start date an admin picked to Play', { fails: true }, async () => {
+  it('sends the share start date an admin picked to Play', async () => {
     const saved = await pickDateAndSave(carOnboarding(), 'shareStart', '2027-03-01');
 
     expect((await onServer(() => mapCarOnboardingToPlayCar(saved))).startSharing).toBe('2027-03-01');
   });
 
-  it('sends the build year of a car registered on 1 January to Play', { fails: true }, async () => {
+  it('sends the build year of a car registered on 1 January to Play', async () => {
     const saved = await pickDateAndSave(carOnboarding(), 'carInfo', '2020-01-01');
 
     expect((await onServer(() => mapCarOnboardingToPlayCar(saved))).year).toBe(2020);
   });
 
-  it('keeps the share start date when the owner saves the same insurer contract date again', { fails: true }, async () => {
+  it('keeps the share start date when the owner saves the same insurer contract date again', async () => {
     const withInsurer = await pickDateAndSave(carOnboarding({ hasInsuranceContract: true, insurer }), 'insurer', '2020-01-15');
     const saved = await pickDateAndSave(withInsurer, 'shareStart', '2027-03-01');
 
@@ -91,8 +91,7 @@ describe('CarOnboardingForm dates', () => {
         insurer,
         insurerContractStartedAt: '2020-01-15',
       });
-      const today = new Date('2026-12-26T12:00:00.000Z');
-      return shouldClearShareStartOnInsurerChange(saved, { ...saved, ...ownerInput, insurer }, today as never);
+      return shouldClearShareStartOnInsurerChange(saved, { ...saved, ...ownerInput, insurer }, '2026-12-26');
     });
 
     expect(isCleared).toBe(false);

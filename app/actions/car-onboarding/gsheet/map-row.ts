@@ -1,3 +1,4 @@
+import { calendarYear } from '@/domain/calendar-date';
 import type { CarOnboarding } from '@/domain/car-onboarding.model';
 import type { Hub } from '@/domain/hub.model';
 import { type Simulation, SimulationResultCode } from '@/domain/simulation.model';
@@ -69,10 +70,7 @@ export const mapCarOnboardingToGsheetRow = (input: MapCarOnboardingGsheetRowInpu
   const brandTypeHyphen = [brandName, carTypeName].filter(Boolean).join('-');
   const address = [onboarding.street?.trim(), onboarding.houseNumber?.trim()].filter(Boolean).join(' ');
   const postcodePlace = [town.zip.trim(), town.name.trim()].filter(Boolean).join(' ');
-  const bouwjaar =
-    onboarding.firstRegisteredAt != null && !Number.isNaN(new Date(onboarding.firstRegisteredAt).getTime())
-      ? new Date(onboarding.firstRegisteredAt).getFullYear()
-      : '';
+  const bouwjaar = onboarding.firstRegisteredAt != null ? calendarYear(onboarding.firstRegisteredAt) : '';
   const beoordeling = mapBeoordeling(simulation.resultCode);
   const waardeExclusief = Math.round(onboarding.carValue / 1.21);
   const afgeschrevenOpKm = fuelCode === 'electric' ? hub.simDepreciationKmElectric : hub.simDepreciationKm;

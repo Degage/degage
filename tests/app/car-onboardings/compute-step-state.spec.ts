@@ -268,7 +268,7 @@ describe('share-start step', () => {
       ...enrolled,
       insurerStatus: CarOnboardingInsurerStatus.READY,
       hasInsuranceContract: true,
-      insurerContractStartedAt: new Date('2020-01-15'),
+      insurerContractStartedAt: '2020-01-15',
     };
     expect(computeStepState('share-start', insurerReady)).toBe('todo');
     expect(isStepComplete('share-start', insurerReady)).toBe(false);

@@ -4,15 +4,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
+import { type CalendarDate, addCalendarMonths, formatCalendarDate } from '@/domain/calendar-date';
 import {
   CAR_ONBOARDING_CAR_NAME_MAX_LENGTH,
   carOnboardingCarNameSchema,
   getEarliestShareStartDate,
   getLatestShareStartDate,
-  startOfMonth,
 } from '@/domain/car-onboarding.model';
 import { InlineCopy } from '@/app/components/inline-copy';
-import { formatDateForInput, parseDateInput } from '@/app/components/form/date-input-helpers';
 import { apiGet, apiPut } from '@/app/lib/api-client';
 import { parseApiErrorMessage } from '@/app/lib/parse-api-error-message';
 
@@ -23,7 +22,7 @@ import { useCarOnboarding } from '../../lib/car-onboarding-context';
 import styles from '../../car-onboarding-public.module.css';
 
 type MonthCell = {
-  date: Date;
+  date: CalendarDate;
   locked: boolean;
   earliest: boolean;
 };
@@ -32,28 +31,22 @@ type AvailabilityState = 'idle' | 'checking' | 'available' | 'taken' | 'invalid'
 
 const CAR_NAME_AVAILABILITY_DEBOUNCE_MS = 1000;
 
-const monthKey = (date: Date): string => `${date.getFullYear()}-${date.getMonth()}`;
-
-const buildMonthCells = (earliest: Date, latest: Date, saved: Date | null): MonthCell[] => {
+const buildMonthCells = (earliest: CalendarDate, latest: CalendarDate, saved: CalendarDate | null): MonthCell[] => {
   const lockedLead = 2;
-  const start = new Date(earliest.getFullYear(), earliest.getMonth() - lockedLead, 1);
-  const savedKey = saved != null ? monthKey(saved) : null;
   const cells: MonthCell[] = [];
-  for (let cursor = start; cursor.getTime() <= latest.getTime(); cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1)) {
-    const isEarliest = monthKey(cursor) === monthKey(earliest);
-    const isSaved = savedKey != null && monthKey(cursor) === savedKey;
-    const locked = cursor.getTime() < earliest.getTime() && !isSaved;
-    cells.push({ date: new Date(cursor), locked, earliest: isEarliest });
+  for (let month = addCalendarMonths(earliest, -lockedLead); month <= latest; month = addCalendarMonths(month, 1)) {
+    cells.push({ date: month, locked: month < earliest && month !== saved, earliest: month === earliest });
   }
   return cells;
 };
 
-const formatMonthShort = (date: Date, locale: string): string => date.toLocaleDateString(locale, { month: 'short' }).replace(/\.$/, '');
+const formatMonthShort = (date: CalendarDate, locale: string): string =>
+  formatCalendarDate(date, locale, { month: 'short' }).replace(/\.$/, '');
 
-const formatYearShort = (date: Date): string => String(date.getFullYear()).slice(2);
+const formatYearShort = (date: CalendarDate): string => date.slice(2, 4);
 
-const formatShareStartLabel = (date: Date, locale: string): string =>
-  date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+const formatShareStartLabel = (date: CalendarDate, locale: string): string =>
+  formatCalendarDate(date, locale, { day: 'numeric', month: 'long', year: 'numeric' });
 
 const sanitizeCarNameInput = (value: string): string => value.replace(/[^A-Za-z0-9]/g, '').slice(0, CAR_ONBOARDING_CAR_NAME_MAX_LENGTH);
 
@@ -64,16 +57,10 @@ export function ShareStartStep() {
 
   const earliest = useMemo(() => getEarliestShareStartDate(carOnboarding), [carOnboarding]);
   const latest = useMemo(() => getLatestShareStartDate(), []);
-  const savedShareStart = useMemo(() => {
-    const date = parseDateInput(formatDateForInput(carOnboarding.shareStartDate));
-    return date ? startOfMonth(date) : null;
-  }, [carOnboarding.shareStartDate]);
+  const savedShareStart = carOnboarding.shareStartDate;
   const months = useMemo(() => buildMonthCells(earliest, latest, savedShareStart), [earliest, latest, savedShareStart]);
 
-  const [selected, setSelected] = useState<Date | null>(() => {
-    const date = parseDateInput(formatDateForInput(carOnboarding.shareStartDate));
-    return date ? startOfMonth(date) : null;
-  });
+  const [selected, setSelected] = useState<CalendarDate | null>(savedShareStart);
   const [carName, setCarName] = useState(() => carOnboarding.carName ?? '');
   const [availability, setAvailability] = useState<AvailabilityState>(() =>
     carOnboarding.carName && carOnboardingCarNameSchema.safeParse(carOnboarding.carName).success ? 'available' : 'idle',
@@ -82,8 +69,7 @@ export function ShareStartStep() {
   const requestIdRef = useRef(0);
 
   useEffect(() => {
-    const date = parseDateInput(formatDateForInput(carOnboarding.shareStartDate));
-    setSelected(date ? startOfMonth(date) : null);
+    setSelected(carOnboarding.shareStartDate);
   }, [carOnboarding.shareStartDate]);
 
   useEffect(() => {
@@ -142,9 +128,8 @@ export function ShareStartStep() {
 
     setIsSaving(true);
     try {
-      const iso = formatDateForInput(startOfMonth(selected));
       const response = await apiPut(`/api/car-onboardings/${carOnboarding.id}/share-start`, {
-        shareStartDate: iso,
+        shareStartDate: selected,
         carName: parsedName.data,
       });
       if (!response.ok) {
@@ -209,7 +194,7 @@ export function ShareStartStep() {
           </div>
           <div className={styles.shareStartTimeline} role="listbox" aria-label={t('steps.shareStart.shareStartDateLabel')}>
             {months.map((cell) => {
-              const isSelected = selected != null && monthKey(selected) === monthKey(cell.date);
+              const isSelected = selected === cell.date;
               const className = [
                 styles.shareStartMonth,
                 cell.locked ? styles.shareStartMonthLocked : '',
@@ -221,7 +206,7 @@ export function ShareStartStep() {
 
               return (
                 <button
-                  key={monthKey(cell.date)}
+                  key={cell.date}
                   type="button"
                   role="option"
                   aria-selected={isSelected}

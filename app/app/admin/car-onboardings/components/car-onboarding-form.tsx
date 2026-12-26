@@ -26,8 +26,8 @@ import {
   isRoadAssistancePlanSectionComplete,
   isShareStartSectionComplete,
   isUserInfoSectionComplete,
-  startOfMonth,
 } from '@/domain/car-onboarding.model';
+import { startOfCalendarMonth } from '@/domain/calendar-date';
 import { ContractStatus } from '@/domain/contract.model';
 import { apiGet } from '@/app/lib/api-client';
 import { formatInfosessionScheduledAt } from '@/app/lib/play-infosession-format';
@@ -37,7 +37,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/app/components/ui/collapsible';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/app/components/ui/tabs';
 import { AdminDateFieldControl } from '@/app/components/form/admin-date-field-control';
-import { formatDateForInput, parseDateInput } from '@/app/components/form/date-input-helpers';
 import { AdminNumberFieldControl } from '@/app/components/form/admin-number-field-control';
 import { AdminSearchableSelectField } from '@/app/components/form/admin-searchable-select-field';
 import { AdminSelectFieldControl } from '@/app/components/form/admin-select-field-control';
@@ -182,7 +181,7 @@ const getInitialState = (row: CarOnboarding): FormValues => {
     plate: row.plate ?? '',
     mileage: String(row.mileage),
     seats: String(row.seats),
-    firstRegisteredAt: formatDateForInput(row.firstRegisteredAt),
+    firstRegisteredAt: row.firstRegisteredAt ?? '',
     isVan: row.isVan,
     isPurchased: row.isPurchased,
     isNewCar: row.isNewCar,
@@ -194,16 +193,16 @@ const getInitialState = (row: CarOnboarding): FormValues => {
     carValueCounterProposalMessage: row.carValueCounterProposalMessage ?? '',
     insurerId: row.insurer?.id ?? NONE,
     insurerName: row.insurer?.name ?? '',
-    insurerContractStartedAt: formatDateForInput(row.insurerContractStartedAt),
+    insurerContractStartedAt: row.insurerContractStartedAt ?? '',
     insurerAnnouncedPriceIncrease: row.insurerAnnouncedPriceIncrease,
     hasInsuranceContract: row.hasInsuranceContract,
     hasExistingRoadAssistancePlan: toExistingRoadAssistanceChoice(row.hasExistingRoadAssistancePlan),
-    existingRoadAssistancePlanEndDate: formatDateForInput(row.existingRoadAssistancePlanEndDate),
+    existingRoadAssistancePlanEndDate: row.existingRoadAssistancePlanEndDate ?? '',
     roadAssistancePlanDescription: row.roadAssistancePlanDescription ?? '',
     roadAssistancePlanId: row.roadAssistancePlan?.id ?? NONE,
     roadAssistancePlanName: row.roadAssistancePlan?.name ?? '',
     carName: row.carName ?? '',
-    shareStartDate: formatDateForInput(row.shareStartDate),
+    shareStartDate: row.shareStartDate ?? '',
     ownerId: row.owner?.id ?? NONE,
     ownerName: row.owner?.name ?? '',
   };
@@ -524,7 +523,7 @@ export function CarOnboardingForm({
     carTypeOther: hasOtherCarType || watchedValues.carTypeId === CAR_TYPE_OTHER ? watchedValues.carTypeOther.trim() || null : null,
     isPurchased: watchedValues.isPurchased,
     isNewCar: watchedValues.isNewCar,
-    firstRegisteredAt: watchedValues.firstRegisteredAt ? parseDateInput(watchedValues.firstRegisteredAt) : null,
+    firstRegisteredAt: watchedValues.firstRegisteredAt || null,
     registrationCertificateFront: initialCarOnboarding.registrationCertificateFront,
     registrationCertificateBack: initialCarOnboarding.registrationCertificateBack,
     inspectionCertificate: initialCarOnboarding.inspectionCertificate,
@@ -549,7 +548,7 @@ export function CarOnboardingForm({
   });
   const carValueComplete = initialCarOnboarding.isPurchased || initialCarOnboarding.carValueStatus === CarOnboardingCarValueStatus.RESOLVED;
   const shareStartComplete = isShareStartSectionComplete({
-    shareStartDate: watchedValues.shareStartDate.trim() === '' ? null : parseDateInput(watchedValues.shareStartDate),
+    shareStartDate: watchedValues.shareStartDate || null,
     carName: watchedValues.carName.trim() === '' ? null : watchedValues.carName,
   });
   const preparationReady = initialCarOnboarding.statusInPreparation === CarOnboardingInPreparationStatus.READY;
@@ -674,7 +673,7 @@ export function CarOnboardingForm({
       plate: values.plate.trim() || null,
       mileage: values.mileage === '' ? 0 : Number(values.mileage),
       seats: values.seats === '' ? 0 : Number(values.seats),
-      firstRegisteredAt: values.firstRegisteredAt ? parseDateInput(values.firstRegisteredAt) : null,
+      firstRegisteredAt: values.firstRegisteredAt || null,
       isVan: values.isVan,
       isPurchased: values.isPurchased,
       isNewCar: values.isNewCar,
@@ -685,25 +684,18 @@ export function CarOnboardingForm({
       carValueCounterProposal: initialCarOnboarding.carValueCounterProposal,
       carValueCounterProposalMessage: initialCarOnboarding.carValueCounterProposalMessage,
       insurer: !values.hasInsuranceContract ? null : toIdName(values.insurerId, values.insurerName),
-      insurerContractStartedAt:
-        !values.hasInsuranceContract || values.insurerContractStartedAt === '' ? null : parseDateInput(values.insurerContractStartedAt),
+      insurerContractStartedAt: (values.hasInsuranceContract && values.insurerContractStartedAt) || null,
       insurerAnnouncedPriceIncrease: values.insurerAnnouncedPriceIncrease,
       hasInsuranceContract: values.hasInsuranceContract,
       hasExistingRoadAssistancePlan: fromExistingRoadAssistanceChoice(values.hasExistingRoadAssistancePlan),
-      existingRoadAssistancePlanEndDate:
-        values.hasExistingRoadAssistancePlan !== 'yes' || values.existingRoadAssistancePlanEndDate === ''
-          ? null
-          : parseDateInput(values.existingRoadAssistancePlanEndDate),
+      existingRoadAssistancePlanEndDate: (values.hasExistingRoadAssistancePlan === 'yes' && values.existingRoadAssistancePlanEndDate) || null,
       roadAssistancePlanDescription:
         values.hasExistingRoadAssistancePlan !== 'yes' || values.roadAssistancePlanDescription.trim() === ''
           ? null
           : values.roadAssistancePlanDescription.trim(),
       roadAssistancePlan: toIdName(values.roadAssistancePlanId, values.roadAssistancePlanName),
       carName: values.carName.trim() === '' ? null : values.carName.trim(),
-      shareStartDate: (() => {
-        const parsed = values.shareStartDate === '' ? null : parseDateInput(values.shareStartDate);
-        return parsed == null ? null : startOfMonth(parsed);
-      })(),
+      shareStartDate: values.shareStartDate === '' ? null : startOfCalendarMonth(values.shareStartDate),
       owner: toIdName(values.ownerId, values.ownerName),
     };
     await onSubmit(payload);

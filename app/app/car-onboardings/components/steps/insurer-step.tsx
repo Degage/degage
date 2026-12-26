@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
+import { type CalendarDate, addCalendarMonths, addCalendarYears, calendarDateToday, formatCalendarDate } from '@/domain/calendar-date';
 import { isInsurerContractStartedWithinLastYear, shouldClearShareStartOnInsurerChange } from '@/domain/car-onboarding.model';
 import { InlineCopy } from '@/app/components/inline-copy';
-import { formatDateForInput, parseDateInput } from '@/app/components/form/date-input-helpers';
 import { apiPut } from '@/app/lib/api-client';
 import { parseApiErrorMessage } from '@/app/lib/parse-api-error-message';
 
@@ -17,18 +17,9 @@ import { StepLayout } from '../step-layout';
 import { useCarOnboarding } from '../../lib/car-onboarding-context';
 import styles from '../../car-onboarding-public.module.css';
 
-const addOneYear = (dateStr: string): string => {
-  const d = parseDateInput(dateStr);
-  if (d == null) return '';
-  d.setFullYear(d.getFullYear() + 1);
-  return d.toLocaleDateString();
-};
+const formatOneYearAfter = (date: CalendarDate): string => formatCalendarDate(addCalendarYears(date, 1));
 
-const addTwoMonthsFromToday = (): string => {
-  const d = new Date();
-  d.setMonth(d.getMonth() + 2);
-  return d.toLocaleDateString();
-};
+const formatTwoMonthsFromToday = (): string => formatCalendarDate(addCalendarMonths(calendarDateToday(), 2));
 
 export function InsurerStep() {
   const t = useTranslations('carOnboardingPublic');
@@ -39,7 +30,7 @@ export function InsurerStep() {
   const [insurerId, setInsurerId] = useState(carOnboarding.insurer?.id ?? '');
   const [insurerName, setInsurerName] = useState(carOnboarding.insurer?.name ?? '');
   const [supportsInstantOnboarding, setSupportsInstantOnboarding] = useState(carOnboarding.insurer?.supportsInstantOnboarding === true);
-  const [contractStartedAt, setContractStartedAt] = useState(formatDateForInput(carOnboarding.insurerContractStartedAt));
+  const [contractStartedAt, setContractStartedAt] = useState(carOnboarding.insurerContractStartedAt ?? '');
   const [insurerAnnouncedPriceIncrease, setInsurerAnnouncedPriceIncrease] = useState(carOnboarding.insurerAnnouncedPriceIncrease);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -48,7 +39,7 @@ export function InsurerStep() {
     setInsurerId(carOnboarding.insurer?.id ?? '');
     setInsurerName(carOnboarding.insurer?.name ?? '');
     setSupportsInstantOnboarding(carOnboarding.insurer?.supportsInstantOnboarding === true);
-    setContractStartedAt(formatDateForInput(carOnboarding.insurerContractStartedAt));
+    setContractStartedAt(carOnboarding.insurerContractStartedAt ?? '');
     setInsurerAnnouncedPriceIncrease(carOnboarding.insurerAnnouncedPriceIncrease);
   }, [carOnboarding]);
 
@@ -61,7 +52,7 @@ export function InsurerStep() {
     if (!carOnboarding.id) return false;
     const nextInsurance = {
       hasInsuranceContract,
-      insurerContractStartedAt: hasInsuranceContract && contractStartedAt ? parseDateInput(contractStartedAt) : null,
+      insurerContractStartedAt: (hasInsuranceContract && contractStartedAt) || null,
       insurer: hasInsuranceContract && insurerId ? { id: insurerId, name: insurerName, supportsInstantOnboarding } : null,
     };
     const willClearShareStart = shouldClearShareStartOnInsurerChange(carOnboarding, nextInsurance);
@@ -147,13 +138,13 @@ export function InsurerStep() {
 
       {showWaitPeriodBanners && showRecentContract ? (
         <div className={styles.bannerWarning}>
-          <InlineCopy>{t('steps.insurer.contractWarning', { date: addOneYear(contractStartedAt) })}</InlineCopy>
+          <InlineCopy>{t('steps.insurer.contractWarning', { date: formatOneYearAfter(contractStartedAt) })}</InlineCopy>
         </div>
       ) : null}
 
       {showCancellableContract ? (
         <div className={styles.bannerWarning}>
-          <InlineCopy>{t('steps.insurer.contractWarningCancellable', { date: addTwoMonthsFromToday() })}</InlineCopy>
+          <InlineCopy>{t('steps.insurer.contractWarningCancellable', { date: formatTwoMonthsFromToday() })}</InlineCopy>
         </div>
       ) : null}
 

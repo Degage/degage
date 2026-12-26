@@ -1,5 +1,7 @@
 import * as z from 'zod';
 
+import { calendarDateSchema } from '@/domain/calendar-date';
+
 export const registrationCertificateSideSchema = z.enum(['front', 'back']);
 
 export type RegistrationCertificateSide = z.infer<typeof registrationCertificateSideSchema>;
@@ -10,7 +12,8 @@ export const registrationCertificateAnalysisSchema = z
     side: registrationCertificateSideSchema.nullable(),
     vin: z.string().nullable(),
     plate: z.string().nullable(),
-    firstRegisteredAt: z.coerce.date().nullable(),
+    /** A date the model could not return as a calendar date is left open for the owner, instead of failing the upload. */
+    firstRegisteredAt: calendarDateSchema.nullable().catch(null),
     ownerName: z.string().nullable(),
     ownerStreet: z.string().nullable(),
     ownerZip: z.number().int().nullable(),

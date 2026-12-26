@@ -12,7 +12,8 @@ vi.mock('@/actions/car-onboarding/assert-car-name-available', () => ({
   assertCarOnboardingCarNameAvailable: vi.fn(),
 }));
 
-import { CarOnboardingInPreparationStatus, CarOnboardingInsurerStatus, ceilToFirstOfMonth, startOfMonth } from '@/domain/car-onboarding.model';
+import { addCalendarMonths, calendarDateToday, startOfCalendarMonth } from '@/domain/calendar-date';
+import { CarOnboardingInPreparationStatus, CarOnboardingInsurerStatus, ceilToFirstOfMonth } from '@/domain/car-onboarding.model';
 import { assertCarOnboardingCarNameAvailable } from '@/actions/car-onboarding/assert-car-name-available';
 import { CarOnboardingCarNameTakenError } from '@/actions/car-onboarding/car-onboarding-car-name-taken.error';
 import { CarOnboardingForbiddenError } from '@/actions/car-onboarding/car-onboarding-forbidden.error';
@@ -28,16 +29,13 @@ const onboardingId = '550e8400-e29b-41d4-a716-446655440000';
 const owner = { id: 'user-1', role: 'user', banned: false };
 const otherUser = { id: 'user-2', role: 'user', banned: false };
 
-const isoFirstOfMonth = (date: Date): string => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-01`;
-
 describe('updateCarOnboardingShareStart', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
 
   it('saves a valid first-of-month share start date and car name', async () => {
-    const shareStartDate = ceilToFirstOfMonth(new Date());
-    const iso = isoFirstOfMonth(shareStartDate);
+    const shareStartDate = ceilToFirstOfMonth(calendarDateToday());
     vi.mocked(dbCarOnboardingReadWithRelations).mockResolvedValueOnce(
       carOnboarding({
         id: onboardingId,
@@ -51,7 +49,7 @@ describe('updateCarOnboardingShareStart', () => {
     vi.mocked(assertCarOnboardingCarNameAvailable).mockResolvedValueOnce(undefined);
     vi.mocked(saveCarOnboardingWithPreparationCheck).mockResolvedValueOnce(completeCarOnboarding({ id: onboardingId }));
 
-    await updateCarOnboardingShareStart(onboardingId, { shareStartDate: iso, carName: 'MyCar' }, owner);
+    await updateCarOnboardingShareStart(onboardingId, { shareStartDate, carName: 'MyCar' }, owner);
 
     expect(assertCarOnboardingCarNameAvailable).toHaveBeenCalledWith('MyCar', { excludeOnboardingId: onboardingId });
     expect(saveCarOnboardingWithPreparationCheck).toHaveBeenCalledWith(
@@ -64,8 +62,7 @@ describe('updateCarOnboardingShareStart', () => {
   });
 
   it('skips availability assert when car name is unchanged', async () => {
-    const shareStartDate = ceilToFirstOfMonth(new Date());
-    const iso = isoFirstOfMonth(shareStartDate);
+    const shareStartDate = ceilToFirstOfMonth(calendarDateToday());
     vi.mocked(dbCarOnboardingReadWithRelations).mockResolvedValueOnce(
       carOnboarding({
         id: onboardingId,
@@ -77,15 +74,14 @@ describe('updateCarOnboardingShareStart', () => {
     );
     vi.mocked(saveCarOnboardingWithPreparationCheck).mockResolvedValueOnce(completeCarOnboarding({ id: onboardingId }));
 
-    await updateCarOnboardingShareStart(onboardingId, { shareStartDate: iso, carName: 'mycar' }, owner);
+    await updateCarOnboardingShareStart(onboardingId, { shareStartDate, carName: 'mycar' }, owner);
 
     expect(assertCarOnboardingCarNameAvailable).not.toHaveBeenCalled();
     expect(saveCarOnboardingWithPreparationCheck).toHaveBeenCalledWith(expect.objectContaining({ carName: 'mycar' }));
   });
 
   it('rejects when car name is taken', async () => {
-    const shareStartDate = ceilToFirstOfMonth(new Date());
-    const iso = isoFirstOfMonth(shareStartDate);
+    const shareStartDate = ceilToFirstOfMonth(calendarDateToday());
     vi.mocked(dbCarOnboardingReadWithRelations).mockResolvedValueOnce(
       carOnboarding({
         id: onboardingId,
@@ -97,7 +93,7 @@ describe('updateCarOnboardingShareStart', () => {
     );
     vi.mocked(assertCarOnboardingCarNameAvailable).mockRejectedValueOnce(new CarOnboardingCarNameTakenError());
 
-    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate: iso, carName: 'Taken' }, owner)).rejects.toThrow(
+    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate, carName: 'Taken' }, owner)).rejects.toThrow(
       CarOnboardingCarNameTakenError,
     );
     expect(saveCarOnboardingWithPreparationCheck).not.toHaveBeenCalled();
@@ -112,9 +108,8 @@ describe('updateCarOnboardingShareStart', () => {
       }),
     );
 
-    const shareStartDate = startOfMonth(new Date());
-    const iso = `${shareStartDate.getFullYear()}-${String(shareStartDate.getMonth() + 1).padStart(2, '0')}-01`;
-    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate: iso, carName: 'MyCar' }, owner)).rejects.toThrow(
+    const shareStartDate = startOfCalendarMonth(calendarDateToday());
+    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate, carName: 'MyCar' }, owner)).rejects.toThrow(
       CarOnboardingInvalidInsurerStatusError,
     );
 
@@ -131,9 +126,8 @@ describe('updateCarOnboardingShareStart', () => {
       }),
     );
 
-    const midMonth = new Date();
-    const iso = `${midMonth.getFullYear()}-${String(midMonth.getMonth() + 1).padStart(2, '0')}-15`;
-    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate: iso, carName: 'MyCar' }, owner)).rejects.toThrow(
+    const shareStartDate = startOfCalendarMonth(calendarDateToday()).replace(/01$/, '15');
+    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate, carName: 'MyCar' }, owner)).rejects.toThrow(
       CarOnboardingInvalidShareStartDateError,
     );
 
@@ -149,9 +143,8 @@ describe('updateCarOnboardingShareStart', () => {
       }),
     );
 
-    const shareStartDate = startOfMonth(new Date());
-    const iso = `${shareStartDate.getFullYear()}-${String(shareStartDate.getMonth() + 1).padStart(2, '0')}-01`;
-    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate: iso, carName: 'MyCar' }, otherUser)).rejects.toThrow(
+    const shareStartDate = startOfCalendarMonth(calendarDateToday());
+    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate, carName: 'MyCar' }, otherUser)).rejects.toThrow(
       CarOnboardingForbiddenError,
     );
 
@@ -168,9 +161,8 @@ describe('updateCarOnboardingShareStart', () => {
       }),
     );
 
-    const shareStartDate = startOfMonth(new Date());
-    const iso = `${shareStartDate.getFullYear()}-${String(shareStartDate.getMonth() + 1).padStart(2, '0')}-01`;
-    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate: iso, carName: 'MyCar' }, owner)).rejects.toThrow(
+    const shareStartDate = startOfCalendarMonth(calendarDateToday());
+    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate, carName: 'MyCar' }, owner)).rejects.toThrow(
       CarOnboardingLockedError,
     );
 
@@ -178,10 +170,8 @@ describe('updateCarOnboardingShareStart', () => {
   });
 
   it('allows the first of next month when the insurer supports instant onboarding', async () => {
-    const earliest = ceilToFirstOfMonth(new Date());
-    const iso = isoFirstOfMonth(earliest);
-    const today = new Date();
-    const recentContractStart = new Date(today.getFullYear(), today.getMonth() - 3, 15);
+    const earliest = ceilToFirstOfMonth(calendarDateToday());
+    const recentContractStart = addCalendarMonths(calendarDateToday(), -3);
 
     vi.mocked(dbCarOnboardingReadWithRelations).mockResolvedValueOnce(
       carOnboarding({
@@ -196,7 +186,7 @@ describe('updateCarOnboardingShareStart', () => {
     vi.mocked(saveCarOnboardingWithPreparationCheck).mockResolvedValueOnce(completeCarOnboarding({ id: onboardingId }));
     vi.mocked(assertCarOnboardingCarNameAvailable).mockResolvedValueOnce();
 
-    await updateCarOnboardingShareStart(onboardingId, { shareStartDate: iso, carName: 'MyCar' }, owner);
+    await updateCarOnboardingShareStart(onboardingId, { shareStartDate: earliest, carName: 'MyCar' }, owner);
 
     expect(saveCarOnboardingWithPreparationCheck).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -207,8 +197,7 @@ describe('updateCarOnboardingShareStart', () => {
   });
 
   it('keeps an already-saved current-month date when there is no insurance contract', async () => {
-    const shareStartDate = startOfMonth(new Date());
-    const iso = isoFirstOfMonth(shareStartDate);
+    const shareStartDate = startOfCalendarMonth(calendarDateToday());
     vi.mocked(dbCarOnboardingReadWithRelations).mockResolvedValueOnce(
       carOnboarding({
         id: onboardingId,
@@ -221,7 +210,7 @@ describe('updateCarOnboardingShareStart', () => {
     );
     vi.mocked(saveCarOnboardingWithPreparationCheck).mockResolvedValueOnce(completeCarOnboarding({ id: onboardingId }));
 
-    await updateCarOnboardingShareStart(onboardingId, { shareStartDate: iso, carName: 'MyCar' }, owner);
+    await updateCarOnboardingShareStart(onboardingId, { shareStartDate, carName: 'MyCar' }, owner);
 
     expect(saveCarOnboardingWithPreparationCheck).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -231,23 +220,25 @@ describe('updateCarOnboardingShareStart', () => {
     );
   });
 
-  it.skipIf(new Date().getDate() === 1)('rejects a new current-month date after the 1st when there is no insurance contract', async () => {
-    const shareStartDate = startOfMonth(new Date());
-    const iso = isoFirstOfMonth(shareStartDate);
-    vi.mocked(dbCarOnboardingReadWithRelations).mockResolvedValueOnce(
-      carOnboarding({
-        id: onboardingId,
-        owner: { id: owner.id },
-        hasInsuranceContract: false,
-        insurerStatus: CarOnboardingInsurerStatus.NOT_APPLICABLE,
-        shareStartDate: null,
-        carName: null,
-      }),
-    );
+  it.skipIf(calendarDateToday().endsWith('-01'))(
+    'rejects a new current-month date after the 1st when there is no insurance contract',
+    async () => {
+      const shareStartDate = startOfCalendarMonth(calendarDateToday());
+      vi.mocked(dbCarOnboardingReadWithRelations).mockResolvedValueOnce(
+        carOnboarding({
+          id: onboardingId,
+          owner: { id: owner.id },
+          hasInsuranceContract: false,
+          insurerStatus: CarOnboardingInsurerStatus.NOT_APPLICABLE,
+          shareStartDate: null,
+          carName: null,
+        }),
+      );
 
-    await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate: iso, carName: 'MyCar' }, owner)).rejects.toThrow(
-      CarOnboardingInvalidShareStartDateError,
-    );
-    expect(saveCarOnboardingWithPreparationCheck).not.toHaveBeenCalled();
-  });
+      await expect(updateCarOnboardingShareStart(onboardingId, { shareStartDate, carName: 'MyCar' }, owner)).rejects.toThrow(
+        CarOnboardingInvalidShareStartDateError,
+      );
+      expect(saveCarOnboardingWithPreparationCheck).not.toHaveBeenCalled();
+    },
+  );
 });

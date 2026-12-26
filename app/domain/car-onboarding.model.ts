@@ -1,6 +1,13 @@
 import * as z from 'zod';
 
-import { calendarDateToDb } from '@/domain/calendar-date';
+import {
+  type CalendarDate,
+  addCalendarMonths,
+  addCalendarYears,
+  calendarDateSchema,
+  calendarDateToday,
+  startOfCalendarMonth,
+} from '@/domain/calendar-date';
 import { contractStatusSchema } from '@/domain/contract.model';
 import { idNameSchema, userReferenceSchema } from '@/domain/id-name.model';
 import { isValidPhoneNumber, nullablePhoneNumberSchema } from '@/domain/phone.model';
@@ -77,7 +84,7 @@ export const carOnboardingInsurerSchema = z
     hasInsuranceContract: z.boolean().default(false),
     insurer: carOnboardingInsurerRefSchema.nullable().default(null),
     insurerStatus: z.enum(CarOnboardingInsurerStatus).default(CarOnboardingInsurerStatus.TODO),
-    insurerContractStartedAt: z.coerce.date().nullable().default(null),
+    insurerContractStartedAt: calendarDateSchema.nullable().default(null),
     insurerAnnouncedPriceIncrease: z.boolean().default(false),
   })
   .strict();
@@ -87,7 +94,7 @@ export const CAR_ONBOARDING_ROAD_ASSISTANCE_PLAN_DESCRIPTION_MAX_LENGTH = 100;
 export const carOnboardingRoadAssistancePlanSchema = z
   .object({
     hasExistingRoadAssistancePlan: z.boolean().nullable().default(null),
-    existingRoadAssistancePlanEndDate: z.coerce.date().nullable().default(null),
+    existingRoadAssistancePlanEndDate: calendarDateSchema.nullable().default(null),
     roadAssistancePlanDescription: z.string().max(CAR_ONBOARDING_ROAD_ASSISTANCE_PLAN_DESCRIPTION_MAX_LENGTH).nullable().default(null),
     roadAssistancePlan: idNameSchema.nullable().default(null),
     roadAssistancePlanStatus: z.enum(CarOnboardingRoadAssistancePlanStatus).default(CarOnboardingRoadAssistancePlanStatus.TODO),
@@ -131,7 +138,7 @@ export const carOnboardingSchema = carOnboardingCarInfoSchema
     mileage: z.number().int().min(0).default(0),
     vin: z.string().nullable().default(null),
     plate: z.string().nullable().default(null),
-    firstRegisteredAt: z.coerce.date().nullable().default(null),
+    firstRegisteredAt: calendarDateSchema.nullable().default(null),
     seats: z.number().int().min(0).default(0),
     isVan: z.boolean().default(false),
     owner: carOnboardingOwnerSchema.nullable().default(null),
@@ -144,7 +151,7 @@ export const carOnboardingSchema = carOnboardingCarInfoSchema
     contract: carOnboardingContractRefSchema.nullable().default(null),
     carStickers: z.array(idNameSchema).default([]),
     carName: z.string().nullable().default(null),
-    shareStartDate: z.coerce.date().nullable().default(null),
+    shareStartDate: calendarDateSchema.nullable().default(null),
     carPcId: z.number().int().positive().nullable().default(null),
     gsheetRowNumber: z.number().int().positive().nullable().default(null),
     preparationConfirmedAt: z.coerce.date().nullable().default(null),
@@ -210,7 +217,7 @@ export const carOnboardingInsurerInputSchema = z
   .object({
     hasInsuranceContract: z.boolean(),
     insurer: carOnboardingInsurerRefSchema.nullable().optional(),
-    insurerContractStartedAt: z.coerce.date().nullable().optional(),
+    insurerContractStartedAt: calendarDateSchema.nullable().optional(),
     insurerAnnouncedPriceIncrease: z.boolean().optional(),
   })
   .strict();
@@ -220,7 +227,7 @@ export type CarOnboardingInsurerInput = z.infer<typeof carOnboardingInsurerInput
 export const carOnboardingRoadAssistancePlanInputSchema = z
   .object({
     hasExistingRoadAssistancePlan: z.boolean(),
-    existingRoadAssistancePlanEndDate: z.coerce.date().nullable().optional(),
+    existingRoadAssistancePlanEndDate: calendarDateSchema.nullable().optional(),
     roadAssistancePlanDescription: z.string().max(CAR_ONBOARDING_ROAD_ASSISTANCE_PLAN_DESCRIPTION_MAX_LENGTH).nullable().optional(),
     roadAssistancePlan: idNameSchema.nullable().optional(),
   })
@@ -248,7 +255,7 @@ export type CarOnboardingCarStickersInput = z.infer<typeof carOnboardingCarStick
 
 export const carOnboardingShareStartInputSchema = z
   .object({
-    shareStartDate: z.coerce.date(),
+    shareStartDate: calendarDateSchema,
     carName: carOnboardingCarNameSchema,
   })
   .strict();
@@ -311,7 +318,7 @@ export const carOnboardingFromSimulation = (
     mileage: simulation.mileage,
     vin: null,
     plate: null,
-    firstRegisteredAt: calendarDateToDb(simulation.firstRegisteredAt),
+    firstRegisteredAt: simulation.firstRegisteredAt,
     seats: simulation.seats,
     isVan: simulation.isVan,
     owner: { id: options.ownerId },
@@ -340,22 +347,12 @@ const isNonEmptyString = (value: string | null | undefined): value is string => 
   return value != null && value.trim().length > 0;
 };
 
-export const isInsurerContractStartedWithinLastYear = (startedAt: Date | string | null): boolean => {
-  if (startedAt == null) return false;
-  const parsed = startedAt instanceof Date ? startedAt : new Date(startedAt);
-  if (Number.isNaN(parsed.getTime())) return false;
-  const oneYearAgo = new Date();
-  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-  return parsed.getTime() > oneYearAgo.getTime();
+export const isInsurerContractStartedWithinLastYear = (startedAt: CalendarDate | null): boolean => {
+  return startedAt != null && startedAt > addCalendarYears(calendarDateToday(), -1);
 };
 
-export const isCarOlderThanFourYears = (firstRegisteredAt: Date | string | null): boolean => {
-  if (firstRegisteredAt == null) return false;
-  const parsed = firstRegisteredAt instanceof Date ? firstRegisteredAt : new Date(firstRegisteredAt);
-  if (Number.isNaN(parsed.getTime())) return false;
-  const threshold = new Date();
-  threshold.setFullYear(threshold.getFullYear() - 4);
-  return parsed.getTime() < threshold.getTime();
+export const isCarOlderThanFourYears = (firstRegisteredAt: CalendarDate | null): boolean => {
+  return firstRegisteredAt != null && firstRegisteredAt <= addCalendarYears(calendarDateToday(), -4);
 };
 
 type CarInfoDocumentsFields = Pick<
@@ -437,28 +434,9 @@ const parseDate = (value: Date | string): Date | null => {
   return parsed;
 };
 
-export const startOfMonth = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), 1);
-
-export const ceilToFirstOfMonth = (date: Date): Date => {
-  if (date.getDate() === 1) return startOfMonth(date);
-  return new Date(date.getFullYear(), date.getMonth() + 1, 1);
-};
-
-const addCalendarMonths = (date: Date, months: number): Date => {
-  return new Date(date.getFullYear(), date.getMonth() + months, date.getDate());
-};
-
-const addCalendarYears = (date: Date, years: number): Date => {
-  return new Date(date.getFullYear() + years, date.getMonth(), date.getDate());
-};
-
-const dateTimeEquals = (a: Date | string | null | undefined, b: Date | string | null | undefined): boolean => {
-  if (a == null && b == null) return true;
-  if (a == null || b == null) return false;
-  const left = parseDate(a);
-  const right = parseDate(b);
-  if (left == null || right == null) return false;
-  return left.getTime() === right.getTime();
+export const ceilToFirstOfMonth = (date: CalendarDate): CalendarDate => {
+  const firstOfMonth = startOfCalendarMonth(date);
+  return firstOfMonth === date ? date : addCalendarMonths(firstOfMonth, 1);
 };
 
 type ShareStartInsuranceFields = Pick<CarOnboarding, 'hasInsuranceContract' | 'insurerContractStartedAt' | 'insurer'> &
@@ -467,36 +445,30 @@ type ShareStartInsuranceFields = Pick<CarOnboarding, 'hasInsuranceContract' | 'i
 const insurerSupportsInstantOnboarding = (onboarding: ShareStartInsuranceFields): boolean =>
   onboarding.hasInsuranceContract === true && onboarding.insurer?.supportsInstantOnboarding === true;
 
-export const getEarliestShareStartDate = (onboarding: ShareStartInsuranceFields, today: Date = new Date()): Date => {
-  if (insurerSupportsInstantOnboarding(onboarding) || !onboarding.hasInsuranceContract || onboarding.insurerContractStartedAt == null) {
+export const getEarliestShareStartDate = (onboarding: ShareStartInsuranceFields, today: CalendarDate = calendarDateToday()): CalendarDate => {
+  const contractStart = onboarding.insurerContractStartedAt;
+  if (insurerSupportsInstantOnboarding(onboarding) || !onboarding.hasInsuranceContract || contractStart == null) {
     return ceilToFirstOfMonth(today);
   }
 
-  const contractStart = parseDate(onboarding.insurerContractStartedAt);
-  if (contractStart == null) {
-    return ceilToFirstOfMonth(today);
-  }
-
-  const oneYearAgo = addCalendarYears(today, -1);
-  const withinLastYear = contractStart.getTime() > oneYearAgo.getTime();
-  const rawEarliest = withinLastYear ? addCalendarYears(contractStart, 1) : addCalendarMonths(today, 2);
-  return ceilToFirstOfMonth(rawEarliest);
+  const withinLastYear = contractStart > addCalendarYears(today, -1);
+  return ceilToFirstOfMonth(withinLastYear ? addCalendarYears(contractStart, 1) : addCalendarMonths(today, 2));
 };
 
-export const getLatestShareStartDate = (today: Date = new Date()): Date => {
-  return startOfMonth(addCalendarMonths(today, 18));
+export const getLatestShareStartDate = (today: CalendarDate = calendarDateToday()): CalendarDate => {
+  return startOfCalendarMonth(addCalendarMonths(today, 18));
 };
 
-export const isValidShareStartDate = (date: Date | string, onboarding: ShareStartInsuranceFields, today: Date = new Date()): boolean => {
-  const parsed = parseDate(date);
-  if (parsed == null || parsed.getDate() !== 1) return false;
+export const isValidShareStartDate = (
+  date: CalendarDate,
+  onboarding: ShareStartInsuranceFields,
+  today: CalendarDate = calendarDateToday(),
+): boolean => {
+  if (startOfCalendarMonth(date) !== date) return false;
 
-  const earliest = getEarliestShareStartDate(onboarding, today);
-  const latest = getLatestShareStartDate(today);
-  const normalized = startOfMonth(parsed).getTime();
-  const isUnchangedExisting = onboarding.shareStartDate != null && startOfMonth(onboarding.shareStartDate).getTime() === normalized;
+  const isUnchangedExisting = onboarding.shareStartDate === date;
 
-  return (normalized >= earliest.getTime() || isUnchangedExisting) && normalized <= latest.getTime();
+  return (date >= getEarliestShareStartDate(onboarding, today) || isUnchangedExisting) && date <= getLatestShareStartDate(today);
 };
 
 export const isShareStartSectionComplete = (onboarding: Pick<CarOnboarding, 'shareStartDate' | 'carName'>): boolean => {
@@ -510,14 +482,14 @@ export const isShareStartSectionComplete = (onboarding: Pick<CarOnboarding, 'sha
 export const shouldClearShareStartOnInsurerChange = (
   previous: Pick<CarOnboarding, 'hasInsuranceContract' | 'insurerContractStartedAt' | 'shareStartDate' | 'insurer'>,
   next: ShareStartInsuranceFields,
-  today: Date = new Date(),
+  today: CalendarDate = calendarDateToday(),
 ): boolean => {
   if (previous.shareStartDate == null) return false;
 
   const insuranceChanged =
     previous.hasInsuranceContract !== next.hasInsuranceContract ||
     (previous.insurer?.supportsInstantOnboarding === true) !== (next.insurer?.supportsInstantOnboarding === true) ||
-    !dateTimeEquals(previous.insurerContractStartedAt, next.insurerContractStartedAt);
+    previous.insurerContractStartedAt !== next.insurerContractStartedAt;
 
   if (insuranceChanged) return true;
 

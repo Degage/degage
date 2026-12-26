@@ -1,3 +1,4 @@
+import { calendarYear } from '@/domain/calendar-date';
 import { CarOnboarding, isCarOlderThanFourYears } from '@/domain/car-onboarding.model';
 import { type PlayCarFuel, type PlayCarUpdateInput, playCarUpdateInputSchema } from '@/play-connector/cars.model';
 import { dbFuelTypeRead } from '@/storage/fuel-type/fuel-type.read';
@@ -25,15 +26,6 @@ const doorsFromSeats = (seats: number): number => {
   return 5;
 };
 
-const formatPlayDate = (value: Date | string): string => {
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
 export const mapCarOnboardingToPlayCar = async (onboarding: CarOnboarding): Promise<PlayCarUpdateInput> => {
   const input: PlayCarUpdateInput = {};
 
@@ -59,10 +51,7 @@ export const mapCarOnboardingToPlayCar = async (onboarding: CarOnboarding): Prom
     input.seats = onboarding.seats;
     input.doors = doorsFromSeats(onboarding.seats);
   }
-  if (onboarding.firstRegisteredAt != null) {
-    const parsed = onboarding.firstRegisteredAt instanceof Date ? onboarding.firstRegisteredAt : new Date(onboarding.firstRegisteredAt);
-    if (!Number.isNaN(parsed.getTime())) input.year = parsed.getFullYear();
-  }
+  if (onboarding.firstRegisteredAt != null) input.year = calendarYear(onboarding.firstRegisteredAt);
   if (onboarding.carValue > 0) {
     input.estimatedValue = onboarding.carValue;
     input.carAgreedValue = onboarding.carValue;
@@ -91,10 +80,7 @@ export const mapCarOnboardingToPlayCar = async (onboarding: CarOnboarding): Prom
     input.technicalCarDetails = { licensePlate: onboarding.plate };
   }
   if (isNonEmptyString(onboarding.vin)) input.chassisNumber = onboarding.vin;
-  if (onboarding.shareStartDate != null) {
-    const startSharing = formatPlayDate(onboarding.shareStartDate);
-    if (startSharing) input.startSharing = startSharing;
-  }
+  if (onboarding.shareStartDate != null) input.startSharing = onboarding.shareStartDate;
 
   input.carType = onboarding.isVan ? 'LIGHT_FREIGHT' : 'PASSENGER_CAR';
 
@@ -102,10 +88,7 @@ export const mapCarOnboardingToPlayCar = async (onboarding: CarOnboarding): Prom
     ? onboarding.roadAssistancePlanDescription
     : onboarding.roadAssistancePlan?.name;
   if (isNonEmptyString(assistanceName)) input.assistanceName = assistanceName;
-  if (onboarding.existingRoadAssistancePlanEndDate != null) {
-    const assistanceExpiration = formatPlayDate(onboarding.existingRoadAssistancePlanEndDate);
-    if (assistanceExpiration) input.assistanceExpiration = assistanceExpiration;
-  }
+  if (onboarding.existingRoadAssistancePlanEndDate != null) input.assistanceExpiration = onboarding.existingRoadAssistancePlanEndDate;
 
   if (onboarding.simulation?.id) {
     const simulation = await readSimulation(onboarding.simulation.id);

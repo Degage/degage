@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { calendarDateToDb } from '@/domain/calendar-date';
+import { describe, expect, it, vi } from 'vitest';
+import { addCalendarMonths, addCalendarYears, calendarDateToday, startOfCalendarMonth } from '@/domain/calendar-date';
 import {
   CarOnboardingCarValueStatus,
   CarOnboardingInPreparationStatus,
@@ -45,7 +45,6 @@ import {
   isUserInfoSectionComplete,
   isValidShareStartDate,
   shouldClearShareStartOnInsurerChange,
-  startOfMonth,
 } from '@/domain/car-onboarding.model';
 import { carOnboarding, completeCarOnboarding } from '../builders/car-onboarding.builder';
 import { simulation } from '../builders/simulation.builder';
@@ -382,7 +381,7 @@ describe('carOnboardingFromSimulation', () => {
     expect(result.carTypeOther).toBe('Custom');
     expect(result.mileage).toBe(sim.mileage);
     expect(result.seats).toBe(sim.seats);
-    expect(result.firstRegisteredAt).toEqual(calendarDateToDb(sim.firstRegisteredAt));
+    expect(result.firstRegisteredAt).toBe(sim.firstRegisteredAt);
     expect(result.isVan).toBe(sim.isVan);
     expect(result.isPurchased).toBe(true);
     expect(result.hasInsuranceContract).toBe(false);
@@ -509,8 +508,7 @@ describe('areCarInfoDocumentsComplete', () => {
     });
 
     it('returns true with registration front and back when car is 4 years old or less', () => {
-      const recent = new Date();
-      recent.setFullYear(recent.getFullYear() - 2);
+      const recent = addCalendarYears(calendarDateToday(), -2);
 
       expect(
         areCarInfoDocumentsComplete(
@@ -524,8 +522,7 @@ describe('areCarInfoDocumentsComplete', () => {
     });
 
     it('returns false when car is older than 4 years and inspection certificate is missing', () => {
-      const old = new Date();
-      old.setFullYear(old.getFullYear() - 5);
+      const old = addCalendarYears(calendarDateToday(), -5);
 
       expect(
         areCarInfoDocumentsComplete(
@@ -539,8 +536,7 @@ describe('areCarInfoDocumentsComplete', () => {
     });
 
     it('returns true when car is older than 4 years with all required documents', () => {
-      const old = new Date();
-      old.setFullYear(old.getFullYear() - 5);
+      const old = addCalendarYears(calendarDateToday(), -5);
 
       expect(
         areCarInfoDocumentsComplete(
@@ -788,19 +784,17 @@ describe('canUpdateInsurer', () => {
 });
 
 describe('isInsurerContractStartedWithinLastYear', () => {
-  it('returns false for null or invalid dates', () => {
+  it('returns false without a start date', () => {
     expect(isInsurerContractStartedWithinLastYear(null)).toBe(false);
-    expect(isInsurerContractStartedWithinLastYear('invalid')).toBe(false);
   });
 
   it('returns true when contract started within the last year', () => {
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+    const sixMonthsAgo = addCalendarMonths(calendarDateToday(), -6);
     expect(isInsurerContractStartedWithinLastYear(sixMonthsAgo)).toBe(true);
   });
 
   it('returns false when contract started more than a year ago', () => {
-    expect(isInsurerContractStartedWithinLastYear(new Date('2020-01-15'))).toBe(false);
+    expect(isInsurerContractStartedWithinLastYear('2020-01-15')).toBe(false);
   });
 });
 
@@ -811,7 +805,7 @@ describe('applyInsurerStatus', () => {
         isPurchased: false,
         hasInsuranceContract: false,
         insurer: { id: '550e8400-e29b-41d4-a716-446655440010' },
-        insurerContractStartedAt: new Date('2020-01-15'),
+        insurerContractStartedAt: '2020-01-15',
         insurerStatus: CarOnboardingInsurerStatus.READY,
       }),
     );
@@ -850,7 +844,7 @@ describe('applyInsurerStatus', () => {
       carOnboarding({
         hasInsuranceContract: true,
         insurer: { id: '550e8400-e29b-41d4-a716-446655440010' },
-        insurerContractStartedAt: new Date('2020-01-15'),
+        insurerContractStartedAt: '2020-01-15',
       }),
     );
     expect(result.insurerStatus).toBe(CarOnboardingInsurerStatus.READY);
@@ -873,7 +867,7 @@ describe('applyInsurerStatus', () => {
       carOnboarding({
         hasInsuranceContract: true,
         insurer: { id: '550e8400-e29b-41d4-a716-446655440010' },
-        insurerContractStartedAt: new Date('2020-01-15'),
+        insurerContractStartedAt: '2020-01-15',
         insurerAnnouncedPriceIncrease: true,
       }),
     );
@@ -881,8 +875,7 @@ describe('applyInsurerStatus', () => {
   });
 
   it('keeps insurerAnnouncedPriceIncrease when contract is within the last year', () => {
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+    const sixMonthsAgo = addCalendarMonths(calendarDateToday(), -6);
     const result = applyInsurerStatus(
       carOnboarding({
         hasInsuranceContract: true,
@@ -900,7 +893,7 @@ describe('applyRoadAssistancePlanStatus', () => {
     const result = applyRoadAssistancePlanStatus(
       carOnboarding({
         hasExistingRoadAssistancePlan: null,
-        existingRoadAssistancePlanEndDate: new Date('2026-12-31'),
+        existingRoadAssistancePlanEndDate: '2026-12-31',
         roadAssistancePlanDescription: 'VAB Europa',
         roadAssistancePlan: { id: '550e8400-e29b-41d4-a716-446655440011' },
       }),
@@ -915,7 +908,7 @@ describe('applyRoadAssistancePlanStatus', () => {
     const result = applyRoadAssistancePlanStatus(
       carOnboarding({
         hasExistingRoadAssistancePlan: false,
-        existingRoadAssistancePlanEndDate: new Date('2026-12-31'),
+        existingRoadAssistancePlanEndDate: '2026-12-31',
         roadAssistancePlanDescription: 'VAB Europa',
         roadAssistancePlan: { id: '550e8400-e29b-41d4-a716-446655440011' },
       }),
@@ -939,7 +932,7 @@ describe('applyRoadAssistancePlanStatus', () => {
       applyRoadAssistancePlanStatus(
         carOnboarding({
           hasExistingRoadAssistancePlan: true,
-          existingRoadAssistancePlanEndDate: new Date('2026-12-31'),
+          existingRoadAssistancePlanEndDate: '2026-12-31',
           roadAssistancePlanDescription: 'VAB Europa',
         }),
       ).roadAssistancePlanStatus,
@@ -963,7 +956,7 @@ describe('applyRoadAssistancePlanStatus', () => {
       applyRoadAssistancePlanStatus(
         carOnboarding({
           hasExistingRoadAssistancePlan: true,
-          existingRoadAssistancePlanEndDate: new Date('2026-12-31'),
+          existingRoadAssistancePlanEndDate: '2026-12-31',
           roadAssistancePlanDescription: '   ',
         }),
       ).roadAssistancePlanStatus,
@@ -974,7 +967,7 @@ describe('applyRoadAssistancePlanStatus', () => {
     const result = applyRoadAssistancePlanStatus(
       carOnboarding({
         hasExistingRoadAssistancePlan: true,
-        existingRoadAssistancePlanEndDate: new Date('2026-12-31'),
+        existingRoadAssistancePlanEndDate: '2026-12-31',
         roadAssistancePlanDescription: '  VAB Europa  ',
       }),
     );
@@ -1013,61 +1006,60 @@ describe('isCarOlderThanFourYears', () => {
   });
 
   it('returns false when car is less than 4 years old', () => {
-    const recent = new Date();
-    recent.setFullYear(recent.getFullYear() - 2);
+    const recent = addCalendarYears(calendarDateToday(), -2);
     expect(isCarOlderThanFourYears(recent)).toBe(false);
   });
 
   it('returns true when car is older than 4 years', () => {
-    const old = new Date();
-    old.setFullYear(old.getFullYear() - 5);
+    const old = addCalendarYears(calendarDateToday(), -5);
     expect(isCarOlderThanFourYears(old)).toBe(true);
   });
 
-  it('accepts ISO date strings from API responses', () => {
-    const old = new Date();
-    old.setFullYear(old.getFullYear() - 5);
-    expect(isCarOlderThanFourYears(old.toISOString())).toBe(true);
-  });
-
-  it('returns false for invalid date strings', () => {
-    expect(isCarOlderThanFourYears('not-a-date')).toBe(false);
+  it('counts the car as older from the day it turns 4 in Belgium', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-06-29T21:59:00.000Z') });
+    try {
+      expect(isCarOlderThanFourYears('2022-06-30')).toBe(false);
+      vi.setSystemTime(new Date('2026-06-29T22:00:00.000Z'));
+      expect(isCarOlderThanFourYears('2022-06-30')).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
 describe('share start date helpers', () => {
-  const today = new Date(2026, 7, 7); // 7 Aug 2026
+  const today = '2026-08-07'; // 7 Aug 2026
 
   it('ceils to the first of the next month when not already the 1st', () => {
-    expect(ceilToFirstOfMonth(new Date(2026, 2, 15))).toEqual(new Date(2026, 3, 1));
-    expect(ceilToFirstOfMonth(new Date(2026, 2, 1))).toEqual(new Date(2026, 2, 1));
+    expect(ceilToFirstOfMonth('2026-03-15')).toEqual('2026-04-01');
+    expect(ceilToFirstOfMonth('2026-03-01')).toEqual('2026-03-01');
   });
 
   it('uses the first of this or next month when there is no insurance contract', () => {
     expect(getEarliestShareStartDate({ hasInsuranceContract: false, insurerContractStartedAt: null, insurer: null }, today)).toEqual(
-      new Date(2026, 8, 1),
+      '2026-09-01',
     );
-    expect(
-      getEarliestShareStartDate({ hasInsuranceContract: false, insurerContractStartedAt: null, insurer: null }, new Date(2026, 7, 1)),
-    ).toEqual(new Date(2026, 7, 1));
+    expect(getEarliestShareStartDate({ hasInsuranceContract: false, insurerContractStartedAt: null, insurer: null }, '2026-08-01')).toEqual(
+      '2026-08-01',
+    );
   });
 
   it('uses contract start plus one year when the contract is less than a year old', () => {
-    const contractStart = new Date(2026, 0, 15); // 15 Jan 2026
+    const contractStart = '2026-01-15'; // 15 Jan 2026
     expect(getEarliestShareStartDate({ hasInsuranceContract: true, insurerContractStartedAt: contractStart, insurer: null }, today)).toEqual(
-      new Date(2027, 1, 1),
+      '2027-02-01',
     ); // ceil of 15 Jan 2027
   });
 
   it('uses today plus two months when the contract is a year or older', () => {
-    const contractStart = new Date(2024, 0, 15);
+    const contractStart = '2024-01-15';
     expect(getEarliestShareStartDate({ hasInsuranceContract: true, insurerContractStartedAt: contractStart, insurer: null }, today)).toEqual(
-      new Date(2026, 10, 1),
+      '2026-11-01',
     ); // ceil of 7 Oct 2026 → 1 Nov 2026
   });
 
   it('uses the first of this or next month when the insurer supports instant onboarding', () => {
-    const contractStart = new Date(2026, 0, 15);
+    const contractStart = '2026-01-15';
     expect(
       getEarliestShareStartDate(
         {
@@ -1077,11 +1069,11 @@ describe('share start date helpers', () => {
         },
         today,
       ),
-    ).toEqual(new Date(2026, 8, 1));
+    ).toEqual('2026-09-01');
   });
 
   it('keeps insurance wait rules when the insurer does not support instant onboarding', () => {
-    const contractStart = new Date(2026, 0, 15);
+    const contractStart = '2026-01-15';
     expect(
       getEarliestShareStartDate(
         {
@@ -1091,52 +1083,52 @@ describe('share start date helpers', () => {
         },
         today,
       ),
-    ).toEqual(new Date(2027, 1, 1));
+    ).toEqual('2027-02-01');
   });
 
   it('caps the latest share start at the first of the month 18 months out', () => {
-    expect(getLatestShareStartDate(today)).toEqual(new Date(2028, 1, 1)); // Feb 2028
+    expect(getLatestShareStartDate(today)).toEqual('2028-02-01'); // Feb 2028
   });
 
   it('validates first-of-month dates within earliest and latest', () => {
     const onboarding = { hasInsuranceContract: false, insurerContractStartedAt: null, insurer: null };
-    expect(isValidShareStartDate(new Date(2026, 8, 1), onboarding, today)).toBe(true);
-    expect(isValidShareStartDate(new Date(2026, 7, 1), onboarding, today)).toBe(false);
-    expect(isValidShareStartDate(new Date(2026, 7, 15), onboarding, today)).toBe(false);
-    expect(isValidShareStartDate(new Date(2026, 6, 1), onboarding, today)).toBe(false);
-    expect(isValidShareStartDate(new Date(2028, 2, 1), onboarding, today)).toBe(false);
+    expect(isValidShareStartDate('2026-09-01', onboarding, today)).toBe(true);
+    expect(isValidShareStartDate('2026-08-01', onboarding, today)).toBe(false);
+    expect(isValidShareStartDate('2026-08-15', onboarding, today)).toBe(false);
+    expect(isValidShareStartDate('2026-07-01', onboarding, today)).toBe(false);
+    expect(isValidShareStartDate('2028-03-01', onboarding, today)).toBe(false);
   });
 
   it('keeps an already-saved current-month date valid after the 1st', () => {
-    const shareStartDate = new Date(2026, 7, 1);
+    const shareStartDate = '2026-08-01';
     const onboarding = { hasInsuranceContract: false, insurerContractStartedAt: null, insurer: null, shareStartDate };
     expect(isValidShareStartDate(shareStartDate, onboarding, today)).toBe(true);
-    expect(
-      isValidShareStartDate(new Date(2026, 7, 1), { hasInsuranceContract: false, insurerContractStartedAt: null, insurer: null }, today),
-    ).toBe(false);
+    expect(isValidShareStartDate('2026-08-01', { hasInsuranceContract: false, insurerContractStartedAt: null, insurer: null }, today)).toBe(
+      false,
+    );
   });
 
   it('marks the section complete when share start date and valid car name are set', () => {
     expect(isShareStartSectionComplete({ shareStartDate: null, carName: null })).toBe(false);
-    expect(isShareStartSectionComplete({ shareStartDate: startOfMonth(today), carName: null })).toBe(false);
-    expect(isShareStartSectionComplete({ shareStartDate: startOfMonth(today), carName: 'ab' })).toBe(false);
-    expect(isShareStartSectionComplete({ shareStartDate: startOfMonth(today), carName: 'abc' })).toBe(true);
-    expect(isShareStartSectionComplete({ shareStartDate: startOfMonth(today), carName: 'a!' })).toBe(false);
+    expect(isShareStartSectionComplete({ shareStartDate: startOfCalendarMonth(today), carName: null })).toBe(false);
+    expect(isShareStartSectionComplete({ shareStartDate: startOfCalendarMonth(today), carName: 'ab' })).toBe(false);
+    expect(isShareStartSectionComplete({ shareStartDate: startOfCalendarMonth(today), carName: 'abc' })).toBe(true);
+    expect(isShareStartSectionComplete({ shareStartDate: startOfCalendarMonth(today), carName: 'a!' })).toBe(false);
   });
 
   it('clears share start when insurance fields that affect earliest date change', () => {
-    const shareStartDate = new Date(2026, 10, 1);
+    const shareStartDate = '2026-11-01';
     expect(
       shouldClearShareStartOnInsurerChange(
         {
           hasInsuranceContract: true,
-          insurerContractStartedAt: new Date(2020, 0, 15),
+          insurerContractStartedAt: '2020-01-15',
           insurer: null,
           shareStartDate,
         },
         {
           hasInsuranceContract: true,
-          insurerContractStartedAt: new Date(2021, 5, 1),
+          insurerContractStartedAt: '2021-06-01',
           insurer: null,
         },
         today,
@@ -1147,13 +1139,13 @@ describe('share start date helpers', () => {
       shouldClearShareStartOnInsurerChange(
         {
           hasInsuranceContract: true,
-          insurerContractStartedAt: new Date(2020, 0, 15),
+          insurerContractStartedAt: '2020-01-15',
           insurer: null,
           shareStartDate,
         },
         {
           hasInsuranceContract: true,
-          insurerContractStartedAt: new Date(2020, 0, 15),
+          insurerContractStartedAt: '2020-01-15',
           insurer: null,
         },
         today,
@@ -1162,8 +1154,8 @@ describe('share start date helpers', () => {
   });
 
   it('clears share start when switching to or from instant onboarding', () => {
-    const shareStartDate = new Date(2026, 10, 1);
-    const contractStart = new Date(2020, 0, 15);
+    const shareStartDate = '2026-11-01';
+    const contractStart = '2020-01-15';
     expect(
       shouldClearShareStartOnInsurerChange(
         {
@@ -1200,7 +1192,7 @@ describe('share start date helpers', () => {
   });
 
   it('does not clear a grandfathered current-month date when insurance fields are unchanged', () => {
-    const shareStartDate = new Date(2026, 7, 1);
+    const shareStartDate = '2026-08-01';
     expect(
       shouldClearShareStartOnInsurerChange(
         {

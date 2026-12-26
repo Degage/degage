@@ -164,10 +164,10 @@ model CarOnboarding {
   insurerId                      String?
   insurer                        Insurer?                         @relation(fields: [insurerId], references: [id], onDelete: Restrict)
   insurerStatus                  CarOnboardingInsurerStatus       @default(todo)
-  insurerContractStartedAt       DateTime?
+  insurerContractStartedAt       DateTime?                        @db.Date
   insurerAnnouncedPriceIncrease    Boolean                          @default(false)
   hasExistingRoadAssistancePlan           Boolean?
-  existingRoadAssistancePlanEndDate       DateTime?
+  existingRoadAssistancePlanEndDate       DateTime?                              @db.Date
   roadAssistancePlanDescription           String?
   roadAssistancePlanId                    String?
   roadAssistancePlan                      RoadAssistancePlan?                    @relation(fields: [roadAssistancePlanId], references: [id], onDelete: Restrict)
@@ -182,7 +182,7 @@ model CarOnboarding {
   mileage             Int                              @default(0)
   vin                 String?
   plate               String?
-  firstRegisteredAt   DateTime?
+  firstRegisteredAt   DateTime?                        @db.Date
   seats               Int                              @default(0)
   isVan               Boolean                          @default(false)
   ownerId             String?
@@ -202,7 +202,7 @@ model CarOnboarding {
   contractId          String?                          @unique
   contract            Contract?                        @relation(fields: [contractId], references: [id], onDelete: SetNull)
   statusInPreparation CarOnboardingInPreparationStatus @default(open)
-  shareStartDate      DateTime?
+  shareStartDate      DateTime?                        @db.Date
   carName             String?
   carPcId             Int?
   gsheetRowNumber     Int?

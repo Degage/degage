@@ -1,3 +1,4 @@
+import { type CalendarDate, calendarDateToDb, dbDateToCalendarDate } from '@/domain/calendar-date';
 import {
   CarOnboarding,
   CarOnboardingCarValueStatus,
@@ -11,6 +12,10 @@ import { Prisma } from '@/storage/client/client';
 import { type ContentLocale, defaultContentLocale } from '@/i18n/locales';
 
 type CarOnboardingDb = Prisma.CarOnboardingGetPayload<object>;
+
+const toCalendarDate = (value: Date | null): CalendarDate | null => (value == null ? null : dbDateToCalendarDate(value));
+
+const toDbDate = (value: CalendarDate | null): Date | null => (value == null ? null : calendarDateToDb(value));
 
 export const carOnboardingRelationsInclude = {
   town: true,
@@ -94,10 +99,10 @@ export const dbCarOnboardingToDomain = (db: CarOnboardingDb): CarOnboarding => {
     hasInsuranceContract: db.hasInsuranceContract,
     insurer: db.insurerId != null ? { id: db.insurerId } : null,
     insurerStatus: mapInsurerStatusFromDb(db.insurerStatus),
-    insurerContractStartedAt: db.insurerContractStartedAt,
+    insurerContractStartedAt: toCalendarDate(db.insurerContractStartedAt),
     insurerAnnouncedPriceIncrease: db.insurerAnnouncedPriceIncrease,
     hasExistingRoadAssistancePlan: db.hasExistingRoadAssistancePlan,
-    existingRoadAssistancePlanEndDate: db.existingRoadAssistancePlanEndDate,
+    existingRoadAssistancePlanEndDate: toCalendarDate(db.existingRoadAssistancePlanEndDate),
     roadAssistancePlanDescription: db.roadAssistancePlanDescription,
     roadAssistancePlan: db.roadAssistancePlanId != null ? { id: db.roadAssistancePlanId } : null,
     roadAssistancePlanStatus: mapRoadAssistancePlanStatusFromDb(db.roadAssistancePlanStatus),
@@ -109,7 +114,7 @@ export const dbCarOnboardingToDomain = (db: CarOnboardingDb): CarOnboarding => {
     mileage: db.mileage,
     vin: db.vin,
     plate: db.plate,
-    firstRegisteredAt: db.firstRegisteredAt,
+    firstRegisteredAt: toCalendarDate(db.firstRegisteredAt),
     seats: db.seats,
     isVan: db.isVan,
     owner: db.ownerId != null ? { id: db.ownerId } : null,
@@ -122,7 +127,7 @@ export const dbCarOnboardingToDomain = (db: CarOnboardingDb): CarOnboarding => {
     contract: null,
     carStickers: [],
     carName: db.carName,
-    shareStartDate: db.shareStartDate,
+    shareStartDate: toCalendarDate(db.shareStartDate),
     carPcId: db.carPcId,
     gsheetRowNumber: db.gsheetRowNumber,
     preparationConfirmedAt: db.preparationConfirmedAt,
@@ -250,10 +255,10 @@ export const carOnboardingToDbCreate = (onboarding: CarOnboarding): Prisma.CarOn
     hasInsuranceContract: onboarding.hasInsuranceContract,
     insurer: onboarding.insurer != null ? { connect: { id: onboarding.insurer.id } } : undefined,
     insurerStatus: onboarding.insurerStatus,
-    insurerContractStartedAt: onboarding.insurerContractStartedAt ?? undefined,
+    insurerContractStartedAt: toDbDate(onboarding.insurerContractStartedAt) ?? undefined,
     insurerAnnouncedPriceIncrease: onboarding.insurerAnnouncedPriceIncrease,
     hasExistingRoadAssistancePlan: onboarding.hasExistingRoadAssistancePlan,
-    existingRoadAssistancePlanEndDate: onboarding.existingRoadAssistancePlanEndDate ?? undefined,
+    existingRoadAssistancePlanEndDate: toDbDate(onboarding.existingRoadAssistancePlanEndDate) ?? undefined,
     roadAssistancePlanDescription: onboarding.roadAssistancePlanDescription ?? undefined,
     roadAssistancePlan: onboarding.roadAssistancePlan != null ? { connect: { id: onboarding.roadAssistancePlan.id } } : undefined,
     roadAssistancePlanStatus: onboarding.roadAssistancePlanStatus,
@@ -265,7 +270,7 @@ export const carOnboardingToDbCreate = (onboarding: CarOnboarding): Prisma.CarOn
     mileage: onboarding.mileage,
     vin: onboarding.vin ?? undefined,
     plate: onboarding.plate ?? undefined,
-    firstRegisteredAt: onboarding.firstRegisteredAt ?? undefined,
+    firstRegisteredAt: toDbDate(onboarding.firstRegisteredAt) ?? undefined,
     seats: onboarding.seats,
     isVan: onboarding.isVan,
     owner: onboarding.owner != null ? { connect: { id: onboarding.owner.id } } : undefined,
@@ -279,7 +284,7 @@ export const carOnboardingToDbCreate = (onboarding: CarOnboarding): Prisma.CarOn
     proofOfPurchase: onboarding.proofOfPurchase != null ? { connect: { id: onboarding.proofOfPurchase.id } } : undefined,
     contract: onboarding.contract != null ? { connect: { id: onboarding.contract.id } } : undefined,
     carName: onboarding.carName ?? undefined,
-    shareStartDate: onboarding.shareStartDate ?? undefined,
+    shareStartDate: toDbDate(onboarding.shareStartDate) ?? undefined,
     carPcId: onboarding.carPcId ?? undefined,
     gsheetRowNumber: onboarding.gsheetRowNumber ?? undefined,
     preparationConfirmedAt: onboarding.preparationConfirmedAt ?? undefined,
@@ -308,10 +313,10 @@ export const carOnboardingToDbUpdate = (onboarding: CarOnboarding): Prisma.CarOn
     hasInsuranceContract: onboarding.hasInsuranceContract,
     insurer: optionalRelationConnect(onboarding.insurer),
     insurerStatus: onboarding.insurerStatus,
-    insurerContractStartedAt: onboarding.insurerContractStartedAt ?? undefined,
+    insurerContractStartedAt: toDbDate(onboarding.insurerContractStartedAt) ?? undefined,
     insurerAnnouncedPriceIncrease: onboarding.insurerAnnouncedPriceIncrease,
     hasExistingRoadAssistancePlan: onboarding.hasExistingRoadAssistancePlan,
-    existingRoadAssistancePlanEndDate: onboarding.existingRoadAssistancePlanEndDate,
+    existingRoadAssistancePlanEndDate: toDbDate(onboarding.existingRoadAssistancePlanEndDate),
     roadAssistancePlanDescription: onboarding.roadAssistancePlanDescription,
     roadAssistancePlan: optionalRelationConnect(onboarding.roadAssistancePlan),
     roadAssistancePlanStatus: onboarding.roadAssistancePlanStatus,
@@ -323,7 +328,7 @@ export const carOnboardingToDbUpdate = (onboarding: CarOnboarding): Prisma.CarOn
     mileage: onboarding.mileage,
     vin: onboarding.vin ?? undefined,
     plate: onboarding.plate ?? undefined,
-    firstRegisteredAt: onboarding.firstRegisteredAt ?? undefined,
+    firstRegisteredAt: toDbDate(onboarding.firstRegisteredAt) ?? undefined,
     seats: onboarding.seats,
     isVan: onboarding.isVan,
     owner: optionalRelationConnect(onboarding.owner),
@@ -340,7 +345,7 @@ export const carOnboardingToDbUpdate = (onboarding: CarOnboarding): Prisma.CarOn
         carSticker: { connect: { id: sticker.id } },
       })),
     },
-    shareStartDate: onboarding.shareStartDate,
+    shareStartDate: toDbDate(onboarding.shareStartDate),
     carName: onboarding.carName,
     carPcId: onboarding.carPcId,
     gsheetRowNumber: onboarding.gsheetRowNumber,

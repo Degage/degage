@@ -62,7 +62,7 @@ describe('mapCarOnboardingToGsheetRow', () => {
       carValue: 4000,
       depreciationCostKm: 0.05,
       mileage: 158000,
-      firstRegisteredAt: new Date('2012-06-01'),
+      firstRegisteredAt: '2012-06-01',
       gsheetRowNumber: 10,
     });
     const sim = simulation({

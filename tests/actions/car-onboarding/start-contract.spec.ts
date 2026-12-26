@@ -51,7 +51,7 @@ describe('startCarOnboardingContract', () => {
   it('creates, links, and sends a car-onboarding contract', async () => {
     const onboarding = carOnboarding({
       owner: { id: 'user_owner_1', name: 'Owner' },
-      shareStartDate: new Date('2026-03-01T00:00:00.000Z'),
+      shareStartDate: '2026-03-01',
       contract: null,
     });
     const type = contractType({ code: ContractTypeCode.CarOnboarding });
