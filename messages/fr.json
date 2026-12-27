@@ -3140,6 +3140,7 @@
       "intervalWeeks": "Fréquence de répétition",
       "weekdays": "Jours de la semaine",
       "chooseDays": "Choisir les jours",
+      "chooseTime": "Choisir une heure",
       "scheduleFields": "<interval></interval> — <days></days> jusqu’au <end></end>",
       "scheduleSummary": "{interval} — {days}, du {start} au {end}, de {startTime} à {endTime}",
       "interval": "{count, plural, one {Chaque semaine} other {Toutes les # semaines}}",

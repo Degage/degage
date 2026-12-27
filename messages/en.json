@@ -3140,6 +3140,7 @@
       "intervalWeeks": "Repeat frequency",
       "weekdays": "Days of the week",
       "chooseDays": "Choose days",
+      "chooseTime": "Choose a time",
       "scheduleFields": "<interval></interval> on <days></days> until <end></end>",
       "scheduleSummary": "{interval} on {days} from {start} until {end}, {startTime}–{endTime}",
       "interval": "{count, plural, one {Every week} other {Every # weeks}}",

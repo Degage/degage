@@ -30,6 +30,14 @@ import { RESERVATION_TIMEOUT_MS } from '@/domain/ride.model';
 
 type MutationError = 'conflict' | 'invalid' | 'unavailable' | 'unconfirmed' | 'rejected';
 
+const quarterHourOptions = Array.from({ length: 24 * 4 }, (_, index) => {
+  const hour = String(Math.floor(index / 4)).padStart(2, '0');
+  const minute = String((index % 4) * 15).padStart(2, '0');
+  return `${hour}:${minute}`;
+});
+
+const selectClassName = 'border-input bg-card focus-visible:ring-ring h-10 max-w-full rounded-lg border px-2 focus-visible:ring-2';
+
 async function changeSeries(endpoint: string, method: 'POST' | 'DELETE', body: RecurringReservationRequest | { id: number }) {
   try {
     const response = await fetch(endpoint, {
@@ -165,12 +173,7 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
             <div className="border-border bg-muted/30 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-xl border p-3 text-sm">
               {t.rich('scheduleFields', {
                 interval: () => (
-                  <select
-                    name="intervalWeeks"
-                    aria-label={t('intervalWeeks')}
-                    className="border-input bg-card focus-visible:ring-ring h-10 max-w-full rounded-lg border px-2 focus-visible:ring-2"
-                    defaultValue={1}
-                  >
+                  <select name="intervalWeeks" aria-label={t('intervalWeeks')} className={selectClassName} defaultValue={1}>
                     {Array.from({ length: MAX_RECURRING_INTERVAL_WEEKS }, (_, index) => {
                       const count = index + 1;
                       return (
@@ -222,14 +225,21 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
               })}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block space-y-1 text-sm font-medium">
-                <span>{t('startTime')}</span>
-                <Input name="startTime" type="time" step={900} required />
-              </label>
-              <label className="block space-y-1 text-sm font-medium">
-                <span>{t('endTime')}</span>
-                <Input name="endTime" type="time" step={900} required />
-              </label>
+              {(['startTime', 'endTime'] as const).map((field) => (
+                <label key={field} className="block space-y-1 text-sm font-medium">
+                  <span>{t(field)}</span>
+                  <select name={field} className={`${selectClassName} block w-full`} defaultValue="" required>
+                    <option value="" disabled>
+                      {t('chooseTime')}
+                    </option>
+                    {quarterHourOptions.map((time) => (
+                      <option key={time} value={time}>
+                        {time}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
             </div>
           </fieldset>
           {error && (

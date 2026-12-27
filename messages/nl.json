@@ -3140,6 +3140,7 @@
       "intervalWeeks": "Hoe vaak herhalen?",
       "weekdays": "Dagen van de week",
       "chooseDays": "Kies dagen",
+      "chooseTime": "Kies een uur",
       "scheduleFields": "<interval></interval> op <days></days> tot en met <end></end>",
       "scheduleSummary": "{interval} op {days} van {start} tot en met {end}, {startTime}–{endTime}",
       "interval": "{count, plural, one {Elke week} other {Om de # weken}}",
