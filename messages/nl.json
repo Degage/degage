@@ -3156,6 +3156,7 @@
       "bookFreeSlots": "Vrije momenten reserveren",
       "conflict": "Sommige momenten zijn al gereserveerd. Je kunt doorgaan en de vrije momenten reserveren.",
       "invalid": "Controleer de naam, datums, uren en gekozen weekdagen.",
+      "noMatchingWeekday": "Kies een weekdag die tussen de begin- en einddatum valt.",
       "unavailable": "Deze herhalende reservatie is niet meer beschikbaar. Controleer het overzicht in Degapp.",
       "unconfirmed": "We konden de wijziging niet bevestigen. Controleer eerst het overzicht in Degapp.",
       "rejected": "Degapp heeft de wijziging geweigerd. Controleer de gegevens en probeer opnieuw.",

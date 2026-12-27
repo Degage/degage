@@ -3156,6 +3156,7 @@
       "bookFreeSlots": "Réserver les créneaux libres",
       "conflict": "Certains créneaux sont déjà réservés. Vous pouvez continuer et réserver les créneaux libres.",
       "invalid": "Vérifiez le nom, les dates, les heures et les jours choisis.",
+      "noMatchingWeekday": "Choisissez un jour de la semaine compris dans la période sélectionnée.",
       "unavailable": "Cette réservation récurrente n’est plus disponible. Consultez la liste dans Degapp.",
       "unconfirmed": "Impossible de confirmer la modification. Consultez la liste dans Degapp avant de réessayer.",
       "rejected": "Degapp a refusé la modification. Vérifiez les détails et réessayez.",

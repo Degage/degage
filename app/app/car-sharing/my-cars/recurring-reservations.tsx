@@ -75,9 +75,11 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
   const { today, latestStart, latestEnd } = recurringReservationDateLimits();
   const [open, setOpen] = useState(false);
   const [startDate, setStartDate] = useState('');
+  const [startTime, setStartTime] = useState('');
+  const [endTime, setEndTime] = useState('');
   const [selectedDays, setSelectedDays] = useState<RecurringReservationWeekday[]>([]);
   const [warning, setWarning] = useState<RecurringReservationRequest | null>(null);
-  const [error, setError] = useState<MutationError | null>(null);
+  const [error, setError] = useState<MutationError | 'noMatchingWeekday' | null>(null);
   const [saving, setSaving] = useState(false);
   const inFlight = useRef(false);
   const locked = error === 'unconfirmed' || error === 'unavailable';
@@ -111,14 +113,16 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
       name: form.get('name'),
       startDate: form.get('startDate'),
       endDate: form.get('endDate'),
-      startTime: form.get('startTime'),
-      endTime: form.get('endTime'),
+      startTime,
+      endTime,
       intervalWeeks: Number(form.get('intervalWeeks')),
       weekdays: selectedDays,
       skipConflicts: false,
     });
     if (input.success) void save(input.data);
-    else if (!inFlight.current && !locked) setError('invalid');
+    else if (!inFlight.current && !locked) {
+      setError(input.error.issues.some((issue) => issue.message === 'noMatchingWeekday') ? 'noMatchingWeekday' : 'invalid');
+    }
   }
 
   return (
@@ -128,6 +132,8 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
         if (inFlight.current) return;
         if (next) {
           setStartDate('');
+          setStartTime('');
+          setEndTime('');
           setSelectedDays([]);
           setWarning(null);
           setError(null);
@@ -225,14 +231,40 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
               })}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              {(['startTime', 'endTime'] as const).map((field) => (
+              {(
+                [
+                  {
+                    field: 'startTime',
+                    value: startTime,
+                    options: quarterHourOptions.slice(0, -1),
+                    disabled: false,
+                    onChange: (time: string) => {
+                      setStartTime(time);
+                      if (endTime <= time) setEndTime('');
+                    },
+                  },
+                  {
+                    field: 'endTime',
+                    value: endTime,
+                    options: quarterHourOptions.filter((time) => time > startTime),
+                    disabled: !startTime,
+                    onChange: setEndTime,
+                  },
+                ] as const
+              ).map(({ field, value, options, disabled, onChange }) => (
                 <label key={field} className="block space-y-1 text-sm font-medium">
                   <span>{t(field)}</span>
-                  <select name={field} className={`${selectClassName} block w-full`} defaultValue="" required>
+                  <select
+                    className={`${selectClassName} block w-full`}
+                    value={value}
+                    onChange={(event) => onChange(event.currentTarget.value)}
+                    disabled={disabled}
+                    required
+                  >
                     <option value="" disabled>
                       {t('chooseTime')}
                     </option>
-                    {quarterHourOptions.map((time) => (
+                    {options.map((time) => (
                       <option key={time} value={time}>
                         {time}
                       </option>
@@ -326,7 +358,6 @@ export function RecurringReservations({ car, onChanged }: { car: { pcId: number;
       if (error) {
         setCancelError(error);
       } else {
-        setReservations((rows) => rows?.filter(({ id }) => id !== selected.id) ?? null);
         setSelected(null);
         refresh('cancelled');
       }

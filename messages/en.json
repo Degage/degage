@@ -3156,6 +3156,7 @@
       "bookFreeSlots": "Book available dates",
       "conflict": "Some dates are already booked. You can continue and book the available dates.",
       "invalid": "Check the name, dates, times and selected weekdays.",
+      "noMatchingWeekday": "Choose a weekday that occurs between the start and end dates.",
       "unavailable": "This recurring reservation is no longer available. Check the list in Degapp.",
       "unconfirmed": "The change could not be confirmed. Check the list in Degapp before trying again.",
       "rejected": "Degapp rejected the change. Check the details and try again.",

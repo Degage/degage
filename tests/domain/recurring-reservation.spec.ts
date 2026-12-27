@@ -28,6 +28,12 @@ it.each([
   expect(recurringReservationRequestSchema.safeParse({ ...schedule, ...fields }).success).toBe(false);
 });
 
+it('requires a selected weekday within the inclusive date range', () => {
+  const singleMonday = { ...schedule, endDate: schedule.startDate };
+  expect(recurringReservationRequestSchema.safeParse({ ...singleMonday, weekdays: ['TUESDAY'] }).success).toBe(false);
+  expect(recurringReservationRequestSchema.safeParse({ ...singleMonday, weekdays: ['MONDAY'] }).success).toBe(true);
+});
+
 it('uses the Brussels calendar for date limits', () => {
   expect(recurringReservationDateLimits(new Date('2027-01-31T23:30:00Z'))).toEqual({
     today: '2027-02-01',

@@ -23,6 +23,16 @@ export type RecurringReservation = z.infer<typeof recurringReservationSchema>;
 
 const quarterHourTime = z.iso.time({ precision: -1 }).regex(/:(00|15|30|45)$/);
 
+function hasMatchingWeekday({ startDate, endDate, weekdays }: Pick<RecurringReservation, 'startDate' | 'endDate' | 'weekdays'>) {
+  const start = new Date(startDate);
+  const durationDays = (new Date(endDate).getTime() - start.getTime()) / 86_400_000;
+  const startWeekday = (start.getUTCDay() + 6) % 7;
+  return weekdays.some((day) => {
+    const daysUntilWeekday = (recurringReservationWeekdays.indexOf(day) - startWeekday + 7) % 7;
+    return daysUntilWeekday <= durationDays;
+  });
+}
+
 export const recurringReservationRequestSchema = recurringReservationSchema
   .omit({ id: true })
   .extend({
@@ -33,7 +43,8 @@ export const recurringReservationRequestSchema = recurringReservationSchema
   })
   .strict()
   .refine(({ startDate, endDate, startTime, endTime }) => startDate <= endDate && startTime < endTime)
-  .refine(({ weekdays }) => new Set(weekdays).size === weekdays.length);
+  .refine(({ weekdays }) => new Set(weekdays).size === weekdays.length)
+  .refine(hasMatchingWeekday, { path: ['weekdays'], error: 'noMatchingWeekday' });
 
 export type RecurringReservationRequest = z.infer<typeof recurringReservationRequestSchema>;
 
