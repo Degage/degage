@@ -5,8 +5,9 @@ export const rideKilometersSchema = z
   .strictObject({ startKm: odometerReadingSchema, endKm: odometerReadingSchema })
   .refine(({ startKm, endKm }) => endKm >= startKm);
 
-export const kilometerEntryContextSchema = z.enum(['borrowed', 'owned', 'recorded']);
-export type KilometerEntryContext = z.infer<typeof kilometerEntryContextSchema>;
+const kilometerWriteContextSchema = z.enum(['borrowed', 'owned']);
+export const kilometerReadContextSchema = z.enum([...kilometerWriteContextSchema.options, 'recorded']);
+export type KilometerReadContext = z.infer<typeof kilometerReadContextSchema>;
 
 const initialReading = odometerReadingSchema.nullable();
 const previousReadingFields = { startKm: initialReading, endKm: initialReading };
@@ -25,7 +26,7 @@ export const rideKilometerFormSchema = editableFormSchema.extend({
 export type RideKilometerForm = z.infer<typeof rideKilometerFormSchema>;
 
 export const rideKilometerRequestSchema = z.strictObject({
-  context: kilometerEntryContextSchema.exclude(['recorded']),
+  context: kilometerWriteContextSchema,
   mode: editableModeSchema,
   previous: z.strictObject(previousReadingFields),
   readings: rideKilometersSchema,

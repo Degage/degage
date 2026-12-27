@@ -17,7 +17,7 @@ import {
 import { Input } from '@/app/components/ui/input';
 import { DEGAPP_URL } from '@/app/degapp-connect/paths';
 import {
-  type KilometerEntryContext,
+  type KilometerReadContext,
   type RideKilometerForm,
   type RideKilometerRequest,
   rideKilometerFormSchema,
@@ -40,7 +40,7 @@ export function RideKilometerDialog({
   carName: string;
   dateRange: string;
   borrowerName?: string;
-  context: KilometerEntryContext;
+  context: KilometerReadContext;
   onSaved: (summary: string) => void;
 }) {
   const t = useTranslations('carSharingPage.kilometers');

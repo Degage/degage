@@ -5,7 +5,7 @@ import { tz } from '@date-fns/tz';
 import type { z } from 'zod';
 import { toPlayPeriod } from '@/domain/car-search.model';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
-import type { KilometerEntryContext } from '@/domain/ride-kilometers.model';
+import type { KilometerReadContext } from '@/domain/ride-kilometers.model';
 import type {
   AttentionRide,
   IncomingRide,
@@ -110,7 +110,7 @@ export async function reservationsInWindow(userId: string, from: Date, until: Da
   return reservationRows(cookieHeader, from, await resolveBorrowerPcId(userId, cookieHeader), { until });
 }
 
-async function kilometerRideScope(userId: string, cookieHeader: string, context: KilometerEntryContext, signal?: AbortSignal) {
+async function kilometerRideScope(userId: string, cookieHeader: string, context: KilometerReadContext, signal?: AbortSignal) {
   if (context === 'owned') {
     const cars = await fetchOwnedCars(cookieHeader, signal);
     return { ownedCarIds: new Set(cars.map((car) => car.pcId)) };
@@ -159,7 +159,7 @@ export async function reservationsWithKilometers(userId: string, page: number, s
   return { reservations: rows.slice(end - pageSize, end), hasMore: rows.length > end };
 }
 
-export async function findKilometerRide(userId: string, cookieHeader: string, id: number, context: KilometerEntryContext, signal: AbortSignal) {
+export async function findKilometerRide(userId: string, cookieHeader: string, id: number, context: KilometerReadContext, signal: AbortSignal) {
   const scope = await kilometerRideScope(userId, cookieHeader, context, signal);
   if (scope.ownedCarIds?.size === 0) return null;
   const status = context === 'recorded' ? 'readingsRecorded' : 'editableKilometers';

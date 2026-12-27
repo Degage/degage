@@ -1,5 +1,5 @@
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
-import type { KilometerEntryContext, RideKilometerForm, RideKilometerRequest } from '@/domain/ride-kilometers.model';
+import type { KilometerReadContext, RideKilometerForm, RideKilometerRequest } from '@/domain/ride-kilometers.model';
 import { RESERVATION_TIMEOUT_MS } from '@/domain/ride.model';
 import { fetchPlay, postPlayMultipartForm, postPlayUrlEncodedForm } from '@/play-connector/client';
 import { PlayConnectorError } from '@/play-connector/errors';
@@ -36,7 +36,7 @@ async function currentReadings(cookieHeader: string, id: number, signal: AbortSi
 export async function readRideKilometerForm(
   userId: string,
   id: number,
-  context: KilometerEntryContext,
+  context: KilometerReadContext,
   requestSignal: AbortSignal,
 ): Promise<RideKilometerForm | null> {
   const signal = AbortSignal.any([requestSignal, AbortSignal.timeout(RESERVATION_TIMEOUT_MS)]);

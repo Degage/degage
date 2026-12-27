@@ -7,7 +7,7 @@ import { safeParseRequestJson } from '@/api/utils';
 import { withAuth } from '@/api/with-context';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { CAR_SHARING_FEATURE_FLAG } from '@/domain/feature-flag.model';
-import { kilometerEntryContextSchema, rideKilometerRequestSchema } from '@/domain/ride-kilometers.model';
+import { kilometerReadContextSchema, rideKilometerRequestSchema } from '@/domain/ride-kilometers.model';
 import { captureEvent } from '@/integrations/posthog';
 
 const idSchema = z
@@ -19,7 +19,7 @@ const privateResponse = { 'Cache-Control': 'private, no-store' };
 
 export const GET = withAuth(async (request, context, session) => {
   const id = idSchema.safeParse((await context?.params)?.id);
-  const view = kilometerEntryContextSchema.safeParse(new URL(request.url).searchParams.get('context'));
+  const view = kilometerReadContextSchema.safeParse(new URL(request.url).searchParams.get('context'));
   if (!id.success || !view.success) return Response.json({ code: 'validation_error' }, { status: 400 });
   try {
     if (!(await isFeatureFlagEnabled(CAR_SHARING_FEATURE_FLAG))) return Response.json({ code: 'unavailable' }, { status: 404 });
