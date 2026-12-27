@@ -28,14 +28,19 @@ it('asks before booking only the free dates and refreshes the list and calendar 
                   endDate: '2027-02-17',
                   startTime: '08:00',
                   endTime: '09:00',
-                  intervalWeeks: 1,
-                  weekdays: ['MONDAY'],
+                  intervalWeeks: 2,
+                  weekdays: ['TUESDAY', 'THURSDAY'],
                 },
               ]
             : [],
         });
       }
-      const { skipConflicts } = JSON.parse(String(init.body));
+      const { skipConflicts, intervalWeeks, weekdays, endDate } = JSON.parse(String(init.body));
+      expect({ intervalWeeks, weekdays, endDate }).toEqual({
+        intervalWeeks: 2,
+        weekdays: ['TUESDAY', 'THURSDAY'],
+        endDate: '2027-02-17',
+      });
       attempts.push(skipConflicts);
       return skipConflicts ? Response.json({ status: 'saved' }) : Response.json({ code: 'conflict' }, { status: 409 });
     }),
@@ -57,13 +62,17 @@ it('asks before booking only the free dates and refreshes the list and calendar 
   fireEvent.change(form.getByLabelText('End date'), { target: { value: '2027-02-17' } });
   fireEvent.change(form.getByLabelText('Start time'), { target: { value: '08:00' } });
   fireEvent.change(form.getByLabelText('End time'), { target: { value: '09:00' } });
-  fireEvent.click(form.getByRole('checkbox', { name: 'Mon' }));
+  fireEvent.change(form.getByRole('combobox', { name: 'Repeat frequency' }), { target: { value: '2' } });
+  fireEvent.click(form.getByRole('button', { name: 'Choose days' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Tuesday' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Thursday' }));
+  expect(form.getByRole('button', { name: 'Tuesday and Thursday' })).toBeTruthy();
   fireEvent.click(form.getByRole('button', { name: 'Create recurring reservation' }));
 
   const bookAvailable = await form.findByRole('button', { name: 'Book available dates' });
   expect(attempts).toEqual([false]);
   fireEvent.click(bookAvailable);
-  expect(await screen.findByText('School run', { selector: 'p' })).toBeTruthy();
+  expect(await screen.findByText('Every 2 weeks on Tuesday and Thursday from Feb 1, 2027 until Feb 17, 2027, 08:00–09:00')).toBeTruthy();
   expect(attempts).toEqual([false, true]);
   expect(onChanged).toHaveBeenCalledOnce();
 });

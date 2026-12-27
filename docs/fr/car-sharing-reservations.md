@@ -34,9 +34,10 @@ sélectionnez celle dont vous voulez consulter le calendrier.
 Au-dessus du calendrier, **Demandes reçues** liste les demandes en attente pour toutes vos voitures. Choisissez **Examiner la demande** pour
 accepter ou refuser dans l’application. En cas de refus, indiquez un motif. Vous pouvez aussi envoyer un message à l’emprunteur.
 
-Dans **Réservations récurrentes**, choisissez **Ajouter une réservation récurrente** pour la voiture sélectionnée. Indiquez la période, les
-heures, les jours et la fréquence. Si certains créneaux sont déjà pris, choisissez **Réserver les créneaux libres**. **Annuler la série** vous
-demande de confirmer l’annulation de la série et des réservations qui en font partie.
+Dans **Réservations récurrentes**, choisissez **Ajouter une réservation récurrente** pour la voiture sélectionnée. Choisissez la date de début
+et les heures, puis réglez la fréquence, par exemple « Toutes les 2 semaines — mardi jusqu’au 30 juin 2027 ». Si certains créneaux sont déjà
+pris, choisissez **Réserver les créneaux libres**. **Annuler la série** vous demande de confirmer l’annulation de la série et des réservations
+qui en font partie.
 
 Dans une messagerie compatible avec la connexion Dégage, connectez-vous avec un compte Dégage associé à Degapp. Vous pouvez rechercher les
 voitures disponibles pour une période, consulter vos réservations, demander une voiture ou annuler une réservation admissible. Les propriétaires

@@ -14,10 +14,12 @@ import {
   DialogTrigger,
 } from '@/app/components/ui/dialog';
 import { Input } from '@/app/components/ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@/app/components/ui/popover';
 import { DEGAPP_URL } from '@/app/degapp-connect/paths';
 import {
   type RecurringReservation,
   type RecurringReservationRequest,
+  type RecurringReservationWeekday,
   recurringReservationDateLimits,
   recurringReservationRequestSchema,
   recurringReservationSchema,
@@ -46,15 +48,25 @@ async function changeSeries(endpoint: string, method: 'POST' | 'DELETE', body: R
 }
 
 function weekdayLabels(locale: string) {
-  const format = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+  const format = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
   return recurringReservationWeekdays.map((day, index) => ({ day, label: format.format(Date.UTC(2026, 0, 5 + index)) }));
+}
+
+function formatWeekdays(locale: string, selected: RecurringReservationWeekday[]) {
+  const labels = weekdayLabels(locale)
+    .filter(({ day }) => selected.includes(day))
+    .map(({ label }) => label);
+  return new Intl.ListFormat(locale).format(labels);
 }
 
 function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: string; endpoint: string; onSaved: () => void }) {
   const t = useTranslations('carSharingPage.recurring');
-  const weekdays = weekdayLabels(useLocale());
+  const locale = useLocale();
+  const weekdays = weekdayLabels(locale);
   const { today, latestStart, latestEnd } = recurringReservationDateLimits();
   const [open, setOpen] = useState(false);
+  const [startDate, setStartDate] = useState('');
+  const [selectedDays, setSelectedDays] = useState<RecurringReservationWeekday[]>([]);
   const [warning, setWarning] = useState<RecurringReservationRequest | null>(null);
   const [error, setError] = useState<MutationError | null>(null);
   const [saving, setSaving] = useState(false);
@@ -93,7 +105,7 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
       startTime: form.get('startTime'),
       endTime: form.get('endTime'),
       intervalWeeks: Number(form.get('intervalWeeks')),
-      weekdays: form.getAll('weekdays'),
+      weekdays: selectedDays,
       skipConflicts: false,
     });
     if (input.success) void save(input.data);
@@ -106,6 +118,8 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
       onOpenChange={(next) => {
         if (inFlight.current) return;
         if (next) {
+          setStartDate('');
+          setSelectedDays([]);
           setWarning(null);
           setError(null);
         }
@@ -135,15 +149,78 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
               <span>{t('name')}</span>
               <Input name="name" required />
             </label>
+            <label className="block space-y-1 text-sm font-medium">
+              <span>{t('startDate')}</span>
+              <Input
+                name="startDate"
+                type="date"
+                min={today}
+                max={latestStart}
+                required
+                value={startDate}
+                onChange={(event) => setStartDate(event.currentTarget.value)}
+              />
+            </label>
+            <div className="border-border bg-muted/30 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-xl border p-3 text-sm">
+              {t.rich('scheduleFields', {
+                interval: () => (
+                  <select
+                    name="intervalWeeks"
+                    aria-label={t('intervalWeeks')}
+                    className="border-input bg-card focus-visible:ring-ring h-10 max-w-full rounded-lg border px-2 focus-visible:ring-2"
+                    defaultValue={1}
+                  >
+                    {Array.from({ length: 50 }, (_, index) => {
+                      const count = index + 1;
+                      return (
+                        <option key={count} value={count}>
+                          {t('interval', { count })}
+                        </option>
+                      );
+                    })}
+                  </select>
+                ),
+                days: () => (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button type="button" variant="outline" className="h-auto min-h-10 max-w-full whitespace-normal">
+                        {formatWeekdays(locale, selectedDays) || t('chooseDays')}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent align="start" className="ph-no-capture ph-mask w-auto">
+                      <fieldset disabled={saving || locked} className="grid gap-2">
+                        <legend className="mb-2 text-sm font-medium">{t('weekdays')}</legend>
+                        {weekdays.map(({ day, label }) => (
+                          <label key={day} className="flex items-center gap-2 text-sm">
+                            <input
+                              type="checkbox"
+                              checked={selectedDays.includes(day)}
+                              onChange={(event) => {
+                                const checked = event.currentTarget.checked;
+                                setSelectedDays((current) => (checked ? [...current, day] : current.filter((value) => value !== day)));
+                              }}
+                            />
+                            {label}
+                          </label>
+                        ))}
+                      </fieldset>
+                    </PopoverContent>
+                  </Popover>
+                ),
+                end: () => (
+                  <Input
+                    name="endDate"
+                    aria-label={t('endDate')}
+                    type="date"
+                    min={startDate || today}
+                    max={latestEnd}
+                    required
+                    className="w-auto max-w-full"
+                  />
+                ),
+              })}
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block space-y-1 text-sm font-medium">
-                <span>{t('startDate')}</span>
-                <Input name="startDate" type="date" min={today} max={latestStart} required />
-              </label>
-              <label className="block space-y-1 text-sm font-medium">
-                <span>{t('endDate')}</span>
-                <Input name="endDate" type="date" min={today} max={latestEnd} required />
-              </label>
               <label className="block space-y-1 text-sm font-medium">
                 <span>{t('startTime')}</span>
                 <Input name="startTime" type="time" step={900} required />
@@ -153,21 +230,6 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
                 <Input name="endTime" type="time" step={900} required />
               </label>
             </div>
-            <label className="block max-w-48 space-y-1 text-sm font-medium">
-              <span>{t('intervalWeeks')}</span>
-              <Input name="intervalWeeks" type="number" min={1} max={50} step={1} defaultValue={1} required />
-            </label>
-            <fieldset>
-              <legend className="mb-1.5 text-sm font-medium">{t('weekdays')}</legend>
-              <div className="flex flex-wrap gap-3">
-                {weekdays.map(({ day, label }) => (
-                  <label key={day} className="flex items-center gap-1.5 text-sm">
-                    <input type="checkbox" name="weekdays" value={day} />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
           </fieldset>
           {error && (
             <p role="alert" className="text-sm text-red-700">
@@ -204,7 +266,6 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
 export function RecurringReservations({ car, onChanged }: { car: { pcId: number; name: string }; onChanged: () => void }) {
   const t = useTranslations('carSharingPage.recurring');
   const locale = useLocale();
-  const weekdays = weekdayLabels(locale);
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
   const [reservations, setReservations] = useState<RecurringReservation[] | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -304,13 +365,14 @@ export function RecurringReservations({ car, onChanged }: { car: { pcId: number;
               <div className="min-w-0">
                 <p className="ph-mask ph-no-capture font-semibold break-words">{series.name}</p>
                 <p className="text-muted-foreground text-sm">
-                  <span>{dates.formatRange(new Date(series.startDate), new Date(series.endDate))}</span> ·{' '}
-                  {t('interval', { count: series.intervalWeeks })} ·{' '}
-                  {weekdays
-                    .filter(({ day }) => series.weekdays.includes(day))
-                    .map(({ label }) => label)
-                    .join(', ')}{' '}
-                  · {series.startTime}–{series.endTime}
+                  {t('scheduleSummary', {
+                    interval: t('interval', { count: series.intervalWeeks }),
+                    days: formatWeekdays(locale, series.weekdays),
+                    start: dates.format(new Date(series.startDate)),
+                    end: dates.format(new Date(series.endDate)),
+                    startTime: series.startTime,
+                    endTime: series.endTime,
+                  })}
                 </p>
               </div>
               <Button
