@@ -10,8 +10,8 @@ description: >-
 # Fully self-driving
 
 Start with the requested behavior and deliver one PR unless the user asks for independent PRs. When the user invokes this workflow, continue from
-implementation through Ready for Review. An explicit request for a draft keeps the PR in draft. Follow the Commits and Ready for Review sections
-of `AGENTS.md`.
+implementation through Ready for Review. An explicit request for a draft keeps a new PR in draft. Preserve the review state when updating an
+existing PR unless the user asks to change it. Follow the Commits and Ready for Review sections of `AGENTS.md`.
 
 ## Start from the right branch
 
@@ -53,19 +53,19 @@ commits together in the requested order.
 Before the first push, fetch staging again. Incorporate relevant changes into the unpushed branch and rerun checks affected by the update. For a
 published branch, follow the commit rules in `AGENTS.md` and preserve reviewed history unless the user directs a rebase.
 
-Push the branch and open a draft PR against staging. Use the repository template and pass the body as a file when using `gh`. Explain what
-changes and any consequence a reviewer needs to know. When the change has a meaningful flow, show a small ASCII diagram at the boundary where
+Push the branch. For new work, open a draft PR against staging using the repository template. For an existing PR, update its evidence in place.
+Pass the body as a file when using `gh`. Explain what changes and any consequence a reviewer needs to know. When the change has a meaningful flow, show a small ASCII diagram at the boundary where
 the behavior changes. Include screenshots for visible changes and state the actual verification in the description.
 
 Apply the repository's `review-pr` skill to the draft head. For changes that affect access control, write to an external system, or change a
-cross-cutting workflow, ask one subagent for an independent review. Address concrete findings and simplify code or tests that carry no distinct
-behavior. Keep safeguards that protect against real failure modes. Follow up with targeted review when a fix meaningfully changes the behavior.
+cross-cutting workflow, ask one subagent for an independent review when available. Otherwise, review the same risks yourself and report that
+limitation. Address concrete findings and simplify code or tests that carry no distinct behavior. Keep safeguards that protect against real failure modes. Follow up with targeted review when a fix meaningfully changes the behavior.
 
 ## Finish on the verified commit
 
 Push fixes as focused follow-up commits. Check that the PR description and images still match the latest change. Watch CI for the current PR head
-and diagnose failures. Fix in-scope failures and verify the resulting head. Leave the PR in draft and report a concrete blocker if a required
-check or product decision remains unresolved.
+and diagnose failures. Fix in-scope failures and verify the resulting head. Report a concrete blocker if a required check or product decision
+remains unresolved, and keep a new PR in draft in that case.
 
-When the PR meets the Ready for Review criteria, mark it ready unless the user requested a draft. Report the PR URL, what was verified, and any
+When a new PR meets the Ready for Review criteria, mark it ready unless the user requested a draft. Report the PR URL, what was verified, and any
 remaining limitation. Merging and deployment follow their own authorization.

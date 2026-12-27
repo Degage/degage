@@ -368,7 +368,8 @@ chore: update dependencies
 ## Ready for Review
 
 When the user asks to take a scoped implementation to a PR, use the `fully-self-driving` skill and own the work through Ready for Review. Keep an
-explicitly requested draft in draft. When the task is exploratory or local-only, keep the work within that scope.
+explicitly requested draft in draft. When updating an existing PR, preserve its review state unless the user asks to change it. When the task is
+exploratory or local-only, keep the work within that scope.
 
 - Start independent work from current `origin/staging` in an isolated worktree. Continue an existing PR on its branch. Preserve unrelated work and
   follow the Commits section for focused commits and follow-up fixes.
@@ -376,11 +377,11 @@ explicitly requested draft in draft. When the task is exploratory or local-only,
   states in a local browser. Capture screenshots with fictional data. Identify what was tested with fixtures, against a live service, or on a preview.
 - Open a draft against `staging` with the PR template. Include a short ASCII diagram for a flow with important state, permission, or integration
   boundaries. Add screenshots for visible changes and check that they render on GitHub.
-- Use the repository's `review-pr` skill to assess correctness and what can be cut. Ask one subagent for an independent review when the change
-  affects access control, writes to an external system, or changes a cross-cutting workflow. Resolve actionable findings and record any material
-  decision the user makes.
-- Check CI on the final PR commit. Fix failures within scope, verify the checks again, and mark the PR ready when the evidence and required checks
-  are complete. If an issue still blocks verification or requires a product decision, leave it in draft and report the blocker.
+- Use the repository's `review-pr` skill to assess correctness and what can be cut. For changes to access control, external writes, or a
+  cross-cutting workflow, ask one subagent for an independent review when available. Otherwise, review the same risks yourself and report that
+  limitation. Resolve actionable findings and record any material decision the user makes.
+- Check CI on the final PR commit. Fix failures within scope, verify the checks again, and mark a new PR ready when the evidence and required
+  checks are complete. If an issue still blocks verification or requires a product decision, keep a new PR in draft and report the blocker.
 
 ## Unit Testing
 
