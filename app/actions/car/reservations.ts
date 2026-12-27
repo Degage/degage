@@ -5,10 +5,10 @@ import { tz } from '@date-fns/tz';
 import type { z } from 'zod';
 import { toPlayPeriod } from '@/domain/car-search.model';
 import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
+import type { KilometerEntryContext } from '@/domain/ride-kilometers.model';
 import type {
   AttentionRide,
   IncomingRide,
-  KilometerEntryContext,
   RecordedRide,
   UpcomingRide,
   reservationCancellationSchema,

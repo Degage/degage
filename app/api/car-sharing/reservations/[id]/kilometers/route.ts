@@ -7,7 +7,7 @@ import { safeParseRequestJson } from '@/api/utils';
 import { withAuth } from '@/api/with-context';
 import { AnalyticsEvent } from '@/domain/analytics-event.model';
 import { CAR_SHARING_FEATURE_FLAG } from '@/domain/feature-flag.model';
-import { kilometerEntryContextSchema, rideKilometerRequestSchema } from '@/domain/ride.model';
+import { kilometerEntryContextSchema, rideKilometerRequestSchema } from '@/domain/ride-kilometers.model';
 import { captureEvent } from '@/integrations/posthog';
 
 const idSchema = z

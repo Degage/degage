@@ -18,12 +18,12 @@ import { Input } from '@/app/components/ui/input';
 import { DEGAPP_URL } from '@/app/degapp-connect/paths';
 import {
   type KilometerEntryContext,
-  RESERVATION_TIMEOUT_MS,
   type RideKilometerForm,
   type RideKilometerRequest,
   rideKilometerFormSchema,
   rideKilometersSchema,
-} from '@/domain/ride.model';
+} from '@/domain/ride-kilometers.model';
+import { RESERVATION_TIMEOUT_MS } from '@/domain/ride.model';
 import { estimateRideCost } from '@/domain/ride-tariff';
 
 type KilometerError = 'failed' | 'unavailable' | 'unverified' | 'rejected';

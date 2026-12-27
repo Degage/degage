@@ -1,10 +1,8 @@
 import { load } from 'cheerio';
 
-import { type RideKilometerForm, odometerReadingSchema, rideKilometersSchema } from '@/domain/ride.model';
+import { type EditableRideKilometerForm, type RideTariff, odometerReadingSchema, rideKilometersSchema } from '@/domain/ride-kilometers.model';
 
-type EditableRideKilometers = Pick<RideKilometerForm, 'startKm' | 'endKm'> & { mode: 'new' | 'edit' };
-
-export function parseRideKilometerForm(html: string, id: number): EditableRideKilometers | null {
+export function parseRideKilometerForm(html: string, id: number): EditableRideKilometerForm | null {
   const $ = load(html);
   const forms = $(`form[action="/trip/new?id=${id}"], form[action="/trip/edit?id=${id}"]`);
   if (forms.length !== 1 || forms.attr('method')?.toLowerCase() !== 'post' || forms.find('input[type="hidden"]').length) return null;
@@ -44,7 +42,7 @@ export function parseRecordedKilometers(html: string) {
   return { status, readings: result && result.success ? result.data : null };
 }
 
-export function parseBorrowerTariff(html: string): RideKilometerForm['tariff'] {
+export function parseBorrowerTariff(html: string): RideTariff | null {
   const $ = load(html);
   const tables = $('table').toArray();
   for (const table of tables) {

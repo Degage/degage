@@ -1,5 +1,6 @@
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
-import { type KilometerEntryContext, RESERVATION_TIMEOUT_MS, type RideKilometerForm, type RideKilometerRequest } from '@/domain/ride.model';
+import type { KilometerEntryContext, RideKilometerForm, RideKilometerRequest } from '@/domain/ride-kilometers.model';
+import { RESERVATION_TIMEOUT_MS } from '@/domain/ride.model';
 import { fetchPlay, postPlayMultipartForm, postPlayUrlEncodedForm } from '@/play-connector/client';
 import { PlayConnectorError } from '@/play-connector/errors';
 import { parseBorrowerTariff, parseRecordedKilometers, parseRideKilometerForm } from '@/play-connector/parsers/ride-kilometers.parser';
