@@ -11,6 +11,13 @@ description: >-
 
 Domain models in `app/domain/` are shared between backend and frontend.
 
+Reuse the existing model when the data has the same identity and lifecycle. For example, a reservation awaiting odometer readings is still a ride.
+A recurring schedule has its own identity and cancellation operation. An edit form has its own request and response shape. Both can stay in the
+ride domain without adding fields to every ride or introducing a database entity.
+
+Validate inputs at the boundary that accepts them. Define writable states directly when reads can also expose read-only states. Reuse shared
+fields and validation when the rules match, and infer types from schemas when callers need them.
+
 ## Structure
 
 Each entity needs:
