@@ -3,6 +3,8 @@ import { addMonths, format } from 'date-fns';
 import { z } from 'zod';
 import { PLAY_TIME_ZONE } from './play-connector.model';
 
+export const MAX_RECURRING_INTERVAL_WEEKS = 4;
+
 export const recurringReservationWeekdays = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as const;
 export type RecurringReservationWeekday = (typeof recurringReservationWeekdays)[number];
 
@@ -26,7 +28,7 @@ export const recurringReservationRequestSchema = recurringReservationSchema
   .extend({
     startTime: quarterHourTime,
     endTime: quarterHourTime,
-    intervalWeeks: z.int().min(1).max(50),
+    intervalWeeks: z.int().min(1).max(MAX_RECURRING_INTERVAL_WEEKS),
     skipConflicts: z.boolean(),
   })
   .strict()

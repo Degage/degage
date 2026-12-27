@@ -7,7 +7,7 @@ const schedule = {
   endDate: '2027-03-01',
   startTime: '07:15',
   endTime: '11:30',
-  intervalWeeks: 2,
+  intervalWeeks: 4,
   weekdays: ['MONDAY', 'FRIDAY'],
   skipConflicts: false,
 };
@@ -18,7 +18,7 @@ it('allows a multi-day series with a repeat interval', () => {
 
 it.each([
   { intervalWeeks: 0 },
-  { intervalWeeks: 51 },
+  { intervalWeeks: 5 },
   { startTime: '07:05' },
   { endTime: '07:00' },
   { endDate: '2027-01-31' },

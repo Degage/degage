@@ -17,6 +17,7 @@ import { Input } from '@/app/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/app/components/ui/popover';
 import { DEGAPP_URL } from '@/app/degapp-connect/paths';
 import {
+  MAX_RECURRING_INTERVAL_WEEKS,
   type RecurringReservation,
   type RecurringReservationRequest,
   type RecurringReservationWeekday,
@@ -170,7 +171,7 @@ function NewRecurringReservation({ carName, endpoint, onSaved }: { carName: stri
                     className="border-input bg-card focus-visible:ring-ring h-10 max-w-full rounded-lg border px-2 focus-visible:ring-2"
                     defaultValue={1}
                   >
-                    {Array.from({ length: 50 }, (_, index) => {
+                    {Array.from({ length: MAX_RECURRING_INTERVAL_WEEKS }, (_, index) => {
                       const count = index + 1;
                       return (
                         <option key={count} value={count}>
