@@ -49,6 +49,7 @@ export const getPlaySessionCookie = async (userId: string): Promise<PlaySessionC
 
       return { cookieHeader: login.cookieHeader };
     } catch (error) {
+      if (!(error instanceof PlayConnectorError)) throw error;
       lastError = error;
       if (attempt < MAX_LOGIN_ATTEMPTS) {
         await sleep(RETRY_DELAY_MS);
@@ -56,9 +57,8 @@ export const getPlaySessionCookie = async (userId: string): Promise<PlaySessionC
     }
   }
 
-  await dbPlayConnectorRecordLoginFailure(userId);
-
-  if (lastError instanceof PlayConnectorError) {
+  if (lastError instanceof PlayConnectorError && lastError.code === 'login_failed') {
+    await dbPlayConnectorRecordLoginFailure(userId);
     logger.error('[play-connector] session refresh failed after retries', {
       code: playConnectorActionErrorCodes.loginFailed,
       userId,

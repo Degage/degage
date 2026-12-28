@@ -111,8 +111,8 @@ defaults `INFINITE` / `THREEMONTHS` / `NONE`).
 1. `getPlaySessionCookie(userId)` reads the user's connector row.
 2. If a cached cookie exists and `sessionExpiresAt` is in the future, decrypt and return it.
 3. Otherwise decrypt the stored password, log in to Play (up to 2 attempts, ~2s apart).
-4. On success, encrypt and persist the new cookie and expiry; on failure, set `credentialsInvalid` and a short `loginBlockedUntil` backoff
-   (~5s).
+4. On success, encrypt and persist the new cookie and expiry. Only a rejected login marks credentials invalid and starts a five-second backoff.
+   A temporary outage leaves the link usable for the next request.
 
 ### Admin mode session
 

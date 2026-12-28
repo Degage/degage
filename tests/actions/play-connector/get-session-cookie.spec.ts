@@ -94,6 +94,18 @@ describe('getPlaySessionCookie', () => {
     expect(dbPlayConnectorRecordLoginFailure).toHaveBeenCalledWith('user-1');
   });
 
+  it('keeps the link usable after a temporary outage', async () => {
+    vi.mocked(dbPlayConnectorReadByUserId).mockResolvedValueOnce(
+      playConnectorRecord({ encryptedPassword: encryptPlayConnectorSecret('secret') }),
+    );
+    vi.mocked(loginToPlay).mockRejectedValue(new PlayConnectorError('fetch_failed', 'Timeout'));
+
+    const result = expect(getPlaySessionCookie('user-1')).rejects.toMatchObject({ code: 'fetch_failed' });
+    await vi.advanceTimersByTimeAsync(2000);
+    await result;
+    expect(dbPlayConnectorRecordLoginFailure).not.toHaveBeenCalled();
+  });
+
   it('refreshes session and clears failure state on successful login', async () => {
     vi.setSystemTime(new Date('2026-06-18T12:00:00.000Z'));
     vi.mocked(dbPlayConnectorReadByUserId).mockResolvedValueOnce(
