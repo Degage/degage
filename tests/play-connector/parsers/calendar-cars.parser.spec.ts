@@ -83,7 +83,12 @@ describe('parseCalendarCars', () => {
     expect(JSON.stringify(cars)).not.toContain('Secret street');
   });
 
-  it('returns nothing when the page has no car rows', () => {
-    expect(parseCalendarCars('<div>empty</div>')).toEqual([]);
+  it('rejects a partial fleet when a car row is unreadable', () => {
+    expect(() => parseCalendarCars(calendarCarsHtml.replace('5,0 km', 'unknown'))).toThrow();
+  });
+
+  it('distinguishes an empty results page from unexpected HTML', () => {
+    expect(parseCalendarCars('<p id="pagination" name="0,0"></p>')).toEqual([]);
+    expect(() => parseCalendarCars('<div>Service unavailable</div>')).toThrow();
   });
 });

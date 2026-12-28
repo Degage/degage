@@ -190,7 +190,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
     { readOnly: true },
     async (userId, { view, page }, signal) => {
       if (view === 'owned') {
-        return result({ view, cars: (await readOwnedCars(userId)).map(({ pcId, name }) => ({ pcId, name })) });
+        return result({ view, cars: (await readOwnedCars(userId, undefined, signal)).map(({ pcId, name }) => ({ pcId, name })) });
       }
 
       const list =

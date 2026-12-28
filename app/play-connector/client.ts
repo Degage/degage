@@ -35,6 +35,9 @@ export const fetchPlay = async (
   });
 
   const html = await response.text();
+  if ((response.redirected && new URL(response.url).pathname === '/login') || /<form\b[^>]*\baction=["']\/login["']/i.test(html)) {
+    throw new PlayConnectorError('fetch_failed', 'Degapp session expired', 401);
+  }
 
   if (!response.ok) {
     logger.error('[play-connector] fetch failed', { code: 'fetch_failed', path, status: response.status });

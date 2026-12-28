@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import { PlayConnectorError } from '@/play-connector/errors';
 
 export type PlayAvailableCar = {
   pcId: number;
@@ -107,6 +108,11 @@ export const parseCalendarList = (html: string): PlayAvailableCar[] => {
     cars.push({ pcId, name, distanceKm, ...detailsFromLabels(labels), brandModel });
   });
 
+  const pagination = /^(\d+),(\d+)$/.exec($('#pagination').attr('name') ?? '');
+  const empty = pagination?.[1] === '0' || $('#resultsTable .empty-row').length > 0;
+  if ((!cars.length && !empty) || cars.length !== $('div[id="rij"]').length) {
+    throw new PlayConnectorError('fetch_failed', 'Unexpected Degapp availability list');
+  }
   return cars;
 };
 

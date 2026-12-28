@@ -1,15 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/actions/play-connector/get-session-cookie', () => ({
   getPlaySessionCookie: vi.fn(),
 }));
-vi.mock('@/play-connector/client', () => ({
-  fetchPlay: vi.fn(),
-}));
 
 import { searchAvailableCars } from '@/actions/car/search';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
-import { fetchPlay } from '@/play-connector/client';
 
 const calendarCarsHtml = `
 <div id="rij">
@@ -46,12 +42,25 @@ describe('searchAvailableCars', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(getPlaySessionCookie).mockResolvedValue({ cookieHeader: 'PLAY_SESSION=1' });
-    vi.mocked(fetchPlay).mockImplementation(async (path: string) => {
-      if (path === '/calendar/cars') return { html: calendarCarsHtml, status: 200 };
-      if (path.startsWith('/calendar/list?')) return { html: calendarListHtml, status: 200 };
-      if (path === '/carprefs') return { html: carPrefsHtml, status: 200 };
+    vi.stubGlobal('fetch', async (url: string) => {
+      const path = new URL(url).pathname;
+      if (path === '/calendar/cars') return new Response(calendarCarsHtml);
+      if (path === '/calendar/list') return new Response(calendarListHtml);
+      if (path === '/carprefs') return new Response(carPrefsHtml);
       throw new Error(`Unexpected path: ${path}`);
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('expires only the session used by a search that returned to login', async () => {
+    const expire = vi.fn();
+    vi.mocked(getPlaySessionCookie).mockResolvedValueOnce({ cookieHeader: 'expired', expire });
+    vi.stubGlobal('fetch', async () => new Response('<form action="/login" method="POST"></form>'));
+    await expect(searchAvailableCars('user-1', { from: '2026-12-02T10:00', until: '2026-12-03T18:00' })).rejects.toMatchObject({ status: 401 });
+    expect(expire).toHaveBeenCalledOnce();
   });
 
   it('combines nearby cars, availability, and favourites', async () => {

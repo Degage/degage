@@ -1,6 +1,13 @@
 import { getPrismaClient } from '@/storage/utils';
 import type { DbPlayConnector } from './play-connector.mappers';
 
+export async function dbPlayConnectorExpireSession(id: string, encryptedSessionCookie: string) {
+  await getPrismaClient().playConnector.updateMany({
+    where: { id, encryptedSessionCookie },
+    data: { encryptedSessionCookie: null, sessionExpiresAt: null },
+  });
+}
+
 type SessionUpdate = Pick<DbPlayConnector, 'id' | 'encryptedPassword' | 'encryptedSessionCookie' | 'sessionExpiresAt'>;
 
 export const dbPlayConnectorUpdateSession = async (data: SessionUpdate): Promise<boolean> => {

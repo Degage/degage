@@ -116,6 +116,9 @@ defaults `INFINITE` / `THREEMONTHS` / `NONE`).
 5. A refresh can only store a session for the original link and encrypted credentials. A failed login only updates the row if it has not changed
    since the refresh started.
 
+When a car-sharing read returns the login page or HTTP 401, the app discards only the rejected cookie. The next request refreshes the session.
+Unexpected search pages are reported as failed searches so they do not count as zero availability.
+
 ### Admin mode session
 
 1. `getPlayAdminModeSessionCookie(userId)` first obtains a normal session via `getPlaySessionCookie`.

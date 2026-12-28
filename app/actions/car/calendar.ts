@@ -1,8 +1,7 @@
-import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 import { type CarCalendarRequest, type CarCalendarRide, carCalendarRequestSchema, carCalendarRideSchema } from '@/domain/car-calendar.model';
-import { carReadSignal } from './read-signal';
 import { fetchPlay } from '@/play-connector/client';
 import { calendarEventsPath, parseCalendarEvents } from '@/play-connector/parsers/calendar-events.parser';
+import { readFromPlay } from './read-from-play';
 
 export type CarCalendar = {
   available: boolean;
@@ -26,18 +25,17 @@ const fetchCarRides = async (carPcId: number, cookieHeader: string, signal: Abor
 };
 
 export const syncCarCalendar = async (userId: string, request: CarCalendarRequest, requestSignal?: AbortSignal): Promise<CarCalendar> => {
-  const signal = carReadSignal(requestSignal);
   const [firstPcId, ...restPcIds] = [...new Set(carCalendarRequestSchema.parse(request).pcIds)];
-  const { cookieHeader } = await getPlaySessionCookie(userId);
+  return readFromPlay(userId, requestSignal, async (cookieHeader, signal) => {
+    const firstRides = await fetchCarRides(firstPcId, cookieHeader, signal);
+    if (!firstRides) return unavailable();
 
-  const firstRides = await fetchCarRides(firstPcId, cookieHeader, signal);
-  if (!firstRides) return unavailable();
+    const restRides = await Promise.all(restPcIds.map((carPcId) => fetchCarRides(carPcId, cookieHeader, signal)));
+    if (restRides.some((rides) => rides === null)) return unavailable();
 
-  const restRides = await Promise.all(restPcIds.map((carPcId) => fetchCarRides(carPcId, cookieHeader, signal)));
-  if (restRides.some((rides) => rides === null)) return unavailable();
-
-  return {
-    available: true,
-    rides: [...firstRides, ...restRides.flatMap((rides) => rides ?? [])],
-  };
+    return {
+      available: true,
+      rides: [...firstRides, ...restRides.flatMap((rides) => rides ?? [])],
+    };
+  });
 };

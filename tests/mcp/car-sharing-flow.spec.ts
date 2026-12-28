@@ -114,7 +114,7 @@ function mockDegapp() {
       case '/calendar/list':
         return html(calendarRow(3, '#collapse-car-3'));
       case '/carprefs':
-        return html('');
+        return html('<form action="/carprefs"></form>');
       case '/cars':
         return html(
           `<div id="resultsTable"><table id="dataTables-cars"><tbody>${

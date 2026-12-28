@@ -11,6 +11,7 @@ vi.mock('@/storage/play-connector/play-connector.read', () => ({
 
 vi.mock('@/storage/utils', () => ({ getPrismaClient: vi.fn() }));
 
+import { readOwnedCars } from '@/actions/car/owned-cars';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 import { loginToPlay } from '@/play-connector/login';
 import { PlayConnectorError } from '@/play-connector/errors';
@@ -32,6 +33,7 @@ describe('getPlaySessionCookie', () => {
   afterEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     delete process.env.PLAY_CONNECTOR_ENCRYPTION_KEY;
   });
 
@@ -54,6 +56,21 @@ describe('getPlaySessionCookie', () => {
     const result = await getPlaySessionCookie('user-1');
     expect(result.cookieHeader).toBe(cookieHeader);
     expect(loginToPlay).not.toHaveBeenCalled();
+  });
+
+  it('expires only the rejected owner session so My cars can retry with a new login', async () => {
+    const row = playConnectorRecord({
+      encryptedSessionCookie: encryptPlayConnectorSecret('PLAY_SESSION=cached'),
+      sessionExpiresAt: new Date(Date.now() + 60_000),
+    });
+    vi.mocked(dbPlayConnectorReadByUserId).mockResolvedValueOnce(row);
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 401 }));
+
+    await expect(readOwnedCars(row.userId)).rejects.toMatchObject({ status: 401 });
+    expect(updateMany).toHaveBeenCalledExactlyOnceWith({
+      where: { id: row.id, encryptedSessionCookie: row.encryptedSessionCookie },
+      data: { encryptedSessionCookie: null, sessionExpiresAt: null },
+    });
   });
 
   it('blocks login attempts during backoff', async () => {
