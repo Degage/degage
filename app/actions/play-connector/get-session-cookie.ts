@@ -41,12 +41,14 @@ export const getPlaySessionCookie = async (userId: string): Promise<PlaySessionC
       const encryptedSessionCookie = encryptPlayConnectorSecret(login.cookieHeader);
       const sessionExpiresAt = login.expiresAt ?? new Date(Date.now() + DEFAULT_SESSION_TTL_MS);
 
-      await dbPlayConnectorUpdateSession({
-        userId,
+      const saved = await dbPlayConnectorUpdateSession({
+        id: row.id,
+        encryptedPassword: row.encryptedPassword,
         encryptedSessionCookie,
         sessionExpiresAt,
       });
 
+      if (!saved) throw new PlayConnectorActionError(playConnectorActionErrorCodes.notConfigured, 'Play connection changed during login');
       return { cookieHeader: login.cookieHeader };
     } catch (error) {
       if (!(error instanceof PlayConnectorError)) throw error;
@@ -58,7 +60,7 @@ export const getPlaySessionCookie = async (userId: string): Promise<PlaySessionC
   }
 
   if (lastError instanceof PlayConnectorError && lastError.code === 'login_failed') {
-    await dbPlayConnectorRecordLoginFailure(userId);
+    await dbPlayConnectorRecordLoginFailure({ id: row.id, updatedAt: row.updatedAt });
     logger.error('[play-connector] session refresh failed after retries', {
       code: playConnectorActionErrorCodes.loginFailed,
       userId,

@@ -113,6 +113,8 @@ defaults `INFINITE` / `THREEMONTHS` / `NONE`).
 3. Otherwise decrypt the stored password, log in to Play (up to 2 attempts, ~2s apart).
 4. On success, encrypt and persist the new cookie and expiry. Only a rejected login marks credentials invalid and starts a five-second backoff.
    A temporary outage leaves the link usable for the next request.
+5. A refresh can only store a session for the original link and encrypted credentials. A failed login only updates the row if it has not changed
+   since the refresh started.
 
 ### Admin mode session
 

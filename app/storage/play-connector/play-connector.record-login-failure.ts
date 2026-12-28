@@ -3,15 +3,14 @@ import type { DbPlayConnector } from './play-connector.mappers';
 
 const LOGIN_BLOCK_SECONDS = 5;
 
-export const dbPlayConnectorRecordLoginFailure = async (userId: string): Promise<DbPlayConnector> => {
+export const dbPlayConnectorRecordLoginFailure = async (row: Pick<DbPlayConnector, 'id' | 'updatedAt'>): Promise<void> => {
   const prisma = getPrismaClient();
-  const row = await prisma.playConnector.findUniqueOrThrow({ where: { userId } });
   const blockedUntil = new Date(Date.now() + LOGIN_BLOCK_SECONDS * 1000);
 
-  return prisma.playConnector.update({
-    where: { userId },
+  await prisma.playConnector.updateMany({
+    where: { id: row.id, updatedAt: row.updatedAt },
     data: {
-      failedLoginCount: row.failedLoginCount + 1,
+      failedLoginCount: { increment: 1 },
       credentialsInvalid: true,
       loginBlockedUntil: blockedUntil,
     },
