@@ -79,12 +79,13 @@ describe('CarSharingContent', () => {
     expect(screen.getByRole('img', { name: 'Milo' }).getAttribute('src')).toBe('/api/car-sharing/cars/4/picture');
     expect(car.getAttribute('href')).toBe('/app/car-sharing/reservations');
     expect(screen.getByText('pending')).toBeTruthy();
-    expect(screen.getByText('Pickup note')).toBeTruthy();
     const call = screen.getByRole('link', { name: 'callOwner' });
     const email = screen.getByRole('link', { name: 'emailCar' });
     expect(call.getAttribute('href')).toBe('tel:+32123');
     expect(email.getAttribute('href')).toBe('mailto:milo@degage.be');
-    for (const contact of [call, email]) expect(contact.closest('.ph-no-capture')).not.toBeNull();
+    for (const detail of [call, email, screen.getByText('Pickup note'), screen.getByText('Car owner')]) {
+      expect(detail.closest('.ph-no-capture')).not.toBeNull();
+    }
     expect(screen.queryByText('+32 123')).toBeNull();
     expect(screen.queryByText('milo@degage.be')).toBeNull();
     expect(car.compareDocumentPosition(screen.getByRole('button', { name: 'search' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

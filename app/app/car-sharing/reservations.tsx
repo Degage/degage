@@ -42,7 +42,7 @@ function ReservationContacts({ ride }: { ride: UpcomingRide }) {
   return (
     <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-1 text-sm">
       {ride.details?.ownerName && (
-        <span className="mr-1">
+        <span className="ph-mask ph-no-capture mr-1">
           <strong>{t('owner')}</strong> {ride.details.ownerName}
         </span>
       )}
@@ -220,7 +220,7 @@ export function Reservations({
               )}
               {upcoming && <ReservationContacts ride={upcoming} />}
               {Boolean(upcoming?.details?.remarks.length) && (
-                <div className="text-muted-foreground mt-3 text-sm">
+                <div className="ph-mask ph-no-capture text-muted-foreground mt-3 text-sm">
                   <p className="font-semibold">{t('remarks')}</p>
                   <ul className="list-disc space-y-1 pl-5">
                     {upcoming?.details?.remarks.map((note, index) => (
