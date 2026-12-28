@@ -59,6 +59,7 @@ type MutationResult =
   | 'unavailable'
   | 'unverified'
   | 'rejected'
+  | { status: 'accepted' | 'declined'; alreadyApplied: true }
   | { existingStatus: 'requested' | 'confirmed' };
 
 function reservationMutation<Input>(
@@ -86,6 +87,7 @@ function reservationMutation<Input>(
       try {
         const result = await mutate(session.user.id, input.data);
         if (typeof result === 'object') {
+          if ('alreadyApplied' in result) return Response.json(result);
           trackOutcome('already_exists');
           return Response.json({ status: result.existingStatus }, { status: 201 });
         }

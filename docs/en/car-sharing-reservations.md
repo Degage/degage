@@ -30,7 +30,8 @@ borrowers start on **Car sharing** to search. **My cars** shows a weekly calenda
 requests and confirmed bookings. If you have several cars, select one to see its calendar.
 
 **Incoming requests**, above the calendar, lists pending requests for all your cars. Choose **Review request** to accept or decline in the app.
-When declining, choose a reason. You can also send a message to the borrower.
+When declining, choose a reason. You can also send a message to the borrower. Repeating a decision leaves the original message in place. The app
+tells you when it skips sending a new message.
 
 In a compatible chat with the Dégage connection, sign in with a Dégage account linked to Degapp. Ask to search for cars for a period, view your
 reservations, request a car or cancel an eligible reservation. Owners can also view, approve or decline incoming requests. Review the car, dates

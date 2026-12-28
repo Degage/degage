@@ -298,7 +298,7 @@ export async function decideReservation(userId: string, input: z.output<typeof r
     const { html } = await fetchPlay(tripPath, cookieHeader, { redirect: 'manual', signal });
     const { carPath } = parseTripDetails(html);
     if (!cars.some(({ pcId }) => carPath === `/cars/view?id=${pcId}`)) return 'unavailable';
-    if (tripHasDecision(html, input.decision)) return input.decision;
+    if (tripHasDecision(html, input.decision)) return { status: input.decision, alreadyApplied: true } as const;
     if (!tripOffersDecision(html, input.reservationPcId)) return 'unavailable';
 
     const { html: form } = await fetchPlay(formPath, cookieHeader, { redirect: 'manual', signal });

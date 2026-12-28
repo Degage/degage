@@ -66,7 +66,10 @@ const toolError = (code: string, message: string, extra?: Record<string, unknown
 function mutationResult(
   status: Awaited<ReturnType<typeof requestReservation | typeof cancelReservation | typeof decideReservation>>,
 ): CallToolResult {
-  if (typeof status === 'object') return result({ status: status.existingStatus, alreadyExists: true });
+  if (typeof status === 'object') {
+    if ('alreadyApplied' in status) return result({ ...status, messageSent: false });
+    return result({ status: status.existingStatus, alreadyExists: true });
+  }
   switch (status) {
     case 'unverified':
       return toolError('unverified', 'Degapp may have applied the change. Check the reservation in Dégage before trying again.');

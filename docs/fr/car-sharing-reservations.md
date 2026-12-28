@@ -35,7 +35,8 @@ voiture à la fois, avec vos propres réservations, les demandes reçues et les 
 sélectionnez celle dont vous voulez consulter le calendrier.
 
 Au-dessus du calendrier, **Demandes reçues** liste les demandes en attente pour toutes vos voitures. Choisissez **Examiner la demande** pour
-accepter ou refuser dans l’application. En cas de refus, indiquez un motif. Vous pouvez aussi envoyer un message à l’emprunteur.
+accepter ou refuser dans l’application. En cas de refus, indiquez un motif. Vous pouvez aussi envoyer un message à l’emprunteur. Si vous
+confirmez à nouveau la même décision, le message initial est conservé. L’application vous indique qu’aucun nouveau message n’a été envoyé.
 
 Dans une messagerie compatible avec la connexion Dégage, connectez-vous avec un compte Dégage associé à Degapp. Vous pouvez rechercher les
 voitures disponibles pour une période, consulter vos réservations, demander une voiture ou annuler une réservation admissible. Les propriétaires

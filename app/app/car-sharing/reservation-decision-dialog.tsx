@@ -19,7 +19,7 @@ import { PLAY_TIME_ZONE } from '@/domain/play-connector.model';
 import { type IncomingRide, RESERVATION_TIMEOUT_MS, reservationDeclineReasons } from '@/domain/ride.model';
 
 type Decision = 'accepted' | 'declined';
-type DecisionError = 'failed' | 'unavailable' | 'unverified' | 'rejected';
+type DecisionError = 'alreadyApplied' | 'failed' | 'unavailable' | 'unverified' | 'rejected';
 
 export function ReservationDecisionDialog({ ride, onComplete }: { ride: IncomingRide; onComplete: (decision: Decision) => void }) {
   const t = useTranslations('carSharingPage.decision');
@@ -37,7 +37,7 @@ export function ReservationDecisionDialog({ ride, onComplete }: { ride: Incoming
   const decline = decision === 'declined';
   const remarksRequired = decline && reason === 'OWNER_REFUSED_OTHER';
   const valid = decision !== '' && (!decline || (reason && (!remarksRequired || remarks.trim())));
-  const needsRefresh = error === 'unverified' || error === 'unavailable';
+  const needsRefresh = error === 'unverified' || error === 'unavailable' || error === 'alreadyApplied';
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,6 +60,10 @@ export function ReservationDecisionDialog({ ride, onComplete }: { ride: Incoming
       }
       if (result.status !== decision) {
         setError('unverified');
+        return;
+      }
+      if (result.alreadyApplied) {
+        setError('alreadyApplied');
         return;
       }
       setOpen(false);
@@ -127,8 +131,8 @@ export function ReservationDecisionDialog({ ride, onComplete }: { ride: Incoming
             </label>
           </fieldset>
           {error && (
-            <div role="alert" className="space-y-1 text-sm text-red-700">
-              <p>{error === 'unavailable' ? t('unavailable') : booking(error)}</p>
+            <div role="alert" className={error === 'alreadyApplied' ? 'space-y-1 text-sm' : 'space-y-1 text-sm text-red-700'}>
+              <p>{error === 'unavailable' || error === 'alreadyApplied' ? t(error) : booking(error)}</p>
               {needsRefresh && (
                 <button type="button" className="font-medium underline" onClick={() => window.location.reload()}>
                   {t('refreshRequests')}
