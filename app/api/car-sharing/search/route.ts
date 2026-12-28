@@ -27,7 +27,7 @@ export const POST = withAuth(
       result_limit: period.data.limit,
     };
     try {
-      const cars = await searchAvailableCars(session.user.id, period.data);
+      const cars = await searchAvailableCars(session.user.id, period.data, request.signal);
       const availableCars = cars.filter((car) => car.isAvailable);
       captureEvent(AnalyticsEvent.CAR_SHARING_SEARCH, {
         ...searchProperties,

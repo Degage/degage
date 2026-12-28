@@ -14,7 +14,7 @@ export const POST = withAuth(async (request, _context, session) => {
   }
 
   try {
-    const calendar = await syncCarCalendar(session.user.id, body.data);
+    const calendar = await syncCarCalendar(session.user.id, body.data, request.signal);
     return Response.json(calendar);
   } catch (error) {
     return carSharingErrorResponse(error, 'calendar', 'POST /api/car-sharing/calendar');

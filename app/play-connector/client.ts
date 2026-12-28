@@ -49,6 +49,7 @@ export const fetchPlayBinary = async (path: string, cookieHeader: string): Promi
     method: 'GET',
     headers: { Cookie: cookieHeader },
     redirect: 'manual',
+    signal: AbortSignal.timeout(10_000),
   });
 
   if (!response.ok) {

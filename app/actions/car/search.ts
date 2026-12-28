@@ -5,21 +5,23 @@ import {
   carSearchResultSchema,
   toPlayPeriod,
 } from '@/domain/car-search.model';
+import { carReadSignal } from './read-signal';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 import { fetchPlay } from '@/play-connector/client';
 import { CALENDAR_CARS_PATH, parseCalendarCars } from '@/play-connector/parsers/calendar-cars.parser';
 import { calendarListPath, parseCalendarList } from '@/play-connector/parsers/calendar-list.parser';
 import { CAR_PREFS_PATH, parseCarPrefs } from '@/play-connector/parsers/car-prefs.parser';
 
-export const searchAvailableCars = async (userId: string, period: CarSearchPeriod): Promise<CarSearchResult[]> => {
+export const searchAvailableCars = async (userId: string, period: CarSearchPeriod, requestSignal?: AbortSignal): Promise<CarSearchResult[]> => {
+  const signal = carReadSignal(requestSignal);
   const validated = carSearchPeriodSchema.parse(period);
   const { cookieHeader } = await getPlaySessionCookie(userId);
   const listPath = calendarListPath(toPlayPeriod(validated.from), toPlayPeriod(validated.until), validated.limit);
 
   const [carsResponse, listResponse, prefsResponse] = await Promise.all([
-    fetchPlay(CALENDAR_CARS_PATH, cookieHeader),
-    fetchPlay(listPath, cookieHeader),
-    fetchPlay(CAR_PREFS_PATH, cookieHeader),
+    fetchPlay(CALENDAR_CARS_PATH, cookieHeader, { signal }),
+    fetchPlay(listPath, cookieHeader, { signal }),
+    fetchPlay(CAR_PREFS_PATH, cookieHeader, { signal }),
   ]);
 
   const availablePcIds = new Set(

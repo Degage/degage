@@ -1,3 +1,4 @@
+import { carReadSignal } from './read-signal';
 import { fetchOwnedCars } from '@/actions/car/owned-cars';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
 import { format } from 'date-fns';
@@ -98,12 +99,14 @@ async function reservationRows(
   );
 }
 
-export async function reservationsInWindow(userId: string, from: Date, until: Date) {
+export async function reservationsInWindow(userId: string, from: Date, until: Date, requestSignal?: AbortSignal) {
+  const signal = carReadSignal(requestSignal);
   const { cookieHeader } = await getPlaySessionCookie(userId);
-  return reservationRows(cookieHeader, from, await resolveBorrowerPcId(userId, cookieHeader), { until });
+  return reservationRows(cookieHeader, from, await resolveBorrowerPcId(userId, cookieHeader, signal), { until, signal });
 }
 
-export async function reservationsNeedingAttention(userId: string, page: number, signal?: AbortSignal) {
+export async function reservationsNeedingAttention(userId: string, page: number, requestSignal?: AbortSignal) {
+  const signal = carReadSignal(requestSignal);
   const { cookieHeader } = await getPlaySessionCookie(userId);
   const borrowerPcId = await resolveBorrowerPcId(userId, cookieHeader, signal);
   const end = page * pageSize;
@@ -125,8 +128,8 @@ export async function reservationsNeedingAttention(userId: string, page: number,
 }
 
 export async function incomingReservations(userId: string, page: number, requestSignal: AbortSignal) {
+  const signal = carReadSignal(requestSignal);
   const { cookieHeader } = await getPlaySessionCookie(userId);
-  const signal = AbortSignal.any([requestSignal, AbortSignal.timeout(RESERVATION_TIMEOUT_MS)]);
   const cars = await fetchOwnedCars(cookieHeader, signal);
   const reviewableCarIds = new Set(cars.map((car) => car.pcId));
   const end = page * pageSize;
@@ -140,16 +143,22 @@ export async function incomingReservations(userId: string, page: number, request
   return { reservations: [...rows.values()].slice(end - pageSize, end), hasMore: rows.size > end };
 }
 
-export async function upcomingReservations(userId: string, nextOnly: boolean, page = 1, { includeDetails = true } = {}) {
+export async function upcomingReservations(
+  userId: string,
+  nextOnly: boolean,
+  page = 1,
+  { includeDetails = true, signal: requestSignal }: { includeDetails?: boolean; signal?: AbortSignal } = {},
+) {
+  const signal = carReadSignal(requestSignal);
   const { cookieHeader } = await getPlaySessionCookie(userId);
-  const rows = await reservationRows(cookieHeader, new Date(), await resolveBorrowerPcId(userId, cookieHeader), { nextOnly });
+  const rows = await reservationRows(cookieHeader, new Date(), await resolveBorrowerPcId(userId, cookieHeader, signal), { nextOnly, signal });
   const start = nextOnly ? 0 : (page - 1) * pageSize;
   const end = start + (nextOnly ? 1 : pageSize);
   const cars = new Map<string, Promise<ReturnType<typeof parseReservationCarDetails> | null>>();
   function carDetails(path: string) {
     const cached = cars.get(path);
     if (cached) return cached;
-    const result = fetchPlay(path, cookieHeader)
+    const result = fetchPlay(path, cookieHeader, { signal })
       .then(({ html }) => parseReservationCarDetails(html))
       .catch(() => null);
     cars.set(path, result);
@@ -158,7 +167,7 @@ export async function upcomingReservations(userId: string, nextOnly: boolean, pa
   const reservations = await Promise.all(
     rows.slice(start, end).map(async (ride) => {
       try {
-        const { html } = await fetchPlay(`/trip?id=${ride.reservationPcId}`, cookieHeader);
+        const { html } = await fetchPlay(`/trip?id=${ride.reservationPcId}`, cookieHeader, { signal });
         const summary = { ...ride, canCancel: tripOffersCancellation(html, ride.reservationPcId) };
         if (!includeDetails) return { ...summary, details: null };
         const { carPath, ownerName, ownerPhone, remarks } = parseTripDetails(html);

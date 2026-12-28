@@ -145,7 +145,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
       'Ask for missing dates or times. Distances are approximate. Return the car ID and search ID for a later reservation.',
     carSearchPeriodSchema,
     { readOnly: true },
-    async (userId, period) => {
+    async (userId, period, signal) => {
       const from = parsePlayLocalDateTime(period.from);
       const until = parsePlayLocalDateTime(period.until);
       if (!from || !until || localTime(from) !== period.from || localTime(until) !== period.until || from >= until) {
@@ -161,7 +161,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
         result_limit: period.limit,
       };
       try {
-        const cars = (await searchAvailableCars(userId, period)).filter(({ isAvailable }) => isAvailable);
+        const cars = (await searchAvailableCars(userId, period, signal)).filter(({ isAvailable }) => isAvailable);
         captureEvent(
           AnalyticsEvent.CAR_SHARING_SEARCH,
           {
@@ -196,7 +196,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
       const list =
         view === 'incoming'
           ? await incomingReservations(userId, page, signal)
-          : await upcomingReservations(userId, false, page, { includeDetails: false });
+          : await upcomingReservations(userId, false, page, { includeDetails: false, signal });
       return result({
         view,
         canWrite,

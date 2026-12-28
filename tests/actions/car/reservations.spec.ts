@@ -9,6 +9,7 @@ import { dbUserReadPcId } from '@/storage/user/user.read';
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
@@ -68,6 +69,20 @@ it('includes rides spanning the window and excludes rides touching either bounda
   const rides = await reservationsInWindow('member', new Date('2026-03-02T11:00:00Z'), new Date('2026-03-04T11:00:00Z'));
   expect(rides.map((ride) => ride.reservationPcId).sort()).toEqual([11, 12, 21, 22]);
   expect(fetchPlay).toHaveBeenCalledTimes(3);
+});
+
+it('stops pagination when the read deadline expires', async () => {
+  const deadline = new AbortController();
+  vi.spyOn(AbortSignal, 'timeout').mockReturnValue(deadline.signal);
+  vi.mocked(getPlaySessionCookie).mockResolvedValue({ cookieHeader: 'member-session' });
+  vi.mocked(dbUserReadPcId).mockResolvedValueOnce(42);
+  vi.mocked(fetchPlay).mockImplementation(async (path, _cookie, options) => {
+    const page = new URL(path, 'https://example.test').searchParams.get('page');
+    if (page === '2') deadline.abort();
+    options?.signal?.throwIfAborted();
+    return { html: '<table id="dataTables-trips"><tbody></tbody></table><p id="pagination" name="101,3"></p>', status: 200 };
+  });
+  await expect(upcomingReservations('member', false)).rejects.toMatchObject({ name: 'AbortError' });
 });
 
 it('uses the stored pcId instead of reading the Degapp profile', async () => {
