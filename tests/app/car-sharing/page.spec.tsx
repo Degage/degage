@@ -459,7 +459,7 @@ describe('CarSharingContent', () => {
               pcId: 1793,
               name: 'Near car',
               distanceKm: 1.7,
-              isAvailable: false,
+              isAvailable: null,
               isFavourite: true,
               brandModel: 'Renault Captur',
               year: 2019,
@@ -492,7 +492,8 @@ describe('CarSharingContent', () => {
     expect(screen.getByText('Renault Captur')).toBeTruthy();
     expect(screen.queryByText('gps')).toBeNull();
     expect(screen.getByText('1.7 km')).toBeTruthy();
-    expect(screen.getByText('unavailable')).toBeTruthy();
+    expect(screen.getByText('availabilityUnknown')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /request.*Near car/ })).toBeNull();
     expect(screen.getAllByLabelText('favourite')).toHaveLength(2);
     expect(screen.getByAltText('Near car').getAttribute('src')).toBe('/api/car-sharing/cars/1793/picture');
   });

@@ -3239,6 +3239,7 @@
     "empty": "Aucune voiture trouvée à proximité.",
     "error": "La recherche n'a pas abouti. Réessayez.",
     "distance": "{distance} km",
+    "availabilityUnknown": "Disponibilité inconnue",
     "favourite": "Favori",
     "available": "Disponible",
     "unavailable": "Indisponible",

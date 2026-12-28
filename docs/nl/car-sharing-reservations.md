@@ -17,6 +17,9 @@ openen.
 De zoekkalender toont je aangevraagde en aanvaarde reservaties op de dagen waarmee ze overlappen, inclusief de dag vóór en na je zoekperiode.
 Elke auto heeft één rij. Je eigen reservaties staan in blauwgroen op die rij.
 
+**Beschikbaarheid onbekend** betekent dat Degapp maar een deel van de lijst teruggaf. Je kunt de auto aanvragen zodra de beschikbaarheid
+bevestigd is.
+
 Kies **Reservatie aanvragen** bij een beschikbare auto. Controleer de datums en uren van je zoekopdracht, voeg een bericht voor de eigenaar toe
 en verstuur je aanvraag.
 

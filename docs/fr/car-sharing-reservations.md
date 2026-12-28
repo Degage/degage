@@ -17,6 +17,9 @@ pour ouvrir Mes réservations.
 Le calendrier de recherche affiche vos réservations en attente et acceptées aux dates concernées, y compris la veille et le lendemain de la
 période recherchée. Chaque voiture a sa propre ligne. Vos réservations y apparaissent en bleu-vert.
 
+**Disponibilité inconnue** signifie que Degapp a renvoyé une liste partielle. Vous pouvez demander la voiture dès que sa disponibilité est
+confirmée.
+
 Sélectionnez **Demander une réservation** sur une voiture disponible. Vérifiez les dates et heures de votre recherche, ajoutez un message au
 propriétaire et envoyez la demande.
 

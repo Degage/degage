@@ -39,13 +39,15 @@ const carPrefsHtml = `
 `;
 
 describe('searchAvailableCars', () => {
+  let availability: string;
   beforeEach(() => {
+    availability = calendarListHtml + '<p id="pagination" name="1,1"></p>';
     vi.clearAllMocks();
     vi.mocked(getPlaySessionCookie).mockResolvedValue({ cookieHeader: 'PLAY_SESSION=1' });
     vi.stubGlobal('fetch', async (url: string) => {
       const path = new URL(url).pathname;
       if (path === '/calendar/cars') return new Response(calendarCarsHtml);
-      if (path === '/calendar/list') return new Response(calendarListHtml);
+      if (path === '/calendar/list') return new Response(availability);
       if (path === '/carprefs') return new Response(carPrefsHtml);
       throw new Error(`Unexpected path: ${path}`);
     });
@@ -70,6 +72,18 @@ describe('searchAvailableCars', () => {
       { pcId: 2670, name: 'Passata', distanceKm: 0, isAvailable: false, isFavourite: true },
       { pcId: 1793, name: 'Near car', distanceKm: 1.7, isAvailable: true, isFavourite: false },
     ]);
+  });
+
+  it('keeps a favourite bookable beyond the display limit but leaves its availability unknown beyond the Degapp page', async () => {
+    const period = { from: '2026-12-02T10:00', until: '2026-12-03T18:00', limit: 1 };
+    availability = calendarListHtml + '<p id="pagination" name="2,2"></p>';
+    const [unknown] = await searchAvailableCars('user-1', period);
+    expect(unknown).toMatchObject({ pcId: 2670, isAvailable: null });
+
+    availability =
+      calendarListHtml + '<div id="rij"><a href="#collapse-car-2670">Passata</a><div>0 km</div></div><p id="pagination" name="2,1"></p>';
+    const [available] = await searchAvailableCars('user-1', period);
+    expect(available).toMatchObject({ pcId: 2670, isAvailable: true });
   });
 
   it('keeps the nearest cars and still returns up to limit available cars', async () => {

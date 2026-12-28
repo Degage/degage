@@ -63,7 +63,8 @@ Mock endpoints:
   - `parsers/calendar-cars.parser.ts` — one `GET /calendar/cars` listing all nearby reservable cars (favourites first, then by distance,
     including cars unavailable in the searched period). Skips bicycles and leaves street addresses out.
   - `parsers/calendar-list.parser.ts` — one `GET /calendar/list` for a chosen period to determine which listed cars are available for that
-    window (`pageSize` defaults to 10).
+    window. The first 50 results can confirm availability even for favourites outside the display limit. When the list is incomplete, a missing
+    car has unknown availability (`isAvailable: null`).
   - `parsers/car-prefs.parser.ts` — checked favourite car IDs from `GET /carprefs`.
   - `car-picture.ts` — car thumbnail path (`/api/cars/thumbnails/{pcId}`), proxied via `GET /api/car-sharing/cars/[pcId]/picture`.
   - `parsers/calendar-events.parser.ts` — reservation intervals from one `GET /calendarevents/car?id=&separator=` for each of the ten nearest

@@ -3239,6 +3239,7 @@
     "empty": "Er werden geen wagens in de buurt gevonden.",
     "error": "De zoekopdracht is niet gelukt. Probeer opnieuw.",
     "distance": "{distance} km",
+    "availabilityUnknown": "Beschikbaarheid onbekend",
     "favourite": "Favoriet",
     "available": "Beschikbaar",
     "unavailable": "Niet beschikbaar",

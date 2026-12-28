@@ -22,7 +22,7 @@ export const carSearchResultSchema = z
     pcId: z.number().int().positive(),
     name: z.string().min(1),
     distanceKm: z.number().nonnegative(),
-    isAvailable: z.boolean().default(true),
+    isAvailable: z.boolean().nullable().default(true),
     isFavourite: z.boolean().default(false),
     brandModel: z.string().min(1).nullable().default(null),
     category: z.string().min(1).nullable().default(null),

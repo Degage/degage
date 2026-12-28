@@ -76,7 +76,7 @@ export const detailsFromLabels = (labels: string[]): CarLabelDetails => {
   return details;
 };
 
-export const parseCalendarList = (html: string): PlayAvailableCar[] => {
+export const parseCalendarList = (html: string) => {
   const $ = cheerio.load(html);
   const cars: PlayAvailableCar[] = [];
 
@@ -113,7 +113,8 @@ export const parseCalendarList = (html: string): PlayAvailableCar[] => {
   if ((!cars.length && !empty) || cars.length !== $('div[id="rij"]').length) {
     throw new PlayConnectorError('fetch_failed', 'Unexpected Degapp availability list');
   }
-  return cars;
+  const complete = empty || (pagination !== null && Number(pagination[1]) === cars.length && Number(pagination[2]) === 1);
+  return { cars, complete };
 };
 
 const CALENDAR_LIST_FILTER_DEFAULTS = [
@@ -135,13 +136,13 @@ const CALENDAR_LIST_FILTER_DEFAULTS = [
   'trunk_depth=',
 ];
 
-export const DEFAULT_CALENDAR_LIST_PAGE_SIZE = 10;
+const CALENDAR_LIST_PAGE_SIZE = 50;
 
-export const calendarListPath = (from: string, until: string, pageSize = DEFAULT_CALENDAR_LIST_PAGE_SIZE): string => {
+export const calendarListPath = (from: string, until: string): string => {
   const filter = [`from=${from}`, `until=${until}`, ...CALENDAR_LIST_FILTER_DEFAULTS].join(',');
   const params = new URLSearchParams({
     page: '1',
-    pageSize: String(pageSize),
+    pageSize: String(CALENDAR_LIST_PAGE_SIZE),
     asc: '1',
     filter,
   });

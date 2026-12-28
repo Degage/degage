@@ -161,7 +161,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
         result_limit: period.limit,
       };
       try {
-        const cars = (await searchAvailableCars(userId, period, signal)).filter(({ isAvailable }) => isAvailable);
+        const cars = (await searchAvailableCars(userId, period, signal)).filter(({ isAvailable }) => isAvailable).slice(0, period.limit);
         captureEvent(
           AnalyticsEvent.CAR_SHARING_SEARCH,
           {

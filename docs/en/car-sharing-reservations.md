@@ -16,6 +16,8 @@ Use the phone icon to call the owner or the envelope to email the car. Select th
 The search calendar shows your pending and accepted reservations on the days they overlap, including the day before and after your search. Each
 car has one row. Your reservations appear in teal on that row.
 
+**Availability unknown** means Degapp returned only part of the list. You can request a car once its availability is confirmed.
+
 Select **Request reservation** on an available car. Review the search dates and times, add a message for the owner, and send the request.
 
 Once Degapp confirms the request, the car’s tile disappears from the search results. You can still see the reservation in the calendar and in
