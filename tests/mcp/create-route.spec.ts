@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { after } from 'next/server';
-import { getRequestContentLocale, getRequestId, getRequestLocale, getRequestUserId } from '@/context/request-context';
+import { getRequestContentLocale, getRequestId, getRequestLocale, getRequestUserId, withRequestContext } from '@/context/request-context';
 import { defaultUILocale, getContentLocale } from '@/i18n/locales';
 import { flushTelemetry } from '@/lib/flush-telemetry';
 
@@ -62,7 +62,7 @@ describe('createMcpRouteHandlers', () => {
     expect(createMcpHandler.mock.calls[0]?.[2]).toBeUndefined();
   });
 
-  it('preserves generic MCP analytics and excludes car-sharing calls and their exceptions', async () => {
+  it('adds the request id to generic MCP analytics and excludes car-sharing calls and their exceptions', async () => {
     process.env.MCP_ENABLED = 'true';
     process.env.BETTER_AUTH_URL = 'http://localhost:3000';
 
@@ -76,7 +76,10 @@ describe('createMcpRouteHandlers', () => {
     expect(instrument).toHaveBeenCalledWith(server, expect.anything(), expect.objectContaining({ identify: expect.any(Function) }));
     const { beforeSend } = instrument.mock.calls[0][2];
     const documentation = { event: '$mcp_tool_call', properties: { $mcp_tool_name: 'search_documentation' } };
-    expect(beforeSend(documentation)).toBe(documentation);
+    const sent = withRequestContext({ locale: defaultUILocale, contentLocale: getContentLocale(defaultUILocale), requestId: 'request-1' }, () =>
+      beforeSend(documentation),
+    );
+    expect(sent).toEqual({ ...documentation, properties: { ...documentation.properties, request_id: 'request-1' } });
     for (const event of ['$mcp_tool_call', '$exception']) {
       expect(beforeSend({ event, properties: { $mcp_tool_name: 'list_car_sharing' } })).toBeNull();
       expect(beforeSend({ event, properties: { $mcp_tool_name: 'cancel_car_reservation' } })).toBeNull();

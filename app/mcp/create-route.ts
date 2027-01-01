@@ -2,7 +2,7 @@ import { after } from 'next/server';
 import { createMcpHandler, experimental_withMcpAuth as withMcpAuth } from 'mcp-handler';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { instrument } from '@posthog/mcp';
-import { withRequestContext } from '@/context/request-context';
+import { getRequestId, withRequestContext } from '@/context/request-context';
 import { defaultUILocale, getContentLocale } from '@/i18n/locales';
 import { getPostHogClient, isPostHogEnabled } from '@/integrations/posthog';
 import { flushTelemetry } from '@/lib/flush-telemetry';
@@ -33,7 +33,10 @@ export const createMcpRouteHandlers = (): RouteHandlers => {
     async (server: McpServer) => {
       if (isPostHogEnabled) {
         instrument(server, getPostHogClient(), {
-          beforeSend: (event) => (isCarSharingTool(event.properties?.$mcp_tool_name) ? null : event),
+          beforeSend: (event) => {
+            if (isCarSharingTool(event.properties?.$mcp_tool_name)) return null;
+            return { ...event, properties: { ...event.properties, request_id: getRequestId() } };
+          },
           identify: async () => {
             const ctx = getMcpAuthContext();
             return ctx ? { distinctId: ctx.userId } : null;
