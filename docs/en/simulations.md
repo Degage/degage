@@ -69,7 +69,8 @@ For policy background on the CO2 logic, see
 
 ### 5) Yearly insurance estimate
 
-- Insurance is estimated from the most recent benchmark matching the simulation year and car value.
+- Insurance is estimated from the most recent benchmark matching the simulation year and car value. If that year has no benchmark yet, the
+  latest earlier year is used.
 - Formula: base amount + variable percentage on car value.
 
 ### 6) KM-rate building blocks

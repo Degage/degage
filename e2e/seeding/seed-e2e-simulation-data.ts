@@ -67,5 +67,12 @@ export async function seedE2eSimulationData() {
     update: {},
   });
 
+  const { maxCarPrice, baseRate, rate } = E2E_SIMULATION.insuranceBenchmark;
+  await prisma.insurancePriceBenchmark.upsert({
+    where: { year_maxCarPrice: { year: estimateYear, maxCarPrice } },
+    create: { year: estimateYear, maxCarPrice, baseRate, rate },
+    update: {},
+  });
+
   console.log(`E2E simulation cache seeded for ${E2E_SIMULATION.brandName} ${E2E_SIMULATION.carTypeName} (${estimateYear})`);
 }

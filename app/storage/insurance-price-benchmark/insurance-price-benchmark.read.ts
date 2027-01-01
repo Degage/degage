@@ -42,17 +42,18 @@ export const dbInsurancePriceBenchmarkFindByYearAndCarPrice = async (
 };
 
 /**
- * Returns the most recent insurance price benchmark (by updatedAt) for the given year
- * where carValue < maxCarPrice (strictly). Returns null if no such record exists.
+ * Returns the most recent insurance price benchmark where carValue < maxCarPrice (strictly),
+ * for the given year or, when that year has none, the latest earlier year. Ties within a year go to the last updated.
+ * Returns null if no such record exists.
  */
 export const dbInsurancePriceBenchmarkFindMostRecent = async (year: number, carValue: number): Promise<InsurancePriceBenchmark | null> => {
   const prisma = getPrismaClient();
   const row = await prisma.insurancePriceBenchmark.findFirst({
     where: {
-      year,
+      year: { lte: year },
       maxCarPrice: { gt: carValue },
     },
-    orderBy: { updatedAt: 'desc' },
+    orderBy: [{ year: 'desc' }, { updatedAt: 'desc' }],
   });
   return row ? dbInsurancePriceBenchmarkToDomain(row) : null;
 };
