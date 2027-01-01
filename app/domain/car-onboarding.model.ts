@@ -217,7 +217,10 @@ export const carOnboardingInsurerInputSchema = z
   .object({
     hasInsuranceContract: z.boolean(),
     insurer: carOnboardingInsurerRefSchema.nullable().optional(),
-    insurerContractStartedAt: calendarDateSchema.nullable().optional(),
+    insurerContractStartedAt: calendarDateSchema
+      .nullable()
+      .optional()
+      .refine((date) => date == null || !isInsurerContractStartedInFuture(date), 'Insurance contract start date cannot be in the future'),
     insurerAnnouncedPriceIncrease: z.boolean().optional(),
   })
   .strict();
@@ -347,8 +350,12 @@ const isNonEmptyString = (value: string | null | undefined): value is string => 
   return value != null && value.trim().length > 0;
 };
 
-export const isInsurerContractStartedWithinLastYear = (startedAt: CalendarDate | null): boolean => {
-  return startedAt != null && startedAt > addCalendarYears(calendarDateToday(), -1);
+export const isInsurerContractStartedInFuture = (startedAt: CalendarDate, today: CalendarDate = calendarDateToday()): boolean => {
+  return startedAt > today;
+};
+
+export const isInsurerContractStartedWithinLastYear = (startedAt: CalendarDate | null, today: CalendarDate = calendarDateToday()): boolean => {
+  return startedAt != null && startedAt > addCalendarYears(today, -1) && !isInsurerContractStartedInFuture(startedAt, today);
 };
 
 export const isCarOlderThanFourYears = (firstRegisteredAt: CalendarDate | null): boolean => {

@@ -35,6 +35,7 @@ import {
   isCarStickerSectionComplete,
   isInfoSessionEnrolled,
   isInfoSessionSectionComplete,
+  isInsurerContractStartedInFuture,
   isInsurerContractStartedWithinLastYear,
   isInsurerSectionComplete,
   isPlayConnectorSectionComplete,
@@ -268,6 +269,22 @@ describe('carOnboardingInsurerInputSchema', () => {
       hasInsuranceContract: true,
     });
     expect(result.success).toBe(true);
+  });
+
+  it('accepts a contract start date of today', () => {
+    const result = carOnboardingInsurerInputSchema.safeParse({
+      hasInsuranceContract: true,
+      insurerContractStartedAt: calendarDateToday(),
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects a contract start date in the future', () => {
+    const result = carOnboardingInsurerInputSchema.safeParse({
+      hasInsuranceContract: true,
+      insurerContractStartedAt: addCalendarMonths(calendarDateToday(), 1),
+    });
+    expect(result.success).toBe(false);
   });
 
   it('accepts a selected insurer without a contract start date', () => {
@@ -795,6 +812,25 @@ describe('isInsurerContractStartedWithinLastYear', () => {
 
   it('returns false when contract started more than a year ago', () => {
     expect(isInsurerContractStartedWithinLastYear('2020-01-15')).toBe(false);
+  });
+
+  it('returns false when contract starts in the future', () => {
+    expect(isInsurerContractStartedWithinLastYear('2026-06-02', '2026-06-01')).toBe(false);
+  });
+
+  it('returns true when contract starts today', () => {
+    expect(isInsurerContractStartedWithinLastYear('2026-06-01', '2026-06-01')).toBe(true);
+  });
+});
+
+describe('isInsurerContractStartedInFuture', () => {
+  it('returns true for a date after today', () => {
+    expect(isInsurerContractStartedInFuture('2026-06-02', '2026-06-01')).toBe(true);
+  });
+
+  it('returns false for today or earlier', () => {
+    expect(isInsurerContractStartedInFuture('2026-06-01', '2026-06-01')).toBe(false);
+    expect(isInsurerContractStartedInFuture('2025-06-01', '2026-06-01')).toBe(false);
   });
 });
 
