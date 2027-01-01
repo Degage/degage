@@ -161,7 +161,7 @@ export function InsurancePriceBenchmarkForm({
               error={fieldState.error?.message}
               disabled={isSubmitting}
               min={0}
-              step={0.01}
+              step={0.0001}
             />
           )}
         />
