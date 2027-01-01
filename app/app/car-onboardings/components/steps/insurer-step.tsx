@@ -35,6 +35,7 @@ export function InsurerStep() {
   const [insurerName, setInsurerName] = useState(carOnboarding.insurer?.name ?? '');
   const [supportsInstantOnboarding, setSupportsInstantOnboarding] = useState(carOnboarding.insurer?.supportsInstantOnboarding === true);
   const [contractStartedAt, setContractStartedAt] = useState(carOnboarding.insurerContractStartedAt ?? '');
+  const [isContractStartUnreadable, setIsContractStartUnreadable] = useState(false);
   const [insurerAnnouncedPriceIncrease, setInsurerAnnouncedPriceIncrease] = useState(carOnboarding.insurerAnnouncedPriceIncrease);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -44,19 +45,21 @@ export function InsurerStep() {
     setInsurerName(carOnboarding.insurer?.name ?? '');
     setSupportsInstantOnboarding(carOnboarding.insurer?.supportsInstantOnboarding === true);
     setContractStartedAt(carOnboarding.insurerContractStartedAt ?? '');
+    setIsContractStartUnreadable(false);
     setInsurerAnnouncedPriceIncrease(carOnboarding.insurerAnnouncedPriceIncrease);
   }, [carOnboarding]);
 
   const today = calendarDateToday();
   const isContractStartInFuture =
     hasInsuranceContract && contractStartedAt !== '' && isInsurerContractStartedInFuture(contractStartedAt, today);
+  const isContractStartInvalid = hasInsuranceContract && isContractStartUnreadable;
   const hasContractDate = hasInsuranceContract && contractStartedAt !== '' && !isContractStartInFuture;
   const showRecentContract = hasContractDate && isInsurerContractStartedWithinLastYear(contractStartedAt);
   const showWaitPeriodBanners = hasContractDate && !supportsInstantOnboarding;
   const showCancellableContract = showWaitPeriodBanners && !isInsurerContractStartedWithinLastYear(contractStartedAt);
 
   const handleSave = async (): Promise<boolean> => {
-    if (!carOnboarding.id || isContractStartInFuture) return false;
+    if (!carOnboarding.id || isContractStartInFuture || isContractStartInvalid) return false;
     const nextInsurance = {
       hasInsuranceContract,
       insurerContractStartedAt: (hasInsuranceContract && contractStartedAt) || null,
@@ -68,9 +71,9 @@ export function InsurerStep() {
       const response = await apiPut(`/api/car-onboardings/${carOnboarding.id}/insurer`, {
         hasInsuranceContract,
         ...(hasInsuranceContract && insurerId ? { insurer: { id: insurerId, name: insurerName, supportsInstantOnboarding } } : {}),
-        ...(hasInsuranceContract && contractStartedAt
+        ...(hasInsuranceContract
           ? {
-              insurerContractStartedAt: contractStartedAt,
+              insurerContractStartedAt: contractStartedAt || null,
               ...(showRecentContract ? { insurerAnnouncedPriceIncrease } : {}),
             }
           : {}),
@@ -126,9 +129,14 @@ export function InsurerStep() {
                 type="date"
                 max={today}
                 value={contractStartedAt}
-                aria-invalid={isContractStartInFuture}
-                onChange={(e) => setContractStartedAt(e.target.value)}
+                aria-invalid={isContractStartInFuture || isContractStartInvalid}
+                onChange={(e) => {
+                  setContractStartedAt(e.target.value);
+                  setIsContractStartUnreadable(e.target.validity.badInput);
+                }}
+                onBlur={(e) => setIsContractStartUnreadable(e.target.validity.badInput)}
               />
+              {isContractStartInvalid ? <p className={styles.fieldError}>{t('steps.insurer.contractStartedAtInvalid')}</p> : null}
               {isContractStartInFuture ? <p className={styles.fieldError}>{t('steps.insurer.contractStartedAtInFuture')}</p> : null}
             </PublicField>
             {showRecentContract ? (
@@ -162,7 +170,7 @@ export function InsurerStep() {
         </div>
       ) : null}
 
-      <StepActions stepId="insurer" onSave={handleSave} saveDisabled={isSaving || isContractStartInFuture} />
+      <StepActions stepId="insurer" onSave={handleSave} saveDisabled={isSaving || isContractStartInFuture || isContractStartInvalid} />
     </StepLayout>
   );
 }

@@ -3767,6 +3767,7 @@
         "hasInsuranceContractLabel": "J'ai encore un contrat d'assurance en cours pour ce véhicule",
         "contractStartedAtHint": "La date de début initiale du contrat, et non la date de renouvellement (annuel).",
         "contractStartedAtInFuture": "La date de début ne peut pas être dans le futur : vous devez déjà avoir un contrat en cours.",
+        "contractStartedAtInvalid": "Cette date n'est pas valide. Saisissez la date de début complète de votre contrat.",
         "contractWarning": "Votre assurance a commencé il y a moins d'un an. Vous pouvez rejoindre Dégage au plus tôt le {date}.",
         "contractWarningCancellable": "Votre assurance a commencé il y a plus d'un an. Après la première année, vous pouvez résilier à tout moment, avec un préavis de 2 mois. Nous vous aidons volontiers avec cette résiliation ; vous pouvez rejoindre Dégage au plus tôt le {date}.",
         "insurerAnnouncedPriceIncreaseLabel": "Votre assureur a-t-il annoncé une hausse de tarif ?",

@@ -3767,6 +3767,7 @@
         "hasInsuranceContractLabel": "I currently have an active insurance contract for this car",
         "contractStartedAtHint": "The original contract start date, not the (yearly) renewal date.",
         "contractStartedAtInFuture": "The start date cannot be in the future: you need a running contract.",
+        "contractStartedAtInvalid": "This is not a valid date. Enter the full start date of your contract.",
         "contractWarning": "Your insurance started less than a year ago. You can join Dégage at the earliest on {date}.",
         "contractWarningCancellable": "Your insurance started more than a year ago. After the first year you can cancel at any time, with a notice period of 2 months. We are happy to help with that cancellation; you can join Dégage at the earliest on {date}.",
         "insurerAnnouncedPriceIncreaseLabel": "Did your insurer announce a rate increase?",

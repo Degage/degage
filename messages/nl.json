@@ -3767,6 +3767,7 @@
         "hasInsuranceContractLabel": "Ik heb nog een lopend verzekeringscontract voor deze wagen",
         "contractStartedAtHint": "De startdatum van je contract, niet de jaarlijkse vervaldag. ",
         "contractStartedAtInFuture": "De startdatum kan niet in de toekomst liggen: je moet al een lopend contract hebben.",
+        "contractStartedAtInvalid": "Dit is geen geldige datum. Vul de volledige startdatum van je contract in.",
         "contractWarning": "Je autoverzekering is minder dan 1 jaar geleden gestart. Je kan ten vroegste op {date} naar onze vlootpolis overstappen. Daarvoor stuur je ten laatste 3 maanden op voorhand een opzegbrief naar je verzekeraar. [Contacteer ons](mailto:deeljeauto@degage.be) als je hiervoor een modelbrief wil.",
         "contractWarningCancellable": "Je autoverzekering is langer dan 1 jaar geleden gestart. Na het eerste jaar kan je op elk moment opzeggen, met een opzegtermijn van 2 maanden. Indien je dat wil, kunnen we je een modelbrief bezorgen om je opzeg te geven. Je kan ten vroegste op {date} naar onze vlootpolis overstappen.",
         "insurerAnnouncedPriceIncreaseLabel": "Heeft je verzekeraar een tariefverhoging aangekondigd?",
