@@ -26,7 +26,7 @@ describe('syncCarCalendar', () => {
     const calendar = await syncCarCalendar('user-1', { pcIds: [1793] });
 
     expect(fetchPlay).toHaveBeenCalledTimes(1);
-    expect(fetchPlay).toHaveBeenCalledWith('/calendarevents/car?id=1793&separator=', 'PLAY_SESSION=1');
+    expect(fetchPlay).toHaveBeenCalledWith('/calendarevents/car?id=1793&separator=', 'PLAY_SESSION=1', expect.anything());
     expect(calendar.available).toBe(true);
     expect(calendar.rides).toHaveLength(1);
     expect(calendar.rides[0]).toMatchObject({ carPcId: 1793, status: 'confirmed' });

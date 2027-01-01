@@ -17,6 +17,9 @@ pour ouvrir Mes réservations.
 Le calendrier de recherche affiche vos réservations en attente et acceptées aux dates concernées, y compris la veille et le lendemain de la
 période recherchée. Chaque voiture a sa propre ligne. Vos réservations y apparaissent en bleu-vert.
 
+**Disponibilité inconnue** signifie que Degapp a renvoyé une liste partielle. Vous pouvez demander la voiture dès que sa disponibilité est
+confirmée.
+
 Sélectionnez **Demander une réservation** sur une voiture disponible. Vérifiez les dates et heures de votre recherche, ajoutez un message au
 propriétaire et envoyez la demande.
 
@@ -32,7 +35,8 @@ voiture à la fois, avec vos propres réservations, les demandes reçues et les 
 sélectionnez celle dont vous voulez consulter le calendrier.
 
 Au-dessus du calendrier, **Demandes reçues** liste les demandes en attente pour toutes vos voitures. Choisissez **Examiner la demande** pour
-accepter ou refuser dans l’application. En cas de refus, indiquez un motif. Vous pouvez aussi envoyer un message à l’emprunteur.
+accepter ou refuser dans l’application. En cas de refus, indiquez un motif. Vous pouvez aussi envoyer un message à l’emprunteur. Si vous
+confirmez à nouveau la même décision, le message initial est conservé. L’application vous indique qu’aucun nouveau message n’a été envoyé.
 
 Dans une messagerie compatible avec la connexion Dégage, connectez-vous avec un compte Dégage associé à Degapp. Vous pouvez rechercher les
 voitures disponibles pour une période, consulter vos réservations, demander une voiture ou annuler une réservation admissible. Les propriétaires

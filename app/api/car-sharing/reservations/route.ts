@@ -27,7 +27,7 @@ export const GET = withAuth(async (request, _context, session) => {
     if (query.get('view') === 'calendar') {
       const window = windowSchema.safeParse(Object.fromEntries(query));
       if (!window.success) return Response.json({ code: 'validation_error' }, { status: 400 });
-      const reservations = await reservationsInWindow(session.user.id, window.data.from, window.data.until);
+      const reservations = await reservationsInWindow(session.user.id, window.data.from, window.data.until, request.signal);
       return Response.json({ reservations }, { headers: { 'Cache-Control': 'private, no-store' } });
     }
     const page = Number(query.get('page') ?? 1);
@@ -40,7 +40,7 @@ export const GET = withAuth(async (request, _context, session) => {
     const result =
       view === 'attention'
         ? await reservationsNeedingAttention(session.user.id, page, request.signal)
-        : await upcomingReservations(session.user.id, view === 'next', page);
+        : await upcomingReservations(session.user.id, view === 'next', page, { signal: request.signal });
     return Response.json(result, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     const mapped = responseFromCaughtError(error);
@@ -59,6 +59,7 @@ type MutationResult =
   | 'unavailable'
   | 'unverified'
   | 'rejected'
+  | { status: 'accepted' | 'declined'; alreadyApplied: true }
   | { existingStatus: 'requested' | 'confirmed' };
 
 function reservationMutation<Input>(
@@ -86,6 +87,7 @@ function reservationMutation<Input>(
       try {
         const result = await mutate(session.user.id, input.data);
         if (typeof result === 'object') {
+          if ('alreadyApplied' in result) return Response.json(result);
           trackOutcome('already_exists');
           return Response.json({ status: result.existingStatus }, { status: 201 });
         }

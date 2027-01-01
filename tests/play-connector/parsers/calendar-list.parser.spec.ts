@@ -17,7 +17,7 @@ const calendarListHtml = `
 
 describe('parseCalendarList', () => {
   it('keeps Degapp order and reads the distance', () => {
-    expect(parseCalendarList(calendarListHtml)).toEqual([
+    expect(parseCalendarList(calendarListHtml).cars).toEqual([
       {
         pcId: 1793,
         name: 'Near car',
@@ -67,7 +67,7 @@ describe('parseCalendarList', () => {
       </div>
     `;
 
-    const [car] = parseCalendarList(html);
+    const [car] = parseCalendarList(html).cars;
     expect(car).toMatchObject({
       brandModel: 'Renault Captur',
       category: 'A',
@@ -81,8 +81,9 @@ describe('parseCalendarList', () => {
     expect(JSON.stringify(car)).not.toContain('Secret street');
   });
 
-  it('returns nothing when the page has no car rows', () => {
-    expect(parseCalendarList('<div>empty</div>')).toEqual([]);
+  it('distinguishes an empty results page from unexpected HTML', () => {
+    expect(parseCalendarList('<p id="pagination" name="0,0"></p>')).toEqual({ cars: [], complete: true });
+    expect(() => parseCalendarList('<div>Service unavailable</div>')).toThrow();
   });
 });
 

@@ -17,6 +17,9 @@ openen.
 De zoekkalender toont je aangevraagde en aanvaarde reservaties op de dagen waarmee ze overlappen, inclusief de dag vóór en na je zoekperiode.
 Elke auto heeft één rij. Je eigen reservaties staan in blauwgroen op die rij.
 
+**Beschikbaarheid onbekend** betekent dat Degapp maar een deel van de lijst teruggaf. Je kunt de auto aanvragen zodra de beschikbaarheid
+bevestigd is.
+
 Kies **Reservatie aanvragen** bij een beschikbare auto. Controleer de datums en uren van je zoekopdracht, voeg een bericht voor de eigenaar toe
 en verstuur je aanvraag.
 
@@ -31,7 +34,8 @@ ontleners kunnen meteen zoeken via **Autodelen**. **Mijn auto’s** toont per au
 reservaties. Heb je meerdere auto’s, kies dan de auto waarvan je de weekkalender wilt bekijken.
 
 Boven de kalender staan bij **Inkomende aanvragen** de openstaande aanvragen voor al je auto’s. Kies **Aanvraag bekijken** om de aanvraag goed
-te keuren of te weigeren. Kies bij een weigering een reden. Je kunt ook een bericht aan de ontlener toevoegen.
+te keuren of te weigeren. Kies bij een weigering een reden. Je kunt ook een bericht aan de ontlener toevoegen. Als je dezelfde beslissing
+opnieuw bevestigt, blijft het oorspronkelijke bericht behouden. De app meldt dat er geen nieuw bericht werd verstuurd.
 
 Meld je in een compatibele chat met de Dégage-koppeling aan met een Dégage-account dat aan Degapp is gekoppeld. Vraag om beschikbare auto’s te
 zoeken voor een periode, je reservaties te bekijken, een auto aan te vragen of een reservatie te annuleren zolang dat kan. Als eigenaar kun je

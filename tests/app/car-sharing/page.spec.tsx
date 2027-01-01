@@ -79,12 +79,13 @@ describe('CarSharingContent', () => {
     expect(screen.getByRole('img', { name: 'Milo' }).getAttribute('src')).toBe('/api/car-sharing/cars/4/picture');
     expect(car.getAttribute('href')).toBe('/app/car-sharing/reservations');
     expect(screen.getByText('pending')).toBeTruthy();
-    expect(screen.getByText('Pickup note')).toBeTruthy();
     const call = screen.getByRole('link', { name: 'callOwner' });
     const email = screen.getByRole('link', { name: 'emailCar' });
     expect(call.getAttribute('href')).toBe('tel:+32123');
     expect(email.getAttribute('href')).toBe('mailto:milo@degage.be');
-    for (const contact of [call, email]) expect(contact.closest('.ph-no-capture')).not.toBeNull();
+    for (const detail of [call, email, screen.getByText('Pickup note'), screen.getByText('Car owner')]) {
+      expect(detail.closest('.ph-no-capture')).not.toBeNull();
+    }
     expect(screen.queryByText('+32 123')).toBeNull();
     expect(screen.queryByText('milo@degage.be')).toBeNull();
     expect(car.compareDocumentPosition(screen.getByRole('button', { name: 'search' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -459,7 +460,7 @@ describe('CarSharingContent', () => {
               pcId: 1793,
               name: 'Near car',
               distanceKm: 1.7,
-              isAvailable: false,
+              isAvailable: null,
               isFavourite: true,
               brandModel: 'Renault Captur',
               year: 2019,
@@ -492,7 +493,8 @@ describe('CarSharingContent', () => {
     expect(screen.getByText('Renault Captur')).toBeTruthy();
     expect(screen.queryByText('gps')).toBeNull();
     expect(screen.getByText('1.7 km')).toBeTruthy();
-    expect(screen.getByText('unavailable')).toBeTruthy();
+    expect(screen.getByText('availabilityUnknown')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /request.*Near car/ })).toBeNull();
     expect(screen.getAllByLabelText('favourite')).toHaveLength(2);
     expect(screen.getByAltText('Near car').getAttribute('src')).toBe('/api/car-sharing/cars/1793/picture');
   });

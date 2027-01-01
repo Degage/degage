@@ -1,15 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/actions/play-connector/get-session-cookie', () => ({
   getPlaySessionCookie: vi.fn(),
 }));
-vi.mock('@/play-connector/client', () => ({
-  fetchPlay: vi.fn(),
-}));
 
 import { searchAvailableCars } from '@/actions/car/search';
 import { getPlaySessionCookie } from '@/actions/play-connector/get-session-cookie';
-import { fetchPlay } from '@/play-connector/client';
 
 const calendarCarsHtml = `
 <div id="rij">
@@ -43,15 +39,30 @@ const carPrefsHtml = `
 `;
 
 describe('searchAvailableCars', () => {
+  let availability: string;
   beforeEach(() => {
+    availability = calendarListHtml + '<p id="pagination" name="1,1"></p>';
     vi.clearAllMocks();
     vi.mocked(getPlaySessionCookie).mockResolvedValue({ cookieHeader: 'PLAY_SESSION=1' });
-    vi.mocked(fetchPlay).mockImplementation(async (path: string) => {
-      if (path === '/calendar/cars') return { html: calendarCarsHtml, status: 200 };
-      if (path.startsWith('/calendar/list?')) return { html: calendarListHtml, status: 200 };
-      if (path === '/carprefs') return { html: carPrefsHtml, status: 200 };
+    vi.stubGlobal('fetch', async (url: string) => {
+      const path = new URL(url).pathname;
+      if (path === '/calendar/cars') return new Response(calendarCarsHtml);
+      if (path === '/calendar/list') return new Response(availability);
+      if (path === '/carprefs') return new Response(carPrefsHtml);
       throw new Error(`Unexpected path: ${path}`);
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('expires only the session used by a search that returned to login', async () => {
+    const expire = vi.fn();
+    vi.mocked(getPlaySessionCookie).mockResolvedValueOnce({ cookieHeader: 'expired', expire });
+    vi.stubGlobal('fetch', async () => new Response('<form action="/login" method="POST"></form>'));
+    await expect(searchAvailableCars('user-1', { from: '2026-12-02T10:00', until: '2026-12-03T18:00' })).rejects.toMatchObject({ status: 401 });
+    expect(expire).toHaveBeenCalledOnce();
   });
 
   it('combines nearby cars, availability, and favourites', async () => {
@@ -61,6 +72,18 @@ describe('searchAvailableCars', () => {
       { pcId: 2670, name: 'Passata', distanceKm: 0, isAvailable: false, isFavourite: true },
       { pcId: 1793, name: 'Near car', distanceKm: 1.7, isAvailable: true, isFavourite: false },
     ]);
+  });
+
+  it('keeps a favourite bookable beyond the display limit but leaves its availability unknown beyond the Degapp page', async () => {
+    const period = { from: '2026-12-02T10:00', until: '2026-12-03T18:00', limit: 1 };
+    availability = calendarListHtml + '<p id="pagination" name="2,2"></p>';
+    const [unknown] = await searchAvailableCars('user-1', period);
+    expect(unknown).toMatchObject({ pcId: 2670, isAvailable: null });
+
+    availability =
+      calendarListHtml + '<div id="rij"><a href="#collapse-car-2670">Passata</a><div>0 km</div></div><p id="pagination" name="2,1"></p>';
+    const [available] = await searchAvailableCars('user-1', period);
+    expect(available).toMatchObject({ pcId: 2670, isAvailable: true });
   });
 
   it('keeps the nearest cars and still returns up to limit available cars', async () => {

@@ -70,7 +70,10 @@ const denied = (reason: McpToolDenial): CallToolResult =>
 function mutationResult(
   status: Awaited<ReturnType<typeof requestReservation | typeof cancelReservation | typeof decideReservation>>,
 ): CallToolResult {
-  if (typeof status === 'object') return result({ status: status.existingStatus, alreadyExists: true });
+  if (typeof status === 'object') {
+    if ('alreadyApplied' in status) return result({ ...status, messageSent: false });
+    return result({ status: status.existingStatus, alreadyExists: true });
+  }
   switch (status) {
     case 'unverified':
       return toolError('unverified', 'Degapp may have applied the change. Check the reservation in Dégage before trying again.');
@@ -147,7 +150,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
       'Ask for missing dates or times. Distances are approximate. Return the car ID and search ID for a later reservation.',
     carSearchPeriodSchema,
     { readOnly: true },
-    async (userId, period) => {
+    async (userId, period, signal) => {
       const from = parsePlayLocalDateTime(period.from);
       const until = parsePlayLocalDateTime(period.until);
       if (!from || !until || localTime(from) !== period.from || localTime(until) !== period.until || from >= until) {
@@ -163,7 +166,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
         result_limit: period.limit,
       };
       try {
-        const cars = (await searchAvailableCars(userId, period)).filter(({ isAvailable }) => isAvailable);
+        const cars = (await searchAvailableCars(userId, period, signal)).filter(({ isAvailable }) => isAvailable).slice(0, period.limit);
         captureEvent(
           AnalyticsEvent.CAR_SHARING_SEARCH,
           {
@@ -192,13 +195,13 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
     { readOnly: true },
     async (userId, { view, page }, signal) => {
       if (view === 'owned') {
-        return result({ view, cars: (await readOwnedCars(userId)).map(({ pcId, name }) => ({ pcId, name })) });
+        return result({ view, cars: (await readOwnedCars(userId, undefined, signal)).map(({ pcId, name }) => ({ pcId, name })) });
       }
 
       const list =
         view === 'incoming'
           ? await incomingReservations(userId, page, signal)
-          : await upcomingReservations(userId, false, page, { includeDetails: false });
+          : await upcomingReservations(userId, false, page, { includeDetails: false, signal });
       return result({
         view,
         canWrite,

@@ -3142,6 +3142,7 @@
       "accepted": "Demande acceptée.",
       "declined": "Demande refusée.",
       "unavailable": "Cette demande ne peut plus être examinée.",
+      "alreadyApplied": "Cette décision avait déjà été enregistrée. Aucun nouveau message n’a été envoyé.",
       "refreshRequests": "Actualiser les demandes reçues",
       "reasons": {
         "OWNER_REFUSED_CAR_FAILURE": "La voiture a un problème technique",
@@ -3239,6 +3240,7 @@
     "empty": "Aucune voiture trouvée à proximité.",
     "error": "La recherche n'a pas abouti. Réessayez.",
     "distance": "{distance} km",
+    "availabilityUnknown": "Disponibilité inconnue",
     "favourite": "Favori",
     "available": "Disponible",
     "unavailable": "Indisponible",

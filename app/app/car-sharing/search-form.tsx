@@ -152,10 +152,10 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
   const from = degappDateTime(viewedPeriod.from);
   const until = degappDateTime(viewedPeriod.until);
   const tileCars = (cars ?? []).filter(
-    (car) =>
-      ((car.isAvailable ?? true) || car.isFavourite) &&
-      !bookedCars.includes(car.pcId) &&
-      !reservations.some((ride) => ride.carPcId === car.pcId && from && until && ride.startsAt < until && ride.endsAt > from),
+    ({ isAvailable = true, isFavourite, pcId }) =>
+      (isAvailable || isFavourite) &&
+      !bookedCars.includes(pcId) &&
+      !reservations.some((ride) => ride.carPcId === pcId && from && until && ride.startsAt < until && ride.endsAt > from),
   );
 
   function bookingCompleted(carPcId: number) {
@@ -223,7 +223,7 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
                   car.seats ? t('seats', { count: car.seats }) : null,
                   car.doors ? t('doors', { count: car.doors }) : null,
                 ].filter((fact) => fact != null);
-                const isAvailable = car.isAvailable ?? true;
+                const { isAvailable = true } = car;
                 return (
                   <li
                     key={car.pcId}
@@ -253,7 +253,7 @@ export function CarSharingSearchForm({ onBooked }: { onBooked?: () => void }) {
                                 isAvailable ? 'text-foreground bg-[var(--ui-success-bg)]' : 'text-muted-foreground bg-[var(--ui-band)]'
                               }`}
                             >
-                              {t(isAvailable ? 'available' : 'unavailable')}
+                              {t(isAvailable === null ? 'availabilityUnknown' : isAvailable ? 'available' : 'unavailable')}
                             </span>
                           </div>
                         </div>

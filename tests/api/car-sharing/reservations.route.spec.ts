@@ -179,7 +179,8 @@ it.each([
     const response = await PATCH(request('PATCH', input));
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: decision });
-    expect((await PATCH(request('PATCH', input))).status).toBe(200);
+    const repeat = await PATCH(request('PATCH', { ...input, remarks: 'Updated pickup instructions' }));
+    expect(await repeat.json()).toEqual({ status: decision, alreadyApplied: true });
     expect(upstream.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
   },
 );

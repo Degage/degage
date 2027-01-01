@@ -13,3 +13,5 @@ export class PlayConnectorError extends Error {
     this.code = code;
   }
 }
+
+export const isPlaySessionExpired = (error: unknown) => error instanceof PlayConnectorError && error.status === 401;

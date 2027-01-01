@@ -1,17 +1,21 @@
 import { getPrismaClient } from '@/storage/utils';
 import type { DbPlayConnector } from './play-connector.mappers';
 
-export type PlayConnectorSessionUpdate = {
-  userId: string;
-  encryptedSessionCookie: string;
-  sessionExpiresAt: Date | null;
-};
+export async function dbPlayConnectorExpireSession(id: string, encryptedSessionCookie: string) {
+  await getPrismaClient().playConnector.updateMany({
+    where: { id, encryptedSessionCookie },
+    data: { encryptedSessionCookie: null, sessionExpiresAt: null },
+  });
+}
 
-export const dbPlayConnectorUpdateSession = async (data: PlayConnectorSessionUpdate): Promise<DbPlayConnector> => {
+type SessionUpdate = Pick<DbPlayConnector, 'id' | 'encryptedPassword' | 'encryptedSessionCookie' | 'sessionExpiresAt'>;
+
+export const dbPlayConnectorUpdateSession = async (data: SessionUpdate): Promise<boolean> => {
   const prisma = getPrismaClient();
 
-  return prisma.playConnector.update({
-    where: { userId: data.userId },
+  // Relinking always re-encrypts the password. Parallel refreshes of the same link keep that value.
+  const result = await prisma.playConnector.updateMany({
+    where: { id: data.id, encryptedPassword: data.encryptedPassword },
     data: {
       encryptedSessionCookie: data.encryptedSessionCookie,
       sessionExpiresAt: data.sessionExpiresAt,
@@ -20,4 +24,5 @@ export const dbPlayConnectorUpdateSession = async (data: PlayConnectorSessionUpd
       loginBlockedUntil: null,
     },
   });
+  return result.count === 1;
 };

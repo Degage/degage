@@ -120,7 +120,7 @@ function mockDegapp() {
       case '/calendar/list':
         return html(calendarRow(3, '#collapse-car-3'));
       case '/carprefs':
-        return html('');
+        return html('<form action="/carprefs"></form>');
       case '/cars':
         return html(
           `<div id="resultsTable"><table id="dataTables-cars"><tbody>${
@@ -222,6 +222,8 @@ it('takes a ride from search to request, owner approval and borrower cancellatio
   expect((await client.call('owner', 'review_reservation_request', { reservationPcId: 21, decision: 'accepted' })).structuredContent).toEqual({
     status: 'accepted',
   });
+  const repeat = await client.call('owner', 'review_reservation_request', { reservationPcId: 21, decision: 'accepted', remarks: 'New note' });
+  expect(repeat.structuredContent).toEqual({ status: 'accepted', alreadyApplied: true, messageSent: false });
   const reservations = await client.call('borrower', 'list_car_sharing', { view: 'upcoming' });
   expect(reservations.structuredContent).toMatchObject({ reservations: [{ reservationPcId: 21, status: 'confirmed', canCancel: true }] });
   expect(JSON.stringify(reservations)).not.toMatch(/Private pickup note|0123456789/);

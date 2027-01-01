@@ -6,7 +6,7 @@ import en from '../../../messages/en.json';
 import fr from '../../../messages/fr.json';
 import nl from '../../../messages/nl.json';
 
-export const carSharingCardsUri = 'ui://car-sharing/cards-v6.html';
+export const carSharingCardsUri = 'ui://car-sharing/cards-v7.html';
 
 const mimeType = 'text/html;profile=mcp-app';
 const fonts = [
@@ -337,8 +337,9 @@ const html = (brandCss: string) => `<!doctype html>
             controls.remove();
             form.remove();
             card.querySelector('.status')?.remove();
-            const tone = status === 'requested' ? 'pending' : status === 'declined' || output.alreadyExists ? 'neutral' : 'success';
-            const success = statusBadge(output.alreadyExists ? text.alreadyExists : action.successes[status], tone);
+            const previous = output.alreadyApplied ? text.decision.alreadyApplied : output.alreadyExists ? text.alreadyExists : null;
+            const tone = previous || status === 'declined' ? 'neutral' : status === 'requested' ? 'pending' : 'success';
+            const success = statusBadge(previous || action.successes[status], tone);
             success.setAttribute('role', 'status');
             card.append(success);
             return;

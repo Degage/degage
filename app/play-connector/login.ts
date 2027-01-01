@@ -34,13 +34,18 @@ export const loginToPlay = async (email: string, password: string): Promise<Play
   const setCookieHeaders = response.headers.getSetCookie?.() ?? [];
   const parsedCookies = parseSetCookieHeaders(setCookieHeaders);
 
-  if (parsedCookies.length === 0 || response.status >= 400) {
+  if ([400, 401, 403, 422].includes(response.status)) {
     logger.error('[play-connector] login failed', {
       code: 'login_failed',
       status: response.status,
       hasCookies: parsedCookies.length > 0,
     });
     throw new PlayConnectorError('login_failed', 'Play login failed');
+  }
+
+  const session = parsedCookies.find((cookie) => cookie.name === 'PLAY_SESSION');
+  if (response.status < 300 || response.status >= 400 || !session?.value) {
+    throw new PlayConnectorError('fetch_failed', 'Unexpected Play login response', response.status);
   }
 
   return {

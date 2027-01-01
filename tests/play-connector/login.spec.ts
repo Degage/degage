@@ -37,6 +37,11 @@ describe('loginToPlay', () => {
     await expect(loginToPlay('user@example.com', 'wrong')).rejects.toMatchObject({ code: 'login_failed' });
   });
 
+  it.each([429, 503, 200])('treats an unexpected login response (%i) as a service failure', async (status) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status })));
+    await expect(loginToPlay('user@example.com', 'password')).rejects.toMatchObject({ code: 'fetch_failed' });
+  });
+
   it('throws a fetch_failed error when Play cannot be reached', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('timed out', 'TimeoutError')));
 

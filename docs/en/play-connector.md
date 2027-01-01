@@ -63,7 +63,8 @@ Mock endpoints:
   - `parsers/calendar-cars.parser.ts` — one `GET /calendar/cars` listing all nearby reservable cars (favourites first, then by distance,
     including cars unavailable in the searched period). Skips bicycles and leaves street addresses out.
   - `parsers/calendar-list.parser.ts` — one `GET /calendar/list` for a chosen period to determine which listed cars are available for that
-    window (`pageSize` defaults to 10).
+    window. The first 50 results can confirm availability even for favourites outside the display limit. When the list is incomplete, a missing
+    car has unknown availability (`isAvailable: null`).
   - `parsers/car-prefs.parser.ts` — checked favourite car IDs from `GET /carprefs`.
   - `car-picture.ts` — car thumbnail path (`/api/cars/thumbnails/{pcId}`), proxied via `GET /api/car-sharing/cars/[pcId]/picture`.
   - `parsers/calendar-events.parser.ts` — reservation intervals from one `GET /calendarevents/car?id=&separator=` for each of the ten nearest
@@ -111,8 +112,13 @@ defaults `INFINITE` / `THREEMONTHS` / `NONE`).
 1. `getPlaySessionCookie(userId)` reads the user's connector row.
 2. If a cached cookie exists and `sessionExpiresAt` is in the future, decrypt and return it.
 3. Otherwise decrypt the stored password, log in to Play (up to 2 attempts, ~2s apart).
-4. On success, encrypt and persist the new cookie and expiry; on failure, set `credentialsInvalid` and a short `loginBlockedUntil` backoff
-   (~5s).
+4. On success, encrypt and persist the new cookie and expiry. Only a rejected login marks credentials invalid and starts a five-second backoff.
+   A temporary outage leaves the link usable for the next request.
+5. A refresh can only store a session for the original link and encrypted credentials. A failed login only updates the row if it has not changed
+   since the refresh started.
+
+When a car-sharing read returns the login page or HTTP 401, the app discards only the rejected cookie. The next request refreshes the session.
+Unexpected search pages are reported as failed searches so they do not count as zero availability.
 
 ### Admin mode session
 

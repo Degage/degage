@@ -3142,6 +3142,7 @@
       "accepted": "Request accepted.",
       "declined": "Request declined.",
       "unavailable": "This request is no longer available for review.",
+      "alreadyApplied": "This decision was already recorded. No new message was sent.",
       "refreshRequests": "Refresh incoming requests",
       "reasons": {
         "OWNER_REFUSED_CAR_FAILURE": "The car has a mechanical problem",
@@ -3239,6 +3240,7 @@
     "empty": "No nearby cars were found.",
     "error": "The search did not go through. Try again.",
     "distance": "{distance} km",
+    "availabilityUnknown": "Availability unknown",
     "favourite": "Favourite",
     "available": "Available",
     "unavailable": "Unavailable",

@@ -14,7 +14,7 @@ export const GET = withAuth(async (request, _context, session) => {
   }
 
   try {
-    const cars = await readOwnedCars(session.user.id, monday ?? undefined);
+    const cars = await readOwnedCars(session.user.id, monday ?? undefined, request.signal);
     return Response.json({ cars }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     return carSharingErrorResponse(error, 'owned cars', 'GET /api/car-sharing/my-cars');

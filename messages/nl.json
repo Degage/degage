@@ -3142,6 +3142,7 @@
       "accepted": "Aanvraag goedgekeurd.",
       "declined": "Aanvraag geweigerd.",
       "unavailable": "Deze aanvraag kan niet meer worden beoordeeld.",
+      "alreadyApplied": "Deze beslissing was al geregistreerd. Er is geen nieuw bericht verstuurd.",
       "refreshRequests": "Inkomende aanvragen vernieuwen",
       "reasons": {
         "OWNER_REFUSED_CAR_FAILURE": "De auto heeft technische panne",
@@ -3239,6 +3240,7 @@
     "empty": "Er werden geen wagens in de buurt gevonden.",
     "error": "De zoekopdracht is niet gelukt. Probeer opnieuw.",
     "distance": "{distance} km",
+    "availabilityUnknown": "Beschikbaarheid onbekend",
     "favourite": "Favoriet",
     "available": "Beschikbaar",
     "unavailable": "Niet beschikbaar",
