@@ -2,9 +2,7 @@ import { type NextRequest, after } from 'next/server';
 import { cookies, headers } from 'next/headers';
 import { auth } from '@/auth';
 import { withRequestContext } from '@/context/request-context';
-import { flushPostHogEvents } from '@/integrations/posthog';
-import { flushPostHogOtelLogs } from '@/lib/posthog-otel-logs';
-import { flushPostHogOtelTraces } from '@/lib/posthog-otel-traces';
+import { flushTelemetry } from '@/lib/flush-telemetry';
 import { type UILocale, defaultUILocale, getContentLocale, uiLocales } from '@/i18n/locales';
 import { forbiddenResponse, unauthorizedResponse } from '@/api/utils';
 import { Permission, type UserAccess } from '@/domain/permission.model';
@@ -47,9 +45,6 @@ const runWithContext = async (
       try {
         return await step(session);
       } finally {
-        const flushTelemetry = async () => {
-          await Promise.all([flushPostHogOtelLogs(), flushPostHogOtelTraces(), flushPostHogEvents()]);
-        };
         if (flushTelemetryAfterResponse) after(flushTelemetry);
         else await flushTelemetry();
       }

@@ -2,6 +2,10 @@
 import type { CallToolResult, Tool } from '@modelcontextprotocol/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: vi.fn(),
+}));
 vi.mock('@/mcp/verify-token', () => ({ verifyMcpAccessToken: vi.fn() }));
 vi.mock('@/actions/feature-flag/read', () => ({ isFeatureFlagEnabled: vi.fn() }));
 vi.mock('@/storage/user/user.read', () => ({ dbUserReadPcId: vi.fn(async () => null) }));

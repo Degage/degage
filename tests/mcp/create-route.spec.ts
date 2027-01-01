@@ -1,11 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { after } from 'next/server';
 import { getRequestContentLocale, getRequestId, getRequestLocale, getRequestUserId } from '@/context/request-context';
 import { defaultUILocale, getContentLocale } from '@/i18n/locales';
+import { flushTelemetry } from '@/lib/flush-telemetry';
 
 const createMcpHandler = vi.fn((..._args: unknown[]) => vi.fn(async () => new Response('ok')));
 const withMcpAuth = vi.fn((_handler: unknown, _verify: unknown) => vi.fn(async () => new Response('ok')));
 const instrument = vi.fn();
 const getPostHogClient = vi.fn(() => ({ flush: vi.fn() }));
+
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: vi.fn(),
+}));
 
 vi.mock('mcp-handler', () => ({
   createMcpHandler,
@@ -19,7 +26,10 @@ vi.mock('@posthog/mcp', () => ({
 vi.mock('@/integrations/posthog', () => ({
   isPostHogEnabled: true,
   getPostHogClient,
-  flushPostHogEvents: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('@/lib/flush-telemetry', () => ({
+  flushTelemetry: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('@/mcp/verify-token', () => ({
@@ -71,6 +81,19 @@ describe('createMcpRouteHandlers', () => {
       expect(beforeSend({ event, properties: { $mcp_tool_name: 'list_car_sharing' } })).toBeNull();
       expect(beforeSend({ event, properties: { $mcp_tool_name: 'cancel_car_reservation' } })).toBeNull();
     }
+  });
+
+  it('flushes telemetry after the response instead of when the handler returns', async () => {
+    process.env.MCP_ENABLED = 'true';
+    process.env.BETTER_AUTH_URL = 'http://localhost:3000';
+
+    const { createMcpRouteHandlers } = await import('@/mcp/create-route');
+    createMcpRouteHandlers();
+    const handler = withMcpAuth.mock.calls[0]?.[0] as (req: Request) => Promise<Response>;
+    await handler(new Request('http://localhost:3000/mcp', { method: 'POST' }));
+
+    expect(after).toHaveBeenCalledExactlyOnceWith(flushTelemetry);
+    expect(flushTelemetry).not.toHaveBeenCalled();
   });
 
   it('runs every MCP request inside a request context for the token user', async () => {
