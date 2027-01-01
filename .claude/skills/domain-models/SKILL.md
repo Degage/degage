@@ -11,6 +11,15 @@ description: >-
 
 Domain models in `app/domain/` are shared between backend and frontend.
 
+Reuse the existing model when the data has the same identity and lifecycle. Rescheduling an infosession updates the same session. An enrollment
+has its own identity and attendance status.
+
+Prefer the shared domain model for ordinary API reads and writes. Keep form-specific state in the UI. Use a separate request or response
+schema when an operation needs different data. For example, signing up for an infosession during onboarding requires only the session ID.
+
+Validate inputs at the boundary that accepts them. Define writable states directly when reads can also expose read-only states. Reuse shared
+fields and validation when the rules match, and infer types from schemas when callers need them.
+
 ## Structure
 
 Each entity needs:

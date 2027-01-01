@@ -10,7 +10,8 @@ Task-specific guidance lives in skills under `.claude/skills/{name}/SKILL.md` (t
 | `i18n`                         | Adding or changing user-visible strings, locales, or translated database content |
 | `release-announcements`        | Writing the Dutch Discord release announcement for admins                        |
 | `dependency-security-upgrades` | Reading security/Dependabot alerts and upgrading dependencies                    |
-| `fully-self-driving`           | Only when the user invokes it: ship tickets end to end in one PR                 |
+| `fully-self-driving`           | Taking an implementation from a ticket or short spec to a pull request           |
+| `review-pr`                    | Reviewing a pull request or preparing a review                                   |
 
 ## Package Manager
 
@@ -364,6 +365,24 @@ test: add missing tests for car search
 chore: update dependencies
 ```
 
+## Ready for Review
+
+When the user asks to take a scoped implementation to a PR, use the `fully-self-driving` skill and own the work through Ready for Review. Keep an
+explicitly requested draft in draft. When updating an existing PR, preserve its review state unless the user asks to change it. When the task is
+exploratory or local-only, keep the work within that scope.
+
+- Start independent work from current `origin/staging` in an isolated worktree. Continue an existing PR on its branch. Preserve unrelated work and
+  follow the Commits section for focused commits and follow-up fixes.
+- Verify the changed behavior at its normal entry point. For UI work, exercise the relevant roles, success path, and meaningful error or boundary
+  states in a local browser. Capture screenshots with fictional data. Identify what was tested with fixtures, against a live service, or on a preview.
+- Open a draft against `staging` with the PR template. Include a short ASCII diagram for a flow with important state, permission, or integration
+  boundaries. Add screenshots for visible changes and check that they render on GitHub.
+- Use the repository's `review-pr` skill to assess correctness and what can be cut. For changes to access control, external writes, or a
+  cross-cutting workflow, ask one subagent for an independent review when available. Otherwise, review the same risks yourself and report that
+  limitation. Resolve actionable findings and record any material decision the user makes.
+- Check CI on the final PR commit. Fix failures within scope, verify the checks again, and mark a new PR ready when the evidence and required
+  checks are complete. If an issue still blocks verification or requires a product decision, keep a new PR in draft and report the blocker.
+
 ## Unit Testing
 
 Tests live in `tests/` mirroring the `app/` structure. Use Vitest.
@@ -483,7 +502,9 @@ Do not run `pnpm test` directly — it enters watch mode and hangs.
 ### Key Principles
 
 - Test only the function in scope, not underlying logic
-- Each layer mocks its direct dependencies
+- Mock direct dependencies in unit tests. Use fixture-backed integration tests when the behavior depends on an external contract or crosses layers.
+- Cover distinct behaviors that can fail independently, such as ownership changes, validation boundaries, stale data and confirmed versus ambiguous
+  writes. Prefer observable outcomes to exact copy, broad snapshots or implementation call order unless those details are part of the contract.
 - Use `vi.mocked()` for type-safe mock configuration
 
 <!-- BEGIN:nextjs-agent-rules -->

@@ -1,106 +1,99 @@
 ---
 name: fully-self-driving
 description: >-
-  Implement one or more tickets end to end in a linked git worktree:
-  read the planning issues or a short spec, branch from staging, implement,
-  changelog, verify, then commit, push, and open one pull request against
-  staging. Each ticket becomes its own run of small commits, split by layer as
-  the Commits section of AGENTS.md describes, in that single PR. Use when
-  the user asks to fully self-drive, implement a ticket on its own, or names
-  this skill. The ticket repository comes from the link the user gives.
-disable-model-invocation: true
+  Take one or more tickets or a short implementation spec through a pull request
+  against staging. Work in isolation, verify the flow, prepare the PR evidence,
+  address review findings, and check CI on the final commit. Use when the user
+  asks to implement and open a PR or explicitly invokes this skill.
 ---
 
 # Fully self-driving
 
-Ship the tickets from a linked worktree through one pull request. Invoking this skill means commit, push, and open the PR.
+Start with the requested behavior and deliver one PR unless the user asks for independent PRs. When the user invokes this workflow, continue from
+implementation through Ready for Review. An explicit request for a draft keeps a new PR in draft. Preserve the review state when updating an
+existing PR unless the user asks to change it. Follow the Commits and Ready for Review sections of `AGENTS.md`.
 
-Several tickets stay one branch and one PR, in the order given. Each ticket is its own run of commits, split as the Commits section of `AGENTS.md` describes; a small ticket or short spec can be one commit. Never mix two tickets in one commit. Keep going between steps. Ask and wait only when a gate or a spec needs an answer.
+## Start from the right branch
 
-## Gates
-
-Run `git status`.
-
-On `staging` or `main`, tell the user to open a worktree and start this skill there. From this checkout:
+Check the working tree and fetch staging:
 
 ```bash
-pnpm worktree:new -- feat/short-name
+git status --short --branch
+git fetch origin staging
 ```
 
-That adds a sibling folder (`<repo>-feat-short-name`), copies `.env`, and gives that checkout its own database and port. See `docs/en/local-development.md`.
+For an independent PR, leave the original checkout alone and create a linked worktree from `origin/staging`. Follow
+[Local development](../../../docs/en/local-development.md) for worktree setup, an isolated database, and a dedicated port.
+The worktree helper branches from the current commit, so use it only from an up-to-date staging checkout.
+Follow `AGENTS.md` for new migrations.
 
-When the tree is dirty, or the branch is already ahead, ask whether to continue that branch.
+When updating an existing PR, use its branch and preserve unrelated edits. Ask only if overlapping edits or a conflicting Git operation
+prevent a safe continuation.
 
-A clean feature branch is ready. Continue.
+## Set scope and implement
 
-Before `pnpm dev`, a worktree created by your editor or agent tool (not `pnpm worktree:new`) with `.env` and no database yet needs `pnpm db:start && pnpm db:migrate && pnpm db:seed && pnpm db:seed-dev-account`. That applies existing migrations. A new migration is the command you give the user: `pnpm db:migrate --name <snake_name>`.
+Read a linked GitHub ticket with `gh issue view "$issue_url"` and check any discussion that supplies a decision. A short spec in chat is enough.
+Newer user instructions take precedence.
+State the outcome, any material assumption, and how you will verify it. Resolve routine and reversible details with the existing product
+patterns. Ask when plausible interpretations would change the product materially or an action requires authorization. Continue independent
+work while waiting.
 
-## What to build
+Reuse the existing data model, UI components, and integration paths where they fit. Follow the repository's layering and make focused
+conventional commits with their tests. Include a concise unreleased note and update affected docs. For multiple tickets, keep each ticket's
+commits together in the requested order.
 
-Take a ticket link from the message. The repository and number come from that URL. Read it with `gh issue view` on the URL. The body is the spec. Read the parent or the comments when the body points at a decision that is not in the body.
+## Verify the changed behavior
 
-A short spec in the message is enough when there is no ticket. When neither is there, ask for a link or a spec.
+- Exercise visible and interactive changes in the running local app, using the relevant roles. Cover the successful path and the error or
+  boundary most likely to matter. Use isolated fixture data for repeatable writes and screenshots.
+- For an external integration, use read-only inspection where the user and environment allow it. Use fixtures for state-changing coverage
+  unless a specific live test and its cleanup are authorized. Distinguish an upstream contract you observed from behavior simulated in a
+  fixture, and verify any authorized cleanup.
+- Capture the visible result during the browser run. Use fictional names and data, and check the whole screenshot for personal data,
+  credentials, and identifiers. Attach images to the PR using an approved location that reviewers can access. Verify the images render.
 
-Build when the Dev board status is Development, or the body already says the behavior and done-when. Otherwise say what is missing and wait. A sentence in the user message wins when it conflicts with the ticket. Say that in the PR.
-
-## Plan
-
-Write a short plan in the reply: one block per ticket, with behavior, files, and how you will check it.
-
-When a second reasonable reading would ship different behavior, ask. Name the readings. Wait for the answer, and treat it as the spec. Start the other tickets after every spec is clear.
-
-When every spec is clear, implement in the same turn.
-
-## Implement
-
-Work in the given order. Finish a ticket, write its release note, and commit it before starting the next. Commit each ticket as a series, one layer per commit in build order (groundwork, domain, storage, actions and API, side effects, one commit per frontend surface, then `docs:`), with tests in the commit of the code they test. When you built across layers at once, stage by path to split it. Conventional Commits, one line per subject. Follow the surrounding code and `AGENTS.md`. Schema changes go in `schema.prisma`.
-
-## Release notes
-
-Follow the Release notes section of `AGENTS.md`. The note goes in that ticket's last commit, the `docs:` commit with its feature docs.
-
-## Verify
-
-When a person can click or see the change locally, run `pnpm dev` and exercise that flow, then fix what fails. For an external system (mail, PostHog, payments, GCP, OAuth, Documenso) or a change with nothing to click, rely on tests and say so.
-
-## Checks
-
-After the last ticket is committed, fix until these pass:
+Report anything that could not be verified locally. For documentation-only changes, check formatting and run `pnpm validate-docs`.
+For application changes, run these checks.
 
 ```bash
-pnpm fix
+pnpm lint
+pnpm format
 pnpm vitest --no-watch
 pnpm build
 ```
 
-Add or update tests for the layer you changed. `tests/` mirrors `app/`.
+## Open the draft and review
 
-A fix folds into the unpushed commit it belongs to (`git commit --fixup <sha>`, then `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash origin/staging`). Lint and format fixes go into the commits that introduced them, not a separate `chore:` commit. When a fix spans tickets, say so and wait.
-
-## Push and pull request
-
-Fetch `staging` and rebase onto it when `origin/staging` is not already under `HEAD`:
+Before the first push of a new branch, check that it includes the latest staging:
 
 ```bash
 git fetch origin staging
 git merge-base --is-ancestor origin/staging HEAD || git rebase origin/staging
 ```
 
-Resolve a conflict and continue. Re-run the checks when you had to edit one. Then:
+Rerun checks affected by the update. For a published branch, follow the commit rules in `AGENTS.md` and preserve reviewed history unless the
+user directs a rebase.
+
+For new work, write the PR body from the repository template, then open a draft. For an existing PR, update its evidence in place.
 
 ```bash
 git push -u origin HEAD
-gh pr create --base staging --title "<batch title>" --body "$(cat <<'EOF'
-## Summary
-- …
-
-## Test plan
-- [ ] …
-
-EOF
-)"
+gh pr create --draft --base staging --title "$pr_title" --body-file "$pr_body_file"
 ```
 
-One summary bullet per ticket.
+Explain what changes and any consequence a reviewer needs to know. When the change has a meaningful flow, show a small ASCII diagram at the
+boundary where the behavior changes. Include screenshots for visible changes and state the actual verification in the description.
 
-Reply with the PR URL, the branch, and anything still unverified, including a migration the user still generates.
+Apply the repository's `review-pr` skill to the current PR head. For changes that affect access control, write to an external system, or change a
+cross-cutting workflow, ask one subagent for an independent review when available. Otherwise, review the same risks yourself and report that
+limitation. Address concrete findings and simplify code or tests that carry no distinct behavior. Keep safeguards that protect against real
+failure modes. Follow up with targeted review when a fix meaningfully changes the behavior.
+
+## Finish on the verified commit
+
+Push fixes as focused follow-up commits. Check that the PR description and images still match the latest change. Diagnose CI failures. Fix in-scope failures and verify the resulting head. Report a concrete blocker if a required check or product decision
+remains unresolved, and keep a new PR in draft in that case.
+
+Watch the current PR checks with `gh pr checks "$pr_number" --watch`. When a new PR meets the Ready for Review criteria, use
+`gh pr ready "$pr_number"` unless the user requested a draft. Report the PR URL, what was verified, and any remaining limitation. Merging and
+deployment follow their own authorization.
