@@ -22,23 +22,10 @@ git status --short --branch
 git fetch origin staging
 ```
 
-For an independent PR, leave the original checkout alone and create a linked worktree from `origin/staging`. For example:
-
-```bash
-git worktree add -b feat/short-name ../degage-feat-short-name origin/staging
-```
-
-From an up-to-date staging checkout, `pnpm worktree:new -- feat/short-name` also sets up dependencies, an isolated database, and a dedicated
-port. For a manually created worktree that needs the app, install dependencies and prepare a local `.env` as described in
-[local development](../../../docs/en/local-development.md). Initialize its database and port before starting the server:
-
-```bash
-pnpm worktree:init
-pnpm db:start && pnpm db:migrate && pnpm db:seed && pnpm db:seed-dev-account
-pnpm dev
-```
-
-This applies existing migrations to the worktree database. Follow `AGENTS.md` for newly generated migrations.
+For an independent PR, leave the original checkout alone and create a linked worktree from `origin/staging`. Follow
+[Local development](../../../docs/en/local-development.md) for worktree setup, an isolated database, and a dedicated port.
+The worktree helper branches from the current commit, so use it only from an up-to-date staging checkout.
+Follow `AGENTS.md` for new migrations.
 
 When updating an existing PR, use its branch and preserve unrelated edits. Ask only if overlapping edits or a conflicting Git operation
 prevent a safe continuation.
@@ -62,20 +49,11 @@ commits together in the requested order.
 - For an external integration, use read-only inspection where the user and environment allow it. Use fixtures for state-changing coverage
   unless a specific live test and its cleanup are authorized. Distinguish an upstream contract you observed from behavior simulated in a
   fixture, and verify any authorized cleanup.
-- Run the relevant tests and local checks. For application changes this normally includes formatting, lint, Vitest, and a build when the
-  environment supports it. For documentation-only changes, run formatting and `pnpm validate-docs`. Report anything that could not be verified
-  locally.
+- Run the relevant [package scripts](../../../package.json). For application changes, check formatting, run the linter and
+  [Vitest in non-watch mode](../../../AGENTS.md#running-tests), and build when the environment supports it. For documentation-only changes,
+  check formatting and run `pnpm validate-docs`. Report anything that could not be verified locally.
 - Capture the visible result during the browser run. Use fictional names and data, and check the whole screenshot for personal data,
   credentials, and identifiers. Attach images to the PR using an approved location that reviewers can access. Verify the images render.
-
-Use the checks that fit the change. For an application change, the standard commands are:
-
-```bash
-pnpm lint
-pnpm format
-pnpm vitest --no-watch
-pnpm build
-```
 
 ## Open the draft and review
 
