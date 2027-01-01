@@ -187,7 +187,7 @@ On success, the script prints the connection URL for the new database on stdout.
 **Restore dump** into a new local database:
 
 ```bash
-docker compose exec -T mysql mysql -uroot -proot prod < '<DUMP_FILE>.sql'
+docker compose exec -T mysql mysql -uroot -proot < '<DUMP_FILE>.sql'
 ```
 
 ### Preview databases
