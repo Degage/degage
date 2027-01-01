@@ -63,9 +63,14 @@ export type IncomingRide = z.infer<typeof incomingRideSchema>;
 
 export const attentionRideSchema = reservationRowSchema.extend({
   status: z.enum(['awaitingDetails', 'detailsRejected']),
+  canEnterKilometers: z.boolean().optional(),
+  borrowerName: z.string().optional(),
 });
 
 export type AttentionRide = z.infer<typeof attentionRideSchema>;
+
+export const recordedRideSchema = reservationRowSchema.extend({ status: z.literal('readingsRecorded') });
+export type RecordedRide = z.infer<typeof recordedRideSchema>;
 
 export const RESERVATION_TIMEOUT_MS = 20_000;
 

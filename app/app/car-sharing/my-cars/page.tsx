@@ -125,6 +125,12 @@ function MyCarsContent() {
         </h2>
         <Reservations view="incoming" onDecision={() => setAttempt((value) => value + 1)} />
       </section>
+      <section className="mt-8" aria-labelledby="owned-rides-attention">
+        <h2 id="owned-rides-attention" className="text-xl font-bold">
+          {t('reservations.attention')}
+        </h2>
+        <Reservations view="owned-attention" />
+      </section>
       <section className="mt-8" aria-label={t('myCars.calendar')}>
         {car && (
           <>

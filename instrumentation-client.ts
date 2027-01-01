@@ -8,7 +8,7 @@ if (process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POS
     debug: process.env.NODE_ENV === 'development',
     session_recording: {
       maskCapturedNetworkRequestFn: (entry) =>
-        /^(?:https?:\/\/[^/]+)?\/api\/car-sharing\/reservations\/?(?:[?#]|$)/.test(entry.name) ? null : entry,
+        /^(?:https?:\/\/[^/]+)?\/api\/car-sharing\/reservations(?:\/\d+\/kilometers)?\/?(?:[?#]|$)/.test(entry.name) ? null : entry,
     },
   });
 }

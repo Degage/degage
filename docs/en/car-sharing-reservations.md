@@ -8,8 +8,11 @@ roles:
 Your next reservation appears above the date picker. Open **My reservations** to see current and upcoming reservations and whether each request
 is pending or accepted.
 
-**Needs your attention** appears above **Upcoming** and lists rides that are awaiting details or need corrections. Select **Edit ride details in
-Degapp** on a tile to open the form in a new tab.
+**Needs your attention** lists rides that need kilometer readings or corrections. Select **Enter kilometers** and enter the starting and ending
+odometer readings. Owners do this from **My cars**, for their own rides or on behalf of a borrower.
+
+Borrowers can see the distance and estimated cost while entering kilometers and revisit them under **Past rides**. The estimate uses the car’s
+current standard borrower rates. Use the Degapp link in the form to report damage or submit fuel or charging receipts.
 
 Use the phone icon to call the owner or the envelope to email the car. Select the next reservation tile to open My reservations.
 

@@ -3203,7 +3203,31 @@
         "OTHER": "Autre motif"
       }
     },
+    "kilometers": {
+      "enter": "Saisir les kilomètres",
+      "view": "Voir les kilomètres et le coût",
+      "loading": "Chargement des détails du trajet…",
+      "start": "Compteur avant le trajet (km)",
+      "end": "Compteur après le trajet (km)",
+      "invalidReadings": "Saisissez des relevés en kilomètres entiers. Le relevé final doit être supérieur ou égal au relevé initial.",
+      "distance": "Distance : {km, number} km",
+      "estimatedCost": "Coût estimé : {amount}",
+      "estimateBasis": "Calculé selon les tarifs standard actuels de cette voiture pour les emprunteurs.",
+      "noDamage": "Aucun dommage n’est survenu pendant ce trajet.",
+      "openDegapp": "Ouvrir Degapp pour les détails, les dommages ou les justificatifs",
+      "close": "Fermer",
+      "save": "Enregistrer les kilomètres",
+      "saving": "Enregistrement…",
+      "saved": "Kilomètres enregistrés",
+      "unavailable": "Ce trajet n’est plus disponible ici. Actualisez la page ou consultez Degapp.",
+      "failed": "Impossible de charger les détails du trajet. Fermez le formulaire et réessayez.",
+      "rejected": "Degapp a refusé les relevés. Vérifiez-les et réessayez.",
+      "unverified": "L’enregistrement n’a pas pu être confirmé. Vérifiez le trajet dans Degapp avant de réessayer."
+    },
     "reservations": {
+      "recorded": "Trajets passés",
+      "recordedEmpty": "Aucun trajet avec des kilomètres enregistrés.",
+      "readingsRecorded": "Kilomètres enregistrés",
       "callOwner": "Appeler le propriétaire",
       "emailCar": "Envoyer un e-mail à {car}",
       "owner": "Propriétaire",

@@ -10,6 +10,7 @@ export const AnalyticsEvent = {
   CAR_SHARING_RESERVATION: 'car_sharing_reservation',
   CAR_SHARING_CANCELLATION: 'car_sharing_cancellation',
   CAR_SHARING_RIDE_EDIT_CLICKED: 'car_sharing_ride_edit_clicked',
+  CAR_SHARING_KILOMETERS_SAVED: 'car_sharing_kilometers_saved',
 } as const;
 
 export type AnalyticsEvent = (typeof AnalyticsEvent)[keyof typeof AnalyticsEvent];
@@ -24,6 +25,7 @@ export const analyticsEventValues = [
   AnalyticsEvent.CAR_SHARING_RESERVATION,
   AnalyticsEvent.CAR_SHARING_CANCELLATION,
   AnalyticsEvent.CAR_SHARING_RIDE_EDIT_CLICKED,
+  AnalyticsEvent.CAR_SHARING_KILOMETERS_SAVED,
 ] as const;
 
 export const analyticsEventSchema = z.enum(analyticsEventValues);

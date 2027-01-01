@@ -3203,7 +3203,31 @@
         "OTHER": "Andere reden"
       }
     },
+    "kilometers": {
+      "enter": "Kilometers ingeven",
+      "view": "Bekijk kilometers en kosten",
+      "loading": "Ritdetails laden…",
+      "start": "Kilometerstand vóór de rit (km)",
+      "end": "Kilometerstand na de rit (km)",
+      "invalidReadings": "Geef hele kilometerstanden in. De eindstand moet minstens gelijk zijn aan de beginstand.",
+      "distance": "Afstand: {km, number} km",
+      "estimatedCost": "Geschatte kost: {amount}",
+      "estimateBasis": "Op basis van de huidige standaardtarieven voor ontleners van deze wagen.",
+      "noDamage": "Tijdens deze rit was er geen schade.",
+      "openDegapp": "Open in Degapp voor ritdetails, schade of bonnetjes",
+      "close": "Sluiten",
+      "save": "Kilometers opslaan",
+      "saving": "Opslaan…",
+      "saved": "Kilometers opgeslagen",
+      "unavailable": "Deze rit is hier niet meer beschikbaar. Vernieuw de pagina of kijk in Degapp.",
+      "failed": "De ritdetails konden niet worden geladen. Sluit het formulier en probeer opnieuw.",
+      "rejected": "Degapp heeft de kilometerstanden geweigerd. Controleer de standen en probeer opnieuw.",
+      "unverified": "We konden het opslaan niet bevestigen. Controleer de rit in Degapp voordat je het opnieuw probeert."
+    },
     "reservations": {
+      "recorded": "Voorbije ritten",
+      "recordedEmpty": "Er zijn geen ritten met geregistreerde kilometers.",
+      "readingsRecorded": "Kilometers geregistreerd",
       "callOwner": "Bel de eigenaar",
       "emailCar": "Mail {car}",
       "owner": "Eigenaar",
