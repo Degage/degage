@@ -278,7 +278,8 @@
         "integer": "Enter a whole number.",
         "yearRange": "Enter a year between 1900 and 2100.",
         "optionalPositiveInteger": "Enter a positive whole number or leave empty.",
-        "ecoscoreRange": "Enter a whole number from 0 to 100."
+        "ecoscoreRange": "Enter a whole number from 0 to 100.",
+        "dateNotInFuture": "The date cannot be in the future."
       },
       "export": {
         "title": "Export",
@@ -3765,6 +3766,8 @@
         "panelBody": "Dégage always arranges insurance for your car. If you currently have your own car insurance, check this box and enter the details so we can cancel it.",
         "hasInsuranceContractLabel": "I currently have an active insurance contract for this car",
         "contractStartedAtHint": "The original contract start date, not the (yearly) renewal date.",
+        "contractStartedAtInFuture": "The start date cannot be in the future: you need a running contract.",
+        "contractStartedAtInvalid": "This is not a valid date. Enter the full start date of your contract.",
         "contractWarning": "Your insurance started less than a year ago. You can join Dégage at the earliest on {date}.",
         "contractWarningCancellable": "Your insurance started more than a year ago. After the first year you can cancel at any time, with a notice period of 2 months. We are happy to help with that cancellation; you can join Dégage at the earliest on {date}.",
         "insurerAnnouncedPriceIncreaseLabel": "Did your insurer announce a rate increase?",

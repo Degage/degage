@@ -79,11 +79,11 @@ inclusief btw moet zichtbaar zijn op het aankoopbewijs.
 Legt vast of de wagen al een verzekeringscontract heeft en, indien van toepassing, de huidige verzekeringsmaatschappij en startdatum van het
 contract.
 
-| Eigenschap                 | Beschrijving                                                                                             |
-| -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Heeft verzekeringscontract | Of de eigenaar al een verzekeringscontract heeft voor deze wagen.                                        |
-| Verzekeraar                | Huidige verzekeringsmaatschappij (zichtbaar wanneer heeft verzekeringscontract aan staat).               |
-| Start verzekeringscontract | Datum waarop het huidige verzekeringscontract is gestart (wanneer heeft verzekeringscontract aan staat). |
+| Eigenschap                 | Beschrijving                                                                                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Heeft verzekeringscontract | Of de eigenaar al een verzekeringscontract heeft voor deze wagen.                                                                        |
+| Verzekeraar                | Huidige verzekeringsmaatschappij (zichtbaar wanneer heeft verzekeringscontract aan staat).                                               |
+| Start verzekeringscontract | Datum waarop het huidige verzekeringscontract is gestart (wanneer heeft verzekeringscontract aan staat). Kan niet in de toekomst liggen. |
 
 | Status              | Betekenis                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------ |

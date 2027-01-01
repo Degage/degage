@@ -59,14 +59,14 @@ describe('CarOnboardingForm dates', () => {
   });
 
   it.each([
-    ['carInfo', 'firstRegisteredAt', {}],
-    ['insurer', 'insurerContractStartedAt', { hasInsuranceContract: true, insurer }],
-    ['roadAssistancePlan', 'existingRoadAssistancePlanEndDate', { hasExistingRoadAssistancePlan: true }],
-    ['shareStart', 'shareStartDate', {}],
-  ] as const)('stores the day an admin picks on the %s tab', async (tab, field, data) => {
-    const saved = await pickDateAndSave(carOnboarding(data), tab, '2027-03-01');
+    ['carInfo', 'firstRegisteredAt', {}, '2027-03-01'],
+    ['insurer', 'insurerContractStartedAt', { hasInsuranceContract: true, insurer }, '2020-03-01'],
+    ['roadAssistancePlan', 'existingRoadAssistancePlanEndDate', { hasExistingRoadAssistancePlan: true }, '2027-03-01'],
+    ['shareStart', 'shareStartDate', {}, '2027-03-01'],
+  ] as const)('stores the day an admin picks on the %s tab', async (tab, field, data, date) => {
+    const saved = await pickDateAndSave(carOnboarding(data), tab, date);
 
-    expect((await onServer(() => carOnboardingToDbUpdate(saved)))[field]).toEqual(new Date('2027-03-01T00:00:00.000Z'));
+    expect((await onServer(() => carOnboardingToDbUpdate(saved)))[field]).toEqual(new Date(`${date}T00:00:00.000Z`));
   });
 
   it('sends the share start date an admin picked to Play', async () => {

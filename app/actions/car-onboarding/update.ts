@@ -1,6 +1,12 @@
 import * as z from 'zod';
 import { assertCarOnboardingCarNameAvailable } from '@/actions/car-onboarding/assert-car-name-available';
-import { CarOnboarding, carOnboardingCarNameSchema, carOnboardingSchema } from '@/domain/car-onboarding.model';
+import { CarOnboardingInsurerStartInFutureError } from '@/actions/car-onboarding/car-onboarding-insurer-start-in-future.error';
+import {
+  CarOnboarding,
+  carOnboardingCarNameSchema,
+  carOnboardingSchema,
+  isInsurerContractStartedInFuture,
+} from '@/domain/car-onboarding.model';
 import { notifyCarOnboardingOwnerWelcome } from '@/actions/car-onboarding/notify-notification-emails';
 import { applyCarValueProposalTransition } from '@/actions/car-onboarding/preparation';
 import { readCarOnboarding } from '@/actions/car-onboarding/read';
@@ -10,6 +16,10 @@ export const updateCarOnboarding = async (onboarding: CarOnboarding): Promise<Ca
   const validated = carOnboardingSchema.parse(onboarding);
   z.uuid().parse(validated.id);
   const existing = await readCarOnboarding(validated.id!);
+  const contractStart = validated.insurerContractStartedAt;
+  if (contractStart != null && contractStart !== existing.insurerContractStartedAt && isInsurerContractStartedInFuture(contractStart)) {
+    throw new CarOnboardingInsurerStartInFutureError();
+  }
   const withCarValueTransition = applyCarValueProposalTransition(existing, validated);
 
   if (withCarValueTransition.carName != null && withCarValueTransition.carName.trim() !== '') {

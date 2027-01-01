@@ -5,7 +5,11 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { type CalendarDate, addCalendarMonths, addCalendarYears, calendarDateToday, formatCalendarDate } from '@/domain/calendar-date';
-import { isInsurerContractStartedWithinLastYear, shouldClearShareStartOnInsurerChange } from '@/domain/car-onboarding.model';
+import {
+  isInsurerContractStartedInFuture,
+  isInsurerContractStartedWithinLastYear,
+  shouldClearShareStartOnInsurerChange,
+} from '@/domain/car-onboarding.model';
 import { InlineCopy } from '@/app/components/inline-copy';
 import { apiPut } from '@/app/lib/api-client';
 import { parseApiErrorMessage } from '@/app/lib/parse-api-error-message';
@@ -31,6 +35,7 @@ export function InsurerStep() {
   const [insurerName, setInsurerName] = useState(carOnboarding.insurer?.name ?? '');
   const [supportsInstantOnboarding, setSupportsInstantOnboarding] = useState(carOnboarding.insurer?.supportsInstantOnboarding === true);
   const [contractStartedAt, setContractStartedAt] = useState(carOnboarding.insurerContractStartedAt ?? '');
+  const [isContractStartUnreadable, setIsContractStartUnreadable] = useState(false);
   const [insurerAnnouncedPriceIncrease, setInsurerAnnouncedPriceIncrease] = useState(carOnboarding.insurerAnnouncedPriceIncrease);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -40,16 +45,21 @@ export function InsurerStep() {
     setInsurerName(carOnboarding.insurer?.name ?? '');
     setSupportsInstantOnboarding(carOnboarding.insurer?.supportsInstantOnboarding === true);
     setContractStartedAt(carOnboarding.insurerContractStartedAt ?? '');
+    setIsContractStartUnreadable(false);
     setInsurerAnnouncedPriceIncrease(carOnboarding.insurerAnnouncedPriceIncrease);
   }, [carOnboarding]);
 
-  const hasContractDate = hasInsuranceContract && contractStartedAt !== '';
+  const today = calendarDateToday();
+  const isContractStartInFuture =
+    hasInsuranceContract && contractStartedAt !== '' && isInsurerContractStartedInFuture(contractStartedAt, today);
+  const isContractStartInvalid = hasInsuranceContract && isContractStartUnreadable;
+  const hasContractDate = hasInsuranceContract && contractStartedAt !== '' && !isContractStartInFuture;
   const showRecentContract = hasContractDate && isInsurerContractStartedWithinLastYear(contractStartedAt);
   const showWaitPeriodBanners = hasContractDate && !supportsInstantOnboarding;
   const showCancellableContract = showWaitPeriodBanners && !isInsurerContractStartedWithinLastYear(contractStartedAt);
 
   const handleSave = async (): Promise<boolean> => {
-    if (!carOnboarding.id) return false;
+    if (!carOnboarding.id || isContractStartInFuture || isContractStartInvalid) return false;
     const nextInsurance = {
       hasInsuranceContract,
       insurerContractStartedAt: (hasInsuranceContract && contractStartedAt) || null,
@@ -61,9 +71,9 @@ export function InsurerStep() {
       const response = await apiPut(`/api/car-onboardings/${carOnboarding.id}/insurer`, {
         hasInsuranceContract,
         ...(hasInsuranceContract && insurerId ? { insurer: { id: insurerId, name: insurerName, supportsInstantOnboarding } } : {}),
-        ...(hasInsuranceContract && contractStartedAt
+        ...(hasInsuranceContract
           ? {
-              insurerContractStartedAt: contractStartedAt,
+              insurerContractStartedAt: contractStartedAt || null,
               ...(showRecentContract ? { insurerAnnouncedPriceIncrease } : {}),
             }
           : {}),
@@ -115,7 +125,19 @@ export function InsurerStep() {
               placeholder={tAdmin('form.placeholders.insurer')}
             />
             <PublicField label={tAdmin('columns.insurerContractStartedAt')} hint={t('steps.insurer.contractStartedAtHint')}>
-              <PublicInput type="date" value={contractStartedAt} onChange={(e) => setContractStartedAt(e.target.value)} />
+              <PublicInput
+                type="date"
+                max={today}
+                value={contractStartedAt}
+                aria-invalid={isContractStartInFuture || isContractStartInvalid}
+                onChange={(e) => {
+                  setContractStartedAt(e.target.value);
+                  setIsContractStartUnreadable(e.target.validity.badInput);
+                }}
+                onBlur={(e) => setIsContractStartUnreadable(e.target.validity.badInput)}
+              />
+              {isContractStartInvalid ? <p className={styles.fieldError}>{t('steps.insurer.contractStartedAtInvalid')}</p> : null}
+              {isContractStartInFuture ? <p className={styles.fieldError}>{t('steps.insurer.contractStartedAtInFuture')}</p> : null}
             </PublicField>
             {showRecentContract ? (
               <PublicField
@@ -148,7 +170,7 @@ export function InsurerStep() {
         </div>
       ) : null}
 
-      <StepActions stepId="insurer" onSave={handleSave} saveDisabled={isSaving} />
+      <StepActions stepId="insurer" onSave={handleSave} saveDisabled={isSaving || isContractStartInFuture || isContractStartInvalid} />
     </StepLayout>
   );
 }
