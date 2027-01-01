@@ -22,28 +22,24 @@ const normalizeAddress = (value: string): string => {
 
 const parseEvent = async (rawBody: string, request: Request): Promise<ResendReceivedEvent | null> => {
   const webhookSecret = process.env.RESEND_WEBHOOK_SECRET?.trim();
-  const resend = getResendClient();
-
-  if (webhookSecret) {
-    if (!resend) return null;
-    try {
-      const verified = resend.webhooks.verify({
-        payload: rawBody,
-        webhookSecret,
-        headers: {
-          id: request.headers.get('svix-id') ?? '',
-          timestamp: request.headers.get('svix-timestamp') ?? '',
-          signature: request.headers.get('svix-signature') ?? '',
-        },
-      });
-      return verified as ResendReceivedEvent;
-    } catch {
-      return null;
-    }
+  if (!webhookSecret) {
+    logger.error('[resend webhook] RESEND_WEBHOOK_SECRET is not set; rejecting the call');
+    return null;
   }
+  const resend = getResendClient();
+  if (!resend) return null;
 
   try {
-    return JSON.parse(rawBody) as ResendReceivedEvent;
+    const verified = resend.webhooks.verify({
+      payload: rawBody,
+      webhookSecret,
+      headers: {
+        id: request.headers.get('svix-id') ?? '',
+        timestamp: request.headers.get('svix-timestamp') ?? '',
+        signature: request.headers.get('svix-signature') ?? '',
+      },
+    });
+    return verified as ResendReceivedEvent;
   } catch {
     return null;
   }

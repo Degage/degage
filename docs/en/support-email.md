@@ -14,7 +14,8 @@ Inbound support emails are handled through Resend webhooks and stored in the sam
   missing.
 - `RESEND_API_KEY`: required to fetch inbound email content and send support replies.
 - `RESEND_FROM`: sender used for outbound support replies.
-- `RESEND_WEBHOOK_SECRET`: optional webhook signature secret (`whsec_...`).
+- `RESEND_WEBHOOK_SECRET`: required webhook signing secret (`whsec_...`). Without it, the app rejects every webhook call and support emails are
+  not processed.
 
 ## Webhook flow
 
