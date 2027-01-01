@@ -36,6 +36,10 @@
   overflow-x: hidden;
 }
 
+.root h1:focus {
+  outline: none;
+}
+
 .koopgidsSection {
   padding: var(--sim-s48) 0;
   margin: var(--sim-s48) 0;
