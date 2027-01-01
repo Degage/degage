@@ -49,11 +49,18 @@ commits together in the requested order.
 - For an external integration, use read-only inspection where the user and environment allow it. Use fixtures for state-changing coverage
   unless a specific live test and its cleanup are authorized. Distinguish an upstream contract you observed from behavior simulated in a
   fixture, and verify any authorized cleanup.
-- Run the relevant [package scripts](../../../package.json). For application changes, check formatting, run the linter and
-  [Vitest in non-watch mode](../../../AGENTS.md#running-tests), and build when the environment supports it. For documentation-only changes,
-  check formatting and run `pnpm validate-docs`. Report anything that could not be verified locally.
 - Capture the visible result during the browser run. Use fictional names and data, and check the whole screenshot for personal data,
   credentials, and identifiers. Attach images to the PR using an approved location that reviewers can access. Verify the images render.
+
+Report anything that could not be verified locally. For documentation-only changes, check formatting and run `pnpm validate-docs`.
+For application changes, run these checks.
+
+```bash
+pnpm lint
+pnpm format
+pnpm vitest --no-watch
+pnpm build
+```
 
 ## Open the draft and review
 
