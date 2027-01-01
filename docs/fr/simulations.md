@@ -70,7 +70,8 @@ Contexte reglementaire CO2 :
 
 ### 5) Estimation de l'assurance annuelle
 
-- L'assurance est calculee via le benchmark le plus recent correspondant a l'annee de simulation et a la valeur du vehicule. Si cette annee n'a pas encore de benchmark, celui de la derniere annee precedente est utilise.
+- L'assurance est calculee via le benchmark le plus recent correspondant a l'annee de simulation et a la valeur du vehicule. Si cette annee n'a
+  pas encore de benchmark, celui de la derniere annee precedente est utilise.
 - Formule : montant fixe de base + pourcentage variable sur la valeur du vehicule.
 
 ### 6) Construction du cout au km

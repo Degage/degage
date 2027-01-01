@@ -34,10 +34,7 @@ describe('calculateCarInsurance', () => {
 
     expect(await calculateCarInsurance(result, 10_000, pointInTime)).toBe(800);
     expect(dbInsurancePriceBenchmarkFindMostRecent).toHaveBeenCalledWith(2027, 10_000);
-    expect(getSimulationMessage).toHaveBeenCalledWith(
-      SimulationStepCode.CAR_INSURANCE_ESTIMATED,
-      expect.objectContaining({ year: 2026 }),
-    );
+    expect(getSimulationMessage).toHaveBeenCalledWith(SimulationStepCode.CAR_INSURANCE_ESTIMATED, expect.objectContaining({ year: 2026 }));
   });
 
   it('throws when no benchmark applies', async () => {

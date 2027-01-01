@@ -70,7 +70,8 @@ Achtergrond over de CO2-logica:
 
 ### 5) Schatting jaarlijkse verzekering
 
-- De verzekering wordt bepaald op basis van de meest recente benchmark die past bij simulatiejaar en voertuigwaarde. Heeft dat jaar nog geen benchmark, dan geldt die van het laatste eerdere jaar.
+- De verzekering wordt bepaald op basis van de meest recente benchmark die past bij simulatiejaar en voertuigwaarde. Heeft dat jaar nog geen
+  benchmark, dan geldt die van het laatste eerdere jaar.
 - Formule: vast basisbedrag + variabel percentage op voertuigwaarde.
 
 ### 6) Bouwstenen voor km-kost
