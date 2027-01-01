@@ -1,7 +1,7 @@
-import { NextResponse, after } from 'next/server';
+import { NextResponse } from 'next/server';
 import { processInboundSupportEmail } from '@/actions/support/process-inbound-email';
 import { getResendClient } from '@/integrations/resend';
-import { withPublic } from '@/api/with-context';
+import { withWebhook } from '@/api/with-context';
 import { logger } from '@/lib/logger';
 
 export const runtime = 'nodejs';
@@ -49,7 +49,7 @@ const parseEvent = async (rawBody: string, request: Request): Promise<ResendRece
   }
 };
 
-export const POST = withPublic(async (request) => {
+export const POST = withWebhook('resend', async (request, { defer }) => {
   const botSupportMail = process.env.BOT_SUPPORT_MAIL?.trim().toLowerCase();
   if (!botSupportMail) {
     logger.error('[resend webhook] missing BOT_SUPPORT_MAIL configuration');
@@ -72,13 +72,7 @@ export const POST = withPublic(async (request) => {
     return new NextResponse(null, { status: 200 });
   }
 
-  after(async () => {
-    try {
-      await processInboundSupportEmail(event);
-    } catch (error) {
-      logger.exception(error, { phase: 'processInboundSupportEmail' });
-    }
-  });
+  defer('processInboundSupportEmail', () => processInboundSupportEmail(event));
 
   return new NextResponse(null, { status: 200 });
 });

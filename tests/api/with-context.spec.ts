@@ -2,6 +2,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import type { AuthedRouteHandler, PermissionRouteHandler, PublicRouteHandler } from '@/api/with-context';
 
+// Like Next: after() binds the callback to the current async context and runs it once the response is done.
+const afterCallbacks = vi.hoisted(() => [] as Array<() => unknown>);
+vi.mock('next/server', async () => {
+  const actual = await vi.importActual<typeof import('next/server')>('next/server');
+  const { AsyncLocalStorage } = await import('node:async_hooks');
+  return {
+    ...actual,
+    after: (callback: () => unknown) => {
+      afterCallbacks.push(AsyncLocalStorage.bind(callback));
+    },
+  };
+});
+const runAfterCallbacks = async () => {
+  for (const callback of afterCallbacks.splice(0)) await callback();
+};
+
 vi.mock('@/auth', () => ({
   auth: { api: { getSession: vi.fn() } },
 }));
@@ -23,11 +39,17 @@ vi.mock('@/integrations/posthog', () => ({
   flushPostHogEvents: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { withAuth, withPermission, withPublic } from '@/api/with-context';
+vi.mock('@/lib/logger', () => ({
+  logger: { exception: vi.fn(), error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
+}));
+
+import { withAuth, withCron, withPermission, withPublic, withWebhook } from '@/api/with-context';
 import { Permission } from '@/domain/permission.model';
 import { auth } from '@/auth';
 import { cookies } from 'next/headers';
-import { getRequestContentLocale, getRequestLocale, getRequestUserId } from '@/context/request-context';
+import { getRequestContentLocale, getRequestId, getRequestLocale, getRequestUserId } from '@/context/request-context';
+import { defaultUILocale, getContentLocale } from '@/i18n/locales';
+import { logger } from '@/lib/logger';
 import { flushPostHogEvents } from '@/integrations/posthog';
 import { flushPostHogOtelLogs } from '@/lib/posthog-otel-logs';
 import { flushPostHogOtelTraces } from '@/lib/posthog-otel-traces';
@@ -234,5 +256,136 @@ describe('API auth wrappers', () => {
 
       expect(observedLocale).not.toBe('xx');
     });
+  });
+});
+
+describe('withCron', () => {
+  const originalCronSecret = process.env.CRON_SECRET;
+  const cronRequest = (authorization?: string) =>
+    new NextRequest('http://localhost/api/cron/test', authorization ? { headers: { authorization } } : undefined);
+
+  beforeEach(() => {
+    process.env.CRON_SECRET = 'cron-test-secret';
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+    process.env.CRON_SECRET = originalCronSecret;
+  });
+
+  it.each([
+    ['the bearer token is missing', undefined],
+    ['the bearer token is wrong', 'Bearer wrong'],
+  ])('returns 401 without running the job when %s', async (_label, authorization) => {
+    const job = vi.fn(async () => ({}));
+    const response = await withCron('test', job)(cronRequest(authorization));
+    expect(response.status).toBe(401);
+    expect(job).not.toHaveBeenCalled();
+  });
+
+  it('returns 401 without running the job when CRON_SECRET is unset', async () => {
+    delete process.env.CRON_SECRET;
+    const job = vi.fn(async () => ({}));
+    const response = await withCron('test', job)(cronRequest('Bearer cron-test-secret'));
+    expect(response.status).toBe(401);
+    expect(job).not.toHaveBeenCalled();
+  });
+
+  it('runs the job in a system request context and returns its result as JSON', async () => {
+    let observed: Record<string, unknown> = {};
+    const response = await withCron('test', async () => {
+      observed = {
+        userId: getRequestUserId(),
+        requestId: getRequestId(),
+        locale: getRequestLocale(),
+        contentLocale: getRequestContentLocale(),
+      };
+      return { sent: 3 };
+    })(cronRequest('Bearer cron-test-secret'));
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ sent: 3 });
+    expect(observed).toEqual({
+      userId: undefined,
+      requestId: expect.any(String),
+      locale: defaultUILocale,
+      contentLocale: getContentLocale(defaultUILocale),
+    });
+    expect(auth.api.getSession).not.toHaveBeenCalled();
+    expect(flushPostHogEvents).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs the error and returns 500 when the job throws', async () => {
+    const failure = new Error('boom');
+    const response = await withCron('test', async () => {
+      throw failure;
+    })(cronRequest('Bearer cron-test-secret'));
+
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ code: 'internal_error', errors: [{ message: 'An unexpected error occurred' }] });
+    expect(logger.exception).toHaveBeenCalledWith(failure, { route: 'cron-test' });
+    expect(flushPostHogOtelLogs).toHaveBeenCalledTimes(1);
+    expect(flushPostHogOtelTraces).toHaveBeenCalledTimes(1);
+    expect(flushPostHogEvents).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('withWebhook', () => {
+  const webhookRequest = () => new NextRequest('http://localhost/api/webhooks/test', { method: 'POST' });
+
+  afterEach(() => {
+    afterCallbacks.length = 0;
+    vi.clearAllMocks();
+  });
+
+  it('runs the handler in a system request context without a session lookup', async () => {
+    let observed: Record<string, unknown> = {};
+    const response = await withWebhook('test', async () => {
+      observed = { userId: getRequestUserId(), requestId: getRequestId(), locale: getRequestLocale() };
+      return new Response(null, { status: 200 });
+    })(webhookRequest());
+
+    expect(response.status).toBe(200);
+    expect(observed).toEqual({ userId: undefined, requestId: expect.any(String), locale: defaultUILocale });
+    expect(auth.api.getSession).not.toHaveBeenCalled();
+    expect(flushPostHogEvents).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs deferred work after the response, in the same request context', async () => {
+    let handlerRequestId: string | undefined;
+    let taskRequestId: string | undefined;
+    const task = vi.fn(async () => {
+      taskRequestId = getRequestId();
+    });
+
+    await withWebhook('test', async (_request, { defer }) => {
+      handlerRequestId = getRequestId();
+      defer('process', task);
+      return new Response(null, { status: 200 });
+    })(webhookRequest());
+
+    expect(task).not.toHaveBeenCalled();
+    expect(getRequestId()).toBeUndefined();
+    await runAfterCallbacks();
+    expect(task).toHaveBeenCalledTimes(1);
+    expect(taskRequestId).toBe(handlerRequestId);
+  });
+
+  it('logs a failed deferred task and flushes telemetry when it ends', async () => {
+    const failure = new Error('boom');
+
+    await withWebhook('test', async (_request, { defer }) => {
+      defer('process', async () => {
+        throw failure;
+      });
+      return new Response(null, { status: 200 });
+    })(webhookRequest());
+    expect(flushPostHogOtelLogs).toHaveBeenCalledTimes(1);
+
+    await runAfterCallbacks();
+    expect(logger.exception).toHaveBeenCalledWith(failure, { webhook: 'test', phase: 'process' });
+    expect(flushPostHogOtelLogs).toHaveBeenCalledTimes(2);
+    expect(flushPostHogOtelTraces).toHaveBeenCalledTimes(2);
+    expect(flushPostHogEvents).toHaveBeenCalledTimes(2);
   });
 });
