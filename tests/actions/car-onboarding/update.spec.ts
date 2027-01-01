@@ -16,7 +16,9 @@ vi.mock('@/actions/car-onboarding/notify-notification-emails', async (importOrig
   };
 });
 
+import { CarOnboardingInsurerStartInFutureError } from '@/actions/car-onboarding/car-onboarding-insurer-start-in-future.error';
 import { CarOnboardingCarValueStatus } from '@/domain/car-onboarding.model';
+import { addCalendarMonths, calendarDateToday } from '@/domain/calendar-date';
 import { notifyCarOnboardingOwnerWelcome } from '@/actions/car-onboarding/notify-notification-emails';
 import { updateCarOnboarding } from '@/actions/car-onboarding/update';
 import { dbCarOnboardingReadWithRelations } from '@/storage/car-onboarding/car-onboarding.read';
@@ -46,6 +48,29 @@ describe('updateCarOnboarding', () => {
       }),
     );
     expect(notifyCarOnboardingOwnerWelcome).not.toHaveBeenCalled();
+  });
+
+  it('rejects a new insurance contract start date in the future', async () => {
+    const future = addCalendarMonths(calendarDateToday(), 1);
+    const existing = carOnboarding({ id: onboardingId, hasInsuranceContract: true, insurerContractStartedAt: '2020-01-15' });
+    const updatedBody = carOnboarding({ id: onboardingId, hasInsuranceContract: true, insurerContractStartedAt: future });
+
+    vi.mocked(dbCarOnboardingReadWithRelations).mockResolvedValueOnce(existing);
+
+    await expect(updateCarOnboarding(updatedBody)).rejects.toBeInstanceOf(CarOnboardingInsurerStartInFutureError);
+    expect(saveCarOnboardingWithPreparationCheck).not.toHaveBeenCalled();
+  });
+
+  it('keeps an unchanged future contract start date saved before the rule existed', async () => {
+    const future = addCalendarMonths(calendarDateToday(), 1);
+    const existing = carOnboarding({ id: onboardingId, hasInsuranceContract: true, insurerContractStartedAt: future });
+
+    vi.mocked(dbCarOnboardingReadWithRelations).mockResolvedValueOnce(existing);
+    vi.mocked(saveCarOnboardingWithPreparationCheck).mockResolvedValueOnce(existing);
+
+    await updateCarOnboarding(existing);
+
+    expect(saveCarOnboardingWithPreparationCheck).toHaveBeenCalled();
   });
 
   it('sends owner welcome when owner is assigned for the first time', async () => {
