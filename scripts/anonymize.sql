@@ -40,14 +40,15 @@ BEGIN
 END;
 $$;
 
--- Kept users keep their email, name, and image. Users in keep_emails also keep their password and linked login providers;
--- the dev account gets the shared preview password like everyone else.
+-- Kept users keep their email, name, and image. Verified users in keep_emails also keep their password and linked login providers.
+-- Unverified ones are anonymized: every email is marked verified below, which would confirm an address nobody proved they own.
+-- The dev account gets the shared preview password like everyone else.
 CREATE TEMP TABLE anonymize_keep AS
 SELECT
   "user".id,
-  lower("user".email) = ANY (config.keep_emails) AS keep_credentials
+  lower("user".email) = ANY (config.keep_emails) AND "user"."emailVerified" AS keep_credentials
 FROM "user", anonymize_config config
-WHERE lower("user".email) = ANY (config.keep_emails)
+WHERE (lower("user".email) = ANY (config.keep_emails) AND "user"."emailVerified")
    OR (config.dev_email <> '' AND lower("user".email) = config.dev_email);
 
 UPDATE "user"

@@ -40,8 +40,11 @@ ANONYMIZE_KEEP_EMAILS=alice@example.org,bob@example.org
 
 Matching ignores case and surrounding spaces. A kept user keeps their email, name, image, production password, and linked Google or GitHub
 login; only that login's stored tokens are cleared. They do not get the password `password`. Their sessions are still removed, so they sign in
-again. Their Play connector is anonymized like everyone else's. The command prints how many listed emails matched a user; an email that does not
-match is ignored.
+again. Their Play connector is anonymized like everyone else's.
+
+Only users who already verified their email are kept. A listed user with an unverified email is anonymized like everyone else, because the
+command marks every email verified. The command prints how many listed users were kept and how many were skipped as unverified; an email that
+does not match a user is ignored.
 
 Kept users get real email from preview, because their address is no longer a Resend test address. The preview database holds their production
 password hash, so keep the list short. The dev account is not affected by the list: it keeps its email but gets the password `password`.

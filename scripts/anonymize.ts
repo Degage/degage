@@ -33,9 +33,17 @@ const anonymizeDatabase = async (keepEmails: string[]): Promise<void> => {
       keepEmails,
       passwordHash,
     ]);
+    const unverified = await client.query<{ count: number }>(
+      'SELECT count(*)::int AS count FROM "user" WHERE lower(email) = ANY ($1::text[]) AND NOT "emailVerified"',
+      [keepEmails],
+    );
     await client.query(readFileSync(sqlPath, 'utf8'));
     const kept = await client.query<{ count: number }>('SELECT count(*)::int AS count FROM anonymize_keep WHERE keep_credentials');
     console.log(`Kept ${kept.rows[0]?.count ?? 0} of ${keepEmails.length} users in ANONYMIZE_KEEP_EMAILS.`);
+    const skipped = unverified.rows[0]?.count ?? 0;
+    if (skipped > 0) {
+      console.log(`Skipped ${skipped} users in ANONYMIZE_KEEP_EMAILS because their email is not verified.`);
+    }
     await client.query('COMMIT');
   } catch (error) {
     try {
