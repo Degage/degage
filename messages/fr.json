@@ -278,7 +278,8 @@
         "integer": "Saisissez un nombre entier.",
         "yearRange": "Saisissez une année entre 1900 et 2100.",
         "optionalPositiveInteger": "Saisissez un entier strictement positif ou laissez vide.",
-        "ecoscoreRange": "Saisissez un entier entre 0 et 100."
+        "ecoscoreRange": "Saisissez un entier entre 0 et 100.",
+        "dateNotInFuture": "La date ne peut pas être dans le futur."
       },
       "export": {
         "title": "Exporter",

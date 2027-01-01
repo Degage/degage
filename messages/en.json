@@ -278,7 +278,8 @@
         "integer": "Enter a whole number.",
         "yearRange": "Enter a year between 1900 and 2100.",
         "optionalPositiveInteger": "Enter a positive whole number or leave empty.",
-        "ecoscoreRange": "Enter a whole number from 0 to 100."
+        "ecoscoreRange": "Enter a whole number from 0 to 100.",
+        "dateNotInFuture": "The date cannot be in the future."
       },
       "export": {
         "title": "Export",

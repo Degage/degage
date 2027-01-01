@@ -278,7 +278,8 @@
         "integer": "Voer een geheel getal in.",
         "yearRange": "Voer een jaartal tussen 1900 en 2100 in.",
         "optionalPositiveInteger": "Voer een positief geheel getal in of laat leeg.",
-        "ecoscoreRange": "Voer een geheel getal tussen 0 en 100 in."
+        "ecoscoreRange": "Voer een geheel getal tussen 0 en 100 in.",
+        "dateNotInFuture": "De datum kan niet in de toekomst liggen."
       },
       "export": {
         "title": "Exporteren",

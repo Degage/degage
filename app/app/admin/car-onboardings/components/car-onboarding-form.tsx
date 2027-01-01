@@ -20,6 +20,7 @@ import {
   carOnboardingCarNameSchema,
   isCarInfoSectionComplete,
   isInfoSessionSectionComplete,
+  isInsurerContractStartedInFuture,
   isInsurerContractStartedWithinLastYear,
   isInsurerSectionComplete,
   isPlayConnectorSectionComplete,
@@ -27,7 +28,7 @@ import {
   isShareStartSectionComplete,
   isUserInfoSectionComplete,
 } from '@/domain/car-onboarding.model';
-import { startOfCalendarMonth } from '@/domain/calendar-date';
+import { type CalendarDate, calendarDateToday, startOfCalendarMonth } from '@/domain/calendar-date';
 import { ContractStatus } from '@/domain/contract.model';
 import { apiGet } from '@/app/lib/api-client';
 import { formatInfosessionScheduledAt } from '@/app/lib/play-infosession-format';
@@ -208,7 +209,7 @@ const getInitialState = (row: CarOnboarding): FormValues => {
   };
 };
 
-const createSchema = (tCommon: (key: string) => string) =>
+const createSchema = (tCommon: (key: string) => string, savedInsurerContractStartedAt: CalendarDate | null) =>
   z.object({
     street: z.string(),
     houseNumber: z.string(),
@@ -238,7 +239,12 @@ const createSchema = (tCommon: (key: string) => string) =>
     carValueCounterProposalMessage: z.string(),
     insurerId: z.string(),
     insurerName: z.string(),
-    insurerContractStartedAt: z.string(),
+    insurerContractStartedAt: z
+      .string()
+      .refine(
+        (v) => v === '' || v === savedInsurerContractStartedAt || !isInsurerContractStartedInFuture(v),
+        tCommon('validation.dateNotInFuture'),
+      ),
     insurerAnnouncedPriceIncrease: z.boolean(),
     hasInsuranceContract: z.boolean(),
     hasExistingRoadAssistancePlan: z.enum(['', 'yes', 'no']),
@@ -435,7 +441,10 @@ export function CarOnboardingForm({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [carNameAvailability, setCarNameAvailability] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
   const carNameRequestIdRef = useRef(0);
-  const schema = useMemo(() => createSchema(tCommon), [tCommon]);
+  const schema = useMemo(
+    () => createSchema(tCommon, initialCarOnboarding.insurerContractStartedAt),
+    [tCommon, initialCarOnboarding.insurerContractStartedAt],
+  );
   const initialState = useMemo(() => getInitialState(initialCarOnboarding), [initialCarOnboarding]);
   const initialStateKey = useMemo(() => JSON.stringify(initialState), [initialState]);
   const lastResetKeyRef = useRef<string | null>(null);
@@ -1330,6 +1339,7 @@ export function CarOnboardingForm({
                       render={({ field, fieldState }) => (
                         <AdminDateFieldControl
                           label={t('columns.insurerContractStartedAt')}
+                          max={calendarDateToday()}
                           value={field.value}
                           onChange={field.onChange}
                           error={fieldState.error?.message}

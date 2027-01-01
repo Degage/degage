@@ -10,14 +10,22 @@ interface AdminDateFieldControlProps {
   disabled?: boolean;
   description?: string;
   error?: string;
+  max?: string;
 }
 
-export function AdminDateFieldControl({ label, value, onChange, disabled, description, error }: AdminDateFieldControlProps) {
+export function AdminDateFieldControl({ label, value, onChange, disabled, description, error, max }: AdminDateFieldControlProps) {
   return (
     <Field data-invalid={Boolean(error)} className="max-w-xl">
       <FieldLabel>{label}</FieldLabel>
       <FieldContent>
-        <Input type="date" value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} disabled={disabled} />
+        <Input
+          type="date"
+          max={max}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-invalid={Boolean(error)}
+          disabled={disabled}
+        />
         {description ? <FieldDescription>{description}</FieldDescription> : null}
         <FieldError>{error}</FieldError>
       </FieldContent>
