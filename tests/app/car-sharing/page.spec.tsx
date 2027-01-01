@@ -22,6 +22,7 @@ vi.mock('@/app/lib/use-car-sharing-enabled', () => ({
   useCarSharingEnabled: () => 'enabled',
 }));
 vi.mock('@/app/lib/posthog', () => ({ capture: vi.fn() }));
+vi.mock('@/app/car-sharing/my-cars/recurring-reservations', () => ({ RecurringReservations: () => null }));
 
 import MyReservationsPage from '@/app/car-sharing/reservations/page';
 import CarSharingPage from '@/app/car-sharing/page';

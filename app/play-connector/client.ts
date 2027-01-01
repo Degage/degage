@@ -61,7 +61,7 @@ export const fetchPlayBinary = async (path: string, cookieHeader: string): Promi
   return { body, contentType, status: response.status };
 };
 
-export const postPlayJson = async (path: string, cookieHeader: string, body: unknown): Promise<PlayPostJsonResult> => {
+export const postPlayJson = async (path: string, cookieHeader: string, body: unknown, signal?: AbortSignal): Promise<PlayPostJsonResult> => {
   const response = await fetch(resolvePlayUrl(path), {
     method: 'POST',
     headers: {
@@ -69,6 +69,7 @@ export const postPlayJson = async (path: string, cookieHeader: string, body: unk
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
+    signal,
   });
 
   const text = await response.text();
