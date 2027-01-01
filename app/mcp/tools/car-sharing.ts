@@ -27,7 +27,8 @@ import {
 } from '@/domain/ride.model';
 import { captureEvent } from '@/integrations/posthog';
 import { logger } from '@/lib/logger';
-import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
+import { type McpAuthContext, mcpToolGateErrorMessage } from '@/mcp/auth-context';
+import { type McpToolDenial, registerMcpTool } from '@/mcp/tools/register-tool';
 import { betterAuthBaseUrl } from '@/mcp/config';
 import { carSharingCardsUri, registerCarSharingCards } from '@/mcp/ui/car-sharing-cards';
 import { parsePlayLocalDateTime } from '@/play-connector/play-local-time';
@@ -62,6 +63,9 @@ const result = (data: Record<string, unknown>, isError = false): CallToolResult 
 });
 
 const toolError = (code: string, message: string, extra?: Record<string, unknown>) => result({ code, message, ...extra }, true);
+
+const denied = (reason: McpToolDenial): CallToolResult =>
+  reason === 'unauthorized' ? toolError(reason, 'Sign in to Dégage to continue.') : toolError(reason, mcpToolGateErrorMessage(reason));
 
 function mutationResult(
   status: Awaited<ReturnType<typeof requestReservation | typeof cancelReservation | typeof decideReservation>>,
@@ -99,7 +103,8 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
     const requiredScope = options.readOnly ? scopes.read : scopes.write;
     if (!requiredScope) return;
 
-    server.registerTool(
+    registerMcpTool(
+      server,
       name,
       {
         title,
@@ -118,11 +123,8 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
           ...(options.readOnly && { ui: { resourceUri: carSharingCardsUri } }),
         },
       },
-      async (input, extra) => {
-        const ctx = getContext();
-        if (!ctx) return toolError('unauthorized', 'Sign in to Dégage to continue.');
-        const gate = canUseMcpTools(ctx, requiredScope);
-        if (!gate.ok) return toolError(gate.reason, mcpToolGateErrorMessage(gate.reason));
+      { getContext, scope: requiredScope, denied },
+      async (input, ctx, extra) => {
         try {
           return await run(ctx.userId, input, extra.mcpReq.signal);
         } catch (error) {
@@ -131,7 +133,7 @@ export function registerCarSharingTools(server: McpServer, getContext: () => Mcp
               connectUrl: `${betterAuthBaseUrl()}${DEGAPP_CONNECT_PATH}`,
             });
           }
-          logger.error('[mcp] car-sharing tool failed', { tool: name });
+          logger.exception(error, { operation: 'mcp.carSharing', tool: name });
           return toolError('degapp_unavailable', 'Degapp is temporarily unavailable. For changes, refresh the reservation before retrying.');
         }
       },

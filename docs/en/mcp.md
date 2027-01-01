@@ -133,13 +133,16 @@ Protected resource metadata lists the Better Auth issuer (`{BETTER_AUTH_URL}/api
 When PostHog is configured (`NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` + `NEXT_PUBLIC_POSTHOG_HOST`), the MCP server is wrapped with
 [`@posthog/mcp`](https://posthog.com/docs/mcp-analytics/installation) (`instrument` in `app/mcp/create-route.ts`). Car-sharing tools use
 explicit events for search, booking, and cancellation, tagged with `source: mcp`. A search ID links a booking request to the search. These
-events omit tool messages, notes and results containing personal information. Events are attributed to the OAuth user and flushed at the end of
-each request.
+events omit tool messages, notes and results containing personal information. Events are attributed to the OAuth user and carry the same
+`request_id` as the log lines. Events, logs and traces are flushed once the response, including a streamed one, has finished.
 
 ## Code layout
 
 - Config: `app/mcp/config.ts`
 - Route: `app/mcp/route.ts`
-- Tools: `app/mcp/tools/`
+- Tools: `app/mcp/tools/`, each registered through `registerMcpTool` (`app/mcp/tools/register-tool.ts`), which checks the auth context, scope
+  and permission before the tool runs
+- Request context: `app/mcp/create-route.ts` runs every MCP request inside `withRequestContext` (token user, default locale, a request id for
+  logs and analytics), so tools do not set one themselves
 - Prompts: `app/mcp/prompts/`
 - Auth server: `app/auth.ts` (conditional `oauthProvider` + `jwt` plugins)

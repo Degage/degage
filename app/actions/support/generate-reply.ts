@@ -13,10 +13,9 @@ import {
   toChatCitationsForSupportViewer,
 } from '@/domain/documentation.support-citations';
 import { type ContentLocale } from '@/i18n/locales';
-import { flushPostHogEvents, isPostHogEnabled } from '@/integrations/posthog';
+import { isPostHogEnabled } from '@/integrations/posthog';
+import { flushTelemetry } from '@/lib/flush-telemetry';
 import { logger } from '@/lib/logger';
-import { flushPostHogOtelLogs } from '@/lib/posthog-otel-logs';
-import { flushPostHogOtelTraces } from '@/lib/posthog-otel-traces';
 import { getSupportReplyToEmail } from '@/actions/utils';
 import { getSystemParameterByCode } from '@/actions/system-parameter/read';
 import {
@@ -27,7 +26,7 @@ import {
 
 const logSupportStreamError = async (error: unknown): Promise<void> => {
   logger.exception(error, { integration: 'gemini', functionId: 'support-chat-stream' });
-  await Promise.all([flushPostHogOtelLogs(), flushPostHogOtelTraces(), flushPostHogEvents()]);
+  await flushTelemetry();
 };
 
 const SEARCH_DOCUMENTATION_TOOL_DESCRIPTION =

@@ -1,13 +1,13 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { createDocumentation } from '@/actions/documentation/create';
-import { withRequestContext } from '@/context/request-context';
-import { defaultUILocale, getContentLocale } from '@/i18n/locales';
 import { Permission } from '@/domain/permission.model';
-import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
+import type { McpAuthContext } from '@/mcp/auth-context';
+import { mcpJsonResult, mcpTextResult, registerMcpTool } from '@/mcp/tools/register-tool';
 import { documentationCreateBodySchema, documentationCreateMcpInputSchema } from '@/mcp/tools/documentation-input-schemas';
 
 export const registerCreateDocumentationTool = (server: McpServer, getContext: () => McpAuthContext | null, requiredScope: string): void => {
-  server.registerTool(
+  registerMcpTool(
+    server,
     'create_documentation',
     {
       description:
@@ -16,43 +16,16 @@ export const registerCreateDocumentationTool = (server: McpServer, getContext: (
         'Generates search embeddings after save; unchanged content is skipped.',
       inputSchema: documentationCreateMcpInputSchema,
     },
+    { getContext, scope: requiredScope, permission: Permission.ADMIN },
     async (input) => {
-      const ctx = getContext();
-      if (!ctx) {
-        return {
-          content: [{ type: 'text' as const, text: 'Unauthorized' }],
-          isError: true,
-        };
-      }
-
-      const gate = canUseMcpTools(ctx, requiredScope, Permission.ADMIN);
-      if (!gate.ok) {
-        return {
-          content: [{ type: 'text' as const, text: mcpToolGateErrorMessage(gate.reason) }],
-          isError: true,
-        };
-      }
-
       try {
         const doc = documentationCreateBodySchema.parse(input);
-        const created = await withRequestContext(
-          {
-            locale: defaultUILocale,
-            contentLocale: getContentLocale(defaultUILocale),
-            userId: ctx.userId,
-          },
-          () => createDocumentation(doc),
-        );
+        const created = await createDocumentation(doc);
 
-        return {
-          content: [{ type: 'text' as const, text: JSON.stringify(created, null, 2) }],
-        };
+        return mcpJsonResult(created);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to create documentation';
-        return {
-          content: [{ type: 'text' as const, text: message }],
-          isError: true,
-        };
+        return mcpTextResult(message, true);
       }
     },
   );

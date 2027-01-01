@@ -1,9 +1,8 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { searchDocumentationGroups } from '@/actions/documentation-group/search';
 import { documentationGroupFilterSchema } from '@/domain/documentation-group.filter';
-import { withRequestContext } from '@/context/request-context';
-import { defaultUILocale, getContentLocale } from '@/i18n/locales';
-import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
+import type { McpAuthContext } from '@/mcp/auth-context';
+import { mcpJsonResult, registerMcpTool } from '@/mcp/tools/register-tool';
 import { documentationGroupSearchMcpInputSchema } from '@/mcp/tools/documentation-group-input-schemas';
 
 export const registerSearchDocumentationGroupsTool = (
@@ -11,7 +10,8 @@ export const registerSearchDocumentationGroupsTool = (
   getContext: () => McpAuthContext | null,
   requiredScope: string,
 ): void => {
-  server.registerTool(
+  registerMcpTool(
+    server,
     'search_documentation_groups',
     {
       description:
@@ -19,37 +19,13 @@ export const registerSearchDocumentationGroupsTool = (
         'Returns { records, total } with pagination and optional text query on group names.',
       inputSchema: documentationGroupSearchMcpInputSchema,
     },
+    { getContext, scope: requiredScope },
     async (input) => {
-      const ctx = getContext();
-      if (!ctx) {
-        return {
-          content: [{ type: 'text' as const, text: 'Unauthorized' }],
-          isError: true,
-        };
-      }
-
-      const gate = canUseMcpTools(ctx, requiredScope);
-      if (!gate.ok) {
-        return {
-          content: [{ type: 'text' as const, text: mcpToolGateErrorMessage(gate.reason) }],
-          isError: true,
-        };
-      }
-
       const filter = documentationGroupFilterSchema.parse(input);
 
-      const result = await withRequestContext(
-        {
-          locale: defaultUILocale,
-          contentLocale: getContentLocale(defaultUILocale),
-          userId: ctx.userId,
-        },
-        () => searchDocumentationGroups(filter),
-      );
+      const result = await searchDocumentationGroups(filter);
 
-      return {
-        content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }],
-      };
+      return mcpJsonResult(result);
     },
   );
 };

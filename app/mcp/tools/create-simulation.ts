@@ -2,10 +2,9 @@ import type { McpServer } from '@modelcontextprotocol/server';
 import { ZodError } from 'zod';
 import { createSimulation } from '@/actions/simulation/create';
 import { buildPublicSimulationUrl } from '@/actions/simulation/notify-simulation-result-emails';
-import { withRequestContext } from '@/context/request-context';
 import { type Simulation, SimulationResultCode, simulationRunInputParseSchema } from '@/domain/simulation.model';
-import { defaultUILocale, getContentLocale } from '@/i18n/locales';
-import { type McpAuthContext, canUseMcpTools, mcpToolGateErrorMessage } from '@/mcp/auth-context';
+import type { McpAuthContext } from '@/mcp/auth-context';
+import { mcpTextResult, registerMcpTool } from '@/mcp/tools/register-tool';
 import { simulationCreateMcpInputSchema } from '@/mcp/tools/simulation-input-schemas';
 
 const resultCodeLabel: Record<SimulationResultCode, string> = {
@@ -55,7 +54,8 @@ function buildSimulationSummary(simulation: Simulation, publicUrl: string): stri
 }
 
 export const registerCreateSimulationTool = (server: McpServer, getContext: () => McpAuthContext | null, requiredScope: string): void => {
-  server.registerTool(
+  registerMcpTool(
+    server,
     'create_simulation',
     {
       description:
@@ -64,53 +64,23 @@ export const registerCreateSimulationTool = (server: McpServer, getContext: () =
         'Returns a human-readable summary, a public result link, and the full simulation JSON.',
       inputSchema: simulationCreateMcpInputSchema,
     },
+    { getContext, scope: requiredScope },
     async (input) => {
-      const ctx = getContext();
-      if (!ctx) {
-        return {
-          content: [{ type: 'text' as const, text: 'Unauthorized' }],
-          isError: true,
-        };
-      }
-
-      const gate = canUseMcpTools(ctx, requiredScope);
-      if (!gate.ok) {
-        return {
-          content: [{ type: 'text' as const, text: mcpToolGateErrorMessage(gate.reason) }],
-          isError: true,
-        };
-      }
-
       try {
         const validated = simulationRunInputParseSchema.parse(input);
 
-        const simulation = await withRequestContext(
-          {
-            locale: defaultUILocale,
-            contentLocale: getContentLocale(defaultUILocale),
-            userId: ctx.userId,
-          },
-          () => createSimulation(validated),
-        );
+        const simulation = await createSimulation(validated);
 
         if (!simulation.id) {
-          return {
-            content: [{ type: 'text' as const, text: 'Simulation was not saved.' }],
-            isError: true,
-          };
+          return mcpTextResult('Simulation was not saved.', true);
         }
 
         const publicUrl = buildPublicSimulationUrl(simulation.id);
 
-        return {
-          content: [{ type: 'text' as const, text: buildSimulationSummary(simulation, publicUrl) }],
-        };
+        return mcpTextResult(buildSimulationSummary(simulation, publicUrl));
       } catch (error) {
         if (error instanceof ZodError) {
-          return {
-            content: [{ type: 'text' as const, text: JSON.stringify({ code: 'validation_error', errors: error.issues }, null, 2) }],
-            isError: true,
-          };
+          return mcpTextResult(JSON.stringify({ code: 'validation_error', errors: error.issues }, null, 2), true);
         }
 
         throw error;
