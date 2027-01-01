@@ -16,7 +16,7 @@ template for a contract user, and stores the completed PDF in GCS when Documenso
 | `DOCUMENSO_API_URL`        | API base including `/api/v2` (required)                 |
 | `DOCUMENSO_API_KEY`        | API authentication (required)                           |
 | `DOCUMENSO_APP_URL`        | Web UI origin for template editor deep links (required) |
-| `DOCUMENSO_WEBHOOK_SECRET` | Optional; verified via `X-Documenso-Secret`             |
+| `DOCUMENSO_WEBHOOK_SECRET` | Verified via `X-Documenso-Secret` (required)            |
 
 Client code lives in `app/integrations/documenso.ts` (thin `fetch` against envelope endpoints).
 
@@ -56,9 +56,9 @@ Documenso cannot reach `localhost`. Tunnel the Next app and register the public 
 3. In Documenso staging → team **Settings → Webhooks**, set:
    - **URL:** `https://<ngrok-host>/api/webhooks/documenso`
    - **Events:** at least `DOCUMENT_COMPLETED`
-   - **Secret (optional):** any shared string
-4. If you set a secret, put the same value in `DOCUMENSO_WEBHOOK_SECRET` and restart the app. If the env var is empty, the route skips secret
-   checks.
+   - **Secret (required):** any shared string
+4. Put the same value in `DOCUMENSO_WEBHOOK_SECRET` and restart the app. Without it, the app rejects every webhook call and signed contracts
+   stay marked as sent.
 
 Free ngrok assigns a new hostname each start; update the Documenso webhook URL when it changes.
 
