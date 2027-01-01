@@ -23,4 +23,9 @@ export const E2E_SIMULATION = {
     euroNormCode: 'euro-6d',
     consumption: 6.2,
   },
+  insuranceBenchmark: {
+    maxCarPrice: 999_999_999,
+    baseRate: 394.23,
+    rate: 0.0378,
+  },
 } as const;
