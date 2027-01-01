@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { hashPassword } from 'better-auth/crypto';
 import { Client } from 'pg';
 
+import { devAccountEmail } from '../seeding/dev-account-email';
 import { anonymizeKeepEmails, anonymizeRefusedReason } from './anonymize-guard';
 
 const previewPassword = 'password';
@@ -29,7 +30,7 @@ const anonymizeDatabase = async (keepEmails: string[]): Promise<void> => {
       'CREATE TEMP TABLE anonymize_config (dev_email text NOT NULL, keep_emails text[] NOT NULL, password_hash text NOT NULL)',
     );
     await client.query('INSERT INTO anonymize_config (dev_email, keep_emails, password_hash) VALUES ($1, $2, $3)', [
-      process.env.DEV_ACCOUNT_EMAIL?.trim().toLowerCase() ?? '',
+      devAccountEmail(process.env.DEV_ACCOUNT_EMAIL),
       keepEmails,
       passwordHash,
     ]);

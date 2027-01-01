@@ -2,6 +2,7 @@ import { pathToFileURL } from 'node:url';
 
 import { auth } from '@/auth';
 import { getPrismaClient } from '@/storage/utils';
+import { devAccountEmail } from './dev-account-email';
 import { assignAdministratorRole, seedAccessRoles } from './seed-access-roles';
 
 const DEV_PASSWORD = 'password';
@@ -9,7 +10,7 @@ const DEV_PASSWORD = 'password';
 export type SeedDevAccountResult = 'created' | 'exists' | 'missing-email';
 
 export async function seedDevAccount(): Promise<SeedDevAccountResult> {
-  const email = process.env.DEV_ACCOUNT_EMAIL?.trim();
+  const email = devAccountEmail(process.env.DEV_ACCOUNT_EMAIL);
   if (!email) {
     return 'missing-email';
   }

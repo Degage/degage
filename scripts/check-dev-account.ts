@@ -1,9 +1,10 @@
 import { getPrismaClient } from '@/storage/utils';
+import { devAccountEmail } from '../seeding/dev-account-email';
 
 const DEV_PASSWORD = 'password';
 
 async function checkDevAccount(): Promise<void> {
-  const email = process.env.DEV_ACCOUNT_EMAIL?.trim();
+  const email = devAccountEmail(process.env.DEV_ACCOUNT_EMAIL);
   if (!email) {
     return;
   }
